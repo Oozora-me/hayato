@@ -8,16 +8,19 @@ interface PlayTransportProps {
   onStepChange: (step: number) => void;
   /** 是否显示进度滑块（投屏模式用） */
   showSlider?: boolean;
+  /** 推演分支中：后续出牌需直接在牌桌手牌上选择，前进按钮停用 */
+  exploring?: boolean;
 }
 
 /** 牌桌下方的紧凑出牌控制条：回到开始 / 上一墩 / 上一张 / 下一张 / 下一墩 / 显示全部 */
-export function PlayTransport({ total, step, onStepChange, showSlider = false }: PlayTransportProps) {
+export function PlayTransport({ total, step, onStepChange, showSlider = false, exploring = false }: PlayTransportProps) {
   if (total === 0) return null;
   const clamped = Math.max(0, Math.min(step, total));
   const trickNo = Math.floor(clamped / 4) + 1;
   const totalTricks = Math.ceil(total / 4);
-  const label =
-    clamped === 0
+  const label = exploring
+    ? `推演中 · 第 ${Math.floor(clamped / 4) + 1} 墩 · 第 ${(clamped % 4) + 1} 张`
+    : clamped === 0
       ? '尚未出牌'
       : clamped >= total
         ? '本副已全部打完'
@@ -69,8 +72,8 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
           type="button"
           className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-40"
           onClick={() => onStepChange(clamped + 1)}
-          disabled={clamped >= total}
-          title="下一张（空格）"
+          disabled={exploring || clamped >= total}
+          title={exploring ? '推演中：点击牌桌上的手牌继续出牌' : '下一张（空格）'}
         >
           下一张
           <ChevronRight size={16} />
@@ -79,7 +82,7 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
           type="button"
           className="inline-flex h-9 items-center gap-0.5 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35"
           onClick={() => onStepChange(nextTrick)}
-          disabled={clamped >= total || nextTrick === clamped}
+          disabled={exploring || clamped >= total || nextTrick === clamped}
           title="下一墩"
           aria-label="下一墩"
         >
@@ -90,7 +93,7 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
           type="button"
           className="btn-icon-bordered h-9 w-9 shrink-0"
           onClick={() => onStepChange(total)}
-          disabled={clamped >= total}
+          disabled={exploring || clamped >= total}
           title="显示全部"
           aria-label="显示全部"
         >

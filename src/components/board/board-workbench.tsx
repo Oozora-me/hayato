@@ -26,13 +26,14 @@ import { PlayTransport } from './play-transport';
 import { BoardEditor } from './board-editor';
 import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
-import { NextCandidatesPanel, type BranchInfo } from './next-cards-bar';
+import { AnalysisStatus, type BranchInfo } from './analysis-status';
 import { AiPanel } from './ai-panel';
 import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
 import { buildPlayLine, playSeats, resolvePlay } from '@/lib/core/play-line';
 import { summarizeBoard, type BoardSummaryFields } from '@/lib/core/meta';
+import { useCandidateResults } from '@/lib/client/use-candidate-results';
 import { createEmptyBoard, parsePbn } from '@/lib/core/pbn';
 import { serializeBoard } from '@/lib/core/serialize';
 import type { Board, Seat } from '@/lib/core/types';
@@ -153,6 +154,10 @@ export function BoardWorkbench({
   // ---------- 当前出牌局面（供候选牌推演 / 当前墩显示） ----------
   const position = useMemo(() => buildPlayLine(displayBoard, visibleLine), [displayBoard, visibleLine]);
 
+  // ---------- 分析模式：手牌上的双明手结果 ----------
+  const analysisActive = !editing && !presenting && total > 0 && viewMode === 'analysis' && !position.allPlayed;
+  const candidateState = useCandidateResults(displayBoard, analysisActive ? position : null, analysisActive);
+
   /** 当前记录/分支下的下一张牌（实战模式高亮、下一步按钮用） */
   const recordedNextCard = explore ? null : (recordedLine[effectiveStep] ?? null);
 
@@ -235,24 +240,17 @@ export function BoardWorkbench({
     setStep((prev) => (prev === null ? null : Math.min(prev, recordedLine.length)));
   }, [recordedLine]);
 
-  const changeViewMode = useCallback((next: ViewMode) => {
-    setViewMode(next);
-    if (next === 'play') setExplore(null);
-    try {
-      localStorage.setItem('bd-view-mode', next);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('bd-view-mode');
-      if (saved === 'play' || saved === 'analysis') setViewMode(saved);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const changeViewMode = useCallback(
+    (next: ViewMode) => {
+      setViewMode(next);
+      if (next === 'play') {
+        setExplore(null);
+        const len = recordedLine.length;
+        setStep((prev) => (prev === null ? null : Math.min(prev, len)));
+      }
+    },
+    [recordedLine.length],
+  );
 
   const pickCard = useCallback(
     (card: string) => {
@@ -304,7 +302,11 @@ export function BoardWorkbench({
   /** 点击牌桌上的手牌：分析模式=按候选牌推演；实战模式=按记录出牌 */
   const handleHandPick = useCallback(
     (seat: Seat, card: string) => {
-      if (editing || total === 0 || position.allPlayed) return;
+      if (editing || total === 0) return;
+      if (position.allPlayed) {
+        if (viewMode === 'analysis') showToast('这副牌已出完，可用「上一张」回退后再推演');
+        return;
+      }
       if (seat !== position.toPlay) return;
       if (viewMode === 'play') {
         if (!recordedNextCard) {
@@ -772,8 +774,8 @@ export function BoardWorkbench({
       <div
         className={`grid gap-4 ${editing ? 'lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)]' : 'lg:grid-cols-[minmax(0,1.62fr)_minmax(320px,0.74fr)]'}`}
       >
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 210px) * 1.3))' }}>
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 190px) * 1.15))' }}>
             <BridgeTable
               board={tableBoard}
               trick={tableTrick}
@@ -789,24 +791,29 @@ export function BoardWorkbench({
               }
               hintCard={viewMode === 'play' && !editing ? recordedNextCard : null}
               onPickCard={handleHandPick}
-              centerSlot={
-                !editing && total > 0 && viewMode === 'analysis' ? (
-                  <NextCandidatesPanel
-                    board={displayBoard}
-                    position={position}
-                    recordedNextCard={recordedNextCard}
-                    exploring={Boolean(explore)}
-                    branch={branchInfo}
-                    onPick={pickCard}
-                    onReset={resetExplore}
-                  />
-                ) : null
-              }
+              candidates={analysisActive ? candidateState.results : null}
+              candidatesPending={analysisActive && candidateState.status === 'solving'}
             />
-            {total > 0 && <PlayTransport total={total} step={effectiveStep} onStepChange={changeStep} />}
+            {analysisActive && (
+              <AnalysisStatus
+                status={candidateState.status}
+                error={candidateState.error}
+                exploring={Boolean(explore)}
+                branch={branchInfo}
+                onReset={resetExplore}
+              />
+            )}
+            {total > 0 && (
+              <PlayTransport
+                total={explore ? 52 : total}
+                step={effectiveStep}
+                onStepChange={changeStep}
+                exploring={Boolean(explore)}
+              />
+            )}
           </div>
           <div className="hidden text-center text-[11.5px] text-muted lg:block">
-            空格 下一张 · Shift+空格 上一张 · 点击高亮手牌出牌 · ← → 切换牌局{tab === 'dd' ? ' · 双明手结果自动缓存于本机' : ''}
+            空格 下一张 · Shift+空格 上一张 · {viewMode === 'analysis' ? '点击手牌推演' : '点击高亮手牌出牌'} · ← → 切换牌局
           </div>
         </div>
 
@@ -835,23 +842,33 @@ export function BoardWorkbench({
           </aside>
         ) : (
           <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-200px)]">
-            <div className="grid grid-cols-4 border-b border-line px-1.5">
-              {TABS.map((t) => {
-                const active = tab === t.key;
-                return (
-                  <button
-                    key={t.key}
-                    type="button"
-                    onClick={() => setTab(t.key)}
-                    className={`inline-flex min-w-0 items-center justify-center gap-1 border-b-2 px-1 pb-2.5 pt-2.5 text-[12.5px] font-medium transition-colors ${
-                      active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'
-                    }`}
-                  >
-                    <t.icon size={14} className="shrink-0" />
-                    <span className="truncate">{t.label}</span>
-                  </button>
-                );
-              })}
+            <div className="border-b border-line bg-surface-2/45 px-2 py-2">
+              <div
+                className="flex items-center gap-0.5 rounded-xl border border-line/80 bg-surface p-0.5 shadow-[inset_0_1px_2px_rgba(60,45,20,0.05)]"
+                role="tablist"
+                aria-label="牌局信息面板"
+              >
+                {TABS.map((t) => {
+                  const active = tab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTab(t.key)}
+                      className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[12px] font-medium transition-all ${
+                        active
+                          ? 'bg-primary text-primary-ink shadow-sm'
+                          : 'text-muted hover:bg-surface-2/70 hover:text-ink'
+                      }`}
+                    >
+                      <t.icon size={13.5} className="shrink-0" />
+                      <span className="truncate">{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className={tab === 'ai' ? 'flex min-h-0 flex-1 flex-col overflow-hidden p-4' : 'min-h-0 flex-1 overflow-y-auto p-4'}>
               {tab === 'dd' && <DdPanel board={displayBoard} />}

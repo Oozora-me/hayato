@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import {
   SEATS,
   SUITS,
@@ -24,6 +23,8 @@ import {
   vulnerabilityOf,
 } from '@/lib/core/board';
 import { formatNsScore } from '@/lib/core/scoring';
+import { formatDelta } from '@/lib/core/play-line';
+import type { CandidateResult } from '@/lib/client/use-candidate-results';
 import type { Board, Rank, Seat, Suit, Vulnerability } from '@/lib/core/types';
 
 export interface TableTrick {
@@ -44,8 +45,10 @@ interface BridgeTableProps {
   hintCard?: string | null;
   /** 点击手牌（seat + 牌张） */
   onPickCard?: (seat: Seat, card: string) => void;
-  /** 覆盖牌桌中央内容（如分析模式下的双明手候选牌面板） */
-  centerSlot?: ReactNode;
+  /** 分析模式：轮到出牌者的每张合法牌双明手结果（card -> 结果） */
+  candidates?: Map<string, CandidateResult> | null;
+  /** 分析模式：双明手结果仍在计算中（手牌徽标显示占位） */
+  candidatesPending?: boolean;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -61,6 +64,8 @@ function Ranks({
   seat,
   playable,
   hintCard,
+  candidates,
+  candidatesPending,
   onPickCard,
 }: {
   ranks: Board['deal']['N']['S'];
@@ -68,6 +73,8 @@ function Ranks({
   seat: Seat;
   playable: Set<string> | null;
   hintCard: string | null;
+  candidates: Map<string, CandidateResult> | null;
+  candidatesPending: boolean;
   onPickCard?: (seat: Seat, card: string) => void;
 }) {
   if (ranks.length === 0) return <span className="bt-ranks is-void">—</span>;
@@ -78,16 +85,36 @@ function Ranks({
         const label = RANK_LABEL[rank];
         const canPick = Boolean(playable && playable.has(card) && onPickCard);
         const isHint = hintCard === card;
+        const res = canPick ? (candidates?.get(card) ?? null) : null;
+        const pending = canPick && !res && candidatesPending;
+        const deltaCls = res ? (res.delta > 0 ? 'is-up' : res.delta === 0 ? 'is-even' : 'is-down') : '';
+        let title = `出 ${label}${SUIT_SYMBOL[suit]}`;
+        if (isHint) title = `打出 ${label}${SUIT_SYMBOL[suit]}（按实战记录）`;
+        if (res) {
+          const deltaText = res.delta === 0 ? '刚好做成' : res.delta > 0 ? `超 ${res.delta} 墩` : `宕 ${-res.delta} 墩`;
+          title = `出 ${label}${SUIT_SYMBOL[suit]}：庄家方 ${res.declarerTricks} 墩（目标 ${res.target}，${deltaText}）${
+            res.best ? ' · 双明手最优' : ''
+          }`;
+        } else if (pending) {
+          title = `出 ${label}${SUIT_SYMBOL[suit]}（双明手结果计算中…）`;
+        }
         return (
           <span key={rank} className={`bt-rank ${rank === 'T' ? 'rank-ten' : ''}`}>
             {canPick ? (
               <button
                 type="button"
-                className={`bt-rank-btn ${isHint ? 'is-hint' : ''}`}
+                className={`bt-rank-btn ${isHint ? 'is-hint' : ''} ${res || pending ? 'has-dd' : ''} ${deltaCls} ${
+                  res?.best ? 'is-best' : ''
+                } ${pending ? 'is-pending' : ''}`}
                 onClick={() => onPickCard?.(seat, card)}
-                title={isHint ? `打出 ${label}${SUIT_SYMBOL[suit]}（按实战记录）` : `打出 ${label}${SUIT_SYMBOL[suit]}`}
+                title={title}
               >
-                {label}
+                <span className="bt-rank-label">{label}</span>
+                {res ? (
+                  <span className="bt-rank-delta">{formatDelta(res.delta)}</span>
+                ) : pending ? (
+                  <span className="bt-rank-delta">···</span>
+                ) : null}
               </button>
             ) : (
               label
@@ -106,6 +133,8 @@ function HandPanel({
   activeSeat,
   playable,
   hintCard,
+  candidates,
+  candidatesPending,
   onPickCard,
 }: {
   seat: Seat;
@@ -114,6 +143,8 @@ function HandPanel({
   activeSeat: Seat | null;
   playable: Set<string> | null;
   hintCard: string | null;
+  candidates: Map<string, CandidateResult> | null;
+  candidatesPending: boolean;
   onPickCard?: (seat: Seat, card: string) => void;
 }) {
   const players = playersOf(board);
@@ -125,7 +156,7 @@ function HandPanel({
   const canPickSeat = activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
 
   return (
-    <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''}`}>
+    <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''} ${canPickSeat ? 'is-active' : ''}`}>
       <div className="bt-hand-head">
         <span className="bt-seat-badge">{seat}</span>
         <div className="bt-hand-meta">
@@ -151,6 +182,8 @@ function HandPanel({
               seat={seat}
               playable={canPickSeat ? playable : null}
               hintCard={canPickSeat ? hintCard : null}
+              candidates={canPickSeat ? candidates : null}
+              candidatesPending={canPickSeat && candidatesPending}
               onPickCard={onPickCard}
             />
           ) : (
@@ -192,7 +225,8 @@ export function BridgeTable({
   playableCards = null,
   hintCard = null,
   onPickCard,
-  centerSlot = null,
+  candidates = null,
+  candidatesPending = false,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -246,6 +280,8 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
+          candidates={candidates}
+          candidatesPending={candidatesPending}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -255,6 +291,8 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
+          candidates={candidates}
+          candidatesPending={candidatesPending}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -264,6 +302,8 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
+          candidates={candidates}
+          candidatesPending={candidatesPending}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -273,13 +313,13 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
+          candidates={candidates}
+          candidatesPending={candidatesPending}
           onPickCard={onPickCard}
         />
 
         <div className="bt-pos-C">
-          {centerSlot ? (
-            centerSlot
-          ) : trick ? (
+          {trick ? (
             <TrickOverlay trick={trick} contractText={contractText} />
           ) : (
             <div className="bt-center-card">

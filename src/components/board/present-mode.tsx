@@ -6,11 +6,12 @@ import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
-import { NextCandidatesPanel, type BranchInfo } from './next-cards-bar';
+import { AnalysisStatus, type BranchInfo } from './analysis-status';
 import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
 import { buildPlayLine, playSeats } from '@/lib/core/play-line';
+import { useCandidateResults } from '@/lib/client/use-candidate-results';
 import type { Board, Seat } from '@/lib/core/types';
 
 interface PresentModeProps {
@@ -77,6 +78,8 @@ export function PresentMode({
   const hasPlay = total > 0;
   const visibleLine = useMemo(() => line.slice(0, step), [line, step]);
   const position = useMemo(() => buildPlayLine(board, visibleLine), [board, visibleLine]);
+  const analysisActive = hasPlay && mode === 'analysis' && !position.allPlayed;
+  const candidateState = useCandidateResults(board, analysisActive ? position : null, analysisActive);
 
   const tableBoard = useMemo<Board>(() => {
     if (!board.hasDeal || visibleLine.length === 0) return board;
@@ -197,7 +200,7 @@ export function PresentMode({
 
       <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1.62fr)_minmax(360px,0.82fr)] lg:overflow-hidden lg:p-4">
         <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
-          <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
+          <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>
             <BridgeTable
               board={tableBoard}
               trick={trick}
@@ -205,24 +208,28 @@ export function PresentMode({
               playableCards={playableCards}
               hintCard={hintCard}
               onPickCard={handleCardPick}
-              centerSlot={
-                hasPlay && mode === 'analysis' ? (
-                  <NextCandidatesPanel
-                    board={board}
-                    position={position}
-                    recordedNextCard={recordedNextCard}
-                    exploring={exploring}
-                    branch={branch}
-                    onPick={onPickCard}
-                    onReset={onResetExplore}
-                  />
-                ) : null
-              }
+              candidates={analysisActive ? candidateState.results : null}
+              candidatesPending={analysisActive && candidateState.status === 'solving'}
             />
           </div>
-          <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
+          <div className="w-full space-y-2.5" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>
+            {analysisActive && (
+              <AnalysisStatus
+                status={candidateState.status}
+                error={candidateState.error}
+                exploring={exploring}
+                branch={branch}
+                onReset={onResetExplore}
+              />
+            )}
             {hasPlay ? (
-              <PlayTransport total={total} step={step} onStepChange={onStepChange} showSlider />
+              <PlayTransport
+                total={exploring ? 52 : total}
+                step={step}
+                onStepChange={onStepChange}
+                showSlider
+                exploring={exploring}
+              />
             ) : (
               <div className="rounded-2xl border border-dashed border-line px-4 py-3 text-center text-[12.5px] text-muted">
                 这副牌没有出牌记录，适合用于叫牌或双明手讲解。
@@ -230,28 +237,38 @@ export function PresentMode({
             )}
           </div>
           <div className="text-center text-[11.5px] text-muted">
-            空格 下一张 · Shift+空格 上一张 · 点击高亮手牌出牌 · ← → 切换牌局 · Esc 退出投屏
+            空格 下一张 · Shift+空格 上一张 · 点击手牌{mode === 'analysis' ? '推演' : '出牌'} · ← → 切换牌局 · Esc 退出投屏
           </div>
         </div>
 
         <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
-          <div className="grid grid-cols-2 border-b border-line px-1.5">
-            {tabs.map((t) => {
-              const active = tab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTab(t.key)}
-                  className={`inline-flex min-w-0 items-center justify-center gap-1.5 border-b-2 px-2 pb-2.5 pt-2.5 text-[13px] font-medium transition-colors ${
-                    active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'
-                  }`}
-                >
-                  <t.icon size={14} className="shrink-0" />
-                  <span className="truncate">{t.label}</span>
-                </button>
-              );
-            })}
+          <div className="border-b border-line bg-surface-2/45 px-2 py-2">
+            <div
+              className="flex items-center gap-0.5 rounded-xl border border-line/80 bg-surface p-0.5 shadow-[inset_0_1px_2px_rgba(60,45,20,0.05)]"
+              role="tablist"
+              aria-label="牌局信息面板"
+            >
+              {tabs.map((t) => {
+                const active = tab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(t.key)}
+                    className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition-all ${
+                      active
+                        ? 'bg-primary text-primary-ink shadow-sm'
+                        : 'text-muted hover:bg-surface-2/70 hover:text-ink'
+                    }`}
+                  >
+                    <t.icon size={14} className="shrink-0" />
+                    <span className="truncate">{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {tab === 'dd' && <DdPanel board={board} large />}

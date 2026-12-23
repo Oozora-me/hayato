@@ -9,8 +9,8 @@ import {
   formatParContract,
   formatParScore,
 } from '@/lib/core/dd';
-import { resolveContract, resolveResult, vulnerabilityOf } from '@/lib/core/board';
-import { DENOM_LABEL, VULNERABILITY_TEXT } from '@/lib/core/auction';
+import { resolveContract, resolveResult } from '@/lib/core/board';
+import { DENOM_LABEL } from '@/lib/core/auction';
 import { RED_SUITS } from '@/lib/core/cards';
 import { useBoardDd } from '@/lib/client/use-board-dd';
 import type { Board, DdResult, Denom, Seat } from '@/lib/core/types';
@@ -25,16 +25,8 @@ function suitClass(denom: Denom): string {
   return RED_SUITS.has(denom) ? 'text-suit-red' : 'text-suit-black';
 }
 
-function vulSeats(vul: ReturnType<typeof vulnerabilityOf>): Set<Seat> {
-  if (vul === 'All') return new Set<Seat>(['N', 'E', 'S', 'W']);
-  if (vul === 'None') return new Set<Seat>();
-  return new Set<Seat>(vul === 'NS' ? ['N', 'S'] : ['E', 'W']);
-}
-
 function DdGrid({ board, result }: { board: Board; result: DdResult }) {
   const resolved = resolveContract(board);
-  const vul = vulnerabilityOf(board);
-  const vset = vulSeats(vul);
   const declarer = resolved.declarer;
   const contract = resolved.contract;
 
@@ -46,10 +38,7 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">定约</th>
             {DD_SEATS.map((seat) => (
               <th key={seat} className="px-2 py-2.5 text-sm font-semibold text-ink">
-                <span className="inline-flex items-center gap-1">
-                  {vset.has(seat) && <span className="inline-block h-1.5 w-1.5 rounded-full bg-danger" aria-label="有局" />}
-                  {seat}
-                </span>
+                {seat}
               </th>
             ))}
           </tr>
@@ -89,17 +78,13 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
           })}
         </tbody>
       </table>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line/70 bg-surface-2/40 px-3.5 py-2.5 text-[11.5px] text-muted">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line/70 bg-surface-2/40 px-3.5 py-2 text-[11.5px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-gold-soft ring-1 ring-gold/40" /> 该定约最佳庄家
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-primary" /> 当前定约
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-danger" /> 有局方
-        </span>
-        <span className="ml-auto">局况：{VULNERABILITY_TEXT[vul]}</span>
       </div>
     </div>
   );
@@ -129,25 +114,25 @@ export function DdPanel({ board, large = false }: DdPanelProps) {
   return (
     <div className={`space-y-4 ${large ? 'text-[15px]' : ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[13px] text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted">
           {dd.status === 'solving' && (
             <>
-              <LoaderCircle size={15} className="animate-spin-slow text-gold" />
-              <span>正在求解双明手…</span>
+              <LoaderCircle size={14} className="shrink-0 animate-spin-slow text-gold" />
+              <span className="truncate">双明手求解中…</span>
             </>
           )}
           {dd.status === 'done' && dd.result && (
             <>
-              <Sparkles size={15} className="text-gold" />
-              <span>
-                已由本机完成求解 · {dd.result.ms} ms{typeof dd.result.ms === 'number' ? ' · 结果已缓存' : ''}
+              <Sparkles size={14} className="shrink-0 text-gold" />
+              <span className="truncate">
+                双明手已求解 · <span className="tnum">{dd.result.ms} ms</span>
               </span>
             </>
           )}
           {dd.status === 'error' && (
             <>
-              <TriangleAlert size={15} className="text-danger" />
-              <span className="text-danger">{dd.error ?? '求解失败'}</span>
+              <TriangleAlert size={14} className="shrink-0 text-danger" />
+              <span className="truncate text-danger">{dd.error ?? '求解失败'}</span>
             </>
           )}
           {dd.status === 'idle' && <span>尚未求解</span>}
@@ -156,7 +141,7 @@ export function DdPanel({ board, large = false }: DdPanelProps) {
           type="button"
           onClick={dd.solve}
           disabled={dd.status === 'solving'}
-          className="btn btn-sm btn-surface"
+          className="btn btn-sm btn-surface shrink-0"
           title="重新求解（使用浏览器本地 WASM 引擎）"
         >
           <RefreshCw size={13} className={dd.status === 'solving' ? 'animate-spin-slow' : ''} />

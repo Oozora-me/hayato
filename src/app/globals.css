@@ -288,7 +288,7 @@ body::before {
   container-type: inline-size;
   position: relative;
   width: 100%;
-  aspect-ratio: 1.3 / 1;
+  aspect-ratio: 1.15 / 1;
   border-radius: clamp(10px, 1.35cqw, 18px);
   background:
     radial-gradient(120% 90% at 50% 38%, color-mix(in srgb, var(--felt-1) 88%, #2e8f6d 12%) 0%, var(--felt-1) 42%, var(--felt-2) 78%, var(--felt-3) 100%);
@@ -327,7 +327,7 @@ body::before {
   display: grid;
   /* 经典四家牌桌：中间列放南北两手 + 定约盘，东西两手在左右两侧；南北不占满整行 */
   grid-template-columns: 0.9fr 1.5fr 0.9fr;
-  grid-template-rows: 1.02fr 1.16fr 1.02fr;
+  grid-template-rows: 1.04fr 1.04fr 1.04fr;
   gap: 0.85cqw 1.05cqw;
   z-index: 2;
 }
@@ -412,7 +412,7 @@ body::before {
   background: linear-gradient(180deg, var(--card-paper) 0%, color-mix(in srgb, var(--card-paper) 92%, #e6dcc4 8%) 100%);
   color: var(--card-ink);
   border-radius: clamp(8px, 1.0cqw, 14px);
-  padding: 0.72cqw 1.1cqw 0.82cqw;
+  padding: 0.62cqw 1.05cqw 0.68cqw;
   box-shadow:
     0 0.25cqw 0.5cqw rgba(0, 0, 0, 0.18),
     0 1.2cqw 2.4cqw -0.8cqw rgba(0, 0, 0, 0.45),
@@ -420,7 +420,7 @@ body::before {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.22cqw;
+  gap: 0.14cqw;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -435,8 +435,8 @@ body::before {
   display: flex;
   align-items: center;
   gap: 0.7cqw;
-  padding-bottom: 0.34cqw;
-  margin-bottom: 0.16cqw;
+  padding-bottom: 0.28cqw;
+  margin-bottom: 0.1cqw;
   border-bottom: 1px solid rgba(90, 76, 46, 0.16);
   min-width: 0;
 }
@@ -508,8 +508,8 @@ body::before {
 .bt-suit-row {
   display: flex;
   align-items: center;
-  gap: 0.65cqw;
-  line-height: 1.02;
+  gap: 0.55cqw;
+  line-height: 1;
   min-width: 0;
 }
 .bt-suit-sym {
@@ -522,36 +522,95 @@ body::before {
 .bt-suit-sym.is-red { color: #c0392f; }
 .bt-suit-sym.is-black { color: #1c231f; }
 .bt-ranks {
+  display: flex;
+  align-items: center;
+  gap: 0.14cqw;
   font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, var(--font-sans);
-  font-size: clamp(13px, 3.15cqw, 36px);
+  font-size: clamp(14px, 3.2cqw, 38px);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  word-spacing: 0.02em;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
   color: var(--card-ink);
-  line-height: 1.06;
+  line-height: 1;
+  min-width: 0;
 }
 /* 四家牌张统一字号（不再让南北家更大） */
-.bt-rank { display: inline; }
+.bt-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 1;
+}
 .bt-rank-btn {
   all: unset;
-  display: inline;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.06cqw;
+  min-width: 1.9cqw;
+  padding: 0.08cqw 0.16cqw 0.1cqw;
   font: inherit;
   letter-spacing: inherit;
+  line-height: 1;
   cursor: pointer;
-  border-radius: 0.26em;
-  padding: 0 0.03em;
-  margin: 0 -0.03em;
+  border-radius: 0.4cqw;
   transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 .bt-rank-btn:hover {
-  background: rgba(180, 140, 60, 0.22);
+  background: rgba(180, 140, 60, 0.24);
   color: #6d4c12;
 }
+.bt-rank-btn.has-dd {
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 100, 60, 0.16),
+    0 0.18cqw 0.4cqw rgba(60, 45, 20, 0.1);
+  padding: 0.04cqw 0.15cqw 0.12cqw;
+}
+.bt-rank-btn.has-dd:hover {
+  background: rgba(240, 214, 150, 0.62);
+  color: #4b3508;
+}
+.bt-rank-btn.is-best {
+  background: rgba(242, 214, 140, 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgba(176, 125, 30, 0.55),
+    0 0.18cqw 0.4cqw rgba(120, 85, 20, 0.16);
+}
+.bt-rank-btn.is-pending {
+  opacity: 0.72;
+}
+.bt-rank-label {
+  display: block;
+  line-height: 1;
+}
+.bt-rank-delta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9cqw;
+  padding: 0.1cqw 0.26cqw;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: clamp(10px, 1.42cqw, 19px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  background: rgba(120, 105, 75, 0.12);
+  color: rgba(70, 55, 25, 0.6);
+}
+.bt-rank-btn.is-up .bt-rank-delta { background: rgba(47, 148, 96, 0.16); color: #14683f; }
+.bt-rank-btn.is-even .bt-rank-delta { background: rgba(160, 120, 45, 0.18); color: #7a5310; }
+.bt-rank-btn.is-down .bt-rank-delta { background: rgba(192, 57, 47, 0.14); color: #a6271e; }
+.bt-rank-btn.is-pending .bt-rank-delta { background: rgba(120, 105, 75, 0.1); color: rgba(70, 55, 25, 0.5); }
 .bt-rank-btn.is-hint {
-  background: rgba(232, 196, 120, 0.72);
+  background: rgba(232, 196, 120, 0.76);
   color: #4b3508;
   box-shadow: 0 0 0 1.5px rgba(160, 120, 45, 0.6);
   animation: hint-pulse 1.5s ease-in-out infinite;
@@ -562,7 +621,6 @@ body::before {
 }
 .bt-ranks .rank-ten {
   letter-spacing: -0.04em;
-  margin-right: 0.06em;
   font-size: 0.88em;
 }
 .bt-ranks.is-void {
