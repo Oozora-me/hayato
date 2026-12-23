@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
-import { PlayPanel } from './play-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
 import { BoardEditor } from './board-editor';
@@ -29,18 +28,16 @@ import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { NextCardsBar, type BranchInfo } from './next-cards-bar';
 import { AiPanel } from './ai-panel';
-import { SEAT_NAME, cardLabel } from '@/lib/core/cards';
+import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
-import { formatContract } from '@/lib/core/auction';
-import { matchupLabel, resolveContract, resolveResult, resolveScore } from '@/lib/core/board';
+import { resolveContract } from '@/lib/core/board';
 import { buildPlayLine, playSeats, resolvePlay } from '@/lib/core/play-line';
 import { summarizeBoard, type BoardSummaryFields } from '@/lib/core/meta';
 import { createEmptyBoard, parsePbn } from '@/lib/core/pbn';
 import { serializeBoard } from '@/lib/core/serialize';
-import { formatNsScore } from '@/lib/core/scoring';
 import type { Board, Seat } from '@/lib/core/types';
 
-type Tab = 'dd' | 'auction' | 'play' | 'info' | 'ai';
+type Tab = 'dd' | 'auction' | 'info' | 'ai';
 /** 实战模式：只按实战记录逐张出牌（不显示双明手候选结果）；分析模式：显示每张候选牌的双明手结果并可推演分支 */
 export type ViewMode = 'analysis' | 'play';
 
@@ -68,75 +65,9 @@ export interface BoardWorkbenchProps {
 const TABS: { key: Tab; label: string; icon: typeof Calculator }[] = [
   { key: 'dd', label: '双明手', icon: Calculator },
   { key: 'auction', label: '叫牌', icon: MessageSquareText },
-  { key: 'play', label: '打牌', icon: Play },
   { key: 'info', label: '概览', icon: Info },
   { key: 'ai', label: 'AI 点评', icon: Sparkles },
 ];
-
-/** 实战模式下替代候选牌条的轻量提示：只显示按记录下一张该出什么牌 */
-function PlayNextBar({
-  position,
-  recordedNextCard,
-  step,
-  total,
-  onAdvance,
-  onRestart,
-}: {
-  position: ReturnType<typeof buildPlayLine>;
-  recordedNextCard: string | null;
-  step: number;
-  total: number;
-  onAdvance: () => void;
-  onRestart: () => void;
-}) {
-  if (total === 0) return null;
-  const trickNo = Math.floor(position.count / 4) + 1;
-  const cardInTrick = (position.count % 4) + 1;
-  const done = step >= total;
-  return (
-    <section className="next-bar" aria-label="实战出牌">
-      <div className="next-bar-head">
-        <div className="next-bar-title">
-          {!done && <span className={`next-turn pos-${position.toPlay}`}>{position.toPlay}</span>}
-          <div className="min-w-0">
-            <div className="next-bar-line">
-              {done ? (
-                <strong>实战记录已全部打完</strong>
-              ) : (
-                <>
-                  轮到 <strong>{position.toPlay}</strong>
-                  <span className="next-bar-sub">（{SEAT_NAME[position.toPlay]}家）</span>
-                  <span className="next-bar-dot">·</span>
-                  <span className="next-bar-sub">
-                    第 {trickNo} 墩 · 第 {cardInTrick} 张
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="next-bar-sub2">
-              {done
-                ? '实战模式只按记录逐张出牌，不显示双明手提示；想比较不同打法可切到「分析模式」。'
-                : '实战模式：按牌局记录逐张出牌，不显示双明手候选结果。'}
-            </div>
-          </div>
-        </div>
-        <div className="next-bar-side">
-          {done ? (
-            <button type="button" className="btn btn-sm btn-surface" onClick={onRestart}>
-              从头再看
-            </button>
-          ) : recordedNextCard ? (
-            <button type="button" className="btn btn-sm btn-primary" onClick={onAdvance} title="按实战记录打出这一张（空格）">
-              打出 {cardLabel(recordedNextCard)}
-            </button>
-          ) : (
-            <span className="next-status">此处没有后续出牌记录</span>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function parseBoard(pbn: string, fallbackNo: number): Board {
   try {
@@ -163,9 +94,9 @@ export function BoardWorkbench({
   const [edits, setEdits] = useState<Record<string, EditOverlay>>({});
   const [tab, setTab] = useState<Tab>('dd');
   /** 分析模式显示候选牌双明手结果；实战模式只按记录出牌 */
-  const [viewMode, setViewMode] = useState<ViewMode>('analysis');
+  const [viewMode, setViewMode] = useState<ViewMode>('play');
   /** null 表示跟随出牌总数（显示全部） */
-  const [step, setStep] = useState<number | null>(initialPresenting ? 0 : null);
+  const [step, setStep] = useState<number | null>(0);
   const [editing, setEditing] = useState(initialEditing);
   const [draft, setDraft] = useState<Board | null>(() => (initialEditing ? parseBoard(boardProp.pbn, boardProp.boardNo) : null));
   const [saving, setSaving] = useState(false);
@@ -221,6 +152,32 @@ export function BoardWorkbench({
 
   // ---------- 当前出牌局面（供候选牌推演 / 当前墩显示） ----------
   const position = useMemo(() => buildPlayLine(displayBoard, visibleLine), [displayBoard, visibleLine]);
+
+  /** 当前记录/分支下的下一张牌（实战模式高亮、下一步按钮用） */
+  const recordedNextCard = explore ? null : (recordedLine[effectiveStep] ?? null);
+
+  /** 牌桌展示用的牌型：把已经打出的牌从手牌中移除 */
+  const tableBoard = useMemo<Board>(() => {
+    if (!displayBoard.hasDeal || visibleLine.length === 0) return displayBoard;
+    const trump = resolveContract(displayBoard).contract?.denom ?? null;
+    const seats = playSeats(visibleLine, displayBoard.playStart, trump);
+    const removed = new Set<string>();
+    visibleLine.forEach((card, i) => {
+      const seat = seats[i];
+      if (seat) removed.add(`${seat}:${card}`);
+    });
+    if (removed.size === 0) return displayBoard;
+    const deal = { ...displayBoard.deal };
+    for (const seat of SEATS) {
+      const hand = displayBoard.deal[seat];
+      const next = { S: [], H: [], D: [], C: [] } as unknown as Board['deal'][Seat];
+      for (const suit of SUITS) {
+        next[suit] = hand[suit].filter((rank) => !removed.has(`${seat}:${suit}${rank}`));
+      }
+      deal[seat] = next;
+    }
+    return { ...displayBoard, deal };
+  }, [displayBoard, visibleLine]);
 
   /** 推演分支相对实战记录的偏离点 */
   const branchInfo = useMemo<BranchInfo | null>(() => {
@@ -299,7 +256,7 @@ export function BoardWorkbench({
 
   const pickCard = useCallback(
     (card: string) => {
-      if (editing || viewMode === 'play') return;
+      if (editing) return;
       const k = effectiveStep;
       if (!explore) {
         if (recordedLine[k] === card) {
@@ -317,7 +274,7 @@ export function BoardWorkbench({
       setExplore(backToRecord ? null : next);
       setStep(next.length);
     },
-    [editing, viewMode, effectiveStep, explore, recordedLine],
+    [editing, effectiveStep, explore, recordedLine],
   );
 
   // 切换到另一副牌 / 保存后牌局内容变化时，退出推演分支
@@ -343,6 +300,28 @@ export function BoardWorkbench({
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
+
+  /** 点击牌桌上的手牌：分析模式=按候选牌推演；实战模式=按记录出牌 */
+  const handleHandPick = useCallback(
+    (seat: Seat, card: string) => {
+      if (editing || total === 0 || position.allPlayed) return;
+      if (seat !== position.toPlay) return;
+      if (viewMode === 'play') {
+        if (!recordedNextCard) {
+          showToast('这里没有后续出牌记录');
+          return;
+        }
+        if (card === recordedNextCard) {
+          changeStep(effectiveStep + 1);
+          return;
+        }
+        showToast(`实战模式按记录出牌：下一张是 ${cardLabel(recordedNextCard)}`);
+        return;
+      }
+      pickCard(card);
+    },
+    [editing, total, position.allPlayed, position.toPlay, viewMode, recordedNextCard, showToast, changeStep, effectiveStep, pickCard],
+  );
 
   const selectVariant = useCallback(
     (v: WorkbenchVariant) => {
@@ -385,7 +364,7 @@ export function BoardWorkbench({
     setDraft(parseBoard(activeInGroup.pbn, activeInGroup.boardNo));
     setEditing(true);
     setSaveError(null);
-    setStep(null);
+    setStep(0);
     setExplore(null);
   };
 
@@ -402,35 +381,38 @@ export function BoardWorkbench({
     setSaving(true);
     setSaveError(null);
     try {
-      let savedPbn = pbn;
       if (onPersist) {
         await onPersist(boardProp.id, pbn);
-      } else {
-        const res = await fetch('/api/admin/boards', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: Number(boardProp.id), pbn }),
-        });
-        const json = (await res.json().catch(() => ({}))) as { ok?: boolean; pbn?: string; error?: string };
-        if (!res.ok || !json.ok) throw new Error(json.error ?? `保存失败（HTTP ${res.status}）`);
-        if (typeof json.pbn === 'string' && json.pbn.trim()) savedPbn = json.pbn;
       }
-      const savedBoard = parseBoard(savedPbn, draft.tags.Board ? Number(draft.tags.Board) : 0);
+      const savedBoard = parseBoard(pbn, draft.tags.Board ? Number(draft.tags.Board) : 0);
       setEdits((prev) => ({
         ...prev,
-        [boardProp.id]: { pbn: savedPbn, summary: summarizeBoard(savedBoard) },
+        [boardProp.id]: { pbn, summary: summarizeBoard(savedBoard) },
       }));
       setEditing(false);
       setDraft(null);
-      setStep(null);
+      setStep(0);
       setExplore(null);
-      showToast('已保存修改');
-      if (!onPersist) router.refresh();
+      showToast(onPersist ? '已保存修改' : '已应用本地演示：仅当前页面生效，不写入牌局库');
+      if (onPersist) router.refresh();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : '保存失败');
     } finally {
       setSaving(false);
     }
+  };
+
+  /** 撤销本地演示修改，回到牌局库里的原始内容 */
+  const resetLocalEdit = () => {
+    setEdits((prev) => {
+      if (!(boardProp.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[boardProp.id];
+      return next;
+    });
+    setStep(0);
+    setExplore(null);
+    showToast('已还原为牌局库内容');
   };
 
   // ---------- 导出 ----------
@@ -521,8 +503,8 @@ export function BoardWorkbench({
   useEffect(() => {
     if (prevIdRef.current === boardProp.id) return;
     prevIdRef.current = boardProp.id;
-    // 投屏中切到下一副时从第一张牌开始演示；普通浏览时直接显示全部
-    setStep(presentingRef.current ? 0 : null);
+    // 切到另一副牌时从头开始（实战/分析都从首张开始）
+    setStep(0);
     setEditing(false);
     setDraft(null);
     setSaveError(null);
@@ -629,10 +611,6 @@ export function BoardWorkbench({
   }
 
   // ---------- 摘要信息 ----------
-  const resolved = resolveContract(displayBoard);
-  const resultInfo = resolveResult(displayBoard);
-  const scoreInfo = resolveScore(displayBoard);
-  const matchup = matchupLabel(displayBoard);
   const tableOptions = context.tableOptions ?? [];
 
   return (
@@ -689,6 +667,19 @@ export function BoardWorkbench({
               <button type="button" onClick={startEditing} className="btn btn-sm btn-surface" title="编辑牌型、叫牌、打牌与标签">
                 <PencilLine size={14} /> 编辑牌局
               </button>
+            )}
+            {canEdit && !editing && edits[boardProp.id] && (
+              <span className="inline-flex items-center gap-1">
+                <span
+                  className="rounded-full border border-gold/45 bg-gold-soft/60 px-2.5 py-1 text-[11.5px] font-medium text-gold"
+                  title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
+                >
+                  本地演示 · 未写入牌局库
+                </span>
+                <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost" title="还原为牌局库内容">
+                  还原
+                </button>
+              </span>
             )}
             {!editing && (
               <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
@@ -774,26 +765,6 @@ export function BoardWorkbench({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {resolved.contract && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[12.5px] font-semibold text-primary">
-                {formatContract(resolved.contract)}
-                {resolved.declarer && <span className="font-normal opacity-80">由 {resolved.declarer}</span>}
-              </span>
-            )}
-            {resolved.passedOut && <span className="chip">四家 Pass</span>}
-            {resultInfo.tricks !== null && <span className="chip">结果 {resultInfo.tricks} 墩</span>}
-            {scoreInfo && (
-              <span className="chip tnum" title="得分（南北视角）">
-                {formatNsScore(scoreInfo.nsScore)}
-              </span>
-            )}
-            {matchup && (
-              <span className="hidden max-w-[280px] truncate text-[12px] text-muted xl:inline" title={matchup}>
-                {matchup}
-              </span>
-            )}
-          </div>
         </div>
       </div>
 
@@ -803,45 +774,47 @@ export function BoardWorkbench({
       >
         <div className="flex min-w-0 flex-col gap-3">
           <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 210px) * 1.3))' }}>
-            <BridgeTable board={displayBoard} trick={tableTrick} />
-            {!editing &&
-              total > 0 &&
-              (viewMode === 'analysis' ? (
-                <NextCardsBar
-                  board={displayBoard}
-                  position={position}
-                  recordedNextCard={explore ? null : (recordedLine[effectiveStep] ?? null)}
-                  exploring={Boolean(explore)}
-                  branch={branchInfo}
-                  onPick={pickCard}
-                  onReset={resetExplore}
-                />
-              ) : (
-                <PlayNextBar
-                  position={position}
-                  recordedNextCard={recordedLine[effectiveStep] ?? null}
-                  step={effectiveStep}
-                  total={total}
-                  onAdvance={() => changeStep(effectiveStep + 1)}
-                  onRestart={() => changeStep(0)}
-                />
-              ))}
-            {total > 0 && (
-              <PlayTransport total={total} step={effectiveStep} onStepChange={changeStep} />
+            <BridgeTable
+              board={tableBoard}
+              trick={tableTrick}
+              activeSeat={!editing && total > 0 && !position.allPlayed ? position.toPlay : null}
+              playableCards={
+                editing || total === 0 || position.allPlayed
+                  ? null
+                  : viewMode === 'analysis'
+                    ? position.legal
+                    : recordedNextCard
+                      ? [recordedNextCard]
+                      : []
+              }
+              hintCard={viewMode === 'play' && !editing ? recordedNextCard : null}
+              onPickCard={handleHandPick}
+            />
+            {!editing && total > 0 && viewMode === 'analysis' && (
+              <NextCardsBar
+                board={displayBoard}
+                position={position}
+                recordedNextCard={recordedNextCard}
+                exploring={Boolean(explore)}
+                branch={branchInfo}
+                onPick={pickCard}
+                onReset={resetExplore}
+              />
             )}
+            {total > 0 && <PlayTransport total={total} step={effectiveStep} onStepChange={changeStep} />}
           </div>
           <div className="hidden text-center text-[11.5px] text-muted lg:block">
-            空格 下一张 · Shift+空格 上一张 · ← → 切换牌局{tab === 'dd' ? ' · 双明手结果自动缓存于本机' : ''}
+            空格 下一张 · Shift+空格 上一张 · 点击高亮手牌出牌 · ← → 切换牌局{tab === 'dd' ? ' · 双明手结果自动缓存于本机' : ''}
           </div>
         </div>
 
         {editing ? (
-          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-104px)]">
+          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-200px)]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-gold-soft/45 px-4 py-2.5">
               <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
                 <PencilLine size={14} className="text-gold" />
                 正在编辑牌局
-                <span className="font-normal text-muted">左侧牌桌实时预览</span>
+                <span className="font-normal text-muted">左侧实时预览 · 保存仅本地演示，不写入牌局库</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <button type="button" onClick={cancelEditing} disabled={saving} className="btn btn-sm btn-ghost">
@@ -849,7 +822,7 @@ export function BoardWorkbench({
                 </button>
                 <button type="button" onClick={saveDraft} disabled={saving} className="btn btn-sm btn-primary">
                   {saving ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Save size={14} />}
-                  保存修改
+                  保存演示
                 </button>
               </div>
             </div>
@@ -859,7 +832,7 @@ export function BoardWorkbench({
             </div>
           </aside>
         ) : (
-          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-104px)]">
+          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-200px)]">
             <div className="flex items-center gap-1 overflow-x-auto border-b border-line px-2 pt-2">
               {TABS.map((t) => {
                 const active = tab === t.key;
@@ -877,22 +850,10 @@ export function BoardWorkbench({
                   </button>
                 );
               })}
-              <a
-                href="https://www.npmjs.com/package/bridge-dds"
-                target="_blank"
-                rel="noreferrer"
-                className="ml-auto hidden shrink-0 whitespace-nowrap pb-1.5 pr-1 text-[11.5px] text-muted underline decoration-line underline-offset-2 hover:text-primary lg:inline"
-                title="双明手引擎：DDS（Double Dummy Solver，Bo Haglund 等）的 WASM 移植 bridge-dds，在本机浏览器内求解；点击查看 npm 包"
-              >
-                DDS 引擎
-              </a>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className={tab === 'ai' ? 'flex min-h-0 flex-1 flex-col overflow-hidden p-4' : 'min-h-0 flex-1 overflow-y-auto p-4'}>
               {tab === 'dd' && <DdPanel board={displayBoard} />}
               {tab === 'auction' && <AuctionPanel board={displayBoard} />}
-              {tab === 'play' && (
-                <PlayPanel board={displayBoard} line={activeLine} step={effectiveStep} onStepChange={changeStep} />
-              )}
               {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
               {tab === 'ai' && <AiPanel board={displayBoard} line={activeLine} step={effectiveStep} />}
             </div>

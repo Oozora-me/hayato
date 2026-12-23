@@ -181,7 +181,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
   };
 
   return (
-    <div className="flex min-h-0 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
@@ -230,7 +230,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
         </div>
       )}
 
-      <div ref={scrollRef} className="min-h-[140px] flex-1 space-y-2.5 overflow-y-auto pr-1">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
         {messages.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-bg/40 px-4 py-5">
             <div className="text-[12.5px] font-medium text-ink-2">可以从这些问题开始：</div>
@@ -317,7 +317,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
       )}
 
       <form
-        className="flex items-end gap-2"
+        className="flex shrink-0 items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           void send(input);

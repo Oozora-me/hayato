@@ -460,8 +460,8 @@ body::before {
 }
 .bt-player {
   font-size: clamp(9px, 1.08cqw, 17px);
-  font-weight: 500;
-  color: rgba(26, 33, 28, 0.58);
+  font-weight: 600;
+  color: rgba(26, 33, 28, 0.72);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -477,6 +477,7 @@ body::before {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
+  margin-left: auto;
 }
 .bt-hcp em { font-style: normal; font-size: 0.86em; letter-spacing: 0.08em; opacity: 0.75; }
 .bt-role {
@@ -522,19 +523,32 @@ body::before {
   color: var(--card-ink);
   line-height: 1.04;
 }
-/* 南北家（中间列）：比东西家更大一号，但不溢出中间列 */
-.bt-pos-N .bt-ranks,
-.bt-pos-S .bt-ranks {
-  font-size: clamp(12px, 4.25cqw, 38px);
+/* 四家牌张统一字号（不再让南北家更大） */
+.bt-rank { display: inline; }
+.bt-rank-btn {
+  all: unset;
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border-radius: 0.26em;
+  padding: 0 0.03em;
+  margin: 0 -0.03em;
+  transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
-.bt-pos-N .bt-suit-sym,
-.bt-pos-S .bt-suit-sym {
-  font-size: clamp(12px, 3.5cqw, 31px);
-  width: 2.6cqw;
+.bt-rank-btn:hover {
+  background: rgba(180, 140, 60, 0.22);
+  color: #6d4c12;
 }
-.bt-pos-N .bt-suit-row,
-.bt-pos-S .bt-suit-row {
-  gap: 0.75cqw;
+.bt-rank-btn.is-hint {
+  background: rgba(232, 196, 120, 0.72);
+  color: #4b3508;
+  box-shadow: 0 0 0 1.5px rgba(160, 120, 45, 0.6);
+  animation: hint-pulse 1.5s ease-in-out infinite;
+}
+@keyframes hint-pulse {
+  0%, 100% { box-shadow: 0 0 0 1.5px rgba(160, 120, 45, 0.6); }
+  50% { box-shadow: 0 0 0 3px rgba(232, 196, 120, 0.78); }
 }
 .bt-ranks .rank-ten {
   letter-spacing: -0.04em;

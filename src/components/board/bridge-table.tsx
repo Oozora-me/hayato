@@ -11,9 +11,8 @@ import {
   handCount,
   sortSuitRanks,
   SEAT_ENGLISH,
-  SEAT_NAME,
 } from '@/lib/core/cards';
-import { DENOM_LABEL, VULNERABILITY_TEXT } from '@/lib/core/auction';
+import { DENOM_LABEL } from '@/lib/core/auction';
 import {
   boardNumberOf,
   dealerOf,
@@ -24,7 +23,7 @@ import {
   vulnerabilityOf,
 } from '@/lib/core/board';
 import { formatNsScore } from '@/lib/core/scoring';
-import type { Board, Seat, Vulnerability } from '@/lib/core/types';
+import type { Board, Rank, Seat, Suit, Vulnerability } from '@/lib/core/types';
 
 export interface TableTrick {
   cards: { seat: Seat; card: string }[];
@@ -36,6 +35,14 @@ export interface TableTrick {
 interface BridgeTableProps {
   board: Board;
   trick?: TableTrick | null;
+  /** 当前轮到出牌的座位（仅该座位可点击） */
+  activeSeat?: Seat | null;
+  /** 当前可点击打出的牌（如 "S9"） */
+  playableCards?: string[] | null;
+  /** 实战模式：高亮记录中的下一张牌 */
+  hintCard?: string | null;
+  /** 点击手牌（seat + 牌张） */
+  onPickCard?: (seat: Seat, card: string) => void;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -45,15 +52,46 @@ function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
   return (vul === 'NS' && ns) || (vul === 'EW' && !ns);
 }
 
-function Ranks({ ranks }: { ranks: Board['deal']['N']['S'] }) {
+function Ranks({
+  ranks,
+  suit,
+  seat,
+  playable,
+  hintCard,
+  onPickCard,
+}: {
+  ranks: Board['deal']['N']['S'];
+  suit: Suit;
+  seat: Seat;
+  playable: Set<string> | null;
+  hintCard: string | null;
+  onPickCard?: (seat: Seat, card: string) => void;
+}) {
   if (ranks.length === 0) return <span className="bt-ranks is-void">—</span>;
   return (
     <span className="bt-ranks">
-      {ranks.map((rank) => (
-        <span key={rank} className={rank === 'T' ? 'rank-ten' : undefined}>
-          {RANK_LABEL[rank]}
-        </span>
-      ))}
+      {ranks.map((rank) => {
+        const card = `${suit}${rank}`;
+        const label = RANK_LABEL[rank];
+        const canPick = Boolean(playable && playable.has(card) && onPickCard);
+        const isHint = hintCard === card;
+        return (
+          <span key={rank} className={`bt-rank ${rank === 'T' ? 'rank-ten' : ''}`}>
+            {canPick ? (
+              <button
+                type="button"
+                className={`bt-rank-btn ${isHint ? 'is-hint' : ''}`}
+                onClick={() => onPickCard?.(seat, card)}
+                title={isHint ? `打出 ${label}${SUIT_SYMBOL[suit]}（按实战记录）` : `打出 ${label}${SUIT_SYMBOL[suit]}`}
+              >
+                {label}
+              </button>
+            ) : (
+              label
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -62,16 +100,25 @@ function HandPanel({
   seat,
   board,
   isDeclarer,
+  activeSeat,
+  playable,
+  hintCard,
+  onPickCard,
 }: {
   seat: Seat;
   board: Board;
   isDeclarer: boolean;
+  activeSeat: Seat | null;
+  playable: Set<string> | null;
+  hintCard: string | null;
+  onPickCard?: (seat: Seat, card: string) => void;
 }) {
   const players = playersOf(board);
   const hand = board.deal[seat];
   const hasCards = board.hasDeal && handCount(hand) > 0;
   const name = players[seat] || SEAT_ENGLISH[seat];
   const hcp = hasCards ? countHcp(hand) : null;
+  const canPickSeat = activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
 
   return (
     <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''}`}>
@@ -80,23 +127,24 @@ function HandPanel({
         <span className="bt-player" title={`${SEAT_ENGLISH[seat]} · ${name}`}>
           {name}
         </span>
-        {isDeclarer ? (
-          <span className="bt-role" title={hcp !== null ? `庄家 · ${hcp} 大牌点` : '庄家'}>
-            庄家
+        {hcp !== null && (
+          <span className="bt-hcp" title={`${hcp} 大牌点（HCP）`}>
+            {hcp} <em>HCP</em>
           </span>
-        ) : (
-          hcp !== null && (
-            <span className="bt-hcp" title={`${hcp} 大牌点（HCP）`}>
-              {hcp} <em>HCP</em>
-            </span>
-          )
         )}
       </div>
       {SUITS.map((suit) => (
         <div key={suit} className="bt-suit-row">
           <span className={`bt-suit-sym ${RED_SUITS.has(suit) ? 'is-red' : 'is-black'}`}>{SUIT_SYMBOL[suit]}</span>
           {hasCards ? (
-            <Ranks ranks={sortSuitRanks(hand[suit])} />
+            <Ranks
+              ranks={sortSuitRanks(hand[suit])}
+              suit={suit}
+              seat={seat}
+              playable={canPickSeat ? playable : null}
+              hintCard={canPickSeat ? hintCard : null}
+              onPickCard={onPickCard}
+            />
           ) : (
             <span className="bt-ranks is-void">{board.hasDeal ? '—' : '···'}</span>
           )}
@@ -129,14 +177,20 @@ function TrickOverlay({ trick, contractText }: { trick: TableTrick; contractText
   );
 }
 
-export function BridgeTable({ board, trick = null }: BridgeTableProps) {
+export function BridgeTable({
+  board,
+  trick = null,
+  activeSeat = null,
+  playableCards = null,
+  hintCard = null,
+  onPickCard,
+}: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
   const score = resolveScore(board);
   const vul = vulnerabilityOf(board);
   const dealer = dealerOf(board);
   const boardNo = boardNumberOf(board);
-  const players = playersOf(board);
   const declarer = resolved.declarer;
 
   const contractMain = resolved.contract ? `${resolved.contract.level}${DENOM_LABEL[resolved.contract.denom]}` : null;
@@ -144,13 +198,13 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
   const contractText = contractMain ? `${contractMain}${doubledMark}` : null;
 
   const isPlaceholderDeal = !board.hasDeal || SEATS.some((s) => handCount(board.deal[s]) === 0);
-  const vulShort = vul === 'None' ? '无局' : vul === 'All' ? '双有' : vul === 'NS' ? 'NS' : 'EW';
+  const playable = playableCards && playableCards.length > 0 ? new Set(playableCards) : null;
 
   return (
     <div
       className="bt"
       role="img"
-      aria-label={`第 ${boardNo || '?'} 副牌桌：发牌 ${SEAT_ENGLISH[dealer]}，局况 ${VULNERABILITY_TEXT[vul]}；${
+      aria-label={`第 ${boardNo || '?'} 副牌桌：发牌 ${SEAT_ENGLISH[dealer]}，局况 ${VULNERABILITY_TEXT_MAP[vul]}；${
         contractMain ? `定约 ${contractMain}${doubledMark}，庄家 ${declarer ? SEAT_ENGLISH[declarer] : '未知'}` : resolved.passedOut ? '四家 Pass' : '尚未叫牌'
       }`}
     >
@@ -160,7 +214,7 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
       </div>
       <div className="bt-corner bt-corner-tr">
         <span className="bt-corner-key">局况</span>
-        <span className="bt-vul-mat" aria-label={`局况：${VULNERABILITY_TEXT[vul]}`}>
+        <span className="bt-vul-mat" aria-label={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
           <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'N') ? 'is-vul' : ''}`}>N</span>
           <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'E') ? 'is-vul' : ''}`}>E</span>
           <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'S') ? 'is-vul' : ''}`}>S</span>
@@ -170,18 +224,49 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
       <div className="bt-corner bt-corner-bl">
         <span className="bt-corner-key">Dealer</span>
         <strong className="bt-dealer-seat">{dealer}</strong>
-        <span className="bt-corner-extra">{SEAT_NAME[dealer]}家</span>
       </div>
 
       <div className="bt-grid">
-        <HandPanel seat="N" board={board} isDeclarer={declarer === 'N'} />
-        <HandPanel seat="W" board={board} isDeclarer={declarer === 'W'} />
-        <HandPanel seat="E" board={board} isDeclarer={declarer === 'E'} />
-        <HandPanel seat="S" board={board} isDeclarer={declarer === 'S'} />
+        <HandPanel
+          seat="N"
+          board={board}
+          isDeclarer={declarer === 'N'}
+          activeSeat={activeSeat}
+          playable={playable}
+          hintCard={hintCard}
+          onPickCard={onPickCard}
+        />
+        <HandPanel
+          seat="W"
+          board={board}
+          isDeclarer={declarer === 'W'}
+          activeSeat={activeSeat}
+          playable={playable}
+          hintCard={hintCard}
+          onPickCard={onPickCard}
+        />
+        <HandPanel
+          seat="E"
+          board={board}
+          isDeclarer={declarer === 'E'}
+          activeSeat={activeSeat}
+          playable={playable}
+          hintCard={hintCard}
+          onPickCard={onPickCard}
+        />
+        <HandPanel
+          seat="S"
+          board={board}
+          isDeclarer={declarer === 'S'}
+          activeSeat={activeSeat}
+          playable={playable}
+          hintCard={hintCard}
+          onPickCard={onPickCard}
+        />
 
         <div className="bt-pos-C">
           {trick ? (
-            <TrickOverlay trick={trick} contractText={contractText ? `${contractText} · 庄 ${declarer}` : null} />
+            <TrickOverlay trick={trick} contractText={contractText} />
           ) : (
             <div className="bt-center-card">
               {contractMain ? (
@@ -190,9 +275,7 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
                     {contractMain}
                     {doubledMark && <span className="bt-dbl">{doubledMark}</span>}
                   </div>
-                  <div className="bt-declarer">
-                    庄家 {declarer ? `${SEAT_ENGLISH[declarer]} · ${players[declarer] || SEAT_NAME[declarer]}`.trim() : '待定'}
-                  </div>
+                  <div className="bt-declarer">庄家 {declarer ?? '待定'}</div>
                   {result.tricks !== null && score ? (
                     <div className="bt-result-row">
                       <span className={`bt-result-pill ${score.made ? 'is-positive' : 'is-negative'}`}>
@@ -228,5 +311,12 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
     </div>
   );
 }
+
+const VULNERABILITY_TEXT_MAP: Record<Vulnerability, string> = {
+  None: '双方无局',
+  NS: '南北有局',
+  EW: '东西有局',
+  All: '双方有局',
+};
 
 export { SEATS, RANKS };

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, ListRestart, SkipForward } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ListRestart, SkipForward } from 'lucide-react';
 interface PlayTransportProps {
   /** 实际已记录的出牌张数（已按出牌顺序排列） */
   total: number;
@@ -10,16 +10,24 @@ interface PlayTransportProps {
   showSlider?: boolean;
 }
 
-/** 牌桌下方的紧凑出牌控制条：上一张 / 下一张 / 回到开始 / 显示全部 */
+/** 牌桌下方的紧凑出牌控制条：回到开始 / 上一墩 / 上一张 / 下一张 / 下一墩 / 显示全部 */
 export function PlayTransport({ total, step, onStepChange, showSlider = false }: PlayTransportProps) {
   if (total === 0) return null;
   const clamped = Math.max(0, Math.min(step, total));
+  const trickNo = Math.floor(clamped / 4) + 1;
+  const totalTricks = Math.ceil(total / 4);
   const label =
-    clamped === 0 ? '尚未出牌' : `第 ${Math.floor((clamped - 1) / 4) + 1} 墩 · 第 ${((clamped - 1) % 4) + 1} 张`;
+    clamped === 0
+      ? '尚未出牌'
+      : clamped >= total
+        ? '本副已全部打完'
+        : `第 ${Math.floor(clamped / 4) + 1} 墩 · 第 ${(clamped % 4) + 1} 张`;
+  const prevTrick = Math.max(0, Math.floor((clamped - 1) / 4) * 4);
+  const nextTrick = Math.min(total, (Math.floor(clamped / 4) + 1) * 4);
 
   return (
     <div className="rounded-2xl border border-line bg-surface px-3 py-2.5">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           className="btn-icon-bordered h-9 w-9 shrink-0"
@@ -32,6 +40,17 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
         </button>
         <button
           type="button"
+          className="inline-flex h-9 items-center gap-0.5 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+          onClick={() => onStepChange(prevTrick)}
+          disabled={clamped === 0 || prevTrick === clamped}
+          title="上一墩"
+          aria-label="上一墩"
+        >
+          <ChevronsLeft size={15} />
+          上一墩
+        </button>
+        <button
+          type="button"
           className="btn-icon-bordered h-9 w-9 shrink-0"
           onClick={() => onStepChange(clamped - 1)}
           disabled={clamped === 0}
@@ -40,10 +59,10 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
         >
           <ChevronLeft size={17} />
         </button>
-        <div className="min-w-0 flex-1 px-1 text-center sm:text-left">
+        <div className="min-w-[110px] flex-1 px-1 text-center">
           <div className="truncate text-[13.5px] font-semibold text-ink">{label}</div>
           <div className="text-[11.5px] text-muted tnum">
-            已出 {clamped} / {total} 张 · 空格逐张演示
+            已出 {clamped} / {total} 张 · 第 {Math.min(trickNo, totalTricks)} / {totalTricks} 墩
           </div>
         </div>
         <button
@@ -55,6 +74,17 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false }:
         >
           下一张
           <ChevronRight size={16} />
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-9 items-center gap-0.5 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+          onClick={() => onStepChange(nextTrick)}
+          disabled={clamped >= total || nextTrick === clamped}
+          title="下一墩"
+          aria-label="下一墩"
+        >
+          下一墩
+          <ChevronsRight size={15} />
         </button>
         <button
           type="button"

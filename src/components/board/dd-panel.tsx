@@ -62,7 +62,6 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
               <tr key={denom} className={`border-t border-line/70 ${rowActive ? 'bg-primary-soft/45' : ''}`}>
                 <td className={`px-3 py-2 text-left text-[15px] font-semibold ${suitClass(denom)}`}>
                   {denom === 'NT' ? 'NT' : `${DENOM_LABEL[denom]}`}
-                  <span className="ml-1.5 text-[11px] font-normal text-muted">{denom === 'NT' ? '无将' : ''}</span>
                 </td>
                 {DD_SEATS.map((seat) => {
                   const value = ddTricks(result.table, denom, seat);
@@ -170,6 +169,18 @@ export function DdPanel({ board, large = false }: DdPanelProps) {
           <DdGrid board={board} result={dd.result} />
           <DdInsight board={board} result={dd.result} large={large} />
           <ParCard result={dd.result} large={large} />
+          <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 pt-0.5 text-[11px] text-muted">
+            <span>双明手引擎：</span>
+            <a
+              href="https://www.npmjs.com/package/bridge-dds"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line underline-offset-2 hover:text-primary"
+              title="DDS（Double Dummy Solver，Bo Haglund 等）的 WASM 移植 bridge-dds，在本机浏览器内求解"
+            >
+              DDS · bridge-dds（WASM）
+            </a>
+          </div>
         </>
       ) : dd.status === 'error' ? (
         <div className="rounded-2xl border border-danger/30 bg-danger-soft/60 px-4 py-4 text-[13px] leading-relaxed text-danger">

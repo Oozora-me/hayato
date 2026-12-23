@@ -4,14 +4,14 @@ import { useMemo, useState } from 'react';
 import { Calculator, ChevronLeft, ChevronRight, Maximize2, MessageSquareText, Minimize2, Play, X } from 'lucide-react';
 import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
-import { PlayPanel } from './play-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
 import { NextCardsBar, type BranchInfo } from './next-cards-bar';
 import { BrandMark } from '@/components/site-chrome';
-import { boardNumberOf } from '@/lib/core/board';
-import { buildPlayLine } from '@/lib/core/play-line';
-import type { Board } from '@/lib/core/types';
+import { SEATS, SUITS } from '@/lib/core/cards';
+import { boardNumberOf, resolveContract } from '@/lib/core/board';
+import { buildPlayLine, playSeats } from '@/lib/core/play-line';
+import type { Board, Seat } from '@/lib/core/types';
 
 interface PresentModeProps {
   board: Board;
@@ -44,7 +44,7 @@ interface PresentModeProps {
   onModeChange: (mode: 'analysis' | 'play') => void;
 }
 
-type PresentTab = 'dd' | 'auction' | 'play';
+type PresentTab = 'dd' | 'auction';
 
 /** 投屏演示模式：铺满视口的大牌桌 + 右侧讲解面板 */
 export function PresentMode({
@@ -75,12 +75,52 @@ export function PresentMode({
   const boardNo = boardNumberOf(board) || '—';
   const total = line.length;
   const hasPlay = total > 0;
-  const position = useMemo(() => buildPlayLine(board, line.slice(0, step)), [board, line, step]);
+  const visibleLine = useMemo(() => line.slice(0, step), [line, step]);
+  const position = useMemo(() => buildPlayLine(board, visibleLine), [board, visibleLine]);
+
+  const tableBoard = useMemo<Board>(() => {
+    if (!board.hasDeal || visibleLine.length === 0) return board;
+    const trump = resolveContract(board).contract?.denom ?? null;
+    const seats = playSeats(visibleLine, board.playStart, trump);
+    const removed = new Set<string>();
+    visibleLine.forEach((card, i) => {
+      const seat = seats[i];
+      if (seat) removed.add(`${seat}:${card}`);
+    });
+    if (removed.size === 0) return board;
+    const deal = { ...board.deal };
+    for (const seat of SEATS) {
+      const hand = board.deal[seat];
+      const next = { S: [], H: [], D: [], C: [] } as unknown as Board['deal'][Seat];
+      for (const suit of SUITS) next[suit] = hand[suit].filter((rank) => !removed.has(`${seat}:${suit}${rank}`));
+      deal[seat] = next;
+    }
+    return { ...board, deal };
+  }, [board, visibleLine]);
+
+  const activeSeat = hasPlay && !position.allPlayed ? position.toPlay : null;
+  const playableCards =
+    !hasPlay || position.allPlayed
+      ? null
+      : mode === 'analysis'
+        ? position.legal
+        : recordedNextCard
+          ? [recordedNextCard]
+          : [];
+  const hintCard = mode === 'play' ? recordedNextCard : null;
+
+  const handleCardPick = (seat: Seat, card: string) => {
+    if (!hasPlay || position.allPlayed || seat !== position.toPlay) return;
+    if (mode === 'play') {
+      if (recordedNextCard && card === recordedNextCard) onStepChange(step + 1);
+      return;
+    }
+    onPickCard(card);
+  };
 
   const tabs: { key: PresentTab; label: string; icon: typeof Calculator }[] = [
     { key: 'dd', label: '双明手', icon: Calculator },
     { key: 'auction', label: '叫牌', icon: MessageSquareText },
-    { key: 'play', label: '打牌', icon: Play },
   ];
 
   return (
@@ -158,8 +198,29 @@ export function PresentMode({
       <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)] lg:overflow-hidden lg:p-4">
         <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
           <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
-            <BridgeTable board={board} trick={trick} />
+            <BridgeTable
+              board={tableBoard}
+              trick={trick}
+              activeSeat={activeSeat}
+              playableCards={playableCards}
+              hintCard={hintCard}
+              onPickCard={handleCardPick}
+            />
           </div>
+          {hasPlay && mode === 'analysis' && (
+            <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
+              <NextCardsBar
+                board={board}
+                position={position}
+                recordedNextCard={recordedNextCard}
+                exploring={exploring}
+                branch={branch}
+                onPick={onPickCard}
+                onReset={onResetExplore}
+                compact
+              />
+            </div>
+          )}
           <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
             {hasPlay ? (
               <PlayTransport total={total} step={step} onStepChange={onStepChange} showSlider />
@@ -170,7 +231,7 @@ export function PresentMode({
             )}
           </div>
           <div className="text-center text-[11.5px] text-muted">
-            空格 下一张 · Shift+空格 上一张 · ← → 切换牌局 · Esc 退出投屏
+            空格 下一张 · Shift+空格 上一张 · 点击高亮手牌出牌 · ← → 切换牌局 · Esc 退出投屏
           </div>
         </div>
 
@@ -196,27 +257,6 @@ export function PresentMode({
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {tab === 'dd' && <DdPanel board={board} large />}
             {tab === 'auction' && <AuctionPanel board={board} large />}
-            {tab === 'play' && (
-              <div className="space-y-4">
-                {mode === 'analysis' ? (
-                  <NextCardsBar
-                    board={board}
-                    position={position}
-                    recordedNextCard={recordedNextCard}
-                    exploring={exploring}
-                    branch={branch}
-                    onPick={onPickCard}
-                    onReset={onResetExplore}
-                    compact
-                  />
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-line px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
-                    实战模式：只按牌局记录逐张出牌，不显示双明手提示。
-                  </div>
-                )}
-                <PlayPanel board={board} line={line} step={step} onStepChange={onStepChange} large />
-              </div>
-            )}
           </div>
         </aside>
       </div>

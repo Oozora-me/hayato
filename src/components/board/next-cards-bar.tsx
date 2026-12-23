@@ -84,7 +84,6 @@ export function NextCardsBar({
   const solved = status === 'done';
   const trickNo = Math.floor(position.count / 4) + 1;
   const cardInTrick = (position.count % 4) + 1;
-  const signing = declarer === 'N' || declarer === 'S' ? '南北' : '东西';
 
   return (
     <section className={`next-bar ${compact ? 'is-compact' : ''} ${exploring ? 'is-exploring' : ''}`} aria-label="候选牌推演">
@@ -101,7 +100,7 @@ export function NextCardsBar({
               </span>
             </div>
             <div className="next-bar-sub2">
-              选择一张牌，查看打出后 {contractText}（{signing}，庄 {declarer}）的结果
+              选择一张牌，查看打出后的双明手结果（按 {contractText} 定约计）
             </div>
           </div>
         </div>
