@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
-import { RANK_LABEL, RED_SUITS, SEAT_NAME, SUIT_SYMBOL, cardLabel } from '@/lib/core/cards';
+import { LoaderCircle, RotateCcw } from 'lucide-react';
+import { RANK_LABEL, RED_SUITS, SUIT_SYMBOL, cardLabel } from '@/lib/core/cards';
 import { DENOM_LABEL } from '@/lib/core/auction';
 import { resolveContract } from '@/lib/core/board';
 import { formatDelta, outcomeFromScore, type PlayLinePosition } from '@/lib/core/play-line';
@@ -16,7 +16,7 @@ export interface BranchInfo {
   recorded: string | null;
 }
 
-interface NextCardsBarProps {
+interface NextCandidatesPanelProps {
   board: Board;
   position: PlayLinePosition | null;
   /** 当前局面下实战记录（或原定记录）要出的下一张牌，用于标注「实战」 */
@@ -26,15 +26,14 @@ interface NextCardsBarProps {
   branch?: BranchInfo | null;
   onPick: (card: string) => void;
   onReset?: () => void;
-  /** 投屏 / 大屏模式更紧凑 */
-  compact?: boolean;
 }
 
 /**
- * 候选牌推演条：显示当前轮到谁出牌、每张合法候选牌的双明手结果
- * （相对定约目标的 +/-/=），点击任意一张即可沿该选择继续推演。
+ * 双明手候选牌面板：直接嵌在牌桌中央，显示当前轮到谁出牌、
+ * 当前墩已出的牌，以及每张合法候选牌的双明手结果（+n / = / −n）。
+ * 点击任意候选牌即可沿该选择继续推演。
  */
-export function NextCardsBar({
+export function NextCandidatesPanel({
   board,
   position,
   recordedNextCard = null,
@@ -42,8 +41,7 @@ export function NextCardsBar({
   branch = null,
   onPick,
   onReset,
-  compact = false,
-}: NextCardsBarProps) {
+}: NextCandidatesPanelProps) {
   const resolved = resolveContract(board);
   const contract = resolved.contract;
   const declarer = resolved.declarer;
@@ -81,66 +79,47 @@ export function NextCardsBar({
     const o = outcomes.get(card);
     return o && !o.best;
   });
-  const solved = status === 'done';
   const trickNo = Math.floor(position.count / 4) + 1;
   const cardInTrick = (position.count % 4) + 1;
 
   return (
-    <section className={`next-bar ${compact ? 'is-compact' : ''} ${exploring ? 'is-exploring' : ''}`} aria-label="候选牌推演">
-      <div className="next-bar-head">
-        <div className="next-bar-title">
-          <span className={`next-turn pos-${position.toPlay}`}>{position.toPlay}</span>
-          <div className="min-w-0">
-            <div className="next-bar-line">
-              轮到 <strong>{position.toPlay}</strong>
-              <span className="next-bar-sub">（{SEAT_NAME[position.toPlay]}家）</span>
-              <span className="next-bar-dot">·</span>
-              <span className="next-bar-sub">
-                第 {trickNo} 墩 · 第 {cardInTrick} 张
-              </span>
-            </div>
-            <div className="next-bar-sub2">
-              选择一张牌，查看打出后的双明手结果（按 {contractText} 定约计）
-            </div>
-          </div>
-        </div>
-
-        <div className="next-bar-side">
-          {status === 'solving' && (
-            <span className="next-status">
-              <LoaderCircle size={13} className="animate-spin-slow" />
-              双明手推演中…
-            </span>
-          )}
-          {exploring && (
-            <>
-              <span className="next-branch-chip">
-                <Sparkles size={12} />
-                推演分支
-              </span>
-              {onReset && (
-                <button type="button" className="btn btn-sm btn-surface" onClick={onReset} title="回到实战记录的位置">
-                  <RotateCcw size={13} />
-                  回到实战
-                </button>
-              )}
-            </>
-          )}
-        </div>
+    <div className={`bt-cand ${exploring ? 'is-exploring' : ''}`} aria-label="候选牌双明手推演">
+      <div className="bt-cand-head">
+        <span className="bt-cand-turn">
+          <span className={`bt-cand-seat pos-${position.toPlay}`}>{position.toPlay}</span>
+          轮到 {position.toPlay}
+        </span>
+        <span className="bt-cand-step">
+          第 {trickNo} 墩 · 第 {cardInTrick} 张
+          {status === 'solving' && <LoaderCircle size={11} className="inline animate-spin-slow" />}
+        </span>
       </div>
 
-      {branch && branch.from >= 0 && (
-        <div className="next-branch-note">
-          从第 {branch.from + 1} 张起偏离实战
-          {branch.recorded ? `（实战为 ${cardLabel(branch.recorded)}）` : '（实战无后续记录）'}
-          ，可继续点选候选牌推演，或「回到实战」。
+      {position.trickCards.length > 0 && (
+        <div className="bt-cand-trick" aria-label="当前墩已出的牌">
+          {position.trickCards.map(({ seat, card }) => {
+            const suit = card[0] as Suit;
+            const rank = card[1] as Rank;
+            const red = RED_SUITS.has(suit);
+            return (
+              <span key={seat} className={`bt-cand-tc ${red ? 'is-red' : ''}`} title={`${position.toPlay} 前的第 ${cardInTrick - position.trickCards.length} 张`}>
+                <em>{seat}</em>
+                {RANK_LABEL[rank]}
+                {SUIT_SYMBOL[suit]}
+              </span>
+            );
+          })}
         </div>
       )}
 
+      <div className="bt-cand-sub">
+        选一张牌看双明手结果（按 {contractText} 计）
+      </div>
+
       {status === 'error' ? (
-        <div className="next-error">候选牌推演失败：{error ?? '未知错误'}</div>
+        <div className="bt-cand-error">双明手推演失败：{error ?? '未知错误'}</div>
       ) : (
-        <div className="next-cards" role="group" aria-label={`${position.toPlay} 的合法候选牌及结果`}>
+        <div className="bt-cand-grid" role="group" aria-label={`${position.toPlay} 的合法候选牌及结果`}>
           {position.legal.map((card) => {
             const suit = card[0] as Suit;
             const rank = card[1] as Rank;
@@ -159,7 +138,7 @@ export function NextCardsBar({
                 key={card}
                 type="button"
                 onClick={() => onPick(card)}
-                className={`cand-card ${red ? 'is-red' : 'is-black'} ${anyNotBest && o?.best ? 'is-best' : ''} ${isRecorded ? 'is-recorded' : ''}`}
+                className={`cand-card bt-cand-btn ${red ? 'is-red' : 'is-black'} ${anyNotBest && o?.best ? 'is-best' : ''} ${isRecorded ? 'is-recorded' : ''}`}
                 title={title}
               >
                 <span className="cand-face">
@@ -172,19 +151,32 @@ export function NextCardsBar({
               </button>
             );
           })}
-          {status === 'solving' && <span className="next-pending-hint">结果计算中…</span>}
+          {status === 'solving' && <span className="bt-cand-pending">双明手计算中…</span>}
         </div>
       )}
 
-      <div className="next-legend">
-        结果按庄家方 {contractText} 计：<b className="is-up">+n</b> 超墩 · <b className="is-even">=</b> 刚好 · <b className="is-down">−n</b> 宕墩；
-        {anyNotBest && (
-          <>
-            <span className="cand-legend-star">★</span> 表示出牌方双明手最优；
-          </>
-        )}
-        点击任意候选牌可沿该出牌继续推演。
-      </div>
-    </section>
+      {status === 'solving' && <div className="bt-cand-legend">双明手计算中，结果稍后出现…</div>}
+      {status !== 'solving' && (
+        <div className="bt-cand-legend">
+          {branch && branch.from >= 0 ? (
+            <span>
+              从第 {branch.from + 1} 张起偏离实战{branch.recorded ? `（实战 ${cardLabel(branch.recorded)}）` : ''}
+            </span>
+          ) : (
+            <span>
+              <b className="is-up">+n</b> 超墩 · <b className="is-even">=</b> 刚好 · <b className="is-down">−n</b> 宕墩
+              {anyNotBest ? ' · ★ 最优' : ''}
+            </span>
+          )}
+          {exploring && onReset && (
+            <button type="button" className="bt-cand-reset" onClick={onReset} title="回到实战记录的位置">
+              <RotateCcw size={11} />
+              回到实战
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
+

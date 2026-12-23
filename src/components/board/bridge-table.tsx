@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   SEATS,
   SUITS,
@@ -43,6 +44,8 @@ interface BridgeTableProps {
   hintCard?: string | null;
   /** 点击手牌（seat + 牌张） */
   onPickCard?: (seat: Seat, card: string) => void;
+  /** 覆盖牌桌中央内容（如分析模式下的双明手候选牌面板） */
+  centerSlot?: ReactNode;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -116,7 +119,8 @@ function HandPanel({
   const players = playersOf(board);
   const hand = board.deal[seat];
   const hasCards = board.hasDeal && handCount(hand) > 0;
-  const name = players[seat] || SEAT_ENGLISH[seat];
+  // 有玩家名才展示，没有就留空（不再重复 North / East 等方位英文）
+  const playerName = (players[seat] ?? '').trim();
   const hcp = hasCards ? countHcp(hand) : null;
   const canPickSeat = activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
 
@@ -124,14 +128,18 @@ function HandPanel({
     <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''}`}>
       <div className="bt-hand-head">
         <span className="bt-seat-badge">{seat}</span>
-        <span className="bt-player" title={`${SEAT_ENGLISH[seat]} · ${name}`}>
-          {name}
-        </span>
-        {hcp !== null && (
-          <span className="bt-hcp" title={`${hcp} 大牌点（HCP）`}>
-            {hcp} <em>HCP</em>
-          </span>
-        )}
+        <div className="bt-hand-meta">
+          {playerName && (
+            <span className="bt-player" title={`${SEAT_ENGLISH[seat]} · ${playerName}`}>
+              {playerName}
+            </span>
+          )}
+          {hcp !== null && (
+            <span className="bt-hcp" title={`${hcp} 大牌点（HCP）`}>
+              {hcp} <em>HCP</em>
+            </span>
+          )}
+        </div>
       </div>
       {SUITS.map((suit) => (
         <div key={suit} className="bt-suit-row">
@@ -184,6 +192,7 @@ export function BridgeTable({
   playableCards = null,
   hintCard = null,
   onPickCard,
+  centerSlot = null,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -213,17 +222,20 @@ export function BridgeTable({
         <strong className="bt-board-no">{boardNo || '—'}</strong>
       </div>
       <div className="bt-corner bt-corner-tr">
-        <span className="bt-corner-key">局况</span>
-        <span className="bt-vul-mat" aria-label={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
-          <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'N') ? 'is-vul' : ''}`}>N</span>
-          <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'E') ? 'is-vul' : ''}`}>E</span>
-          <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'S') ? 'is-vul' : ''}`}>S</span>
-          <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'W') ? 'is-vul' : ''}`}>W</span>
+        <span className="bt-corner-group" title={`发牌人 ${dealer}（${SEAT_ENGLISH[dealer]}）`}>
+          <span className="bt-corner-key">Dealer</span>
+          <strong className="bt-dealer-seat">{dealer}</strong>
         </span>
-      </div>
-      <div className="bt-corner bt-corner-bl">
-        <span className="bt-corner-key">Dealer</span>
-        <strong className="bt-dealer-seat">{dealer}</strong>
+        <span className="bt-corner-sep" aria-hidden="true" />
+        <span className="bt-corner-group" title={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
+          <span className="bt-corner-key">局况</span>
+          <span className="bt-vul-mat" aria-label={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
+            <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'N') ? 'is-vul' : ''}`}>N</span>
+            <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'E') ? 'is-vul' : ''}`}>E</span>
+            <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'S') ? 'is-vul' : ''}`}>S</span>
+            <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'W') ? 'is-vul' : ''}`}>W</span>
+          </span>
+        </span>
       </div>
 
       <div className="bt-grid">
@@ -265,7 +277,9 @@ export function BridgeTable({
         />
 
         <div className="bt-pos-C">
-          {trick ? (
+          {centerSlot ? (
+            centerSlot
+          ) : trick ? (
             <TrickOverlay trick={trick} contractText={contractText} />
           ) : (
             <div className="bt-center-card">

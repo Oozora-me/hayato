@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { EventsFilter } from '@/components/events-filter';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getSiteStats, listCollections } from '@/lib/server/queries';
@@ -17,22 +17,12 @@ export default function EventsPage() {
   const stats = getSiteStats();
 
   return (
-    <div className="container-page py-10 lg:py-14">
-      <div className="max-w-3xl">
-        <div className="eyebrow inline-flex items-center gap-2">
-          <Trophy size={13} /> 赛事与牌谱存档
-        </div>
-        <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[46px]">赛事存档</h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-          这里收录了带完整 PBN 记录的真实桥牌赛事。每一条记录都包含四手牌、叫牌与打牌过程，点开任意牌局即可进入工作台查看双明手、PAR 最佳定约，
-          并逐张演示打牌过程。
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2 text-[12.5px] text-muted">
-          <span className="chip">{collections.length} 个牌集</span>
-          <span className="chip">{stats.rounds} 个轮次</span>
-          <span className="chip">{stats.boards.toLocaleString('en-US')} 条牌局记录</span>
-          <span className="chip">{stats.players} 位牌手</span>
-        </div>
+    <div className="container-page py-7 lg:py-9">
+      <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+        <span className="chip">{collections.length} 个牌集</span>
+        <span className="chip">{stats.rounds} 个轮次</span>
+        <span className="chip">{stats.boards.toLocaleString('en-US')} 条牌局记录</span>
+        <span className="chip">{stats.players} 位牌手</span>
       </div>
 
       {collections.length === 0 ? (

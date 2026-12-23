@@ -16,6 +16,16 @@ const schema = z.object({
 const NO_CONFIG_MESSAGE =
   '还没有配置视觉模型。展开下方「模型设置」填写任意兼容 OpenAI Chat Completions 的视觉模型接口（如通义千问 qwen-vl-max、智谱 glm-4v、豆包 doubao-vision、OpenAI gpt-4o 等）的地址、模型名和 API Key 即可识别。';
 
+/** 查询服务端是否内置了视觉模型（前端据此显示「已启用内置模型」） */
+export async function GET() {
+  const builtin = Boolean(process.env.VISION_API_KEY?.trim());
+  return NextResponse.json({
+    ok: true,
+    builtin,
+    model: builtin ? (process.env.VISION_MODEL?.trim() || '') : '',
+  });
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -36,8 +46,8 @@ export async function POST(request: Request) {
   const envModel = process.env.VISION_MODEL?.trim() || undefined;
 
   let apiKey = clientKey;
-  const baseUrl = parsed.data.baseUrl?.trim() || envBaseUrl;
-  const model = parsed.data.model?.trim() || envModel;
+  let baseUrl = parsed.data.baseUrl?.trim() || undefined;
+  let model = parsed.data.model?.trim() || undefined;
   if (!apiKey) {
     // 服务端已配置视觉模型时直接复用（按 IP 限流，避免被匿名刷额度）；否则要求用户填写自己的 Key
     if (envKey) {
@@ -45,6 +55,9 @@ export async function POST(request: Request) {
         return apiError('截图识别太频繁了，请稍后再试，或在「模型设置」里填写自己的 API Key', 429);
       }
       apiKey = envKey;
+      // 使用内置模型时固定走服务端配置，忽略客户端残留的默认地址/模型
+      baseUrl = envBaseUrl;
+      model = envModel;
     } else {
       return NextResponse.json({ error: 'NO_VISION_CONFIG', message: NO_CONFIG_MESSAGE }, { status: 400 });
     }

@@ -6,7 +6,7 @@ import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
-import { NextCardsBar, type BranchInfo } from './next-cards-bar';
+import { NextCandidatesPanel, type BranchInfo } from './next-cards-bar';
 import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
@@ -195,7 +195,7 @@ export function PresentMode({
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)] lg:overflow-hidden lg:p-4">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1.62fr)_minmax(360px,0.82fr)] lg:overflow-hidden lg:p-4">
         <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
           <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
             <BridgeTable
@@ -205,22 +205,21 @@ export function PresentMode({
               playableCards={playableCards}
               hintCard={hintCard}
               onPickCard={handleCardPick}
+              centerSlot={
+                hasPlay && mode === 'analysis' ? (
+                  <NextCandidatesPanel
+                    board={board}
+                    position={position}
+                    recordedNextCard={recordedNextCard}
+                    exploring={exploring}
+                    branch={branch}
+                    onPick={onPickCard}
+                    onReset={onResetExplore}
+                  />
+                ) : null
+              }
             />
           </div>
-          {hasPlay && mode === 'analysis' && (
-            <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
-              <NextCardsBar
-                board={board}
-                position={position}
-                recordedNextCard={recordedNextCard}
-                exploring={exploring}
-                branch={branch}
-                onPick={onPickCard}
-                onReset={onResetExplore}
-                compact
-              />
-            </div>
-          )}
           <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
             {hasPlay ? (
               <PlayTransport total={total} step={step} onStepChange={onStepChange} showSlider />
@@ -236,7 +235,7 @@ export function PresentMode({
         </div>
 
         <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
-          <div className="flex items-center gap-1 border-b border-line px-2 pt-2">
+          <div className="grid grid-cols-2 border-b border-line px-1.5">
             {tabs.map((t) => {
               const active = tab === t.key;
               return (
@@ -244,12 +243,12 @@ export function PresentMode({
                   key={t.key}
                   type="button"
                   onClick={() => setTab(t.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3.5 pb-2.5 pt-1.5 text-[13.5px] font-medium transition-colors ${
+                  className={`inline-flex min-w-0 items-center justify-center gap-1.5 border-b-2 px-2 pb-2.5 pt-2.5 text-[13px] font-medium transition-colors ${
                     active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'
                   }`}
                 >
-                  <t.icon size={15} />
-                  {t.label}
+                  <t.icon size={14} className="shrink-0" />
+                  <span className="truncate">{t.label}</span>
                 </button>
               );
             })}

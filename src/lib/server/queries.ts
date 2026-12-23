@@ -278,6 +278,14 @@ export function naturalTableCompare(a: string, b: string): number {
   return a.localeCompare(b, 'zh-CN', { numeric: true });
 }
 
+/** 同一轮次里按「牌号 + 牌桌」定位牌局（用于牌桌切换） */
+export function findBoardIdInTable(roundId: number, boardNo: number, tableNo: string): number | null {
+  const row = getDb()
+    .prepare('SELECT id FROM boards WHERE round_id = ? AND board_no = ? AND table_no = ? ORDER BY id ASC LIMIT 1')
+    .get(roundId, boardNo, tableNo) as { id: number } | undefined;
+  return row?.id ?? null;
+}
+
 export function getBoardPageData(boardId: number, options?: { includePrivate?: boolean; table?: string }): BoardPageData | null {
   const db = getDb();
   const row = db.prepare('SELECT * FROM boards WHERE id = ?').get(boardId) as unknown as RawBoardRow | undefined;

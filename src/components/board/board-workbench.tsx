@@ -26,7 +26,7 @@ import { PlayTransport } from './play-transport';
 import { BoardEditor } from './board-editor';
 import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
-import { NextCardsBar, type BranchInfo } from './next-cards-bar';
+import { NextCandidatesPanel, type BranchInfo } from './next-cards-bar';
 import { AiPanel } from './ai-panel';
 import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
@@ -657,30 +657,6 @@ export function BoardWorkbench({
                 </select>
               </label>
             )}
-            <button type="button" onClick={copyPbn} className="btn btn-sm btn-surface" title="复制当前牌局的 PBN 文本">
-              <Copy size={14} /> 复制 PBN
-            </button>
-            <button type="button" onClick={downloadPbn} className="btn btn-sm btn-surface" title="下载当前牌局 PBN 文件">
-              <Download size={14} /> 下载
-            </button>
-            {canEdit && !editing && (
-              <button type="button" onClick={startEditing} className="btn btn-sm btn-surface" title="编辑牌型、叫牌、打牌与标签">
-                <PencilLine size={14} /> 编辑牌局
-              </button>
-            )}
-            {canEdit && !editing && edits[boardProp.id] && (
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="rounded-full border border-gold/45 bg-gold-soft/60 px-2.5 py-1 text-[11.5px] font-medium text-gold"
-                  title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
-                >
-                  本地演示 · 未写入牌局库
-                </span>
-                <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost" title="还原为牌局库内容">
-                  还原
-                </button>
-              </span>
-            )}
             {!editing && (
               <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
                 {(['analysis', 'play'] as ViewMode[]).map((m) => {
@@ -707,6 +683,30 @@ export function BoardWorkbench({
                 <Presentation size={15} /> 投屏演示
               </button>
             )}
+            {canEdit && !editing && (
+              <button type="button" onClick={startEditing} className="btn btn-sm btn-surface" title="编辑牌型、叫牌、打牌与标签">
+                <PencilLine size={14} /> 编辑牌局
+              </button>
+            )}
+            {canEdit && !editing && edits[boardProp.id] && (
+              <span className="inline-flex items-center gap-1">
+                <span
+                  className="rounded-full border border-gold/45 bg-gold-soft/60 px-2.5 py-1 text-[11.5px] font-medium text-gold"
+                  title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
+                >
+                  本地演示 · 未写入牌局库
+                </span>
+                <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost" title="还原为牌局库内容">
+                  还原
+                </button>
+              </span>
+            )}
+            <button type="button" onClick={copyPbn} className="btn btn-sm btn-surface" title="复制当前牌局的 PBN 文本">
+              <Copy size={14} /> 复制 PBN
+            </button>
+            <button type="button" onClick={downloadPbn} className="btn btn-sm btn-surface" title="下载当前牌局 PBN 文件">
+              <Download size={14} /> 下载
+            </button>
           </div>
         </div>
 
@@ -770,7 +770,7 @@ export function BoardWorkbench({
 
       {/* 主区域：牌桌 + 右侧面板 */}
       <div
-        className={`grid gap-4 ${editing ? 'lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)]' : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.92fr)]'}`}
+        className={`grid gap-4 ${editing ? 'lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)]' : 'lg:grid-cols-[minmax(0,1.62fr)_minmax(320px,0.74fr)]'}`}
       >
         <div className="flex min-w-0 flex-col gap-3">
           <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 210px) * 1.3))' }}>
@@ -789,18 +789,20 @@ export function BoardWorkbench({
               }
               hintCard={viewMode === 'play' && !editing ? recordedNextCard : null}
               onPickCard={handleHandPick}
+              centerSlot={
+                !editing && total > 0 && viewMode === 'analysis' ? (
+                  <NextCandidatesPanel
+                    board={displayBoard}
+                    position={position}
+                    recordedNextCard={recordedNextCard}
+                    exploring={Boolean(explore)}
+                    branch={branchInfo}
+                    onPick={pickCard}
+                    onReset={resetExplore}
+                  />
+                ) : null
+              }
             />
-            {!editing && total > 0 && viewMode === 'analysis' && (
-              <NextCardsBar
-                board={displayBoard}
-                position={position}
-                recordedNextCard={recordedNextCard}
-                exploring={Boolean(explore)}
-                branch={branchInfo}
-                onPick={pickCard}
-                onReset={resetExplore}
-              />
-            )}
             {total > 0 && <PlayTransport total={total} step={effectiveStep} onStepChange={changeStep} />}
           </div>
           <div className="hidden text-center text-[11.5px] text-muted lg:block">
@@ -833,7 +835,7 @@ export function BoardWorkbench({
           </aside>
         ) : (
           <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-200px)]">
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-line px-2 pt-2">
+            <div className="grid grid-cols-4 border-b border-line px-1.5">
               {TABS.map((t) => {
                 const active = tab === t.key;
                 return (
@@ -841,12 +843,12 @@ export function BoardWorkbench({
                     key={t.key}
                     type="button"
                     onClick={() => setTab(t.key)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-t-lg border-b-2 px-3.5 pb-2.5 pt-1.5 text-[13.5px] font-medium transition-colors ${
+                    className={`inline-flex min-w-0 items-center justify-center gap-1 border-b-2 px-1 pb-2.5 pt-2.5 text-[12.5px] font-medium transition-colors ${
                       active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'
                     }`}
                   >
-                    <t.icon size={15} />
-                    {t.label}
+                    <t.icon size={14} className="shrink-0" />
+                    <span className="truncate">{t.label}</span>
                   </button>
                 );
               })}

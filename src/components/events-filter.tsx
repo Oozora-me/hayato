@@ -34,7 +34,7 @@ export function EventsFilter({ collections }: { collections: CollectionSummary[]
 
   return (
     <>
-      <div className="mt-7 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="mr-1 inline-flex items-center gap-1 text-[12px] text-muted">
           <Filter size={12} /> 分类
         </span>
@@ -64,7 +64,7 @@ export function EventsFilter({ collections }: { collections: CollectionSummary[]
           这个分类下还没有牌集
         </div>
       ) : (
-        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((c) => (
             <CollectionCard key={c.id} collection={c} />
           ))}

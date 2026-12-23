@@ -125,6 +125,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [imported, setImported] = useState<{ collectionId: string; title: string; boards: number } | null>(null);
+  const [serverVision, setServerVision] = useState<{ builtin: boolean; model: string } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -141,6 +142,16 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
     } catch {
       /* ignore */
     }
+    let cancelled = false;
+    fetch('/api/vision/parse')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { builtin?: boolean; model?: string } | null) => {
+        if (!cancelled && data) setServerVision({ builtin: Boolean(data.builtin), model: data.model ?? '' });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   const loadImageFile = useCallback(async (file: File) => {
@@ -213,15 +224,21 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       /* ignore */
     }
     try {
+      const ownKey = settings.apiKey.trim();
+      // 未填写自己的 Key 时使用服务端内置视觉模型，不携带客户端默认地址/模型
       const res = await fetch('/api/vision/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image,
-          apiKey: settings.apiKey.trim() || undefined,
-          baseUrl: settings.baseUrl.trim() || undefined,
-          model: settings.model.trim() || undefined,
-        }),
+        body: JSON.stringify(
+          ownKey
+            ? {
+                image,
+                apiKey: ownKey,
+                baseUrl: settings.baseUrl.trim() || undefined,
+                model: settings.model.trim() || undefined,
+              }
+            : { image },
+        ),
       });
       const data = (await res.json().catch(() => ({}))) as VisionResponse | { error?: string; message?: string };
       if (!res.ok) {
@@ -379,9 +396,15 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
               <span className="inline-flex items-center gap-1.5">
                 <Settings2 size={14} /> 模型设置（视觉模型 API）
                 {settings.apiKey.trim() ? (
-                  <span className="ml-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-normal text-success">已填写 Key</span>
+                  <span className="ml-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-normal text-success">使用自定义 Key</span>
+                ) : serverVision?.builtin ? (
+                  <span className="ml-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-normal text-success">
+                    已启用内置{serverVision.model ? ` · ${serverVision.model}` : ''}
+                  </span>
+                ) : serverVision ? (
+                  <span className="ml-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-normal text-gold">未配置</span>
                 ) : (
-                  <span className="ml-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-normal text-gold">未填写</span>
+                  <span className="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-normal text-muted">检测中…</span>
                 )}
               </span>
               <span className="text-[11px] text-muted group-open:hidden">展开</span>
@@ -389,10 +412,19 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
             </summary>
             <div className="space-y-3 border-t border-line px-4 py-4">
               <p className="text-[12px] leading-relaxed text-muted">
-                截图识别需要调用视觉大模型。填写任意兼容 OpenAI Chat Completions 的接口即可，例如通义千问
-                （<code className="font-mono">https://dashscope.aliyuncs.com/compatible-mode/v1</code>，模型{' '}
-                <code className="font-mono">qwen-vl-max</code>）、智谱 GLM-4V、豆包视觉模型或 OpenAI。Key
-                只保存在当前浏览器，并随识别请求转发给该接口，不会写入服务器数据库。
+                {serverVision?.builtin && !settings.apiKey.trim() ? (
+                  <>
+                    已启用内置视觉模型{serverVision.model ? `（${serverVision.model}）` : ''}，直接上传截图识别即可，无需填写。
+                    下方设置仅在你想换用自己的接口时使用。
+                  </>
+                ) : (
+                  <>
+                    截图识别需要调用视觉大模型。填写任意兼容 OpenAI Chat Completions 的接口即可，例如通义千问
+                    （<code className="font-mono">https://dashscope.aliyuncs.com/compatible-mode/v1</code>，模型{' '}
+                    <code className="font-mono">qwen-vl-max</code>）、智谱 GLM-4V、豆包视觉模型或 OpenAI。
+                  </>
+                )}{' '}
+                自己的 Key 只保存在当前浏览器，并随识别请求转发给对应接口，不会写入服务器数据库。
               </p>
               <div>
                 <label className="label" htmlFor="vision-base-url">

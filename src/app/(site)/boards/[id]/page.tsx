@@ -1,10 +1,10 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { BoardWorkbench } from '@/components/board/board-workbench';
 import { displayStageTitle, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from '@/components/board/types';
 import type { BoardSummary } from '@/lib/server/boards';
 import { isAdmin } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
-import { getBoardPageData, getBoardPbnMap } from '@/lib/server/queries';
+import { findBoardIdInTable, getBoardPageData, getBoardPbnMap } from '@/lib/server/queries';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +56,15 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
   const admin = await isAdmin();
   const data = getBoardPageData(boardId, { includePrivate: admin });
   if (!data) notFound();
+
+  // 牌桌切换：?table= 指向另一张牌桌时，跳到同一轮次同牌号在该桌的牌局
+  const targetTable = sp.table?.trim();
+  if (targetTable && data.round && targetTable !== data.tableNo) {
+    const targetId = findBoardIdInTable(data.round.id, data.board.boardNo, targetTable);
+    if (targetId && targetId !== boardId) {
+      redirect(`/boards/${targetId}?table=${encodeURIComponent(targetTable)}`);
+    }
+  }
 
   const allSummaries: BoardSummary[] = data.groups.flatMap((g) => g.variants);
   const ids = allSummaries.map((v) => v.id);
