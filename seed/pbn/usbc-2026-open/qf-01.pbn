@@ -1,0 +1,9740 @@
+% PBN 2.1
+% EXPORT
+%
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "1"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "5S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT Pass
+3NT Pass 4C Pass
+4H Pass 5D Pass
+5H Pass 5S Pass
+Pass Pass
+[Play "E"]
+CQ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "1"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT 3H
+4C Pass 4D Pass
+4H Pass 4S Pass
+5H Pass 6S Pass
+Pass Pass
+[Play "E"]
+H5 H3 HJ HA
+ST S5 S2 SK
+C3 S4 S9 SQ
+DJ D2 D6 D5
+CQ C2 CT CK
+DT DA D7 D3
+DK D4 D8 S7
+H8 H2 H4 HK
+C4 SA H6 S8
+- S6 H7 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "1"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 2C 2NT Pass
+3S Pass 4C Pass
+4H Pass 4NT Pass
+5S Pass 5NT Pass
+6S Pass Pass Pass
+[Play "E"]
+ST S4 S2 SQ
+C4 SA S9 SJ
+DT D2 D6 D5
+CQ C2 CT CK
+C3 S6 H4 S3
+C5 S5 H7 SK
+H8 H3 H6 S8
+DJ DA D8 D3
+DK D4 D7 S7
+H5 H2 H9 HA
+HT D9 HQ HK
+C9 CA DQ C6
+CJ C7 HJ C8
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "1"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT Pass
+3NT Pass 4C Pass
+4H Pass 4NT Pass
+5S Pass 6S Pass
+Pass Pass
+[Play "E"]
+DJ D2 D6 D3
+CQ C2 CT CK
+ST S4 S2 SK
+C3 S5 S9 SQ
+C4 SA H7 S3
+C5 S6 H4 SJ
+H8 H2 H6 S8
+DT DA D8 D5
+DK D4 D7 S7
+H5 H3 H9 HA
+HT D9 HJ HK
+C9 CA HQ C8
+CJ C7 DQ C6
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "1"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "5S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT 3H
+3S 4H Pass Pass
+5C Pass 5S Pass
+Pass Pass
+[Play "E"]
+HT H2 - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "1"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 3C X Pass
+3S Pass 4C Pass
+4S Pass Pass Pass
+[Play "E"]
+CQ C2 CT CK
+ST S4 S9 SK
+C3 SA S2 S8
+C4 S5 H4 SQ
+DJ DA D6 D3
+DT D2 D7 D5
+H8 H2 HJ HA
+C5 S6 H6 S3
+DK D4 D8 S7
+H5 H3 H7 SJ
+HT D9 HQ HK
+C9 CA DQ C6
+CJ C7 H9 C8
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "1"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT Pass
+3S Pass 3NT Pass
+4C Pass 4D Pass
+4NT Pass 5D Pass
+5NT Pass 6S Pass
+Pass Pass
+[Play "E"]
+ST S4 S9 SK
+C5 SA S2 S8
+DJ D2 D6 D5
+CQ C2 CT CK
+C4 S5 H4 SQ
+C3 S6 H6 SJ
+H5 H2 H7 S7
+DT DA D7 D3
+DK D4 D8 S3
+H8 H3 H9 HA
+HT D9 HJ HK
+C9 CA HQ C8
+CJ C7 DQ C6
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "1"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:KQJ873.AK.53.K86 T.T85.KJT.QJ9543 A654.32.A942.A72 92.QJ9764.Q876.T"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1S Pass 2NT Pass
+3H Pass 3S Pass
+3NT Pass 4C Pass
+4H Pass 5D Pass
+6C Pass 6S Pass
+Pass Pass
+[Play "E"]
+CJ C2 CT CK
+ST S4 S2 SK
+C3 S5 S9 SJ
+H5 H2 H6 HA
+H8 H3 H4 HK
+C5 SA H9 S8
+DT DA D7 D3
+C4 CA H7 C6
+C9 C7 HJ C8
+DK D2 D6 D5
+DJ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "2"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2N"]
+[Result "5"]
+[Score "NS 150"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1S Pass
+2NT Pass Pass Pass
+[Play "S"]
+S4 S7 SJ SK
+C2 C3 CA CQ
+H3 H9 H6 HK
+S2 SQ S5 S6
+CJ C4 C5 CK
+S9 D2 S3 SA
+HQ HJ HA H8
+H4 D6 HT C7
+DT C6 H7 D4
+DA D7 H5 S8
+- - H2 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "2"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1D 1H
+X 2H Pass Pass
+Pass
+[Play "E"]
+SA S2 S7 S3
+D4 DT D9 DJ
+H8 H3 H9 HA
+HK H4 HJ H2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "2"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass Pass 2D
+Pass 3H Pass Pass
+Pass
+[Play "W"]
+C3 CA C7 C2
+D2 DJ DQ DK
+H9 HA H8 H3
+D6 D3 D4 DA
+D7 C5 D5 DT
+C4 H2 CQ CT
+HJ H5 HK H4
+C9 H6 CK CJ
+SQ S3 S6 S9
+S7 S5 SK S2
+- - SA -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "2"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3NXX"]
+[Result "9"]
+[Score "NS 1000"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 3D 3H
+Pass 3NT Pass Pass
+X XX Pass Pass
+Pass
+[Play "W"]
+D6 DJ DQ DA
+H9 HA H8 H3
+HJ H2 HK H4
+D9 D3 D4 DK
+D7 S3 D5 DT
+C9 H5 C7 HQ
+C3 - - C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "2"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass Pass 2H
+X XX 3C Pass
+Pass 3H Pass Pass
+Pass
+[Play "E"]
+SA S2 S7 S3
+SK S4 SQ S5
+S6 S9 H9 SJ
+C7 C2 C9 CA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "2"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1D 1H
+Pass 2H Pass Pass
+X XX 3C 3H
+Pass Pass Pass
+[Play "E"]
+SA S2 S7 S3
+SK S4 SQ S5
+S6 S9 H9 SJ
+C7 C2 C9 CA
+H8 H3 HJ HA
+D4 DA D6 DJ
+S8 ST C8 C5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "2"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass Pass 2D
+Pass 2NT Pass 3H
+Pass Pass Pass
+[Play "E"]
+SA S2 S7 S3
+D4 DA D6 DJ
+H8 H3 H9 HA
+HK H4 HJ H5
+D5 DT D2 D3
+D8 DK D7 S5
+S6 S4 SQ SJ
+- - C9 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "2"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:AK86.K8.Q854.KQ7 T942.Q43.AKT.JT2 Q7.J9.9762.98643 J53.AT7652.J3.A5"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "8"]
+[Score "NS 110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass Pass 2H
+Pass Pass Pass
+[Play "E"]
+SK S2 S7 S5
+D4 DA D2 DJ
+H8 H3 H9 HA
+HK H4 HJ H5
+S6 S4 SQ S3
+CQ C2 C9 C5
+SA - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "3"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S 2H
+2S Pass Pass 3C
+Pass 3H Pass Pass
+Pass
+[Play "S"]
+S4 S2 SQ SA
+S6 S3 SK ST
+SJ S5 S9 H5
+D3 DQ DA D5
+DT D4 D2 DK
+H3 H2 HT HA
+HJ H4 HQ H6
+C6 C8 C3 C7
+D9 DJ D7 CT
+HK D8 D6 CQ
+C2 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "3"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2H"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S 2H
+Pass Pass Pass
+[Play "S"]
+S4 S5 SQ SA
+DT D4 D2 DK
+H3 H2 HT HA
+HJ H4 HQ H6
+S6 S3 SK ST
+D9 D8 DA D5
+SJ S2 S9 H7
+C2 CJ CK C7
+- - C3 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "3"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2DX"]
+[Result "7"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1NT X
+Pass Pass XX Pass
+2C Pass 2D X
+Pass Pass Pass
+[Play "E"]
+HA H3 H2 HT
+H5 HK H4 HQ
+SA S4 S5 SK
+ST SJ S3 S9
+D5 D9 DJ DA
+DK D3 D4 D2
+H6 HJ H9 C3
+C7 S6 S2 S8
+H7 C2 D8 SQ
+CT DT DQ D6
+CA C4 C5 CK
+CQ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "3"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3C"]
+[Result "8"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S X
+2S Pass Pass X
+Pass 2NT Pass 3C
+Pass Pass Pass
+[Play "S"]
+C2 C8 CK CA
+D3 D4 D7 DK
+D9 DJ DA D5
+S6 S2 SK SA
+C4 CJ C3 C7
+DT DQ D2 ST
+H3 H2 HT HA
+HJ H4 HQ H5
+SJ S3 S7 CT
+HK H9 D6 H6
+C9 C5 S8 CQ
+C6 S5 S9 H8
+S4 D8 SQ H7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "3"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S 1NT
+Pass Pass Pass
+[Play "S"]
+S4 S2 SQ SA
+DT D4 D2 DK
+C2 CJ CK C7
+SJ S3 SK ST
+S6 S5 S9 H5
+D9 H2 S8 H6
+D3 C5 S7 H7
+H3 D8 DA D5
+HJ H4 HT HA
+C4 C8 C3 CA
+C6 H9 D6 CQ
+C9 DJ D7 CT
+HK DQ HQ H8
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "3"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3D"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S X
+2H Pass 2S X
+Pass 3D Pass Pass
+Pass
+[Play "N"]
+SK ST S6 S2
+S9 SA S4 S3
+HT HA H3 H2
+HQ H5 HK H4
+C3 H6 HJ H9
+S7 D5 SJ S5
+D2 DK D3 D4
+CK CA C2 C5
+D6 C7 C9 CJ
+S8 H7 D9 DJ
+D7 CT C4 C8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "3"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2S"]
+[Result "7"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S 1NT
+2S Pass Pass Pass
+[Play "E"]
+HA H3 H4 HT
+H5 HK H9 HQ
+H6 HJ H2 C3
+D5 DT DJ DA
+DK D3 D4 D2
+SA S4 S3 S7
+ST S6 S2 SQ
+H7 D9 DQ D6
+C7 SJ S5 SK
+CT C2 C5 S9
+H8 C4 C8 S8
+CQ C6 D8 D7
+CA C9 CJ CK
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "3"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:J64.KJ3.T93.9642 532.942.QJ84.J85 KQ987.QT.A762.K3 AT.A8765.K5.AQT7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3D"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1S X
+2S Pass Pass X
+Pass 3D Pass Pass
+Pass
+[Play "N"]
+SK ST SJ S2
+S9 SA S6 S3
+HT H6 HK H4
+S7 D5 S4 S5
+D2 DK D3 D4
+HQ HA H3 H9
+C3 H8 HJ H2
+CK CA C6 C8
+D6 C7 C2 CJ
+SQ H5 D9 DJ
+D7 CT C4 C5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "4"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S X
+Pass 2NT Pass 3D
+Pass 3H Pass Pass
+Pass
+[Play "E"]
+S9 S6 SK S2
+D6 D5 DA D4
+DK D8 D7 D3
+D9 DJ D2 C7
+CA C2 C5 CQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "4"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "7"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S Pass
+Pass Pass
+[Play "N"]
+D4 DT DJ DA
+C4 C8 CK CJ
+SQ S3 S6 S4
+D3 DK D5 D2
+HT H5 HA H4
+H7 D6 DQ D7
+H6 D9 D8 S7
+S2 S8 SA SK
+H8 S9 SJ S5
+H9 H2 H3 HK
+C6 C9 C3 ST
+C7 CT C2 C5
+CQ CA HQ HJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "4"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 1NT X
+Pass 2H 2S Pass
+Pass Pass
+[Play "N"]
+HT H2 HA H4
+S2 S3 SA S4
+SQ S8 S6 SK
+H9 H5 H3 HK
+H8 S9 HQ HJ
+D4 D6 D8 DA
+D3 DK D5 D2
+H6 DT DQ D7
+H7 C8 SJ S5
+- - DJ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "4"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S Pass
+Pass Pass
+[Play "N"]
+HT H2 HA H4
+H6 H5 H3 HK
+H7 S8 HQ HJ
+SQ S3 S6 S7
+D4 D9 DJ DA
+D3 DK D5 D2
+S2 S9 SA S4
+H8 C8 SJ SK
+H9 D6 D8 D7
+- - DQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "4"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S X
+Pass 2NT Pass 3D
+Pass 3H Pass Pass
+Pass
+[Play "E"]
+S9 S6 SK S2
+D6 D5 DA D3
+DK D8 D7 D4
+D9 DQ D2 C4
+CA C2 C5 CQ
+DT DJ CJ C6
+H2 HA H4 H7
+S3 SJ S4 SQ
+H5 H3 HJ H6
+- - S5 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "4"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S Pass
+Pass Pass
+[Play "N"]
+D4 D9 DQ DA
+D3 DK D5 D2
+HT H2 H3 HJ
+C4 C8 CK CJ
+H8 D6 DJ D7
+SQ DT D8 ST
+C6 CA C3 C5
+S2 S8 SA S4
+H6 S9 S6 S5
+H7 H5 HA H4
+- - C2 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "4"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S X
+Pass 2NT Pass 3D
+Pass 3H Pass Pass
+Pass
+[Play "E"]
+S9 S6 SK S2
+CT CK CJ C4
+S3 SA S5 SQ
+S8 SJ S4 D4
+D6 DQ DA D3
+C8 C2 C5 C6
+H2 H3 HJ H7
+D9 D5 D7 H6
+C9 C3 D2 C7
+H5 HA H4 H8
+DT D8 S7 HT
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "4"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:KT754.KJ4.A72.J5 Q2.T9876.43.Q764 983.52.KT96.AT98 AJ6.AQ3.QJ85.K32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3S"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S Pass 2S X
+Pass 3H 3S Pass
+Pass Pass
+[Play "N"]
+HT H2 HQ HK
+C4 C8 CK CJ
+SQ S3 S6 S4
+S2 S8 SA S5
+H9 S9 SJ SK
+C7 C9 C2 C5
+C6 CA C3 D2
+D3 D6 D8 DA
+H6 D9 H3 ST
+D4 DK D5 D7
+H8 H5 HA H4
+- - DQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "5"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+D3 D4 DJ DK
+C2 CT C5 CK
+C7 CJ C3 CA
+S2 D6 DA D2
+SK S3 ST S8
+H6 H2 HQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "5"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+C2 CT CQ CK
+D3 DQ DA D5
+SK S3 S6 S8
+S2 SJ S5 SA
+S4 D4 DJ DK
+H7 H2 HQ HT
+- - H5 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "5"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+D3 D8 DJ DK
+C2 CT C3 CA
+C4 CJ C5 CK
+S7 D6 DA DT
+SK S3 ST S8
+H6 H2 HQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "5"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "8"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "N"]
+S2 SJ S6 S8
+D3 D4 DA D2
+SK S3 ST SQ
+S4 H2 S9 SA
+C2 DQ DJ D5
+C4 D8 C3 DK
+C6 D6 H5 DT
+C7 D7 H9 D9
+H6 HJ HQ H4
+S7 CT S5 H8
+HA H3 C5 HT
+C9 CJ CQ CK
+H7 HK C8 CA
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "5"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS -90"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+C4 CJ CQ CK
+D3 D4 DA DK
+C7 CT C3 CA
+S2 DQ DJ DT
+S4 D6 C8 D2
+H6 D8 S5 D9
+H7 D7 S6 D5
+S7 SJ S9 SA
+- - - H4
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "5"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+C2 CT C3 CA
+D3 DQ DA D2
+S2 S3 S9 SA
+C7 D4 DJ DK
+SK SJ S5 S8
+H6 H2 HQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "5"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+D3 D4 DJ DK
+C2 CT C3 CA
+C6 CJ C5 CK
+C4 DQ DA D5
+SK S3 ST S8
+S2 SJ S5 SA
+S4 H2 S6 SQ
+H6 H3 HQ HT
+- - H5 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "5"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:K742.A76.3.97642 J3.KJ32.Q8764.JT T965.Q95.AJ.Q853 AQ8.T84.KT952.AK"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass Pass Pass
+[Play "N"]
+D3 D6 DJ DK
+C4 CT C3 CA
+C6 CJ C5 CK
+C2 D7 DA D2
+SK S3 S5 S8
+S2 SJ ST SQ
+S4 H2 S6 SA
+H6 HJ HQ H4
+- - H5 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "6"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1H Pass
+1NT Pass 2D Pass
+2S Pass 4S Pass
+Pass Pass
+[Play "S"]
+H4 H9 HJ HA
+S4 S2 S8 SQ
+S6 S5 S3 SJ
+S9 SA H6 ST
+H7 HQ HK H8
+DA D3 DJ DQ
+D5 D6 DT DK
+H5 C5 H3 HT
+D4 S7 D2 D7
+CK C7 C6 CJ
+C2 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "6"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2NT Pass
+3C Pass 3H Pass
+4S Pass Pass Pass
+[Play "N"]
+C6 CA C2 C5
+S8 SQ S4 S2
+S3 SJ S6 S5
+H3 ST S9 SA
+HK HA H5 HQ
+HJ H8 H4 H9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "6"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass 2H X
+XX Pass 4S Pass
+Pass Pass
+[Play "N"]
+C6 CA C3 C5
+S8 SQ S4 S2
+S3 SJ S6 S5
+H2 ST S9 SA
+D2 CJ CK C7
+HJ HA H4 H9
+H3 C4 C2 C9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "6"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass 2H X
+2S Pass 4S Pass
+Pass Pass
+[Play "S"]
+H4 H9 HJ HA
+S4 S2 S3 SJ
+S6 S5 S8 ST
+S9 SA H3 SQ
+CK C5 C6 CJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "6"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass 2H X
+XX 3H 4S Pass
+Pass Pass
+[Play "N"]
+C6 CA C2 C5
+S3 SQ S4 S2
+S8 SJ S6 S5
+H3 ST S9 SA
+H6 CJ CK C7
+HJ - H7 H9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "6"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1NT Pass
+4S Pass Pass Pass
+[Play "S"]
+C3 C9 C6 C8
+S4 S2 S8 SQ
+S6 S5 S3 SJ
+S9 SA H2 ST
+CK CQ DJ C4
+C2 C5 D9 CJ
+CT C7 H3 CA
+DA D3 D2 DK
+H5 H9 HJ HA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "6"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass 2H Pass
+2S Pass 3NT Pass
+4C Pass 4H X
+XX Pass 4S Pass
+Pass Pass
+[Play "S"]
+H5 H9 HJ HA
+S4 S2 S3 SQ
+S6 S5 S8 SJ
+S9 S7 H3 ST
+H7 HQ HK H8
+DA D3 DJ DK
+D4 D6 D8 DQ
+H4 C5 H2 HT
+D5 SK DT D7
+CK C7 C6 CJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "6"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:QJT.AT8.KQ7.AJ84 964.754.A54.KT32 AK752.Q9.63.Q975 83.KJ632.JT982.6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass 2H X
+2S Pass 4S Pass
+Pass Pass
+[Play "S"]
+H4 H9 HJ HA
+S6 S2 S8 SQ
+S4 S5 S3 SJ
+S9 SA H3 ST
+CK C5 C6 CJ
+H5 HQ HK H8
+DA D3 DJ DK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "7"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+1S 2H Pass 3C
+Pass 3D Pass 3H
+Pass 3NT Pass Pass
+Pass
+[Play "N"]
+S3 S2 SK ST
+S5 S6 S7 SQ
+H2 HA H9 H6
+D5 DK D3 D7
+D6 D4 D2 DA
+H8 H3 H5 HJ
+D8 C3 C6 DQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "7"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1C
+1S 1NT Pass 2H
+Pass 3D Pass 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S5 S2
+SK SJ S3 S6
+CT C2 CK CA
+H9 H6 H2 HA
+D2 D7 D5 DK
+D3 DA D9 D4
+H5 HT H8 H3
+S7 SQ S4 C3
+S8 DQ D8 C5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "7"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+1S 2H 2S 3C
+Pass 3D Pass 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S3 S2
+D3 D7 D9 DK
+H5 H6 H2 HA
+D2 DA D6 D4
+H9 HJ H8 H3
+S8 DQ D5 S6
+C6 C7 CK CA
+C4 C2 CJ CQ
+C9 C8 S4 C3
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "7"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+Pass 2C Pass 4H
+Pass Pass Pass
+[Play "S"]
+SK ST S5 S2
+SA SJ S3 S6
+S7 SQ S4 C3
+H5 HJ H2 H3
+H9 HT H8 H4
+S8 H6 HQ HA
+S9 C2 D5 HK
+D2 D7 D6 DK
+D3 DA D8 D4
+C4 DQ D9 C5
+- C7 CK -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "7"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+1S 2H 2S 3C
+Pass 4H Pass Pass
+Pass
+[Play "S"]
+SA ST S5 S6
+D3 D7 D8 DK
+SK SJ S3 S2
+D2 DA D9 D4
+S7 SQ S4 C3
+H5 HJ H2 H3
+H9 DQ D5 C5
+S9 HT HQ HA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "7"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1C
+1S 1NT Pass 2H
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S5 S6
+C6 C8 CK CA
+SK SJ S3 S2
+CT C2 CJ CQ
+H9 H6 H2 HA
+D3 D7 D5 DK
+D2 DA D9 D4
+S7 SQ S4 C3
+H5 DQ D6 C5
+C9 C7 D8 H3
+S8 HT - HK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "7"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+1S 2C Pass 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S3 S2
+D3 D7 D8 DK
+SK SJ S4 S6
+CT C2 CK CA
+H9 H6 H2 HA
+D2 DA D5 D4
+H5 HJ H8 H3
+S7 SQ S5 C3
+S8 DQ D6 C5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "7"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:AK987.95.32.T964 QJT.JT6.AQT7.872 543.Q82.J9865.KJ 62.AK743.K4.AQ53"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1H
+1S 2C Pass 4H
+Pass Pass Pass
+[Play "S"]
+SK ST S3 S2
+D3 D7 D8 DK
+H5 H6 H2 HA
+SA SJ S4 S6
+C6 C7 CK CA
+D2 DA D5 D4
+H9 HJ H8 H3
+S7 SQ S5 C3
+CT DQ D6 C5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "8"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5D"]
+[Result "10"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 4S 5D
+Pass Pass Pass
+[Play "W"]
+SA S7 S4 S6
+C2 CA C3 C4
+DQ DA D9 D8
+S8 SK S9 S5
+C5 C8 CQ CT
+C7 C9 CK DT
+- - - H7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "8"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5DX"]
+[Result "10"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 4S 5D
+Pass Pass X Pass
+Pass Pass
+[Play "W"]
+SA S7 S4 S5
+C5 CA C3 C4
+DQ DA D9 D8
+S8 SK S9 S6
+C2 C8 CK CT
+C7 C9 C6 DT
+H2 HK H4 H7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "8"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "8"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 2NT 4D
+4S Pass Pass Pass
+[Play "N"]
+DA D9 D5 DQ
+C9 CQ CT C2
+SK SQ S5 S2
+CA C3 C4 C5
+C8 C6 S6 CJ
+HK H4 HT H2
+H6 H5 H7 HQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "8"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5DX"]
+[Result "10"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 4S 5D
+Pass Pass X Pass
+Pass Pass
+[Play "W"]
+SA S7 S4 S5
+C5 CA C3 C4
+DQ DA D9 D3
+S8 D2 S9 DK
+ST SK SJ S6
+C2 C8 CQ CT
+C7 C9 CK D5
+HA H3 H4 H7
+H2 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "8"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 4S Pass
+Pass Pass
+[Play "N"]
+H6 H4 H7 HQ
+CA C3 C4 C2
+H3 HJ HT H2
+SK SQ S5 S2
+DA D9 DJ DQ
+H9 H5 S6 HA
+C8 CK CT C5
+- S4 D3 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "8"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5DX"]
+[Result "10"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 2NT 4D
+4S 5D Pass Pass
+X Pass Pass Pass
+[Play "W"]
+SA S7 S4 S6
+C2 C8 CQ C4
+S2 SK SQ S5
+DQ DA D9 D4
+C5 CA C3 CT
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "8"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5D"]
+[Result "10"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 4S 5D
+Pass Pass Pass
+[Play "W"]
+SA S7 S4 S5
+C5 C8 CQ CT
+S8 SK SQ S6
+DQ DA D9 D8
+C2 CA C3 C4
+C7 C9 CK D5
+HA H3 H4 H7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "8"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:AT832.AQ2.Q.J752 K7.K963.A762.A98 QJ94.J854.9.KQ63 65.T7.KJT8543.T4"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1S X 2NT 3D
+Pass Pass 4S Pass
+Pass Pass
+[Play "N"]
+DA D9 D3 DQ
+D2 S4 D4 H2
+SK SJ S5 S3
+S7 S9 S6 S2
+CA C3 C4 CJ
+C9 CQ CT C2
+HK H4 H7 HQ
+H3 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "9"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 3H Pass
+Pass Pass
+[Play "E"]
+S5 S2 SK S7
+D4 D7 DK DA
+D3 H9 D2 D6
+SQ S3 S4 ST
+H2 HA H4 H3
+C2 CA C9 C4
+C7 CK C8 C6
+CQ C3 CJ CT
+SA S8 S9 S6
+H5 HK H6 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "9"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 3H Pass
+Pass Pass
+[Play "E"]
+D3 D7 DQ DA
+C2 CA C8 C4
+C7 CK C9 C6
+CQ C3 CJ CT
+SA S2 S4 S7
+S5 S3 SK S6
+SQ SJ S9 ST
+D4 H9 D2 D6
+H2 HA H4 H3
+H5 HK H6 H7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "9"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 4H Pass
+Pass Pass
+[Play "E"]
+D3 D7 DQ DA
+D5 H9 D2 D6
+SQ S2 S4 S7
+H2 HA H4 H3
+SA S3 S9 ST
+H5 HJ H6 H7
+S5 S8 SK S6
+D4 HK HT H8
+D9 SJ D8 DT
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "9"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 2D Pass
+2H Pass 3H Pass
+Pass Pass
+[Play "E"]
+SA S3 S9 S7
+S5 S2 SK S6
+SQ S8 S4 ST
+H2 H9 HT HQ
+C2 CA C8 C4
+D4 D7 D2 DA
+C7 CK C9 C6
+CQ C3 CJ CT
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "9"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3H"]
+[Result "10"]
+[Score "NS 170"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1D Pass 1H Pass
+3H Pass Pass Pass
+[Play "W"]
+H4 H7 H5 HK
+S9 ST SQ S3
+H6 H3 H2 HJ
+HT H8 D5 HA
+SK S7 S5 S2
+S4 S6 SA SJ
+C8 C4 C2 CA
+D2 C6 D3 S8
+CJ CT C7 CK
+C9 HQ CQ C3
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "9"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 4H Pass
+Pass Pass
+[Play "E"]
+D3 D7 DQ DA
+S5 S2 S9 S7
+H2 H9 H6 H3
+SQ S3 S4 ST
+H5 HA H4 H7
+SA SJ SK S6
+D4 HK D2 D6
+C2 CA C8 C4
+- HJ HT -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "9"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 3H Pass
+4H Pass Pass Pass
+[Play "E"]
+D3 D7 DQ DA
+SQ S2 S4 S6
+H2 HA H6 H3
+S5 S3 SK S7
+H5 H9 H4 H7
+SA S8 S9 ST
+C7 CA C8 C4
+D4 HK HT H8
+D5 SJ D2 C6
+C2 CK C9 CT
+CQ C3 CJ HQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "9"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:T76.Q873.AT6.T64 AQ5.52.J9543.Q72 J832.AKJ9.7.AK53 K94.T64.KQ82.J98"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1C Pass
+1H Pass 3D Pass
+3H Pass 4H Pass
+Pass Pass
+[Play "E"]
+SA S2 S9 S6
+S5 S3 SK S7
+SQ SJ S4 ST
+D4 D7 DQ DA
+H2 HK H4 H3
+H5 HA H6 H7
+D3 HJ HT H8
+C2 CA C8 C4
+C7 CK C9 C6
+D5 S8 D2 CT
+CQ C3 CJ HQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "10"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2H 2S 3H 3NT
+Pass Pass Pass
+[Play "E"]
+H4 H9 HJ HQ
+D8 DA D2 D5
+S7 SJ SA S8
+H2 D6 H7 HA
+C4 S3 S2 SK
+DT ST SQ S5
+- - H6 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "10"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2D 2S X 3H
+X 4S Pass Pass
+Pass
+[Play "W"]
+H6 HT HK H9
+C8 C5 C4 CA
+D3 DK D8 D7
+H7 HA H3 C2
+HJ HQ H2 D6
+CJ C3 C9 S6
+S2 S5 S7 S9
+SA S8 H4 S3
+CK C7 CT ST
+SQ SK H5 SJ
+DQ D5 DT DJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "10"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2H 2S 3H 4S
+Pass Pass Pass
+[Play "W"]
+H6 HA H3 H9
+H7 HT H2 S3
+S2 S5 S7 SJ
+SA S8 H4 S4
+SQ SK H5 S6
+D2 D5 D8 DA
+D3 D9 DT D6
+C8 C3 CT CA
+D4 DK H8 D7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "10"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4SX"]
+[Result "10"]
+[Score "NS 790"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2H 2S 2NT 3NT
+Pass 4S X Pass
+Pass Pass
+[Play "W"]
+H6 HA H3 H9
+H7 HT H4 S3
+SA S5 S7 SJ
+HJ HQ HK S4
+S2 S8 H5 S6
+SQ SK H8 S9
+D2 DK D8 D6
+D3 D5 DT DA
+DQ D9 H2 D7
+D4 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "10"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1S Pass 2H
+Pass 4S Pass Pass
+Pass
+[Play "W"]
+D3 D5 D8 DJ
+SA S5 S7 SJ
+H6 HQ HK H9
+HJ HA H2 C2
+- SK H3 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "10"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1S Pass 3C
+Pass 4S Pass Pass
+Pass
+[Play "W"]
+D3 D5 D8 DJ
+S2 S8 S7 S3
+D2 DK DT D6
+D4 D9 H4 DA
+H6 HQ HK H9
+C8 C3 C4 CA
+DQ S5 H5 D7
+H7 HA H3 C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "10"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 650"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2D 2S 3H 3NT
+Pass Pass X Pass
+Pass 4S Pass Pass
+Pass
+[Play "W"]
+HJ HA H5 H9
+H7 HT HK S4
+S2 S8 S7 S6
+H6 HQ H2 C2
+C8 C3 C9 CA
+SA S5 H3 S9
+SQ SK H4 S3
+D2 D5 D8 DA
+D3 DK DT D6
+DQ D9 C4 D7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "10"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:7.K85432.T8.QT94 JT9643.9.AJ76.A2 AQ2.J76.Q432.KJ8 K85.AQT.K95.7653"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1S Pass 2C
+Pass 2D Pass 2S
+Pass 3C Pass 4S
+Pass Pass Pass
+[Play "W"]
+H6 HQ HK H9
+C8 C3 CT CA
+D2 DK D8 D6
+H7 HA H2 C2
+HJ HT H8 S4
+S2 S5 S7 SJ
+SA S8 H4 S3
+SQ SK H3 S6
+DQ D9 DT DJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "11"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1S Pass 2S 2NT
+4D Pass 4S Pass
+Pass Pass
+[Play "W"]
+H2 H9 HT HA
+S2 S7 D6 SJ
+S3 ST D8 SQ
+S6 SK D9 SA
+D3 D4 H6 S9
+H7 H4 DT S8
+D5 HJ H3 S5
+C5 C2 C4 CQ
+C9 C3 C8 CA
+CT CK DJ C6
+CJ C7 HQ H5
+DQ DK DA D2
+H8 D7 HK S4
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "11"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1S Pass 2S 2NT
+3C Pass 4C 4D
+4H Pass 4S Pass
+4NT Pass 5H X
+6S Pass Pass Pass
+[Play "W"]
+H2 H9 HT HA
+S2 S7 D6 SQ
+S3 SK D8 S8
+S6 ST H3 SA
+H7 D4 D9 SJ
+D5 H4 H6 S9
+H8 HJ DT S5
+D3 D7 DJ S4
+C5 C2 C4 CA
+C9 C3 C8 CQ
+CT CK HQ C6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "11"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "5DX"]
+[Result "9"]
+[Score "NS 300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1S Pass 2S X
+4S Pass Pass 4NT
+Pass 5C X 5D
+Pass Pass X Pass
+Pass Pass
+[Play "S"]
+HA H2 H4 H3
+CA C5 C7 C4
+C6 C9 CK C8
+CQ CT C3 DJ
+D2 D3 D4 DA
+S9 D5 D7 D9
+H5 H7 H9 HK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "11"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1C Pass 1H 3D
+3S Pass 4S Pass
+6S Pass Pass Pass
+[Play "W"]
+D3 D4 DJ D2
+H8 H4 HQ HA
+S2 SK D6 S4
+S3 ST D8 S5
+S6 S7 H3 SA
+H2 D7 D9 SQ
+D5 H9 H6 SJ
+DQ DK DT S9
+H7 HJ DA S8
+C5 C2 C4 CA
+CJ C3 C8 CQ
+CT CK HT C6
+C9 C7 HK H5
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "11"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1S Pass 2S 2NT
+4S Pass Pass 5D
+5S Pass Pass Pass
+[Play "W"]
+D3 D4 DT D2
+H2 H4 HK HA
+S2 S7 D6 SJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "11"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1C Pass 2C 2D
+2H Pass 2S Pass
+4D Pass 4S Pass
+Pass Pass
+[Play "E"]
+HK HA H8 H4
+- SQ S2 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "11"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+1S Pass 2S 3S
+4C Pass 4D X
+4H Pass 4S Pass
+Pass Pass
+[Play "W"]
+D3 D4 D8 D2
+H2 H4 HK HA
+S2 S7 D9 SQ
+S3 ST H3 S5
+S6 SK DT SA
+H8 D7 D6 SJ
+C5 - - CQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "11"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AQJ9854.A5.2.AQ6 632.872.Q53.JT95 KT7.J94.K74.K732 .KQT63.AJT986.84"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+2C Pass 2H X
+2S Pass 3S 4D
+4S Pass Pass Pass
+[Play "W"]
+D3 D4 DJ D2
+H2 H4 HK HA
+S3 SK D6 S8
+S2 S7 H3 SJ
+S6 ST D8 SA
+H7 D7 DT SQ
+D5 H9 H6 S9
+H8 DK DA S4
+DQ HJ D9 S5
+C5 C2 C4 CA
+C9 C3 C8 CQ
+CT CK HT C6
+CJ C7 HQ H5
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "12"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 2H Pass
+3C Pass 4H Pass
+Pass Pass
+[Play "N"]
+D3 D2 D8 DA
+SA ST S9 S3
+D5 DK D7 C3
+S7 SK S4 S6
+H8 H4 H2 HA
+D6 H7 HQ HK
+S5 H9 SQ SJ
+DT D4 DJ H3
+C7 CJ C8 C5
+C9 CA HT C6
+CT C2 HJ H5
+DQ C4 S8 H6
+CK D9 S2 CQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "12"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D2 D7 DA
+S5 SK S2 S6
+SA ST S9 S3
+D5 DK D8 C3
+H8 H4 H2 HA
+D6 H7 HQ HK
+S7 H9 S4 SJ
+DQ D4 DJ H5
+CT CJ C8 C5
+C7 CA HT C6
+- - HJ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "12"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 2S Pass
+3NT Pass 4H Pass
+Pass Pass
+[Play "N"]
+D3 D4 D7 DA
+S5 ST SQ S3
+D5 DK DJ C3
+H8 H4 HQ HA
+C7 H7 HT H3
+C9 CJ C8 C5
+D6 H9 H2 H5
+S7 SK S2 S6
+DT D2 D8 H6
+CT D9 HJ HK
+CK CA S4 CQ
+DQ C2 S8 C6
+SA C4 S9 SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "12"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D4 D7 DA
+S5 SK S2 S6
+SA ST S4 S3
+D5 DK D8 C6
+H8 H4 H2 HA
+S7 H7 S8 SJ
+D6 H9 HT HK
+C7 CJ C8 C3
+DT D2 DJ H3
+C9 CA HJ C5
+- - SQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "12"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D2 DJ DA
+S5 SK S4 S3
+SA ST S2 S6
+DQ DK D7 C3
+H8 H4 H2 HA
+S7 H7 SQ SJ
+D5 H9 HT HK
+C7 CJ C8 C5
+D6 D4 D8 H3
+C9 CA HJ C6
+CT C2 HQ H5
+DT C4 S8 H6
+CK D9 S9 CQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "12"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D2 D8 DA
+S5 SK S9 S3
+SA ST S4 S6
+D6 DK D7 C3
+H8 H4 H2 HA
+S7 H9 S2 SJ
+D5 H7 HQ HK
+C9 CJ C8 C5
+DT D4 DJ H3
+C7 CA HT C6
+- - HJ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "12"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D2 D7 DA
+S5 SK S2 S3
+SA ST S4 S6
+D6 DK D8 C3
+H8 H4 H2 HK
+S7 H9 SQ SJ
+D5 H7 HT HA
+C7 CJ C8 C5
+DT D4 DJ H3
+C9 CA HJ C6
+CT - HQ H5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "12"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:J63.AK653.A.Q653 A75.8.QT653.KT97 KT.974.K942.AJ42 Q9842.QJT2.J87.8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "8"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1H Pass 1NT Pass
+2C Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+D3 D2 DJ DA
+S7 ST SQ S3
+C9 CJ C8 C3
+H8 H4 H2 HK
+D5 H7 HQ HA
+SA SK S9 S6
+S5 D4 S8 SJ
+C7 CA HT C5
+D6 H9 HJ H3
+DT DK D8 C6
+DQ D9 D7 CQ
+CK - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "13"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -600"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+X 3D Pass 3H
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+H9 H2 HQ H3
+HT HA H5 HJ
+D7 D3 D9 DK
+C4 CA C7 CQ
+DJ D4 ST DQ
+DT DA C3 D6
+C5 D8 HK D2
+C6 D5 H7 S2
+S3 SA S6 S4
+S8 S7 S9 SK
+C8 - - C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "13"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+Pass 2S Pass 3C
+Pass 3D Pass 3H
+X Pass Pass XX
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+HT H2 HQ H3
+H8 HA H4 HJ
+DJ D3 D9 DK
+C6 CA C7 CQ
+D7 D4 C3 DQ
+DT DA S9 D2
+C4 D8 S6 D6
+C5 D5 H7 C2
+S3 S7 ST SK
+S8 SA - S2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "13"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+Pass 2H Pass 2S
+Pass 2NT Pass 3C
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+HT H2 HQ H3
+H8 HA H4 HJ
+D7 D3 D9 DK
+C4 CA C3 CQ
+DT D4 C7 DQ
+DJ DA S6 D6
+S3 D8 S9 D2
+C5 D5 HK C2
+S8 SA ST S2
+C6 S7 SQ SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "13"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "12"]
+[Score "NS -690"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1H X Pass 2H
+Pass 2S Pass 3D
+Pass 3H Pass 3NT
+Pass Pass Pass
+[Play "N"]
+H5 HJ HT H2
+D9 DK D7 D3
+C3 DQ DT D4
+H4 D2 DJ DA
+H7 D6 H6 D8
+ST S2 H8 D5
+C7 C2 C4 CA
+CK CJ C5 C9
+SQ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "13"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS -660"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+Pass 3D Pass 3NT
+Pass Pass Pass
+[Play "N"]
+H5 HJ H6 H2
+D9 DK D7 D3
+CK CQ C4 C9
+HK H3 H8 HA
+C7 DQ DT D4
+S6 D6 DJ DA
+C3 D2 C5 D8
+H4 S2 C6 D5
+H7 C2 C8 CT
+HQ CJ H9 CA
+S9 SK S3 S7
+ST S4 S8 SA
+SQ S5 HT SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "13"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6D"]
+[Result "10"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+Pass 2S Pass 4H
+Pass 4S Pass 5H
+Pass 5S Pass 6D
+Pass Pass Pass
+[Play "S"]
+C5 CT CK CJ
+H6 HA HQ H3
+D7 D3 D9 DK
+DT DA H7 D2
+DJ D4 H5 DQ
+S3 SJ SQ S2
+H8 H2 HK HJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "13"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6D"]
+[Result "10"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1D Pass 2D
+X 2S Pass 3C
+Pass 3D Pass 6D
+Pass Pass Pass
+[Play "S"]
+HT HA H4 H3
+D7 DA D9 D2
+DT D3 H7 DK
+DJ D4 C3 DQ
+C4 C9 CK CQ
+H6 H2 HQ HJ
+C5 CA C7 C2
+C6 CT H5 CJ
+S3 - - SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "13"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:QT96.KQ754.9.K73 K542.J3.KQ62.QJ2 83.T986.JT7.8654 AJ7.A2.A8543.AT9"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS -660"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass 2C Pass 2D
+Pass 3NT Pass Pass
+Pass
+[Play "N"]
+H5 HJ HT H2
+D9 DK D7 D3
+CK CQ C5 C9
+HK H3 H8 HA
+S6 DQ DT D4
+C3 D6 DJ DA
+C7 D2 C4 D8
+H4 S2 C6 D5
+HQ C2 C8 CA
+H7 CJ H6 CT
+S9 SK S3 S7
+ST S4 S8 SA
+SQ S5 H9 SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "14"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6N"]
+[Result "13"]
+[Score "NS 1020"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2D
+Pass 2NT Pass 3C
+Pass 3D Pass 5NT
+Pass 6NT Pass Pass
+Pass
+[Play "W"]
+H4 H2 HJ HA
+D3 D4 D2 DA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "14"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS 920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2D
+Pass 3NT Pass 4C
+Pass 4H Pass 4S
+Pass 5C Pass 6D
+Pass Pass Pass
+[Play "E"]
+SA S9 S8 S2
+H3 HA H7 H5
+D2 DA D3 D6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "14"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1C Pass 1H
+Pass 2D Pass 2S
+Pass 3H Pass 3NT
+Pass 4H Pass Pass
+Pass
+[Play "E"]
+C7 CK C3 C2
+H8 HA H4 H2
+H3 HK H6 H5
+HJ HT H7 HQ
+D2 DA D7 D6
+D8 DK D3 D4
+S3 DQ DT S2
+CT DJ C6 CQ
+C5 D9 H9 CA
+SQ S9 S4 S7
+SA SJ S6 ST
+S5 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "14"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6N"]
+[Result "13"]
+[Score "NS 1020"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2D
+Pass 2H Pass 2S
+Pass 2NT Pass 3C
+Pass 3D Pass 6NT
+Pass Pass Pass
+[Play "W"]
+H7 H2 HJ HA
+C3 C2 C8 CK
+C6 C4 C7 CJ
+D7 D4 D2 DA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "14"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6N"]
+[Result "13"]
+[Score "NS 1020"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2D
+Pass 2NT Pass 3C
+Pass 3D Pass 5NT
+Pass 6D Pass 6NT
+Pass Pass Pass
+[Play "W"]
+H4 H2 HJ HA
+D3 D4 D2 DA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "14"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6N"]
+[Result "12"]
+[Score "NS 990"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1C Pass 2C
+Pass 3C Pass 3NT
+Pass 4NT Pass 5NT
+Pass 6NT Pass Pass
+Pass
+[Play "E"]
+SA - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "14"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6N"]
+[Result "13"]
+[Score "NS 1020"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2H
+Pass 2NT Pass 3C
+Pass 3D Pass 5NT
+Pass 6D Pass 6NT
+Pass Pass Pass
+[Play "W"]
+H6 H2 HJ HA
+D3 D4 D2 DK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "14"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:AQ53.J83.82.T875 J9.AKT.AKQJ95.KJ 864.9764.T73.963 KT72.Q52.64.AQ42"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "6D"]
+[Result "13"]
+[Score "NS 940"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 2C Pass 2D
+Pass 3D Pass 4C
+Pass 5D Pass 6D
+Pass Pass Pass
+[Play "E"]
+H3 HK H6 H2
+D2 DA D3 D4
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "15"]
+[West "Eric Greco"]
+[North "Daniel Korbel"]
+[East "Geoff Hampson"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1D 1S 1NT
+2S Pass 3D Pass
+3S Pass Pass Pass
+[Play "E"]
+S4 S8 S6 SA
+D7 DK DA D4
+S3 SJ S7 S2
+DQ D3 D8 DJ
+S9 ST C3 SK
+D9 H3 C8 D6
+HK - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "15"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 1S Pass
+2S Pass 3D Pass
+3H Pass 3S Pass
+Pass Pass
+[Play "E"]
+S3 S8 S6 SQ
+D7 DK DA D4
+S4 SJ S7 S2
+DT D3 D8 D2
+S9 ST C3 SA
+D9 C2 C8 D5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "15"]
+[West "Kevin Bathurst"]
+[North "Valentin Kovachev"]
+[East "John Hurd"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 1S Pass
+2S Pass 3D Pass
+3S Pass Pass Pass
+[Play "E"]
+S3 S8 S6 SA
+D7 DK DA D5
+S4 SJ S7 S2
+DQ D3 D8 DJ
+S9 ST C3 SQ
+D9 H3 H7 D6
+HK H5 H9 H2
+C6 C2 CJ CA
+DT H8 H6 D2
+CT C5 CQ C4
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "15"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2S"]
+[Result "7"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 1S Pass
+Pass X 2D Pass
+2S Pass Pass Pass
+[Play "E"]
+S4 S8 S6 SA
+D7 DK DA D2
+S3 SJ S7 S2
+D9 D3 D8 D4
+S9 ST C3 SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "15"]
+[West "Brian Platnick"]
+[North "Eldad Ginossar"]
+[East "Kevin Rosenberg"]
+[South "Chris Willenken"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "8"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1D 1S Pass
+2S Pass 3D Pass
+3H Pass 4S Pass
+Pass Pass
+[Play "E"]
+S4 S8 S6 SQ
+D7 DK DA D2
+C6 C2 CK C4
+C7 C5 CQ CA
+D9 D3 D8 D4
+S3 SJ S7 SK
+DT ST C3 D5
+CT C9 CJ S2
+S9 - - SA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "15"]
+[West "Aaron Silverstein"]
+[North "Joe Grue"]
+[East "Andrew Rosenthal"]
+[South "Brad Moss"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 2S Pass
+4S Pass Pass Pass
+[Play "E"]
+HA H3 H9 H2
+C7 C2 CJ CA
+DQ D3 DA DJ
+S4 S8 S6 S2
+HK H8 H6 C4
+CT C5 CK SA
+S3 SJ S7 S5
+H4 HQ H7 D2
+C6 H5 HJ SK
+D7 DK D8 D4
+S9 HT C3 D5
+DT - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "15"]
+[West "Larry Robbins"]
+[North "Ron Gerard"]
+[East "Billy Cohen"]
+[South "Mark Lair"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer ""]
+[Contract "JURY"]
+[Result ""]
+[Score ""]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "15"]
+[West "John Schermer"]
+[North "Gary Cohler"]
+[East "Neil Chambers"]
+[South "Alan Sontag"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:JT8.QT853.K3.952 76.J976.A8.KQJ83 AKQ52.2.J6542.A4 943.AK4.QT97.T76"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 1S X
+2S 3H 3S Pass
+Pass Pass
+[Play "E"]
+HK H3 H6 H2
+S3 S8 S6 SQ
+D7 DK DA D2
+S4 SJ S7 S2
+DQ D3 D8 DJ
+S9 ST H7 SA
+D9 H5 C8 D4
+C6 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "16"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5CX"]
+[Result "9"]
+[Score "NS -300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1NT Pass 4D 5C
+X Pass Pass Pass
+[Play "W"]
+DK D4 D7 D9
+HQ HA H6 H4
+H9 H3 HT C8
+C5 C7 CQ CA
+DA D5 D8 D3
+SA S4 S9 S7
+S6 S8 SJ SK
+C6 CT H2 CK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "16"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 3H 4C
+4H Pass Pass Pass
+[Play "S"]
+CA C5 C7 CQ
+S7 S2 SQ S5
+C9 C6 CT H2
+H4 HQ HA H5
+SK SA S8 SJ
+C4 H9 H3 HK
+C3 S3 H7 HJ
+C2 S6 S4 HT
+C8 D2 D4 H8
+D3 CJ D5 H6
+D9 DA - D8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "16"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -620"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 3C
+Pass Pass 3H Pass
+4H Pass Pass Pass
+[Play "S"]
+CK C5 CT CQ
+D9 DA D6 D7
+H4 HQ H3 H5
+C9 H9 HA H6
+D3 DK DJ D8
+ST S2 S4 S9
+CA C6 C7 H8
+- - - HK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "16"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4C"]
+[Result "10"]
+[Score "NS 130"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 4C
+Pass Pass Pass
+[Play "W"]
+DA D4 D7 D9
+HQ HA H2 H4
+C5 C7 CQ CK
+C6 CT HK CA
+DK D5 D8 D3
+CJ D6 H5 C2
+H9 H3 HT C3
+S2 SQ S5 S7
+D2 DQ H6 ST
+- DJ H8 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "16"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 3H 4C
+4H Pass Pass Pass
+[Play "S"]
+CA C5 C7 CQ
+S7 S2 SQ S5
+C4 C6 CT H6
+H4 HQ HA HJ
+ST SA S8 S9
+D9 H9 H3 HK
+D3 D2 H7 HT
+C2 S3 D4 H8
+C3 S6 D5 H5
+C8 CJ S4 H2
+C9 DA D6 D7
+CK DK DJ D8
+SK DT DQ SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "16"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1NT Pass 2D 3C
+Pass Pass 3H Pass
+4H Pass Pass Pass
+[Play "S"]
+CK C5 C7 CQ
+D9 DA D4 D7
+H4 HQ HA H2
+C3 C6 CT H5
+C4 H9 H3 HK
+C2 S2 H7 HJ
+D3 D2 DJ D8
+SK SA S4 SJ
+C8 DK D5 S5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "16"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5CX"]
+[Result "9"]
+[Score "NS -300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1NT Pass 2D 3C
+Pass Pass 3H Pass
+Pass 4C Pass Pass
+4H Pass Pass 5C
+X Pass Pass Pass
+[Play "W"]
+DK D4 D7 D9
+HQ HA H2 H4
+H9 H3 HT C3
+C6 C7 CQ CA
+DA D5 D8 D3
+SA S4 S5 S7
+S2 S8 SJ SK
+C5 CT H5 CK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "16"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:A632.Q9.AKT2.J65 Q84.A73.QJ654.T7 J95.KJT8652.87.Q KT7.4.93.AK98432"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 2C
+Pass Pass 2H 3C
+3H Pass 4H Pass
+Pass Pass
+[Play "S"]
+CK C5 CT CQ
+D9 DA D6 D8
+H4 HQ H3 H2
+C8 H9 HA H6
+C4 C6 C7 H5
+C3 S2 H7 HK
+C2 D2 D4 HJ
+C9 DT D5 H8
+D3 DK DJ D7
+CA CJ DQ HT
+S7 SA S4 S9
+ST S3 S8 S5
+SK S6 SQ SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "17"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C X 2C 2S
+Pass 2NT Pass 3S
+Pass 4S Pass Pass
+Pass
+[Play "N"]
+C5 CA C2 C7
+CT C4 C8 S3
+S9 SJ S2 S4
+SK SA S6 S5
+D2 D9 DK D5
+DQ DA D4 D6
+C3 C6 C9 S7
+H3 H2 ST SQ
+D3 D7 DJ D8
+CQ CJ CK S8
+H8 H6 H4 DT
+HA HJ H9 H5
+HQ HK HT H7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "17"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "10"]
+[Score "NS -170"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 1NT Pass 2H
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+S2 S3 SK SA
+S6 S4 S9 SJ
+C2 C7 C3 CA
+C8 S5 C5 C4
+ST SQ H3 H6
+HT H5 HA H2
+C9 S7 CT C6
+H4 H7 H8 HJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "17"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D 1NT Pass 2H
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+S2 S3 S9 SJ
+C8 C7 C3 CA
+C2 S4 C5 C4
+H4 H5 H3 HK
+C9 S5 CT C6
+H9 H7 HA H2
+S6 S7 SK SA
+HT S8 H8 H6
+D4 DT DQ DA
+CK SQ CQ CJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "17"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "10"]
+[Score "NS -170"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 1NT Pass 2H
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+S2 S3 S9 SJ
+S6 S4 SK SA
+C2 C7 C3 CA
+C8 S5 C5 C4
+ST SQ H3 H2
+DJ D8 D2 D9
+CK S7 CT C6
+D4 D5 D3 DA
+DK DT DQ D7
+C9 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "17"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C X 1S 3S
+Pass 3NT Pass 4S
+Pass Pass Pass
+[Play "N"]
+C5 CA C8 C7
+CT C4 C2 S3
+S9 SJ S2 S4
+SK SA S6 S5
+C3 C6 CK S8
+D2 CJ ST SQ
+H3 HJ HT H5
+D3 D9 DK D6
+DQ DA D4 D5
+H8 D7 DJ D8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "17"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 1NT Pass 2H
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+HT H5 HA H2
+H9 H7 H3 HK
+S6 S3 S9 SA
+S2 S4 SK SJ
+D4 D5 D2 DA
+C2 C7 C3 CA
+C8 S7 C5 C6
+ST SQ D3 H6
+DJ DT DQ D7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "17"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3C"]
+[Result "8"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 1NT Pass 2H
+Pass 2S 3C Pass
+Pass Pass
+[Play "E"]
+C4 C2 C7 CT
+C6 CK S4 C3
+D7 D4 D6 DQ
+DA DJ D5 D3
+D9 DK D8 D2
+HJ HT H7 H3
+H2 H9 H5 H8
+H6 H4 S3 HA
+HK C8 S5 HQ
+CJ C9 S7 C5
+CA S2 DT CQ
+SA S6 S8 S9
+SJ ST SQ SK
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "17"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:K9.AQ83.Q32.QT53 AJ.KJ62.A97.AJ64 T62.T94.KJ4.K982 Q87543.75.T865.7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "10"]
+[Score "NS -170"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1C 1NT Pass 2H
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+S2 S3 S9 SJ
+S6 S4 SK SA
+C2 C7 C5 CA
+C8 S5 C3 C4
+ST SQ H8 H2
+DJ DT D2 D7
+HT H5 HA H6
+H4 H7 H3 HK
+H9 S7 HQ HJ
+D4 D5 D3 DA
+DK D6 DQ D9
+C9 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "18"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "5D"]
+[Result "11"]
+[Score "NS -400"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1H Pass
+3D Pass 3H Pass
+4C X XX Pass
+5D Pass Pass Pass
+[Play "S"]
+S2 SA S4 S6
+D2 D3 D6 DA
+C5 H2 D5 DK
+C2 H6 D7 DQ
+S3 S7 H5 DJ
+S5 S9 C6 DT
+C4 ST C3 D9
+H4 H7 H3 HK
+C7 HA H9 HT
+C8 H8 HQ D4
+S8 HJ CT D8
+CA C9 CQ CJ
+SJ CK SK SQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "18"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D 1S 2H Pass
+2S Pass 2NT Pass
+3D Pass 3H Pass
+4C X 4D Pass
+4H Pass Pass Pass
+[Play "N"]
+C6 CJ CA C9
+SK S6 S2 S7
+D5 DK D2 D3
+H3 HK H4 H2
+HQ HT C2 H6
+S4 SQ S5 S9
+D6 DA C4 ST
+D7 DQ C5 H7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "18"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1H Pass
+3S Pass 4S Pass
+4NT Pass 5C Pass
+5S Pass 6D Pass
+Pass Pass
+[Play "S"]
+CA C9 CT CJ
+C5 CK C3 S6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "18"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D 1S 2H Pass
+2S Pass 3H Pass
+4H Pass Pass Pass
+[Play "N"]
+SK S6 S2 SA
+H3 HK H4 H2
+HQ HT C8 H6
+CQ CJ CA C9
+C3 D4 C7 CK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "18"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6N"]
+[Result "13"]
+[Score "NS -1020"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1H Pass
+2S Pass 2NT Pass
+3S Pass 4C Pass
+4D Pass 4NT Pass
+5S Pass 6NT Pass
+Pass Pass
+[Play "N"]
+D5 DA D2 D3
+D7 DK C5 S7
+D6 DQ C4 H2
+C3 DJ S3 H7
+H3 DT C2 ST
+H5 D9 S2 C9
+H9 D8 S5 S9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "18"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C Pass 1S Pass
+2D Pass 2S Pass
+3D Pass 3H Pass
+4C Pass 4D Pass
+4H Pass 5C Pass
+6D Pass Pass Pass
+[Play "S"]
+CA - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "18"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "7NX"]
+[Result "12"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2C Pass 2D Pass
+3D Pass 3H Pass
+4D Pass 7NT Pass
+Pass X Pass Pass
+Pass
+[Play "N"]
+C3 CJ CA C9
+C6 S6 C5 CK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "18"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:Q6.KT.AKQJT984.J J8532.4.2.A87542 AT97.AJ8762.3.K9 K4.Q953.765.QT63"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1H Pass
+3D Pass 3H Pass
+5D Pass 6D Pass
+Pass Pass
+[Play "S"]
+CA C9 CT CJ
+C2 CK C3 S6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "19"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "7D"]
+[Result "11"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 2C 3C 3S
+5C 5H Pass 5NT
+Pass 6D Pass 7C
+Pass 7D Pass Pass
+Pass
+[Play "N"]
+C7 CA CQ H6
+D8 D4 D3 DA
+C2 DQ D9 D2
+C5 D5 D7 DT
+C6 C3 DJ DK
+H2 H7 H5 HA
+H3 S3 C8 HK
+S7 SA S2 S6
+CJ C4 CK D6
+H4 S4 S5 HQ
+H9 SK ST S9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "19"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6D"]
+[Result "11"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1H Pass 1S
+Pass 3D Pass 3S
+Pass 4H Pass 5C
+X XX Pass 5D
+Pass 5NT Pass 6C
+Pass 6D Pass Pass
+Pass
+[Play "N"]
+S7 SA S5 S6
+D8 DQ D3 D2
+C2 D4 D7 DK
+H3 H7 H5 HA
+H2 D5 D9 H6
+C5 CA CQ H8
+C6 C3 CK D6
+C7 S3 DJ DA
+C9 S4 CT DT
+H4 S8 S2 HK
+H9 C4 C8 HQ
+CJ SK ST S9
+HJ SJ SQ HT
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "19"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "7S"]
+[Result "10"]
+[Score "NS 300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1H Pass 1S
+Pass 3D Pass 3S
+Pass 4D Pass 5C
+X XX Pass 5NT
+Pass 6D Pass 7C
+Pass 7H Pass 7S
+Pass Pass Pass
+[Play "S"]
+H5 HA H2 H7
+S2 S9 S7 SA
+D3 DA D8 D4
+S5 S6 C2 SK
+D7 DK C5 D5
+ST HK H3 C3
+D9 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "19"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "7D"]
+[Result "11"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1H Pass 1S
+Pass 3D Pass 3S
+Pass 4D Pass 5C
+Pass 5H Pass 7D
+Pass Pass Pass
+[Play "N"]
+D8 D4 D3 DT
+H2 H7 H5 HA
+H3 D5 D7 H6
+C5 CA CK H8
+C2 DQ D9 DK
+C6 S3 DJ DA
+S7 SA S2 S6
+C7 C3 C8 D2
+H4 S4 CT HK
+H9 S8 S5 HQ
+C9 C4 CQ D6
+CJ SK ST S9
+HJ SJ SQ HT
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "19"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "7N"]
+[Result "12"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1H Pass 1NT
+Pass 2C Pass 2D
+Pass 2S Pass 2NT
+Pass 4C Pass 4H
+Pass 4S Pass 5C
+Pass 7H Pass 7NT
+Pass Pass Pass
+[Play "S"]
+H5 HA H4 H7
+C8 HK H2 C3
+D3 DA D8 D4
+D7 D2 C6 DQ
+D9 DT C2 D5
+DJ DK S7 S4
+S2 D6 H3 S8
+CT HQ H9 C4
+S5 S9 HJ SA
+ST S6 C5 SK
+SQ H6 C7 S3
+CK - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "19"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 2C Pass 2S
+Pass 3H Pass 3S
+Pass 5C Pass 5S
+Pass 6S Pass Pass
+Pass
+[Play "S"]
+CQ S6 C7 C3
+SQ S9 S7 SJ
+H5 HA H3 H7
+D3 D2 D8 DQ
+S2 H6 C2 SA
+S5 H8 H2 SK
+ST - - S3
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "19"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "7N"]
+[Result "11"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 2C Pass 3C
+Pass 3H Pass 3S
+Pass 4H Pass 4NT
+Pass 5D Pass 5NT
+Pass 6D Pass 7NT
+Pass Pass Pass
+[Play "S"]
+CK H6 C7 CA
+D3 DA D8 D4
+D7 D2 C5 DQ
+S2 S6 S7 SA
+D9 DT C2 D5
+DJ DK H2 H7
+C8 D6 C6 S3
+H5 HA H3 C3
+S5 HK H4 S4
+CT HQ H9 C4
+ST S9 HJ SK
+- - - SJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "19"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:QT52.5.J973.KQT8 96.AKQT86.AKT62. 7.J9432.8.J97652 AKJ843.7.Q54.A43"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6D"]
+[Result "11"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1H Pass 1S
+Pass 3D Pass 3S
+Pass 4D Pass 6D
+Pass Pass Pass
+[Play "N"]
+C5 CA C8 H6
+H3 H7 H5 HA
+H4 D4 D7 H8
+C7 C3 CQ D6
+S7 SA S2 S6
+D8 D5 D3 DA
+HJ DQ S5 HT
+C2 C4 CK D2
+C6 S3 D9 DK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "20"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4D"]
+[Result "10"]
+[Score "NS -130"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2D X 3S
+Pass Pass 4D Pass
+Pass Pass
+[Play "S"]
+H2 H4 HQ HA
+D6 DJ DA D2
+D8 H5 H7 H9
+DK D4 D3 D5
+S6 SA S2 S8
+S9 S5 SK D7
+C4 CQ C9 C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "20"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2D X 3S
+Pass Pass Pass
+[Play "W"]
+D4 D3 DQ DK
+H5 HT HJ H2
+S5 SQ S8 S4
+H4 H3 H6 S6
+D9 DA D7 D6
+ST H8 H9 S9
+SA S2 C2 SJ
+CA C9 C5 C7
+DJ S3 DT D8
+C6 H7 HK C4
+C3 HQ HA CT
+C8 S7 D2 CJ
+CQ SK D5 CK
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "20"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3S"]
+[Result "7"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2C Pass 2S
+Pass Pass X 3S
+Pass Pass Pass
+[Play "W"]
+D4 D3 DQ DK
+H4 HT HJ H2
+CQ C9 C5 C4
+D9 DA D2 D6
+H5 H3 H6 S4
+CA S2 C2 CK
+ST H7 H9 S6
+C6 H8 S8 C7
+DJ S3 D5 D8
+SA S7 D7 S9
+S5 SQ HK SJ
+C3 SK DT CT
+C8 HQ HA CJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "20"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4SX"]
+[Result "7"]
+[Score "NS -800"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2C 2D 3S
+Pass 4S X Pass
+Pass Pass
+[Play "W"]
+D4 DA D7 D6
+D9 D3 D5 DK
+H4 H7 H9 H2
+SA S2 S8 S4
+S5 S3 D2 S6
+DJ S7 DQ D8
+H5 H3 H6 S9
+CQ C9 C2 C4
+ST SQ C5 SJ
+C3 H8 HJ C7
+C6 HT HK CT
+C8 HQ HA CJ
+CA SK DT CK
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "20"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4D"]
+[Result "10"]
+[Score "NS -130"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2D Pass 3S
+Pass Pass X Pass
+4C Pass Pass X
+Pass Pass 4D Pass
+Pass Pass
+[Play "S"]
+H2 H4 HQ HA
+D6 DJ DA D2
+D8 H5 H8 H9
+DK D4 D3 D5
+S6 SA S2 S8
+S4 S5 SK DT
+CT CQ C9 C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "20"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "5CX"]
+[Result "8"]
+[Score "NS 800"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1C 2C 2H 4S
+5C Pass Pass X
+Pass Pass Pass
+[Play "N"]
+SK S8 S9 SA
+H3 HJ H2 H4
+H7 HA C4 H5
+C9 C2 C7 CQ
+S2 C5 S4 S5
+H8 HK CK ST
+S3 D2 SJ C3
+D3 D5 DK DJ
+S7 H6 S6 C6
+DA DQ D6 D4
+HQ H9 D8 C8
+HT D7 CT CA
+SQ DT CJ D9
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "20"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4SX"]
+[Result "9"]
+[Score "NS -200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1S 2H 4S
+X Pass Pass Pass
+[Play "E"]
+HK H2 H4 H3
+C5 C4 CQ C9
+H9 S4 H5 H8
+C2 CJ CA S2
+S8 SJ SA S3
+D2 D6 D4 DA
+D5 S6 S5 SK
+H6 S9 ST SQ
+DT DK D9 D3
+D7 CK C3 H7
+HJ CT C6 HT
+DQ C7 C8 S7
+HA D8 DJ HQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "20"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:AT5.54.J94.AQ863 KQ732.QT873.A3.9 8.AKJ96.QT752.52 J964.2.K86.KJT74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4D"]
+[Result "8"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1S 2S 3H
+3NT Pass 4D Pass
+Pass Pass
+[Play "S"]
+S6 SA S7 S8
+H2 H4 H3 HA
+D6 H5 H7 HK
+D8 D4 DA D2
+DK D9 D3 D5
+CJ CQ C9 C2
+S4 S5 SQ D7
+CT CA S2 C5
+C4 C3 H8 DT
+C7 - - H6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "21"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2H"]
+[Result "7"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+Pass 2D Pass 2H
+Pass Pass Pass
+[Play "N"]
+S3 S6 SJ SA
+H2 H9 H4 H3
+C4 C6 C5 CK
+H7 D2 H5 HA
+H6 D3 S5 HK
+CJ C7 CT C2
+HQ C8 D8 HT
+ST SQ SK S9
+S8 S7 S2 D7
+DQ D5 D4 DA
+H8 C9 S4 HJ
+D6 DT CA C3
+D9 DJ DK CQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "21"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+2S Pass Pass X
+Pass 2NT Pass 3H
+Pass Pass Pass
+[Play "N"]
+S3 SQ SK S9
+ST S6 S4 SA
+H2 H9 H5 H3
+C4 C6 C5 CK
+H8 D2 H4 HA
+H7 D3 S2 HK
+CJ C7 CT C2
+HQ C8 D8 HT
+S8 S7 SJ HJ
+D9 D5 D4 DA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "21"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2H"]
+[Result "7"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+Pass 2D Pass 2H
+Pass Pass Pass
+[Play "N"]
+S3 S6 SJ SA
+H2 H9 H4 H3
+C4 C6 C5 CK
+H8 D2 H5 HA
+CJ C8 CT C2
+ST SQ SK S9
+D6 C7 CA CQ
+S8 S7 S5 HJ
+H6 D3 S2 HK
+H7 - - C3
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "21"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2H"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+Pass 2D Pass 2H
+Pass Pass Pass
+[Play "N"]
+S3 S6 SJ SA
+C4 C6 CA CK
+HQ H9 H5 H3
+ST S7 S5 S9
+S8 SQ SK HT
+H2 C7 H4 HA
+H6 C8 C5 HK
+CJ C9 CT CQ
+H7 D2 S2 HJ
+D6 D3 D4 C3
+H8 D5 S4 C2
+D9 DT DK DA
+DQ DJ D8 D7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "21"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3H"]
+[Result "8"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+Pass 2D Pass 3H
+Pass Pass Pass
+[Play "N"]
+S3 S6 SJ SA
+H6 H9 H4 H3
+C4 C9 C5 CK
+H7 C6 H5 HA
+H2 C7 S4 HK
+CJ C8 CA CQ
+ST S7 SK S9
+S8 D2 CT C2
+H8 - S5 D7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "21"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2H"]
+[Result "7"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+Pass 2D Pass 2H
+Pass Pass Pass
+[Play "N"]
+S3 S6 SJ SA
+D6 D2 D8 DA
+D9 DJ DK D7
+HQ H9 H5 H3
+ST SQ SK S9
+DQ D3 D4 HT
+C4 C6 CA CK
+S8 S7 S2 HJ
+H2 D5 H4 HA
+H6 DT S5 HK
+CJ C7 C5 CQ
+H7 C8 CT C2
+H8 C9 S4 C3
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "21"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+2S Pass Pass 3H
+Pass Pass Pass
+[Play "N"]
+S3 SQ SK SA
+C4 C6 CA CK
+HQ H9 H4 H3
+ST S6 S5 S9
+S8 S7 SJ HJ
+H2 D2 H5 HA
+H6 C7 S2 HK
+H7 C8 S4 HT
+CJ C9 C5 CQ
+D6 D3 D4 DA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "21"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:T83.Q8762.Q96.J4 Q76.9.JT532.9876 KJ542.54.K84.AT5 A9.AKJT3.A7.KQ32"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3H"]
+[Result "7"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S X
+2S Pass Pass X
+Pass 3D Pass 3H
+Pass Pass Pass
+[Play "N"]
+S3 SQ SK S9
+S8 S6 S4 SA
+C4 C6 CA CK
+HQ H9 H4 H3
+ST S7 SJ HT
+H2 D2 H5 HA
+H6 D3 S2 HK
+H7 C7 S5 HJ
+CJ C8 C5 CQ
+D6 C9 CT C2
+D9 D5 D4 DA
+H8 DT D8 C3
+DQ DJ DK D7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "22"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "W"]
+CA C4 C2 C3
+DA D2 D9 D3
+CT C6 C8 CK
+H6 HT H2 HA
+HJ S2 H7 HK
+HQ D7 H8 H5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "22"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "W"]
+S9 SA S8 S5
+HJ HT H7 H3
+DA D2 D4 D3
+CA C4 C8 C3
+CT C6 C2 CK
+H6 S2 H2 HA
+HQ D7 H8 HK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "22"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS 460"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1C Pass 1S
+Pass 1NT Pass 2H
+Pass 2S Pass 3C
+Pass 3D Pass 3NT
+Pass Pass Pass
+[Play "W"]
+C9 C4 C2 CQ
+DA D2 D5 DK
+CA C6 C8 C3
+HQ HT H8 HA
+- - - HK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "22"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "W"]
+S9 S2 S4 SJ
+H6 HT H2 HA
+HJ S7 H7 HK
+HQ D2 H8 H3
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "22"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3N"]
+[Result "12"]
+[Score "NS 490"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 2H Pass 3D
+Pass 3NT Pass Pass
+Pass
+[Play "W"]
+C9 CJ C8 C3
+D6 D2 D9 DK
+DT DQ D4 D3
+CA C4 C2 CQ
+C7 C6 D8 CK
+S6 S2 S3 SJ
+S9 SA S4 S5
+C5 SK S8 H3
+H6 SQ ST H4
+CT S7 H7 H5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "22"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4N"]
+[Result "11"]
+[Score "NS 460"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 2NT Pass 3C
+Pass 3D Pass 3S
+Pass 3NT Pass 4NT
+Pass Pass Pass
+[Play "W"]
+C9 C4 C8 CQ
+DA D2 D9 DK
+CA C6 C2 C3
+C5 CJ H2 CK
+D6 DQ D4 D3
+- DJ D5 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "22"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "W"]
+HQ HT H8 HA
+H6 D2 H7 HK
+S6 S2 S4 SJ
+S9 SA S3 S5
+HJ SK S8 D3
+DA D7 D4 DK
+CA C4 C2 C3
+CT C6 C8 CQ
+C9 S7 H2 H9
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "22"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:T843.872.9854.82 J5.AK9543.K3.KQ3 96.QJ6.AT6.AT975 AKQ72.T.QJ72.J64"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3N"]
+[Result "12"]
+[Score "NS 490"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1H Pass 1S
+Pass 2H Pass 3D
+Pass 3NT Pass Pass
+Pass
+[Play "W"]
+CT C4 C2 CQ
+DA D2 D4 DK
+C9 C6 C8 CK
+S6 S2 S3 SJ
+S9 SA S4 S5
+D6 SK S8 H3
+C5 SQ ST H4
+HJ S7 H8 H5
+DT DQ D5 D3
+C7 DJ D8 C3
+H6 HT H2 HA
+HQ D7 H7 HK
+CA CJ D9 H9
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "23"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1D 1NT
+Pass Pass Pass
+[Play "S"]
+CJ C2 C5 CK
+H4 H3 HK HQ
+SJ S2 S4 ST
+CT CA C3 C7
+HA H6 H2 HJ
+HT H7 H5 S5
+H9 S3 H8 S6
+CQ C4 DJ SQ
+D3 D2 D7 DA
+D4 D5 D8 DK
+DT D9 S7 DQ
+C6 C9 SA D6
+C8 S8 SK S9
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "23"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "8"]
+[Score "NS 110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1D 1S
+X Pass 2H Pass
+Pass Pass
+[Play "E"]
+HQ HA H3 H2
+S5 SJ S2 SA
+S6 D3 S3 SK
+CK C6 C9 C3
+DK D4 D2 D7
+DA DT D5 D8
+C7 C8 CA C5
+S9 CT C4 H8
+ST H4 S8 S4
+HJ CJ C2 S7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "23"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1D 1S
+X 2S Pass Pass
+Pass
+[Play "S"]
+CQ C2 C3 CK
+D3 D2 D7 DA
+D4 D5 D8 DK
+HA H3 H5 HQ
+DT D9 DJ DQ
+H4 H6 HK HJ
+CT CA C5 C7
+H9 H7 H8 S5
+SJ - - D6
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "23"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3H"]
+[Result "8"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1C 1S
+X Pass 2H X
+Pass 2S Pass Pass
+3C Pass 3H Pass
+Pass Pass
+[Play "E"]
+DA D3 D9 DJ
+DK D4 D2 D8
+DQ DT D5 D7
+SQ SJ S8 SA
+S5 C6 S2 SK
+S6 HT S3 S4
+HQ HA H3 H2
+HJ H4 H6 HK
+S9 H9 C2 S7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "23"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3S"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1C 1S
+X Pass 2H X
+Pass 3S Pass Pass
+Pass
+[Play "S"]
+CJ CA C5 C7
+SJ S2 S4 SQ
+H9 S3 SK ST
+C8 C2 C3 CK
+C6 S8 SA S5
+DT D2 D8 DA
+D4 H3 S7 S9
+D3 D5 D7 DK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "23"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1D 1S
+X Pass 2H X
+Pass 2S Pass Pass
+Pass
+[Play "S"]
+CQ CA C5 C7
+SJ S2 S4 ST
+CJ C2 C3 CK
+C8 S3 SK SQ
+HA H3 H5 HJ
+H4 H6 HK HQ
+H9 H7 H8 S5
+D3 D2 D7 DA
+D4 D5 D8 DK
+DT D9 DJ DQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "23"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "1S"]
+[Result "7"]
+[Score "NS -80"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1S
+Pass Pass Pass
+[Play "S"]
+CQ CA C5 C7
+SJ S2 S4 S9
+CJ C2 C3 CK
+C6 S8 SK S5
+HA H3 H2 HQ
+H4 H6 HK HJ
+H9 H7 H8 S6
+D3 D2 D7 DA
+D4 D5 D8 DK
+DT D9 DJ DQ
+C8 S3 S7 D6
+- - SA -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "23"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:J.AT94.T43.QJT86 832.763.952.A942 AK74.K852.J87.53 QT965.QJ.AKQ6.K7"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "7"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1D 1S
+X Pass 2H Pass
+Pass Pass
+[Play "E"]
+DK D3 D9 D7
+DQ D4 D5 D8
+DA DT D2 DJ
+SQ SJ S3 SA
+CK C6 C9 C3
+C7 CQ CA C5
+HJ C8 C4 H8
+ST CT S2 SK
+HQ HA H3 H2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "24"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2N"]
+[Result "9"]
+[Score "NS 150"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+X XX 2C Pass
+2D Pass Pass X
+Pass 2NT Pass Pass
+Pass
+[Play "W"]
+DK D5 D4 DA
+DQ D8 D7 D6
+DT DJ ST D3
+HQ H3 H8 HA
+S2 HK H2 H4
+C5 C2 CK C6
+S8 S3 S6 SK
+C9 C4 CT C8
+SQ S4 S9 SA
+D2 H9 H6 HJ
+CJ CA CQ C3
+D9 C7 H7 H5
+SJ S5 HT S7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "24"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2N"]
+[Result "9"]
+[Score "NS 150"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 1NT
+Pass 2S Pass 2NT
+Pass Pass Pass
+[Play "W"]
+DK D5 D7 DA
+HQ H3 H2 HA
+C5 C2 CT C6
+DQ D8 D4 D6
+DT DJ H8 D3
+S8 HK H6 H4
+D9 H9 HT HJ
+C9 C4 CQ C3
+D2 S4 H7 H5
+S2 S3 S6 SA
+SJ S5 ST SK
+CJ CA CK C8
+SQ C7 S9 S7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "24"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "1N"]
+[Result "8"]
+[Score "NS 120"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 1NT
+Pass Pass Pass
+[Play "W"]
+DK D5 D7 DA
+HQ HK H2 H4
+S2 S3 S9 SA
+DQ D8 D4 D3
+SQ S4 S6 SK
+D2 DJ H6 D6
+C5 CA CT C3
+D9 H3 H7 HA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "24"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "8"]
+[Score "NS -90"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+X Pass 2C Pass
+2D Pass Pass Pass
+[Play "N"]
+D5 D4 DA D2
+D8 D7 D3 DK
+DJ S6 D6 DQ
+S3 ST SK S2
+S5 S9 SA S8
+- - S7 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "24"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "1N"]
+[Result "8"]
+[Score "NS 120"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "W"]
+DK D5 D7 DA
+HQ HK H2 H4
+C5 H3 H6 HA
+C9 C2 CT C3
+S2 S3 ST SA
+DQ D8 D4 D3
+SQ S4 S6 S7
+SJ S5 S9 SK
+D9 DJ H7 D6
+D2 H9 HT HJ
+CJ CA CQ C8
+DT C4 CK C6
+S8 C7 H8 H5
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "24"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2N"]
+[Result "9"]
+[Score "NS 150"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1H 1NT
+Pass 2S Pass 2NT
+Pass Pass Pass
+[Play "W"]
+DK D5 D4 DA
+DQ D8 D7 D3
+SQ S3 ST SA
+HQ H3 H2 HA
+C5 C2 CT C6
+S2 S4 S9 S7
+SJ S5 S6 SK
+C9 C4 CK C3
+CJ - CQ C8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "24"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "7"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+X Pass 2C Pass
+2D Pass Pass Pass
+[Play "N"]
+D5 D7 DA D2
+H9 H2 HA HQ
+H3 H6 H4 D9
+C4 CK C3 C5
+CA CT C6 C9
+HK H7 H5 DT
+D8 D4 D3 DK
+DJ S6 D6 DQ
+S3 ST SK S2
+C2 H8 HJ S8
+S4 - SA SQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "24"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:QJ82.Q.KQT92.J95 543.K93.J85.A742 T96.T8762.74.KQT AK7.AJ54.A63.863"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2D"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+X Pass 2C Pass
+2D Pass Pass Pass
+[Play "N"]
+H3 H2 HA HQ
+H9 H6 H4 D2
+CA CT C3 C9
+HK H7 H5 D9
+C4 CK C6 C5
+D5 D4 D3 DK
+C7 CQ C8 CJ
+D8 D7 DA DT
+S3 H8 HJ S2
+S5 S6 SK SJ
+S4 S9 SA SQ
+DJ ST S7 S8
+C2 HT D6 DQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "25"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1S
+Pass 2C Pass 2D
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "S"]
+D5 D4 D7 D9
+S9 SJ SQ S4
+H3 HK H8 H4
+C6 CQ C3 C4
+D2 C9 C8 CA
+D6 S2 C7 CK
+D3 H5 CJ CT
+HA H6 HT HQ
+HJ S8 H2 H7
+SA ST S7 C2
+H9 D8 S3 C5
+DT DA S5 DJ
+DK SK S6 DQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "25"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1S
+Pass 2C X XX
+2H Pass Pass 3D
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+H3 H5 HT HQ
+C6 CQ C3 C2
+D6 C9 C8 CT
+D2 S2 CJ CA
+D3 S8 C7 CK
+H9 ST H8 C5
+HJ D4 S5 C4
+DK DA D7 DQ
+D5 D8 S3 DJ
+HA H6 H2 H4
+DT HK S6 D9
+S9 SK SQ S4
+SA SJ S7 H7
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "25"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 2D 2S
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "S"]
+D5 D4 D7 D9
+S9 SJ SQ S4
+H3 HK H8 H4
+C6 CQ C3 C2
+D3 C9 C7 CT
+D2 S2 C8 CA
+D6 H6 CJ CK
+H9 S8 S3 C5
+DK - - DQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "25"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1S
+Pass 2C Pass 2D
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "S"]
+D5 D4 D7 D9
+C6 CQ C3 C2
+D2 C9 C7 CA
+D3 S2 C8 C5
+H3 HK HT H4
+SA SK S3 S4
+S9 ST SQ C4
+H9 H5 H8 H7
+HA H6 H2 HQ
+HJ D8 S5 DJ
+D6 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "25"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -600"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1H
+Pass 2C X 2D
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "S"]
+H3 H5 HT HQ
+C6 CQ C3 C4
+D6 C9 C8 CT
+DK DA D7 DQ
+D2 D4 CJ DJ
+H9 S2 C7 CA
+HJ S8 S3 CK
+S9 D8 S7 C5
+D3 ST H8 C2
+- - - S4
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "25"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS -660"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1H
+Pass 2C X XX
+Pass Pass 2D 3D
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+D5 D4 D7 D9
+C6 CQ C3 C4
+D6 C9 CJ CA
+D2 S2 C8 CK
+H3 S8 C7 CT
+D3 H5 S3 C5
+H9 ST H8 C2
+DT D8 S5 DQ
+SA SJ S6 S4
+S9 SK S7 H4
+HA HK H2 H7
+HJ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "25"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1S
+Pass 2C X XX
+Pass Pass 2D 3D
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+H3 H5 HT HQ
+C6 CQ C3 C2
+D5 C9 C7 CT
+D3 S2 C8 CA
+D2 S8 CJ CK
+DK DA D7 DJ
+D6 D4 S3 DQ
+S9 D8 S5 C5
+H9 ST H2 C4
+HJ HK H8 H4
+HA H6 S6 H7
+SA SJ S7 S4
+DT SK SQ D9
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "25"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:Q7653.T82.7.J873 4.Q74.QJ9.AKT542 A9.AJ93.KT6532.6 KJT82.K65.A84.Q9"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -600"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1C 1D 1S
+Pass 2C Pass 2D
+Pass 2NT Pass 3NT
+Pass Pass Pass
+[Play "S"]
+HA H5 H2 H7
+HJ HK H8 H4
+C6 CQ C3 C4
+D5 C9 C8 CA
+D3 S2 C7 CK
+D2 S8 CJ CT
+H3 H6 HT HQ
+S9 D4 S5 C5
+DK DA D7 DQ
+D6 D8 S3 DJ
+H9 - - C2
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "26"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -600"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DT D3 D9 DK
+CA C4 C3 CK
+DA D5 D7 D4
+DJ D6 S6 DQ
+H2 H4 H6 HA
+H5 HK HJ H3
+H8 HQ HT S4
+C5 C9 CJ CQ
+D2 C7 C6 CT
+S3 S5 S2 SA
+ST SJ SK S7
+D8 S9 C8 C2
+H9 H7 S8 SQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "26"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "6"]
+[Score "NS 300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DT D3 D7 D4
+D2 D5 D9 DQ
+H2 H4 HT HA
+H5 HK H6 H3
+H8 HQ HJ S4
+CA C4 C3 CK
+DA D6 S6 DK
+DJ C7 S2 S7
+H9 H7 C6 C2
+D8 C9 S8 SQ
+ST SJ SK SA
+C5 S5 C8 CQ
+S3 S9 CJ CT
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "26"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2C Pass
+2S Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DJ D3 D7 DK
+CA C4 C3 CK
+H2 H4 HT HA
+H5 HK H6 H3
+S3 SJ SK SA
+C5 C7 CJ CT
+DT D5 D9 D4
+DA D6 C6 DQ
+D8 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "26"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DJ D3 D7 DQ
+CA C4 C3 CK
+ST SJ SK SA
+H2 H4 H6 HA
+H5 HK HJ H3
+C5 C7 C8 CT
+S3 C9 C6 CQ
+D2 S9 S2 S4
+H8 HQ HT C2
+D8 S5 S6 S7
+DT D5 S8 SQ
+DA D6 D9 D4
+H9 H7 CJ DK
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "26"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "8"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DT D3 D7 DK
+C5 C4 C3 CQ
+H9 H4 H6 HA
+H2 HK HT H3
+CA C7 C8 CT
+H5 HQ HJ S4
+S3 S5 S2 SQ
+D2 C9 C6 CK
+DA D5 D9 DQ
+DJ D6 S6 D4
+D8 H7 S8 C2
+H8 S9 CJ S7
+ST SJ SK SA
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "26"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -600"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3NT Pass Pass Pass
+[Play "N"]
+DJ D3 D9 DK
+CA C4 C6 CK
+C5 C7 C8 CT
+S3 C9 C3 CQ
+H2 H4 HJ HA
+H5 HK HT H3
+H9 HQ H6 C2
+ST SJ S2 S4
+D2 S9 SK SA
+D8 S5 S6 SQ
+DT H7 S8 S7
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "26"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "8"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3C Pass 3S Pass
+3NT Pass Pass Pass
+[Play "N"]
+DT D3 D7 DK
+H5 H4 H6 HA
+H2 HK HT H3
+H8 HQ HJ S4
+CA C4 C3 CT
+H9 H7 S2 S7
+ST SJ S6 SQ
+C5 C7 C6 CK
+S3 C9 C8 CQ
+D2 S5 S8 SA
+D8 D5 CJ C2
+DJ S9 SK D4
+DA D6 D9 DQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "26"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:J95.KQ74.653.974 K862.JT6.97.J863 AQ74.A3.KQ4.KQT2 T3.9852.AJT82.A5"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "6"]
+[Score "NS 300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass 2NT Pass
+3C Pass 3S Pass
+3NT Pass Pass Pass
+[Play "N"]
+DT D3 D9 DK
+CA C4 C3 CK
+H5 HK H6 H3
+C5 C7 C8 CT
+S3 C9 CJ CQ
+H2 H4 HJ HA
+ST S5 SK SQ
+H8 H7 C6 C2
+DA D5 D7 DQ
+DJ D6 HT D4
+D8 S9 S2 S4
+D2 SJ S6 S7
+H9 HQ S8 SA
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "27"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 2C Pass 2D
+Pass 2NT Pass 3S
+Pass 4D Pass 4S
+Pass Pass Pass
+[Play "N"]
+D3 D7 D9 DA
+S3 S4 S6 SA
+H9 H3 H4 HA
+S2 S8 SQ SK
+SJ DT D8 D4
+CA C6 C2 C4
+C7 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "27"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 2NT Pass 3C
+Pass 4D Pass 6D
+Pass Pass Pass
+[Play "N"]
+CA C6 C2 C4
+HT H3 H4 HA
+D3 DQ D5 D2
+S2 S4 S6 SA
+S3 S8 SQ SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "27"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 2NT Pass 3C
+Pass 3D Pass 3S
+Pass 4H Pass 6D
+Pass Pass Pass
+[Play "N"]
+CA C6 CQ C4
+HT H3 H4 HA
+D3 DQ D5 D2
+S2 S4 S6 SA
+C3 DJ D6 D4
+S3 S8 SQ SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "27"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 3D Pass 3NT
+Pass 4S Pass Pass
+Pass
+[Play "N"]
+D3 DT D5 DK
+S2 S4 S6 SA
+S3 S8 SQ SK
+H5 H3 H2 HA
+SJ DQ D8 D2
+CA C6 CQ -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "27"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C Pass 2C
+Pass 2H Pass 2S
+Pass 3D Pass 3H
+Pass 3S Pass 4D
+Pass 4S Pass Pass
+Pass
+[Play "S"]
+CQ C4 CA C6
+C2 C8 C9 CK
+S6 SA S2 S4
+SQ SK S3 S8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "27"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS -920"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 3D Pass 4D
+Pass 6D Pass Pass
+Pass
+[Play "N"]
+CA C6 C2 C4
+HT H3 H4 HA
+S2 S4 SQ SA
+D3 DQ D5 D2
+C5 DJ D6 D4
+S3 S8 S6 SK
+- - - S5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "27"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1S Pass 1NT
+Pass 2NT Pass 3C
+Pass 3D Pass 4D
+Pass 4S Pass Pass
+Pass
+[Play "N"]
+HT H3 H4 HA
+S3 S4 S6 SA
+D3 DQ D5 D2
+H5 HK H2 C4
+S2 S8 SQ SK
+CA C6 CQ C8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "27"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:Q6.Q842.9865.QJ2 AKT975.A.AK42.84 J32.T975.3.A9753 84.KJ63.QJT7.KT6"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS -450"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 2C Pass 2H
+Pass 2S Pass 2NT
+Pass 3D Pass 4D
+Pass 4S Pass Pass
+Pass
+[Play "N"]
+HT H3 H4 HA
+S2 S4 S6 SA
+S3 S8 SQ SK
+D3 DQ D6 D2
+H5 HK H2 C4
+H7 H6 H8 S5
+CA CK C2 C8
+SJ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "28"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2H"]
+[Result "7"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+Pass Pass
+[Play "S"]
+CJ CQ CK C7
+C9 CA C6 C8
+DQ D4 DA D2
+CT C4 C2 H2
+S2 SQ S9 S3
+ST SA S7 S5
+H4 H6 H3 HA
+SK H8 S4 S8
+H9 H7 HJ HK
+- - - SJ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "28"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+2S Pass Pass Pass
+[Play "S"]
+CJ CQ CK C7
+S2 SQ S4 S3
+DQ D4 DA D2
+C9 CA C6 C8
+CT C4 C2 S5
+ST D5 D3 DK
+SK SA S7 S6
+H4 H6 H3 HA
+C3 D7 S9 SJ
+H9 H7 HJ HK
+HT H8 D6 H2
+HQ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "28"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "8"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+3C Pass 3NT Pass
+Pass Pass
+[Play "N"]
+D6 DK DQ D4
+S4 S3 S2 SQ
+S7 S5 ST SA
+H3 HA HT H8
+S9 S6 SK D5
+C2 C7 CJ C4
+C6 C8 C9 CA
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "28"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+2S Pass Pass Pass
+[Play "S"]
+DQ D4 DA D2
+S2 D5 D3 DK
+C3 CQ CK C7
+ST D8 D6 H2
+CJ CA C2 C8
+H4 H6 H3 HA
+SK SA S4 S3
+C5 SQ S7 S5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "28"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+2S Pass Pass Pass
+[Play "S"]
+CT CQ CK C7
+C9 CA C6 C8
+DQ D4 DA D2
+S2 D5 D3 DK
+C5 C4 C2 S3
+SK SA S4 S5
+H4 H6 HJ HA
+H9 H7 H3 HK
+ST SQ S7 S6
+HT H8 D6 H2
+HQ - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "28"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2S"]
+[Result "9"]
+[Score "NS -140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 2H Pass
+2S Pass Pass Pass
+[Play "N"]
+S4 S6 ST SQ
+D3 DK DQ D5
+D9 D2 CJ D8
+S7 S8 S2 SA
+H3 HA H4 H8
+HJ HK HT H6
+C2 H2 HQ H7
+S9 H5 H9 D4
+CK C7 C3 CA
+C6 C8 C5 CQ
+D6 S3 - C4
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "28"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1NT Pass 2C Pass
+2D Pass 2S Pass
+Pass Pass
+[Play "S"]
+CJ CQ CK C7
+C9 CA C6 C8
+DQ D4 DA D2
+S2 D5 D3 DK
+C5 C4 C2 S3
+ST SQ S4 S6
+SK SA S7 S5
+H4 H6 H3 HA
+C3 D7 S9 SJ
+H9 H7 HJ HK
+HT H8 D6 H2
+HQ D8 D9 H5
+CT DT DJ S8
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "28"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:AQ.876.T8754.AQ4 974.J3.AJ963.K62 J8653.AK52.K2.87 KT2.QT94.Q.JT953"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2H"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D Pass 1S Pass
+1NT Pass 2C Pass
+2D Pass 2H Pass
+Pass Pass
+[Play "S"]
+CJ CQ CK C7
+C9 CA C6 C8
+DQ D4 DA D2
+CT C4 C2 S3
+C3 H6 HJ HA
+S2 SQ S4 S5
+ST SA S7 S6
+H4 D5 D3 DK
+HQ H7 H3 HK
+SK H8 S9 S8
+H9 D7 D9 H2
+HT D8 D6 H5
+C5 DT DJ SJ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "29"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+CA C3 C2 C5
+CK C6 C4 C9
+CJ C7 CQ CT
+S4 D2 C8 S3
+SK S2 S6 S8
+S7 S9 ST SA
+H9 HT HJ H2
+H3 H6 H4 HQ
+H8 H7 HK HA
+S5 D4 SJ H5
+DT - - D8
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "29"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS 100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+H8 HT HK HA
+H9 H6 HJ H2
+CA C3 C4 CT
+CK C6 C2 C5
+CJ C7 CQ C9
+H3 D2 C8 D8
+S7 H7 H4 H5
+D6 D4 D3 DQ
+D7 D5 DK HQ
+DT D9 DJ DA
+S5 S9 ST S3
+SK S2 S6 S8
+S4 SQ SJ SA
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "29"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D Pass 1NT Pass
+Pass Pass
+[Play "W"]
+CT CA C3 C4
+S8 S4 SQ S6
+HQ H3 HT HJ
+H2 H8 H6 H4
+SA S5 S2 SJ
+HA H9 H7 HK
+H5 D6 D9 D3
+C5 CK C6 C2
+S3 S7 S9 ST
+C9 CJ C7 C8
+- SK D4 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "29"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "5"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+S4 S2 ST SA
+H3 HT HJ H2
+SK S9 SJ S3
+CA C3 C4 C5
+S5 SQ S6 S8
+D6 D2 D3 DQ
+H8 H6 H4 HA
+D7 D4 DJ DA
+CJ C6 C2 C9
+CK C7 C8 CT
+S7 H7 CQ D8
+DT D5 DK H5
+H9 D9 HK HQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "29"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS -90"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+CA C3 C2 C9
+S4 S2 ST SA
+H3 H7 HJ H2
+CK C6 C4 CT
+CJ C7 CQ C5
+H9 D2 C8 D8
+D7 D4 D3 DQ
+S5 SQ S6 S3
+H8 H6 H4 HQ
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "29"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "5"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+S4 S2 ST SA
+H3 H6 H4 HA
+H8 H7 HJ H2
+CJ C3 C8 CT
+SK S9 S6 S8
+S5 SQ SJ S3
+H9 HT HK H5
+D7 D2 D3 DA
+D6 C6 C4 HQ
+CK C7 C2 C9
+S7 D4 CQ C5
+CA D5 DJ D8
+DT D9 DK DQ
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "29"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS -90"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "N"]
+S4 SQ S6 S3
+H3 H6 H4 HQ
+H9 HT HK H2
+S5 S2 SJ SA
+H8 H7 HJ HA
+D6 D2 C4 H5
+CJ C3 C2 CT
+SK S9 ST S8
+CK C6 C8 C5
+S7 D4 CQ D8
+DT D5 DK DA
+D7 D9 D3 DQ
+CA C7 DJ C9
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "29"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:K754.983.T76.AKJ Q92.T76.9542.763 JT6.KJ4.KJ3.Q842 A83.AQ52.AQ8.T95"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "1C"]
+[Result "4"]
+[Score "NS 300"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1C
+Pass Pass Pass
+[Play "N"]
+CA C3 C4 C5
+S4 S2 ST SA
+S5 S9 SJ S8
+CJ C6 C2 CT
+CK C7 C8 C9
+SK SQ S6 S3
+S7 D2 D3 D8
+D6 D4 DJ DQ
+H8 HT HJ H2
+D7 D5 DK DA
+H3 H6 H4 HA
+H9 H7 HK HQ
+DT D9 CQ H5
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Open"]
+[Board "30"]
+[West "David Grainger"]
+[North "Bobby Levin"]
+[East "Joel Wooldridge"]
+[South "Steve Weinstein"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3S"]
+[Result "8"]
+[Score "NS -50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C 1S 2C 3C
+X 3S Pass Pass
+Pass
+[Play "W"]
+CQ C6 CA CT
+SQ SK S3 ST
+C7 C8 C3 CK
+D8 DT DK D3
+S4 S6 S7 SJ
+D4 DJ DA D2
+C5 SA S9 S2
+D6 DQ D9 H5
+H3 H2 H4 HA
+HT HJ HQ H7
+- - C9 -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "1"]
+[Room "Closed"]
+[Board "30"]
+[West "Nick Nickell"]
+[North "Daniel Korbel"]
+[East "Ralph Katz"]
+[South "Roger Lee"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2S"]
+[Result "9"]
+[Score "NS 140"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D 1S Pass 2D
+Pass 2S Pass Pass
+Pass
+[Play "W"]
+D4 DT DK D2
+SQ SA S3 SJ
+S4 S6 S7 ST
+D8 DJ DA D3
+C7 SK S9 S2
+D6 DQ D7 CT
+H3 H2 H4 HA
+HT HJ HQ H7
+C5 C6 C3 CK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Open"]
+[Board "30"]
+[West "Alex Hudson"]
+[North "Gavin Wolpert"]
+[East "Jacob Morgan"]
+[South "Rajath Shourie"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS 110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D 1S Pass 2D
+Pass 2S Pass Pass
+Pass
+[Play "W"]
+D4 DQ DK D3
+C2 C6 C4 CK
+D6 DT DA D2
+C7 C8 CA CT
+D8 DJ D9 H5
+S4 SA S3 S2
+HT H2 H4 H7
+SQ SK S7 S5
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "2"]
+[Room "Closed"]
+[Board "30"]
+[West "John Kranyak"]
+[North "Valentin Kovachev"]
+[East "Vince Demuy"]
+[South "Charlie Wilkins"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "2H"]
+[Result "8"]
+[Score "NS 110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1NT Pass
+Pass X Pass 2H
+Pass Pass Pass
+[Play "E"]
+DK D2 D4 D5
+C4 CK C2 C8
+HQ H5 H3 H2
+C3 CT CJ C6
+DA D3 D8 DQ
+D7 S2 D6 DJ
+H4 HA HT H6
+S7 S5 S4 SA
+D9 S8 HK DT
+S3 - SQ SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Open"]
+[Board "30"]
+[West "Zach Grossack"]
+[North "Chip Martel"]
+[East "Michael Rosenberg"]
+[South "Marty Fleisher"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "8"]
+[Score "NS 120"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C 1S X 1NT
+Pass Pass Pass
+[Play "E"]
+DA D2 D4 D5
+C4 CK C2 C6
+DK D3 D6 DQ
+C3 CT CJ C8
+C9 S2 C5 H2
+CA H5 C7 H6
+HQ HA H3 H8
+S3 S5 S4 SA
+S7 S8 SQ SK
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "3"]
+[Room "Closed"]
+[Board "30"]
+[West "Brad Moss"]
+[North "Andrew Rosenthal"]
+[East "Joe Grue"]
+[South "Aaron Silverstein"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3C"]
+[Result "9"]
+[Score "NS -110"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D 1S Pass 2D
+Pass 2S Pass Pass
+2NT Pass 3C Pass
+Pass Pass
+[Play "N"]
+C6 CA CT C7
+H6 HQ HA H3
+SK S3 SJ SQ
+SA S7 S5 S4
+C8 C3 CK C5
+S6 S9 ST CJ
+H2 H4 H5 HK
+H8 C4 H9 HT
+D5 DA D2 D6
+DT DK D3 D8
+DJ C9 S8 CQ
+DQ D7 H7 C2
+HJ D9 S2 D4
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Closed"]
+[Board "30"]
+[West "Adam Wildavsky"]
+[North "Billy Cohen"]
+[East "Doug Doub"]
+[South "Larry Robbins"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1NT Pass Pass Pass
+[Play "S"]
+ST SQ SK S3
+D3 D4 DQ DA
+CT C2 C8 CA
+CK C5 C6 C3
+S5 S4 SA S7
+SJ D6 S6 S9
+S8 H3 H2 H4
+S2 D8 D5 D7
+HA HT H6 HQ
+D2 - - -
+*
+
+[Event "Open"]
+[Site "Chicago"]
+[Date "2026.04.13"]
+[Round "1"]
+[Table "4"]
+[Room "Open"]
+[Board "30"]
+[West "Claude Vogel"]
+[North "John Schermer"]
+[East "George Jacobs"]
+[South "Neil Chambers"]
+[Dealer "E"]
+[Vulnerable "None"]
+[Deal "E:973.Q4.AK97.A943 JT852.A975.32.KT Q4.KT3.864.QJ752 AK6.J862.QJT5.86"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3C"]
+[Result "8"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.13"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1D Pass 1NT Pass
+Pass 2S Pass Pass
+3C Pass Pass Pass
+[Play "S"]
+SJ SQ SK S3
+D3 D4 D5 DA
+CT C2 C6 CA
+CK C5 C8 C3
+H5 HT HJ HQ
+HA H3 H2 H4
+S5 S4 SA S7
+- - DQ -
+*
+

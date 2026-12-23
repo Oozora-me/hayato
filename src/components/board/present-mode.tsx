@@ -1,0 +1,195 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { Calculator, ChevronLeft, ChevronRight, Maximize2, MessageSquareText, Minimize2, Play, X } from 'lucide-react';
+import { BridgeTable, type TableTrick } from './bridge-table';
+import { AuctionPanel } from './auction-panel';
+import { PlayPanel } from './play-panel';
+import { DdPanel } from './dd-panel';
+import { PlayTransport } from './play-transport';
+import { NextCardsBar, type BranchInfo } from './next-cards-bar';
+import { BrandMark } from '@/components/site-chrome';
+import { boardNumberOf } from '@/lib/core/board';
+import { buildPlayLine } from '@/lib/core/play-line';
+import type { Board } from '@/lib/core/types';
+
+interface PresentModeProps {
+  board: Board;
+  /** 当前出牌线（按出牌先后顺序；推演时为分支线） */
+  line: string[];
+  trick: TableTrick | null;
+  step: number;
+  onStepChange: (step: number) => void;
+  /** 选择一张候选牌推演 */
+  onPickCard: (card: string) => void;
+  /** 当前局面下实战记录的下一张牌 */
+  recordedNextCard: string | null;
+  exploring: boolean;
+  branch: BranchInfo | null;
+  onResetExplore: () => void;
+  /** 赛事 · 轮次 等上下文标题 */
+  title: string;
+  variantLabel: string;
+  /** 如 "3 / 30" */
+  positionLabel: string;
+  onExit: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  hasPrev: boolean;
+  hasNext: boolean;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
+}
+
+type PresentTab = 'dd' | 'auction' | 'play';
+
+/** 投屏演示模式：铺满视口的大牌桌 + 右侧讲解面板 */
+export function PresentMode({
+  board,
+  line,
+  trick,
+  step,
+  onStepChange,
+  onPickCard,
+  recordedNextCard,
+  exploring,
+  branch,
+  onResetExplore,
+  title,
+  variantLabel,
+  positionLabel,
+  onExit,
+  onPrev,
+  onNext,
+  hasPrev,
+  hasNext,
+  fullscreen,
+  onToggleFullscreen,
+}: PresentModeProps) {
+  const [tab, setTab] = useState<PresentTab>('dd');
+  const boardNo = boardNumberOf(board) || '—';
+  const total = line.length;
+  const hasPlay = total > 0;
+  const position = useMemo(() => buildPlayLine(board, line.slice(0, step)), [board, line, step]);
+
+  const tabs: { key: PresentTab; label: string; icon: typeof Calculator }[] = [
+    { key: 'dd', label: '双明手', icon: Calculator },
+    { key: 'auction', label: '叫牌', icon: MessageSquareText },
+    { key: 'play', label: '打牌', icon: Play },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[90] flex flex-col bg-bg text-ink">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface/85 px-4 py-2.5 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BrandMark size={30} />
+          <div className="min-w-0 leading-tight">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-ink">
+              <span className="font-display text-[17px] font-bold">第 {boardNo} 副</span>
+              {variantLabel && (
+                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11.5px] font-medium text-primary">{variantLabel}</span>
+              )}
+            </div>
+            <div className="truncate text-[11.5px] text-muted">{title}</div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="btn-icon-bordered h-8 w-8"
+            onClick={onPrev}
+            disabled={!hasPrev}
+            title="上一副（←）"
+            aria-label="上一副"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="px-1.5 text-[12.5px] text-muted tnum" title="当前牌局 / 本轮牌局总数">
+            {positionLabel}
+          </span>
+          <button
+            type="button"
+            className="btn-icon-bordered h-8 w-8"
+            onClick={onNext}
+            disabled={!hasNext}
+            title="下一副（→）"
+            aria-label="下一副"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <button type="button" onClick={onToggleFullscreen} className="btn btn-sm btn-surface" title="切换浏览器全屏">
+            {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {fullscreen ? '退出全屏' : '全屏'}
+          </button>
+          <button type="button" onClick={onExit} className="btn btn-sm btn-primary" title="退出投屏模式（Esc）">
+            <X size={14} /> 退出投屏
+          </button>
+        </div>
+      </header>
+
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(400px,1fr)] lg:overflow-hidden lg:p-4">
+        <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-3">
+          <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
+            <BridgeTable board={board} trick={trick} />
+          </div>
+          <div className="w-full" style={{ maxWidth: 'min(100%, calc((100vh - 200px) * 1.3))' }}>
+            {hasPlay ? (
+              <PlayTransport total={total} step={step} onStepChange={onStepChange} showSlider />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-line px-4 py-3 text-center text-[12.5px] text-muted">
+                这副牌没有出牌记录，适合用于叫牌或双明手讲解。
+              </div>
+            )}
+          </div>
+          <div className="text-center text-[11.5px] text-muted">
+            空格 下一张 · Shift+空格 上一张 · ← → 切换牌局 · Esc 退出投屏
+          </div>
+        </div>
+
+        <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]">
+          <div className="flex items-center gap-1 border-b border-line px-2 pt-2">
+            {tabs.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3.5 pb-2.5 pt-1.5 text-[13.5px] font-medium transition-colors ${
+                    active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  <t.icon size={15} />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            {tab === 'dd' && <DdPanel board={board} large />}
+            {tab === 'auction' && <AuctionPanel board={board} large />}
+            {tab === 'play' && (
+              <div className="space-y-4">
+                <NextCardsBar
+                  board={board}
+                  position={position}
+                  recordedNextCard={recordedNextCard}
+                  exploring={exploring}
+                  branch={branch}
+                  onPick={onPickCard}
+                  onReset={onResetExplore}
+                  compact
+                />
+                <PlayPanel board={board} line={line} step={step} onStepChange={onStepChange} large />
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

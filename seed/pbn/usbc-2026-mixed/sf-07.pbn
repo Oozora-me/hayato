@@ -1,0 +1,2399 @@
+% PBN 2.1
+% EXPORT
+%
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "31"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:J962.Q65.J63.AQ2 KT.A832.A75.9863 8743.KJ94.94.KT5 AQ5.T7.KQT82.J74"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -400"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C Pass 1D
+Pass 1NT Pass 3NT
+Pass Pass Pass
+[Play "N"]
+S8 S5 SJ SK
+D4 DK D3 D5
+D9 D2 D6 DA
+S7 DQ DJ D7
+S4 DT H6 H2
+H4 D8 C2 H3
+C5 C4 CA C3
+H9 H7 HQ H8
+HJ HT H5 HA
+S3 SA S2 ST
+CT SQ S6 C6
+CK C7 CQ C8
+HK CJ S9 C9
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "31"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:J962.Q65.J63.AQ2 KT.A832.A75.9863 8743.KJ94.94.KT5 AQ5.T7.KQT82.J74"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS -400"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C Pass 1S
+Pass 1NT Pass 3NT
+Pass Pass Pass
+[Play "N"]
+H4 H7 HQ HA
+D9 DK D3 D7
+D4 D2 D6 DA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "31"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:J962.Q65.J63.AQ2 KT.A832.A75.9863 8743.KJ94.94.KT5 AQ5.T7.KQT82.J74"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "2N"]
+[Result "9"]
+[Score "NS -150"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1D Pass 2D
+Pass 2H Pass 2S
+Pass 2NT Pass Pass
+Pass
+[Play "N"]
+S8 S5 SJ SK
+D4 D2 D3 DA
+D9 DK D6 D5
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "31"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "S"]
+[Vulnerable "NS"]
+[Deal "S:J962.Q65.J63.AQ2 KT.A832.A75.9863 8743.KJ94.94.KT5 AQ5.T7.KQT82.J74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "2N"]
+[Result "9"]
+[Score "NS -150"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1D
+Pass 1H Pass 1NT
+Pass 2NT Pass Pass
+Pass
+[Play "S"]
+S2 SK S8 S5
+D3 D5 D9 DK
+D6 DA D4 DT
+CQ C3 C5 CJ
+H5 HA H4 H7
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "32"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:765.643.AT8.A864 AQ2.K2.Q9543.T52 JT943.87.72.KQJ9 K8.AQJT95.KJ6.73"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1D Pass 1H
+Pass 1NT Pass 2D
+Pass 2NT Pass 3H
+Pass 4H Pass Pass
+Pass
+[Play "W"]
+S5 S2 S9 SK
+H3 HK H7 H5
+H6 H2 H8 HA
+H4 C2 S3 HQ
+S6 SA S4 S8
+S7 SQ ST C3
+DA D3 D2 DK
+C4 - - -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "32"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:765.643.AT8.A864 AQ2.K2.Q9543.T52 JT943.87.72.KQJ9 K8.AQJT95.KJ6.73"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1D Pass 1H
+Pass 1NT Pass 4H
+Pass Pass Pass
+[Play "W"]
+S5 S2 S9 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "32"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:765.643.AT8.A864 AQ2.K2.Q9543.T52 JT943.87.72.KQJ9 K8.AQJT95.KJ6.73"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS 450"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1D Pass 1H
+Pass 1NT Pass 2D
+Pass 2NT Pass 3H
+Pass 3S Pass 4H
+Pass Pass Pass
+[Play "W"]
+S5 S2 S9 SK
+H4 HK H7 H5
+H6 H2 H8 HA
+H3 D3 S3 HQ
+S7 SA S4 S8
+S6 SQ ST C7
+DA D4 D7 DK
+C4 C2 C9 C3
+C6 C5 CK H9
+C8 - - HJ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "32"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "W"]
+[Vulnerable "EW"]
+[Deal "W:765.643.AT8.A864 AQ2.K2.Q9543.T52 JT943.87.72.KQJ9 K8.AQJT95.KJ6.73"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1H
+Pass 1NT Pass 2H
+Pass 2S Pass 2NT
+Pass 3H Pass 4H
+Pass Pass Pass
+[Play "W"]
+C6 C2 C9 C3
+CA C5 CQ C7
+S5 S2 S9 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "33"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:J72.K98.T8543.QT KT864.AJ63..AJ32 53.Q742.QJ2.9875 AQ9.T5.AK976.K64"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1S Pass 2C
+Pass 2S Pass 3S
+Pass 4C Pass 4NT
+Pass 5D Pass 5NT
+Pass 6S Pass Pass
+Pass
+[Play "S"]
+DQ D6 D3 S4
+S5 SQ S2 S6
+H4 HT HK HA
+C5 CK CT C2
+H2 H5 H8 H3
+C7 C4 CQ CA
+S3 SA S7 S8
+D2 DA D4 H6
+DJ DK D5 C3
+C8 D7 D8 ST
+HQ S9 H9 HJ
+H7 D9 DT SK
+C9 C6 SJ CJ
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "33"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:J72.K98.T8543.QT KT864.AJ63..AJ32 53.Q742.QJ2.9875 AQ9.T5.AK976.K64"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4S"]
+[Result "12"]
+[Score "NS -480"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1S Pass 2D
+Pass 2H Pass 2S
+Pass 3C Pass 3S
+Pass 4S Pass Pass
+Pass
+[Play "S"]
+C7 C4 CQ CA
+H2 HT HK H3
+C8 CK CT C2
+S3 SA S2 S4
+S5 SQ S7 S6
+DQ DA D3 H6
+D2 DK D4 C3
+H4 H5 H9 HA
+H7 S9 H8 HJ
+DJ D6 D8 S8
+- - - SK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "33"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:J72.K98.T8543.QT KT864.AJ63..AJ32 53.Q742.QJ2.9875 AQ9.T5.AK976.K64"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6S"]
+[Result "11"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1S Pass 2D
+Pass 2H Pass 2S
+Pass 3C Pass 3D
+Pass 3H Pass 3S
+Pass 3NT Pass 4C
+Pass 4NT Pass 5S
+Pass 5NT Pass 6C
+Pass 6S Pass Pass
+Pass
+[Play "S"]
+S3 S9 S2 S4
+D2 DA D4 H3
+DQ DK D5 H6
+DJ D6 D3 ST
+S5 SQ S7 S6
+H4 SA SJ S8
+H2 D7 D8 SK
+C5 CK CT C2
+C7 C4 CQ CA
+C8 C6 H8 CJ
+C9 H5 DT C3
+H7 HT HK HA
+HQ D9 H9 HJ
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "33"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:J72.K98.T8543.QT KT864.AJ63..AJ32 53.Q742.QJ2.9875 AQ9.T5.AK976.K64"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6S"]
+[Result "12"]
+[Score "NS -980"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass 1S Pass 2D
+Pass 2H Pass 2S
+Pass 3C Pass 3D
+Pass 3H Pass 3S
+Pass 4C Pass 4NT
+Pass 5C Pass 6S
+Pass Pass Pass
+[Play "S"]
+C8 C4 CQ CA
+S5 SA S7 S4
+H2 HT HK H3
+C5 C6 CT CJ
+H4 H5 H8 HA
+H7 S9 H9 H6
+S3 SQ S2 S6
+D2 D6 D3 S8
+- - - SK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "34"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:T96.K63.653.KT74 .AT72.AKQT42.A93 KQ852.9854.8.J85 AJ743.QJ.J97.Q62"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "5D"]
+[Result "12"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1D 3S Pass
+4S 5D Pass Pass
+Pass
+[Play "W"]
+SK SA S6 C3
+H9 HQ H3 H2
+D8 D7 D3 DA
+S5 D9 D5 D2
+H4 HJ HK HA
+H5 DJ H6 H7
+S2 S3 S9 D4
+S8 S4 D6 DK
+H8 C2 C4 DQ
+C5 C6 C7 CA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "34"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:T96.K63.653.KT74 .AT72.AKQT42.A93 KQ852.9854.8.J85 AJ743.QJ.J97.Q62"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS 660"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1D 1S 2NT
+Pass 3S Pass 3NT
+Pass Pass Pass
+[Play "E"]
+ST C3 SQ SA
+H3 H2 H5 HQ
+HK HA H4 HJ
+H6 HT H9 S3
+D3 D2 D8 DJ
+D5 D4 S2 D9
+- - - D7
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "34"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:T96.K63.653.KT74 .AT72.AKQT42.A93 KQ852.9854.8.J85 AJ743.QJ.J97.Q62"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS 660"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1D 1S 2NT
+Pass 3S Pass 3NT
+Pass Pass Pass
+[Play "E"]
+S6 C3 SQ SA
+HK HA H4 HQ
+H6 H2 H5 HJ
+D3 D2 D8 D9
+D5 DT S5 D7
+D6 DA S2 DJ
+ST DK S8 S3
+C7 DQ C5 SJ
+C4 D4 C8 S7
+H3 HT H9 S4
+CT CA CJ C2
+- C9 H8 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "34"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "E"]
+[Vulnerable "NS"]
+[Deal "E:T96.K63.653.KT74 .AT72.AKQT42.A93 KQ852.9854.8.J85 AJ743.QJ.J97.Q62"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS 660"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass 1D 2S 2NT
+Pass 3S Pass 3NT
+Pass Pass Pass
+[Play "E"]
+ST C3 SQ SA
+H3 H2 H4 HQ
+HK HA H5 HJ
+D3 DA D8 D7
+D5 DK S5 D9
+D6 DQ C5 DJ
+C4 DT C8 S3
+S6 D2 S2 S7
+C7 D4 S8 S4
+H6 HT H9 C6
+S9 H7 H8 SJ
+CT C9 SK C2
+CK CA CJ CQ
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "35"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:62.Q76.Q973.AT75 J97.AJ94.T2.Q632 AQ83.T32.A65.KJ9 KT54.K85.KJ84.84"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS 90"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1NT Pass
+Pass Pass
+[Play "E"]
+C8 C5 C3 CJ
+D4 DQ D2 D5
+D8 D3 DT DA
+DJ D7 S9 D6
+DK D9 SJ S3
+C4 C7 C2 CK
+H5 CA C6 C9
+S4 S2 S7 SA
+H8 HQ HA H2
+HK H6 H4 H3
+ST S6 CQ SQ
+SK CT H9 S8
+S5 H7 HJ HT
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "35"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:62.Q76.Q973.AT75 J97.AJ94.T2.Q632 AQ83.T32.A65.KJ9 KT54.K85.KJ84.84"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS 90"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1C Pass
+1D Pass 1NT Pass
+Pass Pass
+[Play "E"]
+S4 S2 SJ SQ
+D4 DQ D2 D6
+C4 C5 C2 CJ
+D8 D3 DT DA
+C8 C7 C3 CK
+ST CA C6 C9
+S5 S6 S7 SA
+DJ D7 S9 D5
+DK D9 H4 H3
+SK CT H9 S3
+H5 H6 HA H2
+H8 H7 CQ HT
+HK HQ HJ S8
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "35"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:62.Q76.Q973.AT75 J97.AJ94.T2.Q632 AQ83.T32.A65.KJ9 KT54.K85.KJ84.84"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS 90"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1C Pass
+1D Pass 1NT Pass
+Pass Pass
+[Play "E"]
+S4 S2 SJ SQ
+C8 C5 C2 CK
+C4 C7 C3 CJ
+D8 DQ D2 D5
+D4 D3 DT DA
+H5 CA C6 C9
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "35"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "S:62.Q76.Q973.AT75 J97.AJ94.T2.Q632 AQ83.T32.A65.KJ9 KT54.K85.KJ84.84"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS 90"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass 1C Pass
+1D Pass 1NT Pass
+Pass Pass
+[Play "E"]
+S4 S6 SJ SQ
+D4 DQ D2 D5
+C4 C5 C2 CJ
+DJ D3 DT D6
+D8 D9 H4 DA
+C8 C7 C3 CK
+H5 CA C6 C9
+S5 S2 S9 SA
+ST D7 S7 S3
+SK CT H9 S8
+DK H6 HJ H2
+H8 H7 HA H3
+HK HQ CQ HT
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "36"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:6.T95.AK95.K9742 2.AKJ843.T876.AJ Q843.Q72.Q3.QT63 AKJT975.6.J42.85"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "2S"]
+[Result "10"]
+[Score "NS 170"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1H Pass 1S
+Pass 2H Pass 2S
+Pass Pass Pass
+[Play "W"]
+DA D6 DQ D2
+D5 D7 D3 DJ
+S6 S2 S3 SA
+C2 H3 S4 SK
+H5 HA H2 H6
+H9 HK H7 C5
+HT H4 HQ S5
+C7 D8 SQ S9
+CK CA C3 C8
+C4 HJ S8 ST
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "36"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:6.T95.AK95.K9742 2.AKJ843.T876.AJ Q843.Q72.Q3.QT63 AKJT975.6.J42.85"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1H Pass 4S
+Pass Pass Pass
+[Play "W"]
+DA D6 D3 D4
+DK D7 DQ D2
+D5 D8 S4 DJ
+CK CA C3 C5
+S6 S2 S3 ST
+C2 H3 S8 SA
+D9 - - SK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "36"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:6.T95.AK95.K9742 2.AKJ843.T876.AJ Q843.Q72.Q3.QT63 AKJT975.6.J42.85"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "6SX"]
+[Result "9"]
+[Score "NS -800"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+1D 2H Pass 4D
+X 4H Pass 4NT
+Pass 5D Pass 5S
+Pass 6H X 6S
+X Pass Pass Pass
+[Play "W"]
+DK D6 D3 D4
+DA D7 DQ D2
+D5 D8 S3 DJ
+S6 S2 S4 SA
+C2 H3 S8 SK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "36"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "W"]
+[Vulnerable "All"]
+[Deal "W:6.T95.AK95.K9742 2.AKJ843.T876.AJ Q843.Q72.Q3.QT63 AKJT975.6.J42.85"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 1H Pass 1S
+X 2H Pass 3S
+Pass 3NT Pass 4S
+Pass Pass Pass
+[Play "W"]
+DA D6 D3 D2
+DK D7 DQ DJ
+D5 DT S4 D4
+C9 CA CQ C5
+HT HA H2 H6
+H5 HK H7 C8
+S6 S2 S3 SJ
+C4 H3 S8 SA
+C2 H4 SQ SK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "37"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:QJ862.83.9543.KT T53.72.AJ72.QJ76 7.AQJ9654.K6.853 AK94.KT.QT8.A942"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4C"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 3H X
+Pass 4C Pass Pass
+Pass
+[Play "S"]
+S7 SA S8 S5
+C3 CA CT C6
+C8 C2 CK CQ
+HA HT H8 H2
+H6 HK H3 H7
+C5 C9 S2 C7
+DK DQ D3 D2
+D6 D8 D9 DJ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "37"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:QJ862.83.9543.KT T53.72.AJ72.QJ76 7.AQJ9654.K6.853 AK94.KT.QT8.A942"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4C"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 3H X
+Pass 4C Pass Pass
+Pass
+[Play "S"]
+S7 SA S2 S5
+C3 CA CT C6
+C5 C2 CK CJ
+C8 S4 SQ S3
+HA HT H3 H2
+H4 HK H8 H7
+DK DQ D3 D2
+D6 - - -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "37"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:QJ862.83.9543.KT T53.72.AJ72.QJ76 7.AQJ9654.K6.853 AK94.KT.QT8.A942"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3H"]
+[Result "8"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1H X
+1S 2D 2H Pass
+Pass 3C 3H Pass
+Pass Pass
+[Play "W"]
+SA S2 ST S7
+D8 D3 DA D6
+HK H3 H2 HQ
+HT H8 H7 HA
+S4 S6 S5 HJ
+S9 S8 S3 H9
+C2 SJ C6 H6
+DT SQ D2 H5
+C4 CK C7 C3
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "37"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:QJ862.83.9543.KT T53.72.AJ72.QJ76 7.AQJ9654.K6.853 AK94.KT.QT8.A942"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4C"]
+[Result "9"]
+[Score "NS 50"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 3H X
+Pass 4C Pass Pass
+Pass
+[Play "S"]
+S7 SA S2 S5
+DK D8 D3 DJ
+HA HT H8 H2
+H6 HK H3 H7
+C5 CA CT C6
+C3 C2 CK CJ
+C8 - SQ S3
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "38"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:A9.QJ96..KT98632 74.K7542.JT8753. 82.AT8.AK94.AQJ5 KQJT653.3.Q62.74"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "7SX"]
+[Result "7"]
+[Score "NS -1400"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C 3D X 4S
+4NT Pass 7C 7S
+Pass Pass X Pass
+Pass Pass
+[Play "E"]
+HQ H2 H8 H3
+SA S4 S2 S3
+S9 S7 S8 SJ
+C6 DT DK D2
+CT H4 CA C7
+C3 - CQ C4
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "38"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:A9.QJ96..KT98632 74.K7542.JT8753. 82.AT8.AK94.AQJ5 KQJT653.3.Q62.74"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "7DX"]
+[Result "7"]
+[Score "NS -1400"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C 3D 4D 4S
+6C Pass 7C 7D
+X Pass Pass Pass
+[Play "W"]
+CA C4 CT D3
+S2 ST SA S7
+H8 H3 HQ H2
+S8 SK S9 S4
+D4 SQ C3 H4
+CQ C7 C6 D5
+DA D2 C2 DJ
+HA D6 H6 H5
+DK DQ C8 D7
+CJ S3 CK D8
+D9 S5 C9 DT
+HT S6 H9 HK
+C5 SJ HJ H7
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "38"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:A9.QJ96..KT98632 74.K7542.JT8753. 82.AT8.AK94.AQJ5 KQJT653.3.Q62.74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "7N"]
+[Result "13"]
+[Score "NS -2220"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+1C 2NT 3H 4S
+4NT Pass 5D Pass
+7C Pass Pass 7S
+X Pass 7NT Pass
+Pass Pass
+[Play "S"]
+S7 S2 ST SA
+H5 CA C4 C2
+D7 DA D6 S9
+D3 DK D2 H6
+D5 CQ C7 C3
+D8 CJ S6 CK
+H4 C5 S5 CT
+S4 D4 S3 C9
+DT S8 SJ C8
+H2 D9 SQ C6
+HK - - HQ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "38"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "E"]
+[Vulnerable "EW"]
+[Deal "E:A9.QJ96..KT98632 74.K7542.JT8753. 82.AT8.AK94.AQJ5 KQJT653.3.Q62.74"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "6C"]
+[Result "13"]
+[Score "NS -1390"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+2C Pass 2D 3S
+X Pass 6C Pass
+Pass Pass
+[Play "S"]
+S7 S2 ST SA
+D5 CA C4 C3
+H2 CQ C7 C2
+D3 CJ SQ C6
+D7 DA D2 S9
+S4 S8 SJ C9
+HK - - HQ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "39"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:QT8.QT5.Q32.T653 AJ5.J73.76.QJ942 76432.K862.T9.A7 K9.A94.AKJ854.K8"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS -660"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1D
+Pass 1NT Pass 3NT
+Pass Pass Pass
+[Play "N"]
+S7 S9 SQ SA
+D9 DJ DQ D6
+S2 SK ST S5
+DT DA D3 D7
+S3 DK D2 C4
+H2 D8 S8 H3
+S4 D5 C3 C9
+S6 D4 C5 H7
+CA CK C6 C2
+H6 - - -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "39"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:QT8.QT5.Q32.T653 AJ5.J73.76.QJ942 76432.K862.T9.A7 K9.A94.AKJ854.K8"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "11"]
+[Score "NS -660"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 2NT
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+C3 C2 CA C8
+DQ D6 DT DJ
+SQ S5 S7 SK
+C5 C4 C7 CK
+ST SA S2 S9
+CT CQ S3 D5
+C6 CJ S4 D4
+S8 C9 H2 H4
+D3 SJ S6 H9
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "39"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:QT8.QT5.Q32.T653 AJ5.J73.76.QJ942 76432.K862.T9.A7 K9.A94.AKJ854.K8"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 2NT
+Pass 3NT Pass Pass
+Pass
+[Play "S"]
+S8 S5 S2 S9
+C3 C2 C7 CK
+C5 CQ CA C8
+DQ D6 DT DJ
+D3 D7 D9 DA
+D2 H3 S7 DK
+H5 H7 S3 D8
+HT C4 H2 D5
+HQ C9 S4 D4
+ST SA S6 SK
+C6 CJ H6 H4
+CT HJ H8 HA
+SQ SJ HK H9
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "39"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:QT8.QT5.Q32.T653 AJ5.J73.76.QJ942 76432.K862.T9.A7 K9.A94.AKJ854.K8"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3N"]
+[Result "10"]
+[Score "NS -630"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass Pass Pass 1C
+Pass 2D Pass 2H
+Pass 3D Pass 3NT
+Pass Pass Pass
+[Play "S"]
+H5 H7 HK HA
+C5 C2 C7 CK
+D2 D6 D9 DA
+D3 D7 DT DK
+DQ C4 S2 D8
+C3 CQ CA C8
+HQ H3 H2 H4
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "40"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:5.T95.J86543.AK6 AJT876.Q743..985 K3.AKJ6.K2.JT743 Q942.82.AQT97.Q2"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "5D"]
+[Result "7"]
+[Score "NS 200"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 2S X 4S
+5D Pass Pass Pass
+[Play "N"]
+H3 HA H8 H5
+S8 DK DA D3
+SA S3 S2 S5
+H4 H6 H2 H9
+H7 HJ D7 HT
+C5 C3 C2 CA
+C8 C4 CQ CK
+C9 CJ D9 C6
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "40"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:5.T95.J86543.AK6 AJT876.Q743..985 K3.AKJ6.K2.JT743 Q942.82.AQT97.Q2"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "5DX"]
+[Result "8"]
+[Score "NS 500"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass 1NT Pass
+2NT Pass 3D Pass
+3S X 5D X
+Pass Pass Pass
+[Play "S"]
+S4 S5 SA S3
+H2 H5 H3 HA
+DA D3 S8 DK
+H8 HT HQ HK
+S2 C6 S6 SK
+DT DJ C9 D2
+C2 CA C5 C3
+CQ CK C8 C4
+- H9 H4 HJ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "40"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:5.T95.J86543.AK6 AJT876.Q743..985 K3.AKJ6.K2.JT743 Q942.82.AQT97.Q2"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "3NX"]
+[Result "10"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass 1NT Pass
+2NT Pass 3C Pass
+3NT X Pass Pass
+Pass
+[Play "S"]
+H8 HT H7 H6
+C2 CA C9 C3
+H2 H5 H3 HA
+CQ CK C5 CJ
+D7 H9 H4 HJ
+D9 D3 HQ HK
+DT C6 C8 CT
+S2 D4 S6 C7
+S4 D5 S7 C4
+DA D6 S8 DK
+DQ D8 ST D2
+S9 S5 SA S3
+SQ DJ SJ SK
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "40"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "W"]
+[Vulnerable "None"]
+[Deal "W:5.T95.J86543.AK6 AJT876.Q743..985 K3.AKJ6.K2.JT743 Q942.82.AQT97.Q2"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "8"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass 2S X 4D
+X 4S Pass Pass
+Pass
+[Play "E"]
+HK H2 HT H3
+CJ C2 CK C8
+C7 CQ CA C9
+HJ H8 H9 H4
+H6 SQ H5 HQ
+D2 DQ D3 S7
+S3 S2 S5 SA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "41"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:K964.98.QT43.AT3 873.AQ762.6.J984 QJT52.4.J97.KQ65 A.KJT53.AK852.72"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass Pass 1H
+Pass 4H Pass Pass
+Pass
+[Play "N"]
+H9 HA H4 H3
+D3 D6 D7 DA
+D4 H6 D9 D2
+H8 H2 S2 HT
+DT S3 DJ DK
+S4 S7 S5 SA
+DQ H7 C6 D5
+S6 S8 SQ HJ
+C3 C9 CQ C2
+- - C5 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "41"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:K964.98.QT43.AT3 873.AQ762.6.J984 QJT52.4.J97.KQ65 A.KJT53.AK852.72"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "5H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S 2S
+3H 4H 4S X
+Pass 5H Pass Pass
+Pass
+[Play "S"]
+CK C2 C3 C9
+C5 C7 CA C4
+S2 SA S4 S3
+H4 HT H8 H2
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "41"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:K964.98.QT43.AT3 873.AQ762.6.J984 QJT52.4.J97.KQ65 A.KJT53.AK852.72"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "5H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 2S 3H
+4S 5H Pass Pass
+Pass
+[Play "N"]
+S6 S3 ST SA
+H9 H2 H4 HK
+H8 HA S2 H3
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "41"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "N"]
+[Vulnerable "EW"]
+[Deal "N:K964.98.QT43.AT3 873.AQ762.6.J984 QJT52.4.J97.KQ65 A.KJT53.AK852.72"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS -650"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+Pass Pass 1S 2S
+3H 3S Pass 3NT
+Pass 4H Pass Pass
+Pass
+[Play "S"]
+SQ SA S6 S7
+H4 HK H8 H2
+S5 H3 H9 HA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "42"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:A92.KQ76.872.752 KT76.T53.95.A943 Q5.984.QJT43.KT6 J843.AJ2.AK6.QJ8"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "7"]
+[Score "NS 90"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "E"]
+D8 D9 DT DK
+S2 ST SQ S3
+D7 D5 D4 D6
+D2 H3 DJ DA
+SA S6 S5 S4
+HK H5 H9 HA
+HQ HT H4 H2
+C2 CA C6 C8
+S9 SK CT S8
+C5 S7 H8 SJ
+H6 C3 DQ HJ
+C7 C4 CK CJ
+- - D3 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "42"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:A92.KQ76.872.752 KT76.T53.95.A943 Q5.984.QJT43.KT6 J843.AJ2.AK6.QJ8"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "6"]
+[Score "NS -100"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "E"]
+D8 D9 DT D6
+D2 D5 D3 DA
+S2 ST SQ S3
+D7 S6 DJ DK
+C2 C3 CK CQ
+S9 S7 DQ S4
+C5 SK D4 H2
+H6 H3 H4 HA
+C7 C4 C6 CJ
+H7 CA CT C8
+HQ C9 S5 S8
+HK H5 H8 HJ
+SA HT H9 SJ
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "42"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:A92.KQ76.872.752 KT76.T53.95.A943 Q5.984.QJT43.KT6 J843.AJ2.AK6.QJ8"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "8"]
+[Score "NS 120"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "E"]
+H6 H3 H8 HJ
+S9 ST SQ S4
+H7 H5 H9 HA
+S2 S6 S5 S8
+C2 C3 CK CQ
+HK HT H4 H2
+HQ S7 D4 D6
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "42"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "E"]
+[Vulnerable "All"]
+[Deal "E:A92.KQ76.872.752 KT76.T53.95.A943 Q5.984.QJT43.KT6 J843.AJ2.AK6.QJ8"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "1N"]
+[Result "8"]
+[Score "NS 120"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "E"]
+Pass Pass Pass 1NT
+Pass Pass Pass
+[Play "E"]
+HQ H3 H9 HA
+S2 ST SQ S4
+H6 H5 H8 HJ
+SA S6 S5 S3
+HK HT H4 H2
+H7 C3 D4 C8
+C2 C4 CK CJ
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "43"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AJ64.2.Q643.T852 T.AKQ7.AKJ5.A943 KQ732.J5.T987.Q6 985.T98643.2.KJ7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "6H"]
+[Result "12"]
+[Score "NS -980"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C Pass 1D
+Pass 3S Pass 4C
+Pass 4NT Pass 5D
+Pass 6H Pass Pass
+Pass
+[Play "N"]
+DT D2 DQ DA
+H5 H3 H2 HA
+HJ H4 S6 HK
+C6 CK C2 C3
+CQ C7 C8 CA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "43"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AJ64.2.Q643.T852 T.AKQ7.AKJ5.A943 KQ732.J5.T987.Q6 985.T98643.2.KJ7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "12"]
+[Score "NS -480"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1D 1S Pass
+3D Pass 3S Pass
+Pass X Pass 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S2 S5
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "43"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AJ64.2.Q643.T852 T.AKQ7.AKJ5.A943 KQ732.J5.T987.Q6 985.T98643.2.KJ7"]
+[Scoring "IMP"]
+[Declarer "W"]
+[Contract "4H"]
+[Result "12"]
+[Score "NS -480"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 2C Pass 2D
+Pass 2NT Pass 3D
+Pass 3S Pass 3NT
+Pass 4H Pass Pass
+Pass
+[Play "N"]
+DT D2 D6 DJ
+HJ H3 H2 HA
+H5 H4 S4 HK
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "43"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "S"]
+[Vulnerable "None"]
+[Deal "S:AJ64.2.Q643.T852 T.AKQ7.AKJ5.A943 KQ732.J5.T987.Q6 985.T98643.2.KJ7"]
+[Scoring "IMP"]
+[Declarer "E"]
+[Contract "4H"]
+[Result "12"]
+[Score "NS -480"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "S"]
+Pass 1C 1S Pass
+2NT X 3S 4H
+Pass Pass Pass
+[Play "S"]
+SA ST S3 S8
+C5 C3 CQ CK
+H2 HA H5 H3
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "44"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:QJ5.K74.QJ95.T86 9873.AJ3.K62.J95 KT42.8652.8.Q732 A6.QT9.AT743.AK4"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS 600"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1D
+Pass 1NT Pass 2NT
+Pass 3NT Pass Pass
+Pass
+[Play "E"]
+H6 HT H4 H3
+D8 D3 D9 DK
+H5 D4 DJ D6
+S2 S6 SQ S3
+ST SA S5 S7
+H8 D7 DQ D2
+S4 HQ SJ S8
+H2 H9 H7 HJ
+C2 C4 HK HA
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "44"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:QJ5.K74.QJ95.T86 9873.AJ3.K62.J95 KT42.8652.8.Q732 A6.QT9.AT743.AK4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS 600"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1NT
+Pass 3NT Pass Pass
+Pass
+[Play "W"]
+DJ D2 D8 DA
+DQ DK H6 DT
+D9 D6 H5 D3
+SQ S3 S2 S6
+SJ S7 S4 SA
+D5 S8 C7 D7
+C6 S9 C2 D4
+C8 C5 C3 CA
+CT C9 CQ CK
+H4 HA H2 HQ
+- CJ H8 -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "44"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:QJ5.K74.QJ95.T86 9873.AJ3.K62.J95 KT42.8652.8.Q732 A6.QT9.AT743.AK4"]
+[Scoring "IMP"]
+[Declarer "N"]
+[Contract "3NX"]
+[Result "9"]
+[Score "NS 750"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass 1S X
+2H Pass 2S X
+Pass 2NT Pass 3D
+Pass 3S Pass 3NT
+X Pass Pass Pass
+[Play "E"]
+S2 S6 SJ S7
+S4 SA S5 S8
+D8 D3 D9 DK
+H5 DA D5 D2
+H2 HQ HK HA
+SK D4 SQ S3
+ST D7 H7 S9
+H6 H9 H4 H3
+H8 HT DJ HJ
+CQ CA C8 CJ
+C2 DT DQ D6
+C3 C4 C6 C9
+C7 CK CT C5
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "44"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "W"]
+[Vulnerable "NS"]
+[Deal "W:QJ5.K74.QJ95.T86 9873.AJ3.K62.J95 KT42.8652.8.Q732 A6.QT9.AT743.AK4"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "3N"]
+[Result "9"]
+[Score "NS 600"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "W"]
+Pass Pass Pass 1D
+Pass 1S Pass 2NT
+Pass 3NT Pass Pass
+Pass
+[Play "W"]
+SQ S3 S4 SA
+D5 DK D8 D4
+D9 D6 H5 D3
+C8 C9 C2 C4
+C6 C5 C3 CA
+HK HA H2 HQ
+H7 HJ H6 H9
+H4 H3 H8 HT
+CT CJ C7 CK
+DJ D2 S2 DA
+- - - S6
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Closed"]
+[Board "45"]
+[West "Chris Willenken"]
+[North "Bob Hamman"]
+[East "Olivia Schireson"]
+[South "Jill Meyers"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AQJ5.A752.AQ43.Q K42.KT.T875.K852 T.J963.J92.AJ976 98763.Q84.K6.T43"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D Pass 1H Pass
+4C Pass 4H Pass
+Pass Pass
+[Play "W"]
+D6 D4 DT DJ
+S7 S5 SK ST
+C4 CQ C8 CA
+H4 HA HT H3
+H8 H2 HK H6
+DK DA D8 D2
+S3 SA S2 C6
+S6 SQ S4 C7
+S8 SJ C2 C9
+HQ DQ D5 D9
+C3 - - -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "1"]
+[Room "Open"]
+[Board "45"]
+[West "Kristen Onsgard"]
+[North "Dana Berkowitz"]
+[East "Mike Passell"]
+[South "Eldad Ginossar"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AQJ5.A752.AQ43.Q K42.KT.T875.K852 T.J963.J92.AJ976 98763.Q84.K6.T43"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D Pass 1H Pass
+4C Pass 4H Pass
+Pass Pass
+[Play "W"]
+S3 S5 SK ST
+C4 CQ C5 CA
+DK DA D5 DJ
+H4 H2 HK H3
+CT H5 C2 C6
+H8 HA HT H6
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Closed"]
+[Board "45"]
+[West "Daniel Korbel"]
+[North "Debbie Rosenberg"]
+[East "Sylvia Shi"]
+[South "Michael Rosenberg"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AQJ5.A752.AQ43.Q K42.KT.T875.K852 T.J963.J92.AJ976 98763.Q84.K6.T43"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D Pass 1H Pass
+4C Pass 4H Pass
+Pass Pass
+[Play "W"]
+S3 S5 SK ST
+C4 CQ C5 CA
+DK DA D5 DJ
+H4 H2 HK H3
+CT H5 C2 C9
+H8 HA HT H9
+S6 SA S4 D2
+S7 SQ S2 C6
+S8 SJ C8 C7
+D6 DQ D7 D9
+HQ D3 D8 H6
+S9 - - -
+*
+
+[Event "Mixed"]
+[Site "Chicago"]
+[Date "2026.04.22"]
+[Round "7"]
+[Table "2"]
+[Room "Open"]
+[Board "45"]
+[West "Amber Lin"]
+[North "Geoff Hampson"]
+[East "Kevin Rosenberg"]
+[South "Janice Molson"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:AQJ5.A752.AQ43.Q K42.KT.T875.K852 T.J963.J92.AJ976 98763.Q84.K6.T43"]
+[Scoring "IMP"]
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 620"]
+[Competition "Teams"]
+[EventDate "2026.04.22"]
+[Annotator ""]
+[Application "LoveBridge"]
+[OptimumScore ""]
+[Auction "N"]
+1D Pass 1H Pass
+3H Pass 4H Pass
+Pass Pass
+[Play "W"]
+S3 S5 SK ST
+C4 CQ C5 CA
+H4 H7 HT H6
+S7 SJ S4 D2
+H8 HA HK H3
+S8 SA S2 C6
+S6 SQ D5 D9
+D6 DA D7 DJ
+DK D3 D8 H9
+C3 H2 C2 C7
+HQ DQ DT C9
+*
+

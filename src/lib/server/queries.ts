@@ -1,0 +1,390 @@
+import { getDb } from './db';
+import {
+  mapBoardRecord,
+  mapBoardSummary,
+  type BoardGroup,
+  type BoardRecord,
+  type BoardSummary,
+  type RawBoardRow,
+} from './boards';
+
+export interface CollectionSummary {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  kind: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  sourceUrl: string;
+  accent: string;
+  isPublic: boolean;
+  sortOrder: number;
+  createdAt: string;
+  boardCount: number;
+  roundCount: number;
+  stageCount: number;
+}
+
+export interface RoundSummary {
+  id: number;
+  stageId: number;
+  collectionId: number;
+  title: string;
+  subtitle: string;
+  sortOrder: number;
+  sourceFile: string;
+  boardCount: number;
+}
+
+export interface StageSummary {
+  id: number;
+  collectionId: number;
+  title: string;
+  description: string;
+  sortOrder: number;
+  rounds: RoundSummary[];
+}
+
+export interface CollectionDetail extends CollectionSummary {
+  stages: StageSummary[];
+}
+
+export interface RoundDetail {
+  round: RoundSummary;
+  stageTitle: string;
+  collection: CollectionSummary;
+  boards: BoardSummary[];
+  groups: BoardGroup[];
+}
+
+export interface BoardPageData {
+  board: BoardRecord;
+  round: RoundSummary | null;
+  stageTitle: string;
+  collection: CollectionSummary;
+  groups: BoardGroup[];
+  groupIndex: number;
+  variantIndex: number;
+  /** 当前导航范围所在的牌桌号（空字符串表示未标注牌桌） */
+  tableNo: string;
+  /** 同一轮次中出现过的牌桌号（用于切换牌桌） */
+  tableOptions: string[];
+}
+
+interface RawCollectionRow {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  kind: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  source_url: string;
+  accent: string;
+  is_public: number;
+  sort_order: number;
+  created_at: string;
+  board_count?: number;
+  round_count?: number;
+  stage_count?: number;
+}
+
+const COLLECTION_SELECT = `
+SELECT c.*,
+  (SELECT COUNT(*) FROM boards b WHERE b.collection_id = c.id) AS board_count,
+  (SELECT COUNT(*) FROM rounds r WHERE r.collection_id = c.id) AS round_count,
+  (SELECT COUNT(*) FROM stages s WHERE s.collection_id = c.id) AS stage_count
+FROM collections c
+`;
+
+function mapCollection(row: RawCollectionRow): CollectionSummary {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle ?? '',
+    description: row.description ?? '',
+    kind: row.kind ?? 'event',
+    location: row.location ?? '',
+    startDate: row.start_date ?? '',
+    endDate: row.end_date ?? '',
+    sourceUrl: row.source_url ?? '',
+    accent: row.accent ?? 'emerald',
+    isPublic: Boolean(row.is_public),
+    sortOrder: row.sort_order ?? 0,
+    createdAt: row.created_at,
+    boardCount: Number(row.board_count ?? 0),
+    roundCount: Number(row.round_count ?? 0),
+    stageCount: Number(row.stage_count ?? 0),
+  };
+}
+
+export function listCollections(options?: { includePrivate?: boolean }): CollectionSummary[] {
+  const where = options?.includePrivate ? '' : 'WHERE c.is_public = 1';
+  const rows = getDb()
+    .prepare(`${COLLECTION_SELECT} ${where} ORDER BY c.sort_order ASC, c.id ASC`)
+    .all() as unknown as RawCollectionRow[];
+  return rows.map(mapCollection);
+}
+
+function getCollectionRow(slugOrId: string | number): RawCollectionRow | undefined {
+  const db = getDb();
+  if (typeof slugOrId === 'number') {
+    return db.prepare(`${COLLECTION_SELECT} WHERE c.id = ?`).get(slugOrId) as unknown as RawCollectionRow | undefined;
+  }
+  return db.prepare(`${COLLECTION_SELECT} WHERE c.slug = ?`).get(slugOrId) as unknown as RawCollectionRow | undefined;
+}
+
+export function getCollectionBySlug(slug: string): CollectionSummary | null {
+  const row = getCollectionRow(slug);
+  return row ? mapCollection(row) : null;
+}
+
+export function getCollectionById(id: number): CollectionSummary | null {
+  const row = getCollectionRow(id);
+  return row ? mapCollection(row) : null;
+}
+
+export function getCollectionDetail(slugOrId: string | number): CollectionDetail | null {
+  const row = getCollectionRow(slugOrId);
+  if (!row) return null;
+  const collection = mapCollection(row);
+  const db = getDb();
+
+  const stageRows = db
+    .prepare('SELECT id, collection_id, title, description, sort_order FROM stages WHERE collection_id = ? ORDER BY sort_order ASC, id ASC')
+    .all(collection.id) as unknown as { id: number; collection_id: number; title: string; description: string; sort_order: number }[];
+
+  const roundRows = db
+    .prepare(`
+      SELECT r.id, r.stage_id, r.collection_id, r.title, r.subtitle, r.sort_order, r.source_file,
+        (SELECT COUNT(*) FROM boards b WHERE b.round_id = r.id) AS board_count
+      FROM rounds r WHERE r.collection_id = ? ORDER BY r.sort_order ASC, r.id ASC
+    `)
+    .all(collection.id) as unknown as {
+      id: number; stage_id: number; collection_id: number; title: string; subtitle: string; sort_order: number; source_file: string; board_count: number;
+    }[];
+
+  const roundsByStage = new Map<number, RoundSummary[]>();
+  for (const r of roundRows) {
+    const list = roundsByStage.get(r.stage_id) ?? [];
+    list.push({
+      id: r.id,
+      stageId: r.stage_id,
+      collectionId: r.collection_id,
+      title: r.title,
+      subtitle: r.subtitle ?? '',
+      sortOrder: r.sort_order,
+      sourceFile: r.source_file ?? '',
+      boardCount: Number(r.board_count ?? 0),
+    });
+    roundsByStage.set(r.stage_id, list);
+  }
+
+  const stages: StageSummary[] = stageRows.map((s) => ({
+    id: s.id,
+    collectionId: s.collection_id,
+    title: s.title,
+    description: s.description ?? '',
+    sortOrder: s.sort_order,
+    rounds: roundsByStage.get(s.id) ?? [],
+  }));
+
+  return { ...collection, stages };
+}
+
+const SUMMARY_COLS = 'b.id, b.collection_id, b.round_id, b.board_no, b.room, b.table_no, b.contract, b.declarer, b.result, b.ns_score, b.scoring, b.dealer, b.vulnerable, b.ns_names, b.ew_names, b.has_play';
+
+function roomOrder(room: string): number {
+  const r = room.trim().toLowerCase();
+  if (r === 'open') return 0;
+  if (r === 'closed') return 1;
+  return 2;
+}
+
+/** 把同一轮次的多条记录按牌号分组（开室/闭室两个版本归为一副牌） */
+export function groupBoards(boards: BoardSummary[]): BoardGroup[] {
+  const map = new Map<string, BoardSummary[]>();
+  for (const b of boards) {
+    const key = b.boardNo > 0 ? `n:${b.boardNo}` : `id:${b.id}`;
+    const list = map.get(key) ?? [];
+    list.push(b);
+    map.set(key, list);
+  }
+  const groups: BoardGroup[] = [];
+  for (const variants of map.values()) {
+    variants.sort((a, b) => roomOrder(a.room) - roomOrder(b.room) || a.id - b.id);
+    const first = variants[0]!;
+    groups.push({ boardNo: first.boardNo, variants });
+  }
+  groups.sort((a, b) => {
+    if (a.boardNo === 0 && b.boardNo !== 0) return 1;
+    if (b.boardNo === 0 && a.boardNo !== 0) return -1;
+    return a.boardNo - b.boardNo || (a.variants[0]?.id ?? 0) - (b.variants[0]?.id ?? 0);
+  });
+  return groups;
+}
+
+export function getRoundDetail(roundId: number, options?: { includePrivate?: boolean }): RoundDetail | null {
+  const db = getDb();
+  const roundRow = db.prepare('SELECT id, stage_id, collection_id, title, subtitle, sort_order, source_file FROM rounds WHERE id = ?').get(roundId) as
+    | { id: number; stage_id: number; collection_id: number; title: string; subtitle: string; sort_order: number; source_file: string }
+    | undefined;
+  if (!roundRow) return null;
+  const collection = getCollectionById(roundRow.collection_id);
+  if (!collection) return null;
+  if (!collection.isPublic && !options?.includePrivate) return null;
+
+  const boardRows = db
+    .prepare(`SELECT ${SUMMARY_COLS} FROM boards b WHERE b.round_id = ? ORDER BY b.board_no ASC, b.id ASC`)
+    .all(roundId) as unknown as RawBoardRow[];
+  const boards = boardRows.map(mapBoardSummary);
+
+  const stageRow = db.prepare('SELECT title FROM stages WHERE id = ?').get(roundRow.stage_id) as { title: string } | undefined;
+
+  return {
+    round: {
+      id: roundRow.id,
+      stageId: roundRow.stage_id,
+      collectionId: roundRow.collection_id,
+      title: roundRow.title,
+      subtitle: roundRow.subtitle ?? '',
+      sortOrder: roundRow.sort_order,
+      sourceFile: roundRow.source_file ?? '',
+      boardCount: boards.length,
+    },
+    stageTitle: stageRow?.title ?? '',
+    collection,
+    boards,
+    groups: groupBoards(boards),
+  };
+}
+
+export function naturalTableCompare(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a === '') return 1;
+  if (b === '') return -1;
+  const na = Number(a);
+  const nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+  return a.localeCompare(b, 'zh-CN', { numeric: true });
+}
+
+export function getBoardPageData(boardId: number, options?: { includePrivate?: boolean; table?: string }): BoardPageData | null {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM boards WHERE id = ?').get(boardId) as unknown as RawBoardRow | undefined;
+  if (!row) return null;
+  const collection = getCollectionById(row.collection_id);
+  if (!collection) return null;
+  if (!collection.isPublic && !options?.includePrivate) return null;
+
+  const board = mapBoardRecord(row);
+  let round: RoundSummary | null = null;
+  let stageTitle = '';
+  let groups: BoardGroup[] = [];
+  let groupIndex = 0;
+  let variantIndex = 0;
+  let tableOptions: string[] = [];
+  // 导航范围固定为当前牌局所在的牌桌（query 中的 table 参数仅用于回链展示，不改变同一副牌的归属）
+  const tableNo = row.table_no ?? '';
+
+  if (row.round_id !== null) {
+    const detail = getRoundDetail(row.round_id, { includePrivate: true });
+    if (detail) {
+      round = detail.round;
+      stageTitle = detail.stageTitle;
+      tableOptions = [...new Set(detail.boards.map((b) => b.tableNo))].sort(naturalTableCompare);
+      // 导航范围限定在同一牌桌内：每副牌默认只有开室/闭室两个版本
+      const tableBoards = detail.boards.filter((b) => b.tableNo === tableNo);
+      const scoped = tableBoards.length > 0 ? tableBoards : detail.boards.filter((b) => b.id === boardId);
+      groups = groupBoards(scoped);
+      groupIndex = groups.findIndex((g) => g.variants.some((v) => v.id === boardId));
+      if (groupIndex < 0) groupIndex = 0;
+      variantIndex = Math.max(0, groups[groupIndex]?.variants.findIndex((v) => v.id === boardId) ?? 0);
+    }
+  }
+  if (groups.length === 0) {
+    groups = [{ boardNo: board.boardNo, variants: [board] }];
+    groupIndex = 0;
+    variantIndex = 0;
+  }
+
+  return { board, round, stageTitle, collection, groups, groupIndex, variantIndex, tableNo, tableOptions };
+}
+
+/** 批量读取若干牌局的 PBN 文本（供牌局工作台在导航变体中展示） */
+export function getBoardPbnMap(ids: number[]): Map<number, string> {
+  const map = new Map<number, string>();
+  const unique = [...new Set(ids.filter((n) => Number.isFinite(n) && n > 0))];
+  if (unique.length === 0) return map;
+  const placeholders = unique.map(() => '?').join(',');
+  const rows = getDb()
+    .prepare(`SELECT id, pbn FROM boards WHERE id IN (${placeholders})`)
+    .all(...unique) as unknown as { id: number; pbn: string }[];
+  for (const row of rows) map.set(row.id, row.pbn);
+  return map;
+}
+
+/** 某轮次某张牌桌的全部牌局（含 PBN 文本，供批量双明手使用） */
+export function getTableBoardRecords(roundId: number, tableNo: string): BoardRecord[] {
+  const rows = getDb()
+    .prepare('SELECT * FROM boards WHERE round_id = ? AND table_no = ? ORDER BY board_no ASC, id ASC')
+    .all(roundId, tableNo) as unknown as RawBoardRow[];
+  return rows.map(mapBoardRecord);
+}
+
+/** 后台：牌局检索（分页） */
+export function adminListBoards(options: { collectionId?: number; roundId?: number; query?: string; limit?: number; offset?: number }): { rows: BoardSummary[]; total: number } {
+  const db = getDb();
+  const conditions: string[] = [];
+  const params: (string | number)[] = [];
+  if (options.collectionId) {
+    conditions.push('b.collection_id = ?');
+    params.push(options.collectionId);
+  }
+  if (options.roundId) {
+    conditions.push('b.round_id = ?');
+    params.push(options.roundId);
+  }
+  if (options.query?.trim()) {
+    const q = `%${options.query.trim()}%`;
+    conditions.push('(b.contract LIKE ? OR b.ns_names LIKE ? OR b.ew_names LIKE ? OR CAST(b.board_no AS TEXT) LIKE ?)');
+    params.push(q, q, q, q);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const totalRow = db.prepare(`SELECT COUNT(*) AS n FROM boards b ${where}`).get(...params) as { n: number };
+  const limit = Math.min(200, Math.max(1, options.limit ?? 50));
+  const offset = Math.max(0, options.offset ?? 0);
+  const rows = db
+    .prepare(`SELECT ${SUMMARY_COLS} FROM boards b ${where} ORDER BY b.round_id IS NULL, b.round_id, b.board_no, b.id LIMIT ? OFFSET ?`)
+    .all(...params, limit, offset) as unknown as RawBoardRow[];
+  return { rows: rows.map(mapBoardSummary), total: Number(totalRow.n ?? 0) };
+}
+
+/** 全站统计（首页展示用） */
+export function getSiteStats(): { collections: number; rounds: number; boards: number; plays: number; players: number } {
+  const db = getDb();
+  const row = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM collections WHERE is_public = 1) AS collections,
+      (SELECT COUNT(*) FROM rounds r JOIN collections c ON c.id = r.collection_id WHERE c.is_public = 1) AS rounds,
+      (SELECT COUNT(*) FROM boards b JOIN collections c ON c.id = b.collection_id WHERE c.is_public = 1) AS boards,
+      (SELECT COUNT(*) FROM boards b JOIN collections c ON c.id = b.collection_id WHERE c.is_public = 1 AND b.has_play = 1) AS plays,
+      (SELECT COUNT(DISTINCT name) FROM (
+          SELECT ns_names AS name FROM boards WHERE ns_names <> ''
+          UNION ALL SELECT ew_names FROM boards WHERE ew_names <> ''
+      )) AS players
+  `).get() as { collections: number; rounds: number; boards: number; plays: number; players: number };
+  return {
+    collections: Number(row.collections ?? 0),
+    rounds: Number(row.rounds ?? 0),
+    boards: Number(row.boards ?? 0),
+    plays: Number(row.plays ?? 0),
+    players: Number(row.players ?? 0),
+  };
+}

@@ -1,0 +1,27 @@
+import { AdminConsole } from '@/components/admin/admin-console';
+import { AdminLogin } from '@/components/admin/admin-login';
+import { isAdmin, isDefaultPassword } from '@/lib/server/auth';
+import { getSetting } from '@/lib/server/db';
+import { ensureSeeded } from '@/lib/server/importer';
+import { getCollectionDetail, listCollections, type CollectionDetail } from '@/lib/server/queries';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: '管理后台',
+  description: '维护牌集、导入 PBN 文件并编辑牌局。',
+};
+
+export default async function AdminPage() {
+  ensureSeeded();
+  const authed = await isAdmin();
+  if (!authed) {
+    return <AdminLogin defaultPasswordInUse={isDefaultPassword()} />;
+  }
+
+  const collections = listCollections({ includePrivate: true })
+    .map((c) => getCollectionDetail(c.id))
+    .filter((c): c is CollectionDetail => Boolean(c));
+
+  return <AdminConsole collections={collections} seededAt={getSetting('seeded_at')} />;
+}

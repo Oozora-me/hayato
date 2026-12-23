@@ -1,0 +1,442 @@
+{
+  "source": "https://usbf.org/2026-usbcs/links-to-complete-bidding-and-play-records",
+  "fetchedAt": "2026-12-20T13:58:52.157Z",
+  "collections": [
+    {
+      "slug": "usbc-2026-open",
+      "kind": "event",
+      "location": "Chicago, USA",
+      "startDate": "2026-04-10",
+      "endDate": "2026-04-25",
+      "sourceUrl": "https://usbf.org/2026-usbcs/links-to-complete-bidding-and-play-records",
+      "title": "2026 USBC 公开组",
+      "subtitle": "United States Bridge Championships · Open Teams",
+      "description": "美国桥牌锦标赛（USBC）公开组 2026 年芝加哥站。循环赛 15 轮与淘汰赛阶段均提供 LoveBridge 记录的完整 PBN：四手牌、开闭室叫牌与打牌记录。",
+      "accent": "emerald",
+      "stages": [
+        {
+          "title": "循环赛",
+          "description": "15 轮循环赛，每轮含开室与闭室两份记录",
+          "rounds": [
+            {
+              "title": "循环赛 · 第 1 轮",
+              "subtitle": "Round Robin Round 1",
+              "file": "usbc-2026-open/rr-01.pbn"
+            },
+            {
+              "title": "循环赛 · 第 2 轮",
+              "subtitle": "Round Robin Round 2",
+              "file": "usbc-2026-open/rr-02.pbn"
+            },
+            {
+              "title": "循环赛 · 第 3 轮",
+              "subtitle": "Round Robin Round 3",
+              "file": "usbc-2026-open/rr-03.pbn"
+            },
+            {
+              "title": "循环赛 · 第 4 轮",
+              "subtitle": "Round Robin Round 4",
+              "file": "usbc-2026-open/rr-04.pbn"
+            },
+            {
+              "title": "循环赛 · 第 5 轮",
+              "subtitle": "Round Robin Round 5",
+              "file": "usbc-2026-open/rr-05.pbn"
+            },
+            {
+              "title": "循环赛 · 第 6 轮",
+              "subtitle": "Round Robin Round 6",
+              "file": "usbc-2026-open/rr-06.pbn"
+            },
+            {
+              "title": "循环赛 · 第 7 轮",
+              "subtitle": "Round Robin Round 7",
+              "file": "usbc-2026-open/rr-07.pbn"
+            },
+            {
+              "title": "循环赛 · 第 8 轮",
+              "subtitle": "Round Robin Round 8",
+              "file": "usbc-2026-open/rr-08.pbn"
+            },
+            {
+              "title": "循环赛 · 第 9 轮",
+              "subtitle": "Round Robin Round 9",
+              "file": "usbc-2026-open/rr-09.pbn"
+            },
+            {
+              "title": "循环赛 · 第 10 轮",
+              "subtitle": "Round Robin Round 10",
+              "file": "usbc-2026-open/rr-10.pbn"
+            },
+            {
+              "title": "循环赛 · 第 11 轮",
+              "subtitle": "Round Robin Round 11",
+              "file": "usbc-2026-open/rr-11.pbn"
+            },
+            {
+              "title": "循环赛 · 第 12 轮",
+              "subtitle": "Round Robin Round 12",
+              "file": "usbc-2026-open/rr-12.pbn"
+            },
+            {
+              "title": "循环赛 · 第 13 轮",
+              "subtitle": "Round Robin Round 13",
+              "file": "usbc-2026-open/rr-13.pbn"
+            },
+            {
+              "title": "循环赛 · 第 14 轮",
+              "subtitle": "Round Robin Round 14",
+              "file": "usbc-2026-open/rr-14.pbn"
+            },
+            {
+              "title": "循环赛 · 第 15 轮",
+              "subtitle": "Round Robin Round 15",
+              "file": "usbc-2026-open/rr-15.pbn"
+            }
+          ]
+        },
+        {
+          "title": "1/4 决赛",
+          "description": "1/4 决赛共 4 节牌谱",
+          "rounds": [
+            {
+              "title": "1/4 决赛 · 第 1 节",
+              "subtitle": "Quarterfinal · Segment 1",
+              "file": "usbc-2026-open/qf-01.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 2 节",
+              "subtitle": "Quarterfinal · Segment 2",
+              "file": "usbc-2026-open/qf-02.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 3 节",
+              "subtitle": "Quarterfinal · Segment 3",
+              "file": "usbc-2026-open/qf-03.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 4 节",
+              "subtitle": "Quarterfinal · Segment 4",
+              "file": "usbc-2026-open/qf-04.pbn"
+            }
+          ]
+        },
+        {
+          "title": "半决赛",
+          "description": "半决赛共 8 节牌谱",
+          "rounds": [
+            {
+              "title": "半决赛 · 第 1 节",
+              "subtitle": "Semifinal · Segment 1",
+              "file": "usbc-2026-open/sf-01.pbn"
+            },
+            {
+              "title": "半决赛 · 第 2 节",
+              "subtitle": "Semifinal · Segment 2",
+              "file": "usbc-2026-open/sf-02.pbn"
+            },
+            {
+              "title": "半决赛 · 第 3 节",
+              "subtitle": "Semifinal · Segment 3",
+              "file": "usbc-2026-open/sf-03.pbn"
+            },
+            {
+              "title": "半决赛 · 第 4 节",
+              "subtitle": "Semifinal · Segment 4",
+              "file": "usbc-2026-open/sf-04.pbn"
+            },
+            {
+              "title": "半决赛 · 第 5 节",
+              "subtitle": "Semifinal · Segment 5",
+              "file": "usbc-2026-open/sf-05.pbn"
+            },
+            {
+              "title": "半决赛 · 第 6 节",
+              "subtitle": "Semifinal · Segment 6",
+              "file": "usbc-2026-open/sf-06.pbn"
+            },
+            {
+              "title": "半决赛 · 第 7 节",
+              "subtitle": "Semifinal · Segment 7",
+              "file": "usbc-2026-open/sf-07.pbn"
+            },
+            {
+              "title": "半决赛 · 第 8 节",
+              "subtitle": "Semifinal · Segment 8",
+              "file": "usbc-2026-open/sf-08.pbn"
+            }
+          ]
+        },
+        {
+          "title": "决赛",
+          "description": "决赛共 8 节牌谱",
+          "rounds": [
+            {
+              "title": "决赛 · 第 1 节",
+              "subtitle": "Final · Segment 1",
+              "file": "usbc-2026-open/f-01.pbn"
+            },
+            {
+              "title": "决赛 · 第 2 节",
+              "subtitle": "Final · Segment 2",
+              "file": "usbc-2026-open/f-02.pbn"
+            },
+            {
+              "title": "决赛 · 第 3 节",
+              "subtitle": "Final · Segment 3",
+              "file": "usbc-2026-open/f-03.pbn"
+            },
+            {
+              "title": "决赛 · 第 4 节",
+              "subtitle": "Final · Segment 4",
+              "file": "usbc-2026-open/f-04.pbn"
+            },
+            {
+              "title": "决赛 · 第 5 节",
+              "subtitle": "Final · Segment 5",
+              "file": "usbc-2026-open/f-05.pbn"
+            },
+            {
+              "title": "决赛 · 第 6 节",
+              "subtitle": "Final · Segment 6",
+              "file": "usbc-2026-open/f-06.pbn"
+            },
+            {
+              "title": "决赛 · 第 7 节",
+              "subtitle": "Final · Segment 7",
+              "file": "usbc-2026-open/f-07.pbn"
+            },
+            {
+              "title": "决赛 · 第 8 节",
+              "subtitle": "Final · Segment 8",
+              "file": "usbc-2026-open/f-08.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "usbc-2026-mixed",
+      "kind": "event",
+      "location": "Chicago, USA",
+      "startDate": "2026-04-10",
+      "endDate": "2026-04-25",
+      "sourceUrl": "https://usbf.org/2026-usbcs/links-to-complete-bidding-and-play-records",
+      "title": "2026 USBC 混合组",
+      "subtitle": "United States Bridge Championships · Mixed Teams",
+      "description": "美国桥牌锦标赛（USBC）混合组 2026 年芝加哥站。循环赛 15 轮与淘汰赛阶段的完整 PBN 牌谱，含开闭室叫牌与打牌过程。",
+      "accent": "amber",
+      "stages": [
+        {
+          "title": "循环赛",
+          "description": "15 轮循环赛，每轮含开室与闭室两份记录",
+          "rounds": [
+            {
+              "title": "循环赛 · 第 1 轮",
+              "subtitle": "Round Robin Round 1",
+              "file": "usbc-2026-mixed/rr-01.pbn"
+            },
+            {
+              "title": "循环赛 · 第 2 轮",
+              "subtitle": "Round Robin Round 2",
+              "file": "usbc-2026-mixed/rr-02.pbn"
+            },
+            {
+              "title": "循环赛 · 第 3 轮",
+              "subtitle": "Round Robin Round 3",
+              "file": "usbc-2026-mixed/rr-03.pbn"
+            },
+            {
+              "title": "循环赛 · 第 4 轮",
+              "subtitle": "Round Robin Round 4",
+              "file": "usbc-2026-mixed/rr-04.pbn"
+            },
+            {
+              "title": "循环赛 · 第 5 轮",
+              "subtitle": "Round Robin Round 5",
+              "file": "usbc-2026-mixed/rr-05.pbn"
+            },
+            {
+              "title": "循环赛 · 第 6 轮",
+              "subtitle": "Round Robin Round 6",
+              "file": "usbc-2026-mixed/rr-06.pbn"
+            },
+            {
+              "title": "循环赛 · 第 7 轮",
+              "subtitle": "Round Robin Round 7",
+              "file": "usbc-2026-mixed/rr-07.pbn"
+            },
+            {
+              "title": "循环赛 · 第 8 轮",
+              "subtitle": "Round Robin Round 8",
+              "file": "usbc-2026-mixed/rr-08.pbn"
+            },
+            {
+              "title": "循环赛 · 第 9 轮",
+              "subtitle": "Round Robin Round 9",
+              "file": "usbc-2026-mixed/rr-09.pbn"
+            },
+            {
+              "title": "循环赛 · 第 10 轮",
+              "subtitle": "Round Robin Round 10",
+              "file": "usbc-2026-mixed/rr-10.pbn"
+            },
+            {
+              "title": "循环赛 · 第 11 轮",
+              "subtitle": "Round Robin Round 11",
+              "file": "usbc-2026-mixed/rr-11.pbn"
+            },
+            {
+              "title": "循环赛 · 第 12 轮",
+              "subtitle": "Round Robin Round 12",
+              "file": "usbc-2026-mixed/rr-12.pbn"
+            },
+            {
+              "title": "循环赛 · 第 13 轮",
+              "subtitle": "Round Robin Round 13",
+              "file": "usbc-2026-mixed/rr-13.pbn"
+            },
+            {
+              "title": "循环赛 · 第 14 轮",
+              "subtitle": "Round Robin Round 14",
+              "file": "usbc-2026-mixed/rr-14.pbn"
+            },
+            {
+              "title": "循环赛 · 第 15 轮",
+              "subtitle": "Round Robin Round 15",
+              "file": "usbc-2026-mixed/rr-15.pbn"
+            }
+          ]
+        },
+        {
+          "title": "1/4 决赛",
+          "description": "1/4 决赛共 8 节牌谱",
+          "rounds": [
+            {
+              "title": "1/4 决赛 · 第 1 节",
+              "subtitle": "Quarterfinal · Segment 1",
+              "file": "usbc-2026-mixed/qf-01.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 2 节",
+              "subtitle": "Quarterfinal · Segment 2",
+              "file": "usbc-2026-mixed/qf-02.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 3 节",
+              "subtitle": "Quarterfinal · Segment 3",
+              "file": "usbc-2026-mixed/qf-03.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 4 节",
+              "subtitle": "Quarterfinal · Segment 4",
+              "file": "usbc-2026-mixed/qf-04.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 5 节",
+              "subtitle": "Quarterfinal · Segment 5",
+              "file": "usbc-2026-mixed/qf-05.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 6 节",
+              "subtitle": "Quarterfinal · Segment 6",
+              "file": "usbc-2026-mixed/qf-06.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 7 节",
+              "subtitle": "Quarterfinal · Segment 7",
+              "file": "usbc-2026-mixed/qf-07.pbn"
+            },
+            {
+              "title": "1/4 决赛 · 第 8 节",
+              "subtitle": "Quarterfinal · Segment 8",
+              "file": "usbc-2026-mixed/qf-08.pbn"
+            }
+          ]
+        },
+        {
+          "title": "半决赛",
+          "description": "半决赛共 8 节牌谱",
+          "rounds": [
+            {
+              "title": "半决赛 · 第 1 节",
+              "subtitle": "Semifinal · Segment 1",
+              "file": "usbc-2026-mixed/sf-01.pbn"
+            },
+            {
+              "title": "半决赛 · 第 2 节",
+              "subtitle": "Semifinal · Segment 2",
+              "file": "usbc-2026-mixed/sf-02.pbn"
+            },
+            {
+              "title": "半决赛 · 第 3 节",
+              "subtitle": "Semifinal · Segment 3",
+              "file": "usbc-2026-mixed/sf-03.pbn"
+            },
+            {
+              "title": "半决赛 · 第 4 节",
+              "subtitle": "Semifinal · Segment 4",
+              "file": "usbc-2026-mixed/sf-04.pbn"
+            },
+            {
+              "title": "半决赛 · 第 5 节",
+              "subtitle": "Semifinal · Segment 5",
+              "file": "usbc-2026-mixed/sf-05.pbn"
+            },
+            {
+              "title": "半决赛 · 第 6 节",
+              "subtitle": "Semifinal · Segment 6",
+              "file": "usbc-2026-mixed/sf-06.pbn"
+            },
+            {
+              "title": "半决赛 · 第 7 节",
+              "subtitle": "Semifinal · Segment 7",
+              "file": "usbc-2026-mixed/sf-07.pbn"
+            },
+            {
+              "title": "半决赛 · 第 8 节",
+              "subtitle": "Semifinal · Segment 8",
+              "file": "usbc-2026-mixed/sf-08.pbn"
+            }
+          ]
+        },
+        {
+          "title": "决赛",
+          "description": "决赛共 6 节牌谱",
+          "rounds": [
+            {
+              "title": "决赛 · 第 1 节",
+              "subtitle": "Final · Segment 1",
+              "file": "usbc-2026-mixed/f-01.pbn"
+            },
+            {
+              "title": "决赛 · 第 2 节",
+              "subtitle": "Final · Segment 2",
+              "file": "usbc-2026-mixed/f-02.pbn"
+            },
+            {
+              "title": "决赛 · 第 3 节",
+              "subtitle": "Final · Segment 3",
+              "file": "usbc-2026-mixed/f-03.pbn"
+            },
+            {
+              "title": "决赛 · 第 4 节",
+              "subtitle": "Final · Segment 4",
+              "file": "usbc-2026-mixed/f-04.pbn"
+            },
+            {
+              "title": "决赛 · 第 5 节",
+              "subtitle": "Final · Segment 5",
+              "file": "usbc-2026-mixed/f-05.pbn"
+            },
+            {
+              "title": "决赛 · 第 6 节",
+              "subtitle": "Final · Segment 6",
+              "file": "usbc-2026-mixed/f-06.pbn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

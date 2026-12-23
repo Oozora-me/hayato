@@ -1,0 +1,185 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { FolderOpen, Menu, Moon, Sun, Trophy, House, Settings2, X } from 'lucide-react';
+
+export function BrandMark({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <defs>
+        <linearGradient id="bd-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1a6a50" />
+          <stop offset="1" stopColor="#0a3527" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#bd-mark)" />
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#e6c27a" strokeOpacity="0.55" strokeWidth="1.2" />
+      <path
+        d="M32 11c-8 9.5-19 12.5-19 24 0 7.4 5.6 11.4 11.4 11.4 2.8 0 5-1.4 6.2-3.6-.9 5.6-3.9 9.4-7.6 13.2h18c-3.7-3.8-6.7-7.6-7.6-13.2 1.2 2.2 3.4 3.6 6.2 3.6C45.4 46.4 51 42.4 51 35c0-11.5-11-14.5-19-24z"
+        fill="#f7f1e2"
+      />
+      <circle cx="32" cy="32" r="3.2" fill="#c8923a" />
+    </svg>
+  );
+}
+
+export function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link href="/" className="group inline-flex items-center gap-2.5">
+      <BrandMark size={compact ? 30 : 36} />
+      <span className="flex flex-col leading-none">
+        <span className="font-display text-[19px] font-bold tracking-tight text-ink transition-colors group-hover:text-primary">
+          BridgeDeck
+        </span>
+        {!compact && <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-muted">牌谱工作台</span>}
+      </span>
+    </Link>
+  );
+}
+
+const NAV = [
+  { href: '/', label: '首页', icon: House, match: (p: string) => p === '/' },
+  { href: '/events', label: '赛事存档', icon: Trophy, match: (p: string) => p.startsWith('/events') || p.startsWith('/rounds') || p.startsWith('/boards') },
+  { href: '/library', label: '牌谱工作台', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
+  { href: '/admin', label: '管理后台', icon: Settings2, match: (p: string) => p.startsWith('/admin') },
+];
+
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  }, []);
+
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('bd-theme', next);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className={`btn-icon ${className}`}
+      aria-label={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
+      title={theme === 'dark' ? '浅色主题' : '深色主题'}
+    >
+      {mounted && theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
+}
+
+export function SiteHeader() {
+  const pathname = usePathname() || '/';
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/80" style={{ background: 'color-mix(in srgb, var(--bg) 82%, transparent)', backdropFilter: 'blur(16px)' }}>
+      <div className="container-page flex h-[66px] items-center justify-between gap-4">
+        <Brand />
+
+        <nav className="hidden items-center gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-[0_1px_0_rgba(255,255,255,0.04)] md:flex">
+          {NAV.map((item) => {
+            const active = item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-all duration-200 ${
+                  active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                }`}
+              >
+                <item.icon size={15} strokeWidth={active ? 2.2 : 1.9} />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <button type="button" className="btn-icon md:hidden" onClick={() => setOpen((v) => !v)} aria-label="打开导航菜单">
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="border-t border-line bg-bg md:hidden">
+          <nav className="container-page grid gap-1 py-3">
+            {NAV.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium ${
+                    active ? 'bg-primary text-primary-ink' : 'text-ink-2 hover:bg-surface-2'
+                  }`}
+                >
+                  <item.icon size={16} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-20 border-t border-line bg-surface-2/40">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <Brand />
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+            面向桥牌复盘与教学的 PBN 工作台：解析、编辑、双明手分析与大屏演示，一处完成。
+          </p>
+          <p className="mt-4 text-xs leading-relaxed text-muted/80">
+            引擎：PBN 2.1 自研解析器 · bridge-dds (WASM) · Next.js + SQLite
+          </p>
+        </div>
+        <div>
+          <div className="eyebrow">探索</div>
+          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
+            <li><Link href="/events" className="hover:text-primary">赛事存档</Link></li>
+            <li><Link href="/library" className="hover:text-primary">导入我的 PBN</Link></li>
+            <li><Link href="/events/usbc-2026-open" className="hover:text-primary">2026 USBC 公开组</Link></li>
+            <li><Link href="/events/usbc-2026-mixed" className="hover:text-primary">2026 USBC 混合组</Link></li>
+          </ul>
+        </div>
+        <div>
+          <div className="eyebrow">说明</div>
+          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
+            <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>
+            <li className="text-muted">赛事牌谱来源：USBF 公开档案</li>
+            <li className="text-muted">本地牌库保存在当前浏览器</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-line/70">
+        <div className="container-page flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} BridgeDeck · 桥牌牌谱工作台</span>
+          <span className="font-display italic">把每一副牌，讲清楚。</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,133 @@
+# BridgeDeck · 桥牌牌谱工作台
+
+把一份 PBN 文件，变成一副看得清、讲得透的牌。
+
+BridgeDeck 是一个面向**桥牌复盘与教学**的 Web 工作台：解析与编辑 PBN、浏览器内双明手（Double Dummy）分析、专业赛事牌谱存档，以及适合投屏演示的大屏模式。第一版以 PBN 为核心，架构上为后续迭代（分享、用户体系、更多数据源）留好了位置。
+
+## 功能一览
+
+| 模块 | 说明 |
+| --- | --- |
+| PBN 解析 / 序列化 | 自研 PBN 2.1 解析器：标签、Auction / Play 段、`=n=` 注释、`[Note]`、NAG（`$n`）、`!?` 后缀、`^I/^R` 违规、`{内联注释}`、`;` 行注释、`-` 占位、`*` 结束符；缺省 Dealer / Vulnerable 按 16 副循环推导 |
+| 牌局工作台 | 牌桌 + 右侧面板（双明手 / 叫牌 / 打牌 / 概览）；上一副 / 下一副、同副开室·闭室版本切换、牌桌切换、复制 / 下载 PBN |
+| 逐张打牌演示 | 空格下一张、Shift+空格上一张、进度滑块；牌桌中央实时叠加当前墩 |
+| 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享 |
+| 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage` |
+| 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）、叫牌（叫牌卡，自动校验合法性）、打牌（逐张点击、可回退截断）、标签（含 Dealer / Vulnerable / Declarer / Contract / Result） |
+| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器 |
+| 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
+| 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API |
+| 导出 | `/api/export?board=<id>`、`?round=<id>`、`?collection=<slug>` 导出标准 PBN |
+| 主题与响应式 | 纸感浅色 + 墨绿深色双主题；桌面 / 移动端自适应 |
+
+## 快速开始
+
+要求 **Node.js ≥ 22**（使用内置 `node:sqlite`）。
+
+```bash
+npm install
+npm run dev          # http://127.0.0.1:3100
+```
+
+首次访问会自动从 `seed/` 导入内置赛事存档（若 `data/bridge.db` 不存在或为空），无需手动初始化。
+
+- 管理后台：`/admin`，默认密码 `bridge-admin`（请通过 `ADMIN_PASSWORD` 修改）
+- 本地牌库：`/library`，不需要登录
+
+常用脚本：
+
+```bash
+npm run dev          # 开发（Turbopack，127.0.0.1:3100）
+npm run build        # 生产构建
+npm run start        # 生产启动（0.0.0.0:3100）
+npm test             # 单元测试（vitest，PBN / 计分 / DDS / 导入等）
+npm run typecheck    # TypeScript 类型检查
+npm run seed         # 从 seed/manifest.json 重建数据库（加 -- --force 清空后重建）
+npm run fetch:seed   # 重新抓取 USBF 公开 PBN 到 seed/
+```
+
+## 环境变量
+
+复制 `.env.example` 为 `.env`（或直接在部署平台注入）：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | `bridge-admin` | 管理后台密码，**上线前必须修改** |
+| `ADMIN_SECRET` | 由密码派生 | 会话 Cookie 签名密钥，建议 `openssl rand -hex 32` 生成随机值 |
+| `DATABASE_PATH` | `./data/bridge.db` | SQLite 数据文件位置 |
+| `COOKIE_SECURE` | `0` | HTTPS 部署时设为 `1`，登录 Cookie 仅走 HTTPS |
+| `SEED_DIR` | `./seed` | 内置种子数据目录 |
+
+## 目录结构
+
+```
+src/
+  app/
+    (site)/                页面：首页、赛事、轮次、牌局工作台、牌谱工作台、管理后台
+    api/                   admin（登录 / 牌集 / 牌局 / 导入 / 轮次 / 阶段）、export
+  components/
+    board/                 BridgeTable、棋盘面板、编辑器、投屏模式、工作台状态机
+    admin/                 登录、控制台、导入、牌局管理
+    library/               本地牌库与本地牌集工作台
+  lib/
+    core/                  纯函数领域层：pbn、serialize、cards、auction、board、scoring、meta、dd（可单测）
+    server/                SQLite 访问、查询、导入器、认证、导出
+    client/                双明手 Worker 客户端与缓存、本地 IndexedDB 存储
+  workers/dd.worker.ts     bridge-dds WASM 求解 Worker（串行队列）
+seed/                      内置赛事存档（manifest.json + 原始 PBN）
+scripts/                   seed / fetch-seed 维护脚本
+tests/                     单元测试
+data/                      SQLite 数据文件（已 gitignore）
+```
+
+分层原则：`lib/core` 不依赖浏览器 / Node / 数据库，前端与服务端共用；数据模型为 `collections → stages → rounds → boards`，同轮次同 `table_no` 的开室 / 闭室记录归为同一副牌的多个变体。
+
+## PBN 支持范围
+
+- 标签：全部标准信息标签 + `Note`、扩展标签按原样保留
+- `Auction`：`Pass` / `X` / `XX` / `1C`–`7N`，起始方位取自 `[Auction "N"]`
+- `Play`：逐张出牌，支持 `-` 占位（一家已无牌可跟 / 垫牌省略），按 `[Play "E"]` 确定首攻
+- 注释：`=n=` 段落绑定、`{...}` 内联注释、`!` `?` `!!` `??` `!?` `?!` 后缀、`$n` NAG、`^I/^R` 违规标记
+- 多副牌文件：按 `[Event ...]` 记录边界解析为多副牌，可直接整包导入
+
+## 双明手说明
+
+- 使用 [`bridge-dds`](https://www.npmjs.com/package/bridge-dds)（Emscripten 编译的 DDS）在 Web Worker 中求解，每副牌首次约 1–3 秒，之后命中缓存
+- 缓存键包含定约/四手牌，保存在 `localStorage`（`bridgedeck.dd.cache.v2`，最多 4000 条，LRU 淘汰）
+- 结果包含：4×5 定约表（NS 视角可赢墩数）、Par 定约与分数、当前定约双明手结果 vs 实战结果对比
+
+## 部署到阿里云（ECS 单机）
+
+推荐 **ECS + Node 22 + Nginx 反向代理 + HTTPS**，数据落在本地磁盘（SQLite），单机足够支撑团队 / 教学使用。
+
+1. 安装 Node.js 22（nvm 或 NodeSource），拉取代码并 `npm ci && npm run build`
+2. 配置进程守护（PM2 或 systemd），启动 `npm run start`（监听 `0.0.0.0:3100`）；生产环境变量写入 `.env`：
+
+   ```bash
+   NODE_ENV=production
+   ADMIN_PASSWORD=<强密码>
+   ADMIN_SECRET=<openssl rand -hex 32>
+   COOKIE_SECURE=1
+   DATABASE_PATH=/var/lib/bridgedeck/bridge.db
+   ```
+
+3. Nginx 反代 `127.0.0.1:3100`，申请证书开启 HTTPS；建议把 `client_max_body_size` 调到 64m（导入大 PBN 包）
+4. 数据备份：定时备份 `data/bridge.db`（WAL 模式下可用 `sqlite3 bridge.db ".backup ..."` 或直接拷贝 `.db` + `-wal` + `-shm`）
+
+也可以用 Docker（仓库自带 `Dockerfile`）：
+
+```bash
+docker build -t bridgedeck .
+docker run -d --name bridgedeck -p 3100:3100 \
+  -v bridgedeck-data:/app/data \
+  -e ADMIN_PASSWORD=your-password -e ADMIN_SECRET=random-hex -e COOKIE_SECURE=1 \
+  bridgedeck
+```
+
+若后续需要多实例 / 更高并发，可把 SQLite 换成阿里云 RDS（MySQL / PostgreSQL）：数据访问集中在 `src/lib/server/*`，替换存储层即可，页面与 API 路由无需改动；静态资源与大 PBN 文件可接 OSS / CDN。
+
+## 设计取舍与后续方向
+
+- **解析 / 计分 / 双明手全部在浏览器运行**：部署轻、离线可用；双明手结果本地缓存，重复查看零延迟
+- **本地牌库与服务端牌集分离**：个人练习和共享内容互不干扰，后台导入的内容才进入赛事存档
+- **后续可扩展点**：牌局分享链接与只读视图、多用户与权限、叫牌卡 / 体系讲解、对比两桌叫牌与打牌路径、DDS 批量预计算任务、对象存储与 CDN 托管大文件

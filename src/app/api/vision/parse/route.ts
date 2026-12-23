@@ -1,0 +1,62 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { apiError } from '@/lib/server/api';
+import { isAdmin } from '@/lib/server/auth';
+import { parseScreenshot, VisionError } from '@/lib/server/vision';
+
+export const maxDuration = 120;
+
+const schema = z.object({
+  image: z.string().min(32).max(14_000_000),
+  apiKey: z.string().trim().max(600).optional(),
+  baseUrl: z.string().trim().max(400).optional(),
+  model: z.string().trim().max(120).optional(),
+});
+
+const NO_CONFIG_MESSAGE =
+  '还没有配置视觉模型。展开下方「模型设置」填写任意兼容 OpenAI Chat Completions 的视觉模型接口（如通义千问 qwen-vl-max、智谱 glm-4v、豆包 doubao-vision、OpenAI gpt-4o 等）的地址、模型名和 API Key 即可识别。';
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return apiError('请求格式不正确');
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return apiError(parsed.error.issues[0]?.message ?? '参数不正确');
+  const { image } = parsed.data;
+  if (!/^data:image\/(png|jpe?g|webp);base64,/i.test(image)) {
+    return apiError('请上传 PNG / JPG / WebP 格式的截图');
+  }
+
+  const clientKey = parsed.data.apiKey?.trim() ?? '';
+  const envKey = process.env.VISION_API_KEY?.trim() ?? '';
+  const envBaseUrl = process.env.VISION_BASE_URL?.trim() || undefined;
+  const envModel = process.env.VISION_MODEL?.trim() || undefined;
+
+  let apiKey = clientKey;
+  let baseUrl = parsed.data.baseUrl?.trim() || envBaseUrl;
+  let model = parsed.data.model?.trim() || envModel;
+  if (!apiKey) {
+    // 服务端环境变量里的 Key 只允许管理员会话使用，避免公开接口被匿名消耗额度
+    if (envKey && (await isAdmin())) {
+      apiKey = envKey;
+    } else {
+      return NextResponse.json({ error: 'NO_VISION_CONFIG', message: NO_CONFIG_MESSAGE }, { status: 400 });
+    }
+  }
+
+  try {
+    const result = await parseScreenshot({ image, apiKey, baseUrl, model });
+    return NextResponse.json({ ok: true, ...result });
+  } catch (error) {
+    if (error instanceof VisionError) {
+      return NextResponse.json({ error: error.code, message: error.message }, { status: error.status });
+    }
+    return NextResponse.json(
+      { error: 'INTERNAL_ERROR', message: error instanceof Error ? error.message : '识别失败' },
+      { status: 500 },
+    );
+  }
+}
