@@ -11,6 +11,7 @@ import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
 import { buildPlayLine, playSeats } from '@/lib/core/play-line';
+import { resolveAnalysisMode } from '@/lib/core/analysis-mode';
 import { useCandidateResults } from '@/lib/client/use-candidate-results';
 import type { Board, Seat } from '@/lib/core/types';
 
@@ -78,7 +79,16 @@ export function PresentMode({
   const hasPlay = total > 0;
   const visibleLine = useMemo(() => line.slice(0, step), [line, step]);
   const position = useMemo(() => buildPlayLine(board, visibleLine), [board, visibleLine]);
-  const analysisActive = hasPlay && mode === 'analysis' && !position.allPlayed;
+  // 投屏里的分析模式同样不依赖已有出牌记录：只要有发牌即可推演
+  const analysisMode = resolveAnalysisMode({
+    editing: false,
+    presenting: false,
+    viewMode: mode,
+    board,
+    allPlayed: position.allPlayed,
+    legalCount: position.legal.length,
+  });
+  const analysisActive = analysisMode.active;
   const candidateState = useCandidateResults(board, analysisActive ? position : null, analysisActive);
 
   const tableBoard = useMemo<Board>(() => {
@@ -101,23 +111,27 @@ export function PresentMode({
     return { ...board, deal };
   }, [board, visibleLine]);
 
-  const activeSeat = hasPlay && !position.allPlayed ? position.toPlay : null;
-  const playableCards =
-    !hasPlay || position.allPlayed
-      ? null
-      : mode === 'analysis'
+  const activeSeat = (analysisActive || hasPlay) && !position.allPlayed ? position.toPlay : null;
+  const playableCards = position.allPlayed
+    ? null
+    : mode === 'analysis'
+      ? analysisActive
         ? position.legal
-        : recordedNextCard
+        : null
+      : hasPlay
+        ? recordedNextCard
           ? [recordedNextCard]
-          : [];
+          : []
+        : null;
   const hintCard = mode === 'play' ? recordedNextCard : null;
 
   const handleCardPick = (seat: Seat, card: string) => {
-    if (!hasPlay || position.allPlayed || seat !== position.toPlay) return;
+    if (position.allPlayed || seat !== position.toPlay) return;
     if (mode === 'play') {
       if (recordedNextCard && card === recordedNextCard) onStepChange(step + 1);
       return;
     }
+    if (!analysisActive) return;
     onPickCard(card);
   };
 
@@ -219,6 +233,7 @@ export function PresentMode({
                 error={candidateState.error}
                 exploring={exploring}
                 branch={branch}
+                noContract={analysisMode.missingContract}
                 onReset={onResetExplore}
               />
             )}
@@ -232,7 +247,9 @@ export function PresentMode({
               />
             ) : (
               <div className="rounded-2xl border border-dashed border-line px-4 py-3 text-center text-[12.5px] text-muted">
-                这副牌没有出牌记录，适合用于叫牌或双明手讲解。
+                {analysisActive
+                  ? '这副牌还没有出牌记录：可直接点击手牌开始推演。'
+                  : '这副牌没有出牌记录，适合用于叫牌或双明手讲解。'}
               </div>
             )}
           </div>

@@ -34,12 +34,12 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     : '';
 
   return (
-    <div className="container-page py-8 lg:py-12">
-      <nav className="flex items-center gap-1.5 text-[13px] text-muted">
-        <Link href="/events" className="inline-flex items-center gap-1 hover:text-ink">
+    <div className="container-page py-8 lg:py-10">
+      <nav className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-muted">
+        <Link href="/events" className="inline-flex shrink-0 items-center gap-1 hover:text-ink">
           <ArrowLeft size={14} /> 赛事存档
         </Link>
-        <ChevronRight size={13} className="opacity-60" />
+        <ChevronRight size={13} className="shrink-0 opacity-60" />
         <span className="truncate text-ink-2">{detail.title}</span>
       </nav>
 

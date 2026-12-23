@@ -116,6 +116,32 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
   return Number(result.lastInsertRowid);
 }
 
+export const DEFAULT_COLLECTION_SLUG = 'default';
+export const DEFAULT_COLLECTION_TITLE = '默认牌集';
+
+/**
+ * 保证「默认牌集」存在（幂等）：
+ * 初始化时自带一个私密的目标牌集，后台导入 PBN 无需每次先新建牌集；
+ * 导入后可在「牌集管理」里改名或设为公开。
+ */
+export function ensureDefaultCollection(db: DatabaseSync = getDb()): number {
+  const existing = db.prepare('SELECT id FROM collections WHERE slug = ?').get(DEFAULT_COLLECTION_SLUG) as { id: number } | undefined;
+  if (existing) return existing.id;
+  return createCollection(
+    {
+      title: DEFAULT_COLLECTION_TITLE,
+      slug: DEFAULT_COLLECTION_SLUG,
+      subtitle: '导入的个人牌局先放这里，可在「牌集管理」改名为正式赛事或设为公开',
+      kind: 'set',
+      category: '个人牌集',
+      accent: 'emerald',
+      isPublic: false,
+      sortOrder: 0,
+    },
+    db,
+  );
+}
+
 export function updateCollection(id: number, patch: Partial<NewCollectionInput>): void {
   const db = getDb();
   const current = db.prepare('SELECT * FROM collections WHERE id = ?').get(id) as Record<string, unknown> | undefined;
@@ -431,16 +457,18 @@ export function seedFromManifest(options?: { force?: boolean }): { collectionsCr
   return { collectionsCreated, boardsInserted, skipped: false };
 }
 
-/** 首次访问时自动建库并从 seed 导入；已导入则直接返回 */
+/** 首次访问时自动建库并从 seed 导入；每次访问保证「默认牌集」存在（幂等） */
 export function ensureSeeded(): void {
   const db = getDb();
   const seeded = db.prepare('SELECT value FROM settings WHERE key = ?').get('seeded_at') as { value: string } | undefined;
-  if (seeded) return;
-  const countRow = db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number };
-  const dir = resolveSeedDir();
-  if (Number(countRow.n) === 0 && dir) {
-    seedFromManifest();
-  } else {
-    setSetting('seeded_at', nowIso());
+  if (!seeded) {
+    const countRow = db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number };
+    const dir = resolveSeedDir();
+    if (Number(countRow.n) === 0 && dir) {
+      seedFromManifest();
+    } else {
+      setSetting('seeded_at', nowIso());
+    }
   }
+  ensureDefaultCollection(db);
 }

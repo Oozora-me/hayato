@@ -17,7 +17,7 @@ export default function EventsPage() {
   const stats = getSiteStats();
 
   return (
-    <div className="container-page py-7 lg:py-9">
+    <div className="container-page py-8 lg:py-10">
       <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
         <span className="chip">{collections.length} 个牌集</span>
         <span className="chip">{stats.rounds} 个轮次</span>

@@ -31,6 +31,7 @@ import { AiPanel } from './ai-panel';
 import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
+import { resolveAnalysisMode } from '@/lib/core/analysis-mode';
 import { buildPlayLine, playSeats, resolvePlay } from '@/lib/core/play-line';
 import { summarizeBoard, type BoardSummaryFields } from '@/lib/core/meta';
 import { useCandidateResults } from '@/lib/client/use-candidate-results';
@@ -155,7 +156,20 @@ export function BoardWorkbench({
   const position = useMemo(() => buildPlayLine(displayBoard, visibleLine), [displayBoard, visibleLine]);
 
   // ---------- 分析模式：手牌上的双明手结果 ----------
-  const analysisActive = !editing && !presenting && total > 0 && viewMode === 'analysis' && !position.allPlayed;
+  // 只要有发牌即可推演：没有出牌记录（甚至尚未叫牌）也能从首攻起自由出牌
+  const analysisMode = useMemo(
+    () =>
+      resolveAnalysisMode({
+        editing,
+        presenting,
+        viewMode,
+        board: displayBoard,
+        allPlayed: position.allPlayed,
+        legalCount: position.legal.length,
+      }),
+    [editing, presenting, viewMode, displayBoard, position],
+  );
+  const analysisActive = analysisMode.active;
   const candidateState = useCandidateResults(displayBoard, analysisActive ? position : null, analysisActive);
 
   /** 当前记录/分支下的下一张牌（实战模式高亮、下一步按钮用） */
@@ -302,7 +316,7 @@ export function BoardWorkbench({
   /** 点击牌桌上的手牌：分析模式=按候选牌推演；实战模式=按记录出牌 */
   const handleHandPick = useCallback(
     (seat: Seat, card: string) => {
-      if (editing || total === 0) return;
+      if (editing) return;
       if (position.allPlayed) {
         if (viewMode === 'analysis') showToast('这副牌已出完，可用「上一张」回退后再推演');
         return;
@@ -310,7 +324,7 @@ export function BoardWorkbench({
       if (seat !== position.toPlay) return;
       if (viewMode === 'play') {
         if (!recordedNextCard) {
-          showToast('这里没有后续出牌记录');
+          showToast(total === 0 ? '这副牌还没有出牌记录：切到「分析模式」可直接推演' : '这里没有后续出牌记录');
           return;
         }
         if (card === recordedNextCard) {
@@ -320,9 +334,10 @@ export function BoardWorkbench({
         showToast(`实战模式按记录出牌：下一张是 ${cardLabel(recordedNextCard)}`);
         return;
       }
+      if (!analysisActive) return;
       pickCard(card);
     },
-    [editing, total, position.allPlayed, position.toPlay, viewMode, recordedNextCard, showToast, changeStep, effectiveStep, pickCard],
+    [editing, analysisActive, total, position.allPlayed, position.toPlay, viewMode, recordedNextCard, showToast, changeStep, effectiveStep, pickCard],
   );
 
   const selectVariant = useCallback(
@@ -462,7 +477,7 @@ export function BoardWorkbench({
       return;
     }
     setExplore(null);
-    if (total > 0) setStep(0);
+    setStep(0);
     setPresenting(true);
     document.documentElement.dataset.present = '1';
     syncPresentUrl(true);
@@ -618,155 +633,165 @@ export function BoardWorkbench({
   return (
     <div className="container-page py-4">
       {/* 顶部工具条 */}
-      <div className="mb-3 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link href={context.backHref} className="btn btn-sm btn-surface shrink-0">
-              <ArrowLeft size={14} />
-              {context.backLabel}
-            </Link>
-            <nav className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-muted">
-              <span className="font-semibold text-ink-2">{context.collectionTitle}</span>
-              {context.stageTitle && (
-                <>
-                  <ChevronRight size={13} className="shrink-0 opacity-60" />
-                  <span>{context.stageTitle}</span>
-                </>
-              )}
-              {context.roundTitle && (
-                <>
-                  <ChevronRight size={13} className="shrink-0 opacity-60" />
-                  <span>{context.roundTitle}</span>
-                </>
-              )}
-            </nav>
-          </div>
+      {/* 顶部工具条：返回 + 面包屑 + 牌副导航 + 工具合并为一行，减少纵向占用 */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <Link href={context.backHref} className="btn btn-sm btn-surface shrink-0 px-2.5" title={`返回${context.backLabel}`}>
+            <ArrowLeft size={14} />
+            <span className="hidden lg:inline">{context.backLabel}</span>
+          </Link>
+          <nav className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-muted">
+            <span className="truncate font-semibold text-ink-2">{context.collectionTitle}</span>
+            {context.stageTitle && (
+              <>
+                <ChevronRight size={13} className="shrink-0 opacity-60" />
+                <span className="whitespace-nowrap">{context.stageTitle}</span>
+              </>
+            )}
+            {context.roundTitle && (
+              <>
+                <ChevronRight size={13} className="shrink-0 opacity-60" />
+                <span className="whitespace-nowrap">{context.roundTitle}</span>
+              </>
+            )}
+          </nav>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {tableOptions.length > 1 && !editing && (
-              <label className="inline-flex items-center gap-1.5 text-[12px] text-muted">
-                牌桌
-                <select
-                  value={context.tableNo ?? ''}
-                  onChange={(e) => changeTable(e.target.value)}
-                  className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
-                >
-                  {tableOptions.map((t) => (
-                    <option key={t || 'none'} value={t}>
-                      {t ? `第 ${t} 桌` : '未分桌'}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {!editing && (
-              <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
-                {(['analysis', 'play'] as ViewMode[]).map((m) => {
-                  const active = viewMode === m;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => changeViewMode(m)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                        active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
-                      }`}
-                      title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：只按记录逐张出牌，不显示双明手提示'}
-                    >
-                      {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
-                      {m === 'analysis' ? '分析模式' : '实战模式'}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            {!editing && (
-              <button type="button" onClick={enterPresent} className="btn btn-sm btn-primary" title="进入投屏演示模式">
-                <Presentation size={15} /> 投屏演示
-              </button>
-            )}
-            {canEdit && !editing && (
-              <button type="button" onClick={startEditing} className="btn btn-sm btn-surface" title="编辑牌型、叫牌、打牌与标签">
-                <PencilLine size={14} /> 编辑牌局
-              </button>
-            )}
-            {canEdit && !editing && edits[boardProp.id] && (
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="rounded-full border border-gold/45 bg-gold-soft/60 px-2.5 py-1 text-[11.5px] font-medium text-gold"
-                  title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
-                >
-                  本地演示 · 未写入牌局库
-                </span>
-                <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost" title="还原为牌局库内容">
-                  还原
-                </button>
-              </span>
-            )}
-            <button type="button" onClick={copyPbn} className="btn btn-sm btn-surface" title="复制当前牌局的 PBN 文本">
-              <Copy size={14} /> 复制 PBN
-            </button>
-            <button type="button" onClick={downloadPbn} className="btn btn-sm btn-surface" title="下载当前牌局 PBN 文件">
-              <Download size={14} /> 下载
-            </button>
-          </div>
-        </div>
+          <span className="hidden h-4 w-px shrink-0 bg-line sm:inline-block" />
 
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface px-2.5 py-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+          {/* 牌副导航 */}
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
-              className="btn-icon-bordered h-8 w-8"
+              className="btn-icon-bordered h-7 w-7"
               onClick={goPrev}
               disabled={!prevVariant || editing}
               title="上一副（←）"
               aria-label="上一副"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={15} />
             </button>
-            <div className="px-1.5">
-              <span className="font-display text-[17px] font-bold text-ink">{groupTitle(currentGroup.boardNo)}</span>
-              <span className="ml-2 text-[12px] text-muted tnum">
+            <span className="whitespace-nowrap px-1">
+              <span className="font-display text-[15px] font-bold text-ink">{groupTitle(currentGroup.boardNo)}</span>
+              <span className="ml-1.5 text-[12px] text-muted tnum">
                 {groupIndex + 1} / {allGroups.length}
               </span>
-            </div>
+            </span>
             <button
               type="button"
-              className="btn-icon-bordered h-8 w-8"
+              className="btn-icon-bordered h-7 w-7"
               onClick={goNext}
               disabled={!nextVariant || editing}
               title="下一副（→）"
               aria-label="下一副"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={15} />
             </button>
-
-            {currentGroup.variants.length > 1 && (
-              <>
-                <span className="mx-1 hidden h-5 w-px bg-line sm:inline-block" />
-                <div className="flex items-center gap-0.5 rounded-full border border-line bg-surface-2/50 p-0.5">
-                  {currentGroup.variants.map((v) => {
-                    const active = v.id === boardProp.id;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => selectVariant(v)}
-                        disabled={editing && !active}
-                        className={`rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                          active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface disabled:opacity-40'
-                        }`}
-                        title={v.id === boardProp.id ? '当前查看' : '切换到这份记录'}
-                      >
-                        {variantLabel(v) || '默认记录'}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
           </div>
 
+          {currentGroup.variants.length > 1 && (
+            <>
+              <span className="hidden h-4 w-px shrink-0 bg-line sm:inline-block" />
+              <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface-2/50 p-0.5">
+                {currentGroup.variants.map((v) => {
+                  const active = v.id === boardProp.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => selectVariant(v)}
+                      disabled={editing && !active}
+                      className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                        active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface disabled:opacity-40'
+                      }`}
+                      title={v.id === boardProp.id ? '当前查看' : '切换到这份记录'}
+                    >
+                      {variantLabel(v) || '默认记录'}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1">
+          {tableOptions.length > 1 && !editing && (
+            <select
+              value={context.tableNo ?? ''}
+              onChange={(e) => changeTable(e.target.value)}
+              aria-label="切换牌桌"
+              title="切换牌桌"
+              className="h-8 rounded-full border border-line bg-surface px-2.5 text-[12px] text-ink focus:border-gold focus:outline-none"
+            >
+              {tableOptions.map((t) => (
+                <option key={t || 'none'} value={t}>
+                  {t ? `第 ${t} 桌` : '未分桌'}
+                </option>
+              ))}
+            </select>
+          )}
+          {!editing && (
+            <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
+              {(['analysis', 'play'] as ViewMode[]).map((m) => {
+                const active = viewMode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => changeViewMode(m)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                    }`}
+                    title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：只按记录逐张出牌，不显示双明手提示'}
+                  >
+                    {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
+                    {m === 'analysis' ? '分析模式' : '实战模式'}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {!editing && (
+            <button
+              type="button"
+              onClick={enterPresent}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-ink transition-colors hover:bg-primary-hover"
+              title="进入投屏演示"
+              aria-label="投屏演示"
+            >
+              <Presentation size={15} />
+            </button>
+          )}
+          {canEdit && !editing && (
+            <button
+              type="button"
+              onClick={startEditing}
+              className="btn-icon-bordered h-8 w-8"
+              title="编辑牌局：牌型、叫牌、打牌与标签"
+              aria-label="编辑牌局"
+            >
+              <PencilLine size={14.5} />
+            </button>
+          )}
+          {canEdit && !editing && edits[boardProp.id] && (
+            <span className="inline-flex items-center gap-1">
+              <span
+                className="rounded-full border border-gold/45 bg-gold-soft/60 px-2 py-1 text-[11px] font-medium text-gold"
+                title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
+              >
+                本地演示
+              </span>
+              <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost px-2 text-[12px]" title="还原为牌局库内容">
+                还原
+              </button>
+            </span>
+          )}
+          <button type="button" onClick={copyPbn} className="btn-icon-bordered h-8 w-8" title="复制当前牌局的 PBN 文本" aria-label="复制 PBN">
+            <Copy size={14.5} />
+          </button>
+          <button type="button" onClick={downloadPbn} className="btn-icon-bordered h-8 w-8" title="下载当前牌局 PBN 文件" aria-label="下载 PBN">
+            <Download size={14.5} />
+          </button>
         </div>
       </div>
 
@@ -779,15 +804,17 @@ export function BoardWorkbench({
             <BridgeTable
               board={tableBoard}
               trick={tableTrick}
-              activeSeat={!editing && total > 0 && !position.allPlayed ? position.toPlay : null}
+              activeSeat={!editing && (analysisActive || total > 0) && !position.allPlayed ? position.toPlay : null}
               playableCards={
-                editing || total === 0 || position.allPlayed
+                editing || position.allPlayed
                   ? null
-                  : viewMode === 'analysis'
+                  : analysisActive
                     ? position.legal
-                    : recordedNextCard
-                      ? [recordedNextCard]
-                      : []
+                    : total > 0
+                      ? recordedNextCard
+                        ? [recordedNextCard]
+                        : []
+                      : null
               }
               hintCard={viewMode === 'play' && !editing ? recordedNextCard : null}
               onPickCard={handleHandPick}
@@ -800,6 +827,7 @@ export function BoardWorkbench({
                 error={candidateState.error}
                 exploring={Boolean(explore)}
                 branch={branchInfo}
+                noContract={analysisMode.missingContract}
                 onReset={resetExplore}
               />
             )}

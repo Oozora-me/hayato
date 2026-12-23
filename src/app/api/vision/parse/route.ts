@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { apiError } from '@/lib/server/api';
 import { clientIp, hitRateLimit } from '@/lib/server/rate-limit';
 import { parseScreenshot, VisionError } from '@/lib/server/vision';
+import { resolveVisionConfig } from '@/lib/server/vision-config';
 
 export const maxDuration = 120;
 
@@ -12,9 +13,6 @@ const schema = z.object({
   baseUrl: z.string().trim().max(400).optional(),
   model: z.string().trim().max(120).optional(),
 });
-
-const NO_CONFIG_MESSAGE =
-  '还没有配置视觉模型。展开下方「模型设置」填写任意兼容 OpenAI Chat Completions 的视觉模型接口（如通义千问 qwen-vl-max、智谱 glm-4v、豆包 doubao-vision、OpenAI gpt-4o 等）的地址、模型名和 API Key 即可识别。';
 
 /** 查询服务端是否内置了视觉模型（前端据此显示「已启用内置模型」） */
 export async function GET() {
@@ -40,31 +38,29 @@ export async function POST(request: Request) {
     return apiError('请上传 PNG / JPG / WebP 格式的截图');
   }
 
-  const clientKey = parsed.data.apiKey?.trim() ?? '';
-  const envKey = process.env.VISION_API_KEY?.trim() ?? '';
-  const envBaseUrl = process.env.VISION_BASE_URL?.trim() || undefined;
-  const envModel = process.env.VISION_MODEL?.trim() || undefined;
-
-  let apiKey = clientKey;
-  let baseUrl = parsed.data.baseUrl?.trim() || undefined;
-  let model = parsed.data.model?.trim() || undefined;
-  if (!apiKey) {
-    // 服务端已配置视觉模型时直接复用（按 IP 限流，避免被匿名刷额度）；否则要求用户填写自己的 Key
-    if (envKey) {
-      if (hitRateLimit(`vision:${clientIp(request)}`, 12, 10 * 60 * 1000)) {
-        return apiError('截图识别太频繁了，请稍后再试，或在「模型设置」里填写自己的 API Key', 429);
-      }
-      apiKey = envKey;
-      // 使用内置模型时固定走服务端配置，忽略客户端残留的默认地址/模型
-      baseUrl = envBaseUrl;
-      model = envModel;
-    } else {
-      return NextResponse.json({ error: 'NO_VISION_CONFIG', message: NO_CONFIG_MESSAGE }, { status: 400 });
-    }
+  const resolved = resolveVisionConfig({
+    clientKey: parsed.data.apiKey,
+    clientBaseUrl: parsed.data.baseUrl,
+    clientModel: parsed.data.model,
+    envKey: process.env.VISION_API_KEY,
+    envBaseUrl: process.env.VISION_BASE_URL,
+    envModel: process.env.VISION_MODEL,
+  });
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.code, message: resolved.message }, { status: 400 });
+  }
+  const { config } = resolved;
+  if (config.builtin && hitRateLimit(`vision:${clientIp(request)}`, 12, 10 * 60 * 1000)) {
+    return apiError('截图识别太频繁了，请稍后再试，或在「模型设置」里填写自己的 API Key', 429);
   }
 
   try {
-    const result = await parseScreenshot({ image, apiKey, baseUrl, model });
+    const result = await parseScreenshot({
+      image,
+      apiKey: config.apiKey,
+      baseUrl: config.baseUrl,
+      model: config.model,
+    });
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     if (error instanceof VisionError) {

@@ -326,7 +326,7 @@ body::before {
   inset: 4.4cqw 3.0cqw 3.4cqw 3.0cqw;
   display: grid;
   /* 经典四家牌桌：中间列放南北两手 + 定约盘，东西两手在左右两侧；南北不占满整行 */
-  grid-template-columns: 0.9fr 1.5fr 0.9fr;
+  grid-template-columns: 1.02fr 1.36fr 1.02fr;
   grid-template-rows: 1.04fr 1.04fr 1.04fr;
   gap: 0.85cqw 1.05cqw;
   z-index: 2;
@@ -408,19 +408,21 @@ body::before {
 
 /* 手牌面板 */
 .bt-hand {
+  /* 单张牌一行的高度基准：文本、可点按钮、缺门占位都占同一行高，出牌/候选切换时行位不跳动 */
+  --rank-size: clamp(14px, 3.2cqw, 38px);
   position: relative;
   background: linear-gradient(180deg, var(--card-paper) 0%, color-mix(in srgb, var(--card-paper) 92%, #e6dcc4 8%) 100%);
   color: var(--card-ink);
   border-radius: clamp(8px, 1.0cqw, 14px);
-  padding: 0.62cqw 1.05cqw 0.68cqw;
+  padding: 0.52cqw 1.05cqw 0.58cqw;
   box-shadow:
     0 0.25cqw 0.5cqw rgba(0, 0, 0, 0.18),
     0 1.2cqw 2.4cqw -0.8cqw rgba(0, 0, 0, 0.45),
     inset 0 0 0 1px rgba(120, 100, 60, 0.16);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.14cqw;
+  justify-content: space-between;
+  gap: 0;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -433,10 +435,11 @@ body::before {
 }
 .bt-hand-head {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 0.7cqw;
-  padding-bottom: 0.28cqw;
-  margin-bottom: 0.1cqw;
+  gap: 0.6cqw;
+  padding-bottom: 0.2cqw;
+  margin-bottom: 0;
   border-bottom: 1px solid rgba(90, 76, 46, 0.16);
   min-width: 0;
 }
@@ -444,14 +447,14 @@ body::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.05cqw;
-  height: 3.05cqw;
-  min-width: 21px;
-  min-height: 21px;
-  border-radius: 0.68cqw;
+  width: 2.75cqw;
+  height: 2.75cqw;
+  min-width: 19px;
+  min-height: 19px;
+  border-radius: 0.62cqw;
   background: var(--felt-2);
   color: #f6efdd;
-  font-size: 1.95cqw;
+  font-size: 1.72cqw;
   font-weight: 700;
   line-height: 1;
   flex-shrink: 0;
@@ -511,6 +514,8 @@ body::before {
   gap: 0.55cqw;
   line-height: 1;
   min-width: 0;
+  height: var(--rank-size);
+  flex-shrink: 0;
 }
 .bt-suit-sym {
   font-size: clamp(11px, 2.0cqw, 26px);
@@ -526,11 +531,12 @@ body::before {
   align-items: center;
   gap: 0.14cqw;
   font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, var(--font-sans);
-  font-size: clamp(14px, 3.2cqw, 38px);
+  font-size: var(--rank-size);
   font-weight: 600;
   letter-spacing: 0;
   white-space: nowrap;
-  overflow: hidden;
+  /* 徽标绝对定位溢出行框显示，不撑高行 */
+  overflow: visible;
   font-variant-numeric: tabular-nums;
   color: var(--card-ink);
   line-height: 1;
@@ -547,14 +553,16 @@ body::before {
 .bt-rank-btn {
   all: unset;
   box-sizing: border-box;
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.06cqw;
-  min-width: 1.9cqw;
-  padding: 0.08cqw 0.16cqw 0.1cqw;
+  /* 与纯文本牌张完全等高（--rank-size）且不设最小宽：可点/候选标记切换时行高与行位不跳动 */
+  height: var(--rank-size);
+  padding: 0 0.14cqw;
   font: inherit;
+  font-size: var(--rank-size);
   letter-spacing: inherit;
   line-height: 1;
   cursor: pointer;
@@ -570,7 +578,6 @@ body::before {
   box-shadow:
     inset 0 0 0 1px rgba(120, 100, 60, 0.16),
     0 0.18cqw 0.4cqw rgba(60, 45, 20, 0.1);
-  padding: 0.04cqw 0.15cqw 0.12cqw;
 }
 .bt-rank-btn.has-dd:hover {
   background: rgba(240, 214, 150, 0.62);
@@ -590,6 +597,11 @@ body::before {
   line-height: 1;
 }
 .bt-rank-delta {
+  /* 徽标脱离文档流叠在牌张正下方：出现/消失/更换结果都不改变手牌行高，避免分析模式闪动 */
+  position: absolute;
+  top: calc(100% + 0.04cqw);
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -602,6 +614,8 @@ body::before {
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
   background: rgba(120, 105, 75, 0.12);
   color: rgba(70, 55, 25, 0.6);
 }

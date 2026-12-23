@@ -2,18 +2,12 @@
 
 import { useMemo } from 'react';
 import { resolveContract } from '@/lib/core/board';
-import { outcomeFromScore, type PlayLinePosition } from '@/lib/core/play-line';
+import { deriveCandidateResults, type CandidateResult } from '@/lib/core/candidates';
+import type { PlayLinePosition } from '@/lib/core/play-line';
 import type { Board } from '@/lib/core/types';
 import { useNextCards, type NextCardsState } from './use-next-cards';
 
-/** 一张合法牌的双明手结果 */
-export interface CandidateResult {
-  delta: number;
-  /** 是否为当前局面的最优出牌（所有牌结果相同时全部为 false） */
-  best: boolean;
-  declarerTricks: number;
-  target: number;
-}
+export type { CandidateResult };
 
 export interface CandidateResultsState {
   status: NextCardsState['status'];
@@ -35,27 +29,7 @@ export function useCandidateResults(board: Board, position: PlayLinePosition | n
 
   const results = useMemo(() => {
     if (!usable || !position || !cards || !contract || !declarer) return null;
-    const scoreByCard = new Map(cards.map((c) => [c.card, c.score]));
-    let bestScore: number | null = null;
-    for (const card of position.legal) {
-      const score = scoreByCard.get(card);
-      if (score !== undefined && (bestScore === null || score > bestScore)) bestScore = score;
-    }
-    const map = new Map<string, CandidateResult>();
-    let anyNotBest = false;
-    for (const card of position.legal) {
-      const score = scoreByCard.get(card);
-      if (score === undefined) continue;
-      const outcome = outcomeFromScore(position, score, { level: contract.level, declarer });
-      const best = bestScore !== null && score === bestScore;
-      if (!best) anyNotBest = true;
-      map.set(card, { ...outcome, best });
-    }
-    // 所有候选牌结果一样时不做「最优」标记，避免满手都是星标
-    if (!anyNotBest) {
-      for (const value of map.values()) value.best = false;
-    }
-    return map;
+    return deriveCandidateResults(position, cards, { level: contract.level, declarer });
   }, [usable, position, cards, contract, declarer]);
 
   return { status, error, results };

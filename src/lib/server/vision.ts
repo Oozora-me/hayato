@@ -120,9 +120,14 @@ const boardSchema = z.object({
   confidence: z.unknown().optional(),
   notes: z.unknown().optional(),
 });
-const modelSchema = z.object({
-  boards: z.array(boardSchema).min(1).max(8),
-});
+const modelSchema = z.union([
+  z.object({ boards: z.array(boardSchema).min(1).max(8) }),
+  z
+    .array(boardSchema)
+    .min(1)
+    .max(8)
+    .transform((boards) => ({ boards })),
+]);
 
 const SUIT_KEYS: Record<string, Suit> = {
   S: 'S', SPADES: 'S', SPADE: 'S', 黑桃: 'S', '♠': 'S',
@@ -312,40 +317,16 @@ function buildBoard(raw: z.infer<typeof boardSchema>, index: number): VisionBoar
   };
 }
 
-const SYSTEM_PROMPT = `你是桥牌牌局截图识别器。你只输出一个 JSON 对象，不要输出 markdown 代码块，也不要输出任何解释文字。`;
+const SYSTEM_PROMPT = `你是桥牌牌局截图识别器，只输出 JSON，不要输出解释或 markdown 代码块。`;
 
-const USER_PROMPT = `识别图片中的桥牌牌局信息，按以下 JSON 结构输出：
-{
-  "boards": [
-    {
-      "boardNo": 1,
-      "dealer": "N|E|S|W|null",
-      "vul": "None|NS|EW|Both|null",
-      "contract": "4S|3NT|4HX|Pass|null",
-      "declarer": "N|E|S|W|null",
-      "result": 10,
-      "hands": {
-        "N": {"S": "AKQ...", "H": "...", "D": "...", "C": "..."},
-        "E": {"S": "...", "H": "...", "D": "...", "C": "..."},
-        "S": {"S": "...", "H": "...", "D": "...", "C": "..."},
-        "W": {"S": "...", "H": "...", "D": "...", "C": "..."}
-      },
-      "auction": ["Pass", "1S", "Pass", "2S", "Pass", "Pass", "Pass"],
-      "confidence": "high|medium|low",
-      "notes": "简短中文备注，说明不确定之处"
-    }
-  ]
-}
-
-规则：
-1. hands 为四家手牌，每家用 S（黑桃）H（红心）D（方块）C（梅花）四个字段表示，每个字段是按从大到小排列的点数字符串：A K Q J T 9 8 7 6 5 4 3 2。不要包含花色符号、空格或分隔符；10 写成 T。每家必须恰好 13 张牌。
-2. dealer 为发牌方，vul 为局况（Both 表示双方有局，None 表示双无），识别不到时填 null。
-3. contract 为最终定约，如 "4S"、"3NT"、"4HX"（X 表示加倍，XX 表示再加倍），四家 Pass 填 "Pass"，识别不到填 null。
-4. declarer 为庄家方位（N/E/S/W），识别不到填 null。
-5. result 为庄家拿到的墩数（0-13 的整数）。例如 4S 定约宕 1 墩填 9；4S 刚好做成填 10；3NT 超 1 填 10。图片没有显示结果或无法确定时填 null。不要填负数或相对值。
-6. auction 为完整叫牌序列（按叫牌先后顺序，从发牌方开始），每个叫品用 "Pass"、"X"、"XX"、"1C".."7NT" 表示；图片没有显示叫牌时不要输出该字段（或留空数组）。
-7. 只识别图片中实际出现的牌局；若是一副牌的手牌图（只有四家手牌、没有叫牌），contract/declarer/result 填 null 即可，不要猜测。若图片里有多副牌，全部列出。
-8. 只输出 JSON，不要 markdown 代码块。`;
+const USER_PROMPT = `识别图片中的桥牌牌局，只输出一个 JSON：
+{"boards":[{"boardNo":null,"dealer":null,"vul":null,"contract":null,"declarer":null,"result":null,"hands":{"N":{"S":"","H":"","D":"","C":""},"E":{"S":"","H":"","D":"","C":""},"S":{"S":"","H":"","D":"","C":""},"W":{"S":"","H":"","D":"","C":""}},"auction":[],"confidence":"high","notes":""}]}
+要求：
+- 牌桌布局：N上、W左、E右、S下。每家白框内从上到下依次是 ♠黑桃S、♥红心H、♦方块D、♣梅花C 四行；10 写作 T。
+- 每行牌只抄到对应花色字段，不要把一行抄到另一个花色；每家恰好 13 张，四家共 52 张互不重复。
+- 图上没有明确显示的 boardNo/dealer/vul/contract/declarer/result 填 null，不要猜测；dealer/declarer 用 N/E/S/W；vul 用 None/NS/EW/Both；contract 如 4S/3NT/4HX/Pass；result 是庄家拿到墩数（0-13）。
+- auction 按先后顺序列出叫品（Pass/X/XX/1C..7NT），没有叫牌就不要输出该字段或填空数组。
+- 只输出 JSON，不要 markdown 或解释。`;
 
 interface ChatCompletionResponse {
   choices?: { message?: { content?: unknown } }[];
@@ -370,8 +351,15 @@ function extractJson(text: string): unknown {
   let body = text.trim();
   const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(body);
   if (fence) body = fence[1]!.trim();
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
+  const objStart = body.indexOf('{');
+  const arrStart = body.indexOf('[');
+  let start = objStart;
+  let endChar = '}';
+  if (arrStart >= 0 && (objStart < 0 || arrStart < objStart)) {
+    start = arrStart;
+    endChar = ']';
+  }
+  const end = body.lastIndexOf(endChar);
   if (start < 0 || end <= start) throw new VisionError('BAD_MODEL_OUTPUT', '模型没有返回 JSON 结果，请重试或换一张更清晰的截图', 502);
   const slice = body.slice(start, end + 1);
   try {
@@ -388,48 +376,46 @@ export interface ParseScreenshotOptions {
   model?: string;
 }
 
-export async function parseScreenshot(options: ParseScreenshotOptions): Promise<VisionParseResult> {
-  const baseUrl = (options.baseUrl?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(baseUrl);
-  } catch {
-    throw new VisionError('BAD_BASE_URL', '模型接口地址格式不正确', 400);
-  }
-  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
-    throw new VisionError('BAD_BASE_URL', '模型接口地址只支持 http/https', 400);
-  }
-  const model = options.model?.trim() || 'gpt-4o-mini';
+interface ChatRequest {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  image: string;
+}
 
-  const started = Date.now();
+const REQUEST_TIMEOUT_MS = 55_000;
+const MAX_TOKENS_LIMIT = 1024;
+
+async function requestContent(req: ChatRequest, prompt: string): Promise<string> {
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}/chat/completions`, {
+    response = await fetch(`${req.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${options.apiKey}`,
+        Authorization: `Bearer ${req.apiKey}`,
       },
       body: JSON.stringify({
-        model,
+        model: req.model,
         temperature: 0.1,
-        max_tokens: 2400,
+        // 智谱 glm-4v-flash 等模型限制 max_tokens ∈ [1, 1024]，超出会返回 HTTP 400
+        max_tokens: MAX_TOKENS_LIMIT,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           {
             role: 'user',
             content: [
-              { type: 'text', text: USER_PROMPT },
-              { type: 'image_url', image_url: { url: options.image } },
+              { type: 'text', text: prompt },
+              { type: 'image_url', image_url: { url: req.image } },
             ],
           },
         ],
       }),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
     if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
-      throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（90 秒），请重试', 504);
+      throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
     }
     throw new VisionError('MODEL_UNREACHABLE', `无法连接视觉模型接口：${error instanceof Error ? error.message : String(error)}`, 502);
   }
@@ -461,12 +447,93 @@ export async function parseScreenshot(options: ParseScreenshotOptions): Promise<
   }
   const text = extractText(payload.choices?.[0]?.message?.content);
   if (!text.trim()) throw new VisionError('BAD_MODEL_OUTPUT', '模型没有返回任何文字内容，请重试', 502);
+  return text;
+}
 
+function parseBoards(text: string): VisionBoard[] {
   const rawJson = extractJson(text);
   const parsedModel = modelSchema.safeParse(rawJson);
   if (!parsedModel.success) {
     throw new VisionError('BAD_MODEL_OUTPUT', '模型返回的 JSON 结构不符合要求，请重试或更换模型', 502);
   }
-  const boards = parsedModel.data.boards.map((b, i) => buildBoard(b, i));
+  return parsedModel.data.boards.map((b, i) => buildBoard(b, i));
+}
+
+/** 牌张识别问题计数：PBN 未生成或存在张数/重复/校验问题时为正数 */
+function dealProblemScore(boards: VisionBoard[]): number {
+  let score = 0;
+  for (const board of boards) {
+    if (!board.pbn) score += 10;
+    for (const issue of board.issues) {
+      if (/识别到.*张|重复|未识别到四家手牌|牌局校验/.test(issue)) score += 1;
+    }
+  }
+  return score;
+}
+
+function repairIssueLines(boards: VisionBoard[]): string[] {
+  const lines: string[] = [];
+  boards.forEach((board, index) => {
+    if (board.pbn) return;
+    const name = boards.length > 1 ? `第 ${index + 1} 副：` : '';
+    const issues = board.issues.filter(
+      (issue) => !issue.includes('已按第') && !issue.includes('未识别到发牌方') && !issue.includes('未识别到局况'),
+    );
+    for (const issue of issues.slice(0, 8)) lines.push(`${name}${issue}`);
+  });
+  return lines;
+}
+
+export async function parseScreenshot(options: ParseScreenshotOptions): Promise<VisionParseResult> {
+  const baseUrl = (options.baseUrl?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(baseUrl);
+  } catch {
+    throw new VisionError('BAD_BASE_URL', '模型接口地址格式不正确', 400);
+  }
+  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+    throw new VisionError('BAD_BASE_URL', '模型接口地址只支持 http/https', 400);
+  }
+  const model = options.model?.trim() || 'gpt-4o-mini';
+  const req: ChatRequest = { baseUrl, apiKey: options.apiKey, model, image: options.image };
+
+  const started = Date.now();
+  const firstText = await requestContent(req, USER_PROMPT);
+  let boards = parseBoards(firstText);
+
+  // 牌张校验未通过（张数不对 / 重复 / 缺牌）时，把问题反馈给模型再核对（最多两次），
+  // 让小模型有机会修正串行、漏行或花色归属错误。
+  let best = boards;
+  let bestScore = dealProblemScore(boards);
+  let lastText = firstText;
+  for (let attempt = 0; attempt < 2 && bestScore > 0; attempt += 1) {
+    const issues = repairIssueLines(best);
+    if (issues.length === 0) break;
+    const repairPrompt = `${USER_PROMPT}
+
+上一轮你输出的识别结果是：
+${lastText.trim().slice(0, 4000)}
+
+校验发现以下问题：
+${issues.join('\n')}
+
+请对照图片重新逐行核对四家手牌（注意每家牌框每行最左侧的花色符号 ♠♥♦♣ 与字段 S/H/D/C 的对应），修正所有重复、缺牌、张数不符和花色归属错误，然后重新输出完整 JSON。`;
+    try {
+      const repairedText = await requestContent(req, repairPrompt);
+      const repaired = parseBoards(repairedText);
+      const score = dealProblemScore(repaired);
+      if (score < bestScore) {
+        best = repaired;
+        bestScore = score;
+        lastText = repairedText;
+      }
+    } catch {
+      // 二次核对失败（如超时、输出格式异常）时保留当前最佳结果，由前端展示问题列表
+      break;
+    }
+  }
+  boards = best;
+
   return { boards, model, ms: Date.now() - started };
 }

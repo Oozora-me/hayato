@@ -79,29 +79,28 @@ export default async function RoundPage({ params, searchParams }: RoundPageProps
 
   return (
     <div className="container-page py-8 lg:py-10">
-      <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
-        <Link href="/events" className="inline-flex items-center gap-1 hover:text-ink">
+      <nav className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-muted">
+        <Link href="/events" className="inline-flex shrink-0 items-center gap-1 hover:text-ink">
           <ArrowLeft size={14} /> 赛事存档
         </Link>
-        <ChevronRight size={13} className="opacity-60" />
-        <Link href={`/events/${collection.slug}`} className="hover:text-ink">
+        <ChevronRight size={13} className="shrink-0 opacity-60" />
+        <Link href={`/events/${collection.slug}`} className="truncate hover:text-ink">
           {collection.title}
         </Link>
         {stageTitle && (
           <>
-            <ChevronRight size={13} className="opacity-60" />
-            <span>{stageTitle}</span>
+            <ChevronRight size={13} className="shrink-0 opacity-60" />
+            <span className="whitespace-nowrap">{stageTitle}</span>
           </>
         )}
-        <ChevronRight size={13} className="opacity-60" />
-        <span className="text-ink-2">{round.title}</span>
+        <ChevronRight size={13} className="shrink-0 opacity-60" />
+        <span className="truncate text-ink-2">{round.title}</span>
       </nav>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">轮次</div>
-          <h1 className="mt-2 font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">{round.title}</h1>
-          <p className="mt-1.5 text-[13.5px] text-muted">
+          <h1 className="font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">{round.title}</h1>
+          <p className="mt-2 text-[13.5px] text-muted">
             {stageTitle ? `${stageTitle} · ` : ''}
             {round.subtitle ? `${round.subtitle} · ` : ''}
             {groups.length} 副牌 · {scoped.length} 条开闭室记录 · {hasPlayCount} 条含出牌过程

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ClipboardPaste,
@@ -162,59 +162,41 @@ function DealEditor({ board, onChange }: EditorProps) {
   };
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {complete ? (
-        <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success-soft/60 px-3 py-2 text-[12.5px] font-medium text-success">
-          <Check size={14} /> 牌型完整：52 张 · 每家 13 张，可进行双明手分析
+        <div className="flex items-center gap-1.5 text-[12px] font-medium text-success">
+          <Check size={13} className="shrink-0" /> 牌型完整：52 张 · 每家 13 张，可进行双明手分析
         </div>
       ) : (
-        <div className="rounded-xl border border-gold/35 bg-gold-soft/45 px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+        <div className="rounded-xl border border-gold/35 bg-gold-soft/45 px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">
           <div className="flex items-center gap-1.5 font-semibold text-gold">
             <TriangleAlert size={14} />
             {board.hasDeal ? '牌型尚未完整' : '尚未录入牌型'}
           </div>
           {issues.length > 0 ? (
-            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-2">
-              {issues.slice(0, 4).map((msg) => (
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-2">
+              {issues.slice(0, 3).map((msg) => (
                 <li key={msg}>{msg}</li>
               ))}
-              {issues.length > 4 && <li>另有 {issues.length - 4} 项问题…</li>}
+              {issues.length > 3 && <li>另有 {issues.length - 3} 项问题…</li>}
             </ul>
           ) : (
-            <p className="mt-1 text-muted">可从下方牌池逐张点选，或使用「随机发牌」「粘贴 Deal」快速录入。</p>
+            <p className="mt-0.5 text-muted">从下方牌池逐张点选，或使用「随机发牌」「粘贴 Deal」快速录入。</p>
           )}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-0.5 rounded-full border border-line bg-surface-2/60 p-1">
-          <span className="pl-2 pr-1 text-[11.5px] text-muted">添加到</span>
-          {SEATS.map((seat) => (
-            <button
-              key={seat}
-              type="button"
-              onClick={() => setActiveSeat(seat)}
-              className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold transition-colors ${
-                activeSeat === seat ? 'bg-primary text-primary-ink' : 'text-ink-2 hover:bg-surface'
-              }`}
-              title={`把点选的牌添加到${SEAT_FULL_NAME[seat]}`}
-            >
-              {seat}
-              <span className="text-[11px] font-normal opacity-80">{SEAT_NAME[seat]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
-          <button type="button" className="btn btn-sm btn-surface" onClick={randomize} title="随机洗牌并分给四家">
-            <Shuffle size={13} /> 随机发牌
-          </button>
-          <button type="button" className="btn btn-sm btn-surface" onClick={() => setShowPaste((v) => !v)} title="粘贴整段 Deal 字符串">
-            <ClipboardPaste size={13} /> 粘贴 Deal
-          </button>
-          <button type="button" className="btn btn-sm btn-danger" onClick={clearDeal} title="清空全部牌型">
-            <Eraser size={13} /> 清空
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button type="button" className="btn btn-sm btn-surface" onClick={randomize} title="随机洗牌并分给四家">
+          <Shuffle size={13} /> 随机发牌
+        </button>
+        <button type="button" className="btn btn-sm btn-surface" onClick={() => setShowPaste((v) => !v)} title="粘贴整段 Deal 字符串">
+          <ClipboardPaste size={13} /> 粘贴 Deal
+        </button>
+        <button type="button" className="btn btn-sm btn-danger" onClick={clearDeal} title="清空全部牌型">
+          <Eraser size={13} /> 清空
+        </button>
+        <span className="ml-auto hidden text-[11px] text-muted lg:inline">点手牌中的牌可移除，点下方牌池可加入当前方位</span>
       </div>
 
       {showPaste && (
@@ -326,22 +308,38 @@ function DealEditor({ board, onChange }: EditorProps) {
         })}
       </div>
 
-      <div className="rounded-xl border border-line bg-surface-2/40 p-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <div className="text-[12.5px] font-semibold text-ink">
-            未分配的牌 <span className="ml-1 font-normal text-muted tnum">{pool.length} 张</span>
+      {/* 未分配的牌池：吸底常驻，切换方位不用滚回顶部 */}
+      <div className="sticky bottom-0 z-10 rounded-xl border border-line bg-surface p-2.5 shadow-[0_10px_24px_-16px_rgba(40,30,10,0.4)]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="text-[12px] font-semibold text-ink">
+            未分配的牌 <span className="ml-0.5 font-normal text-muted tnum">{pool.length} 张</span>
           </div>
-          <div className="text-[11.5px] text-muted">
-            点击牌张 → 添加到{' '}
-            <strong className="text-gold">
-              {activeSeat} · {SEAT_NAME[activeSeat]}家
-            </strong>
+          <div className="ml-auto flex items-center gap-0.5 rounded-full border border-line bg-surface-2/60 p-0.5">
+            <span className="pl-1.5 pr-0.5 text-[11px] text-muted">添加到</span>
+            {SEATS.map((seat) => {
+              const c = handCount(board.deal[seat]);
+              const active = activeSeat === seat;
+              return (
+                <button
+                  key={seat}
+                  type="button"
+                  onClick={() => setActiveSeat(seat)}
+                  className={`inline-flex h-6 items-center gap-0.5 rounded-full px-2 text-[11.5px] font-semibold transition-colors ${
+                    active ? 'bg-primary text-primary-ink' : 'text-ink-2 hover:bg-surface'
+                  }`}
+                  title={`把点选的牌添加到${SEAT_FULL_NAME[seat]}（当前 ${c}/13 张）`}
+                >
+                  {seat}
+                  <span className="text-[10px] font-normal opacity-75 tnum">{c}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
         {pool.length === 0 ? (
-          <div className="mt-2 text-[12px] text-success">全部 52 张牌都已分配，没有剩余牌张。</div>
+          <div className="mt-1.5 text-[11.5px] text-success">全部 52 张牌都已分配，没有剩余牌张。</div>
         ) : (
-          <div className="mt-2.5 space-y-1.5">
+          <div className="mt-2 space-y-1.5">
             {SUITS.map((suit) => {
               const cards = pool
                 .filter((c) => c[0] === suit)
@@ -399,6 +397,13 @@ function AuctionEditor({ board, onChange }: EditorProps) {
   const calls = board.auction;
   const derived = deriveContract(calls, board.auctionStart);
   const nextSeat = seatAtTurn(board.auctionStart, calls.length);
+  const listRef = useRef<HTMLOListElement | null>(null);
+
+  // 新增叫品（或删除）后把叫牌过程滚到底部，保证最新一条始终可见
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [calls.length]);
 
   let lastBidIndex = -1;
   for (let i = calls.length - 1; i >= 0; i -= 1) {
@@ -440,14 +445,15 @@ function AuctionEditor({ board, onChange }: EditorProps) {
     });
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-[12.5px] text-muted">
-          起始方位（开叫人）
+    <div className="space-y-3">
+      {/* 顶部：起始方位 + 推导定约 + 清空 */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <label className="flex items-center gap-1.5 text-[12px] text-muted">
+          起始方位
           <select
             value={board.auctionStart}
             onChange={(e) => onChange({ ...board, auctionStart: e.target.value as Seat })}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
+            className="h-7 rounded-lg border border-line bg-surface px-2 text-[12.5px] text-ink focus:border-gold focus:outline-none"
           >
             {SEATS.map((s) => (
               <option key={s} value={s}>
@@ -456,28 +462,113 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             ))}
           </select>
         </label>
+        <span className="inline-flex min-w-0 items-center rounded-full border border-primary/20 bg-primary-soft/50 px-2.5 py-1 text-[12px]">
+          {derived ? (
+            <span className="truncate font-semibold text-ink">
+              {formatContract({ level: derived.level, denom: derived.denom, doubled: derived.doubled })} · 庄家 {derived.declarer}（
+              {derived.declarer === 'N' || derived.declarer === 'S' ? '南北' : '东西'}方）
+            </span>
+          ) : (
+            <span className="text-muted">尚无定约（全部 Pass 即 Passed Out）</span>
+          )}
+        </span>
         <button
           type="button"
           onClick={() => commit((b) => void (b.auction = []))}
           disabled={calls.length === 0}
-          className="text-[12px] text-muted underline-offset-2 transition-colors hover:text-danger hover:underline disabled:pointer-events-none disabled:opacity-40"
+          className="ml-auto inline-flex items-center gap-1 text-[12px] text-muted underline-offset-2 transition-colors hover:text-danger hover:underline disabled:pointer-events-none disabled:opacity-40"
         >
-          清空叫牌
+          <Eraser size={12} /> 清空叫牌
         </button>
       </div>
 
-      <div className="rounded-xl border border-line bg-surface-2/40 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-[12.5px] text-muted">
-            下一个叫品：{' '}
-            <span className="font-semibold text-ink">
-              {nextSeat} · {SEAT_FULL_NAME[nextSeat]}
-            </span>
-          </div>
-          <span className="text-[11.5px] text-muted">灰色表示当前不合法</span>
+      {/* 叫牌过程：放在出价按钮上方，限制高度并自动定位到最新一条 */}
+      <div className="rounded-xl border border-line bg-surface-2/40 p-2">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[12px] text-muted">
+          <span>
+            叫牌过程 <span className="tnum">{calls.length}</span> 个叫品
+          </span>
+          <span>
+            下一个叫品：
+            <strong className="font-semibold text-ink">
+              {nextSeat} · {SEAT_NAME[nextSeat]}家
+            </strong>
+          </span>
         </div>
+        {calls.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-line px-3 py-3 text-center text-[12px] text-muted">
+            还没有叫牌。点下方叫品即可依次记录；全部 Pass 会显示 Passed Out。
+          </div>
+        ) : (
+          <ol ref={listRef} className="max-h-[168px] space-y-1 overflow-y-auto pr-0.5">
+            {calls.map((call, i) => {
+              const seat = seatAtTurn(board.auctionStart, i);
+              const latest = i === calls.length - 1;
+              return (
+                <li
+                  key={i}
+                  className={`flex items-center gap-1 rounded-lg border bg-surface px-1.5 py-1 ${
+                    latest ? 'border-gold/50 ring-1 ring-gold/25' : 'border-line'
+                  }`}
+                >
+                  <span className="w-5 shrink-0 text-right text-[10.5px] text-muted tnum">{i + 1}</span>
+                  <span
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10.5px] font-bold ${
+                      seat === 'N' || seat === 'S' ? 'bg-primary-soft text-primary' : 'bg-surface-3 text-ink-2'
+                    }`}
+                    title={`${SEAT_FULL_NAME[seat]}（第 ${i + 1} 个叫品）`}
+                  >
+                    {seat}
+                  </span>
+                  <CallText call={call.call} className="w-10 shrink-0 text-[14px] text-ink" />
+                  <select
+                    value={call.suffix ?? ''}
+                    onChange={(e) => updateCall(i, { suffix: e.target.value || undefined })}
+                    className="h-6 shrink-0 rounded-md border border-line bg-surface px-0.5 text-[11.5px] text-ink-2 focus:border-gold focus:outline-none"
+                    title="叫品后缀：! 好叫 / ? 疑问 / !! 极佳 / ?? 严重失误"
+                    aria-label="叫品后缀"
+                  >
+                    <option value="">—</option>
+                    {SUFFIX_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={call.note ?? ''}
+                    onChange={(e) => updateCall(i, { note: e.target.value })}
+                    placeholder="注释（可选）"
+                    className="h-6 min-w-0 flex-1 rounded-md border border-line bg-surface px-1.5 text-[12px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeCall(i)}
+                    className="btn-icon h-6 w-6 shrink-0 hover:bg-danger-soft hover:text-danger"
+                    title="删除这个叫品"
+                    aria-label="删除这个叫品"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
 
-        <div className="mt-2.5 grid grid-cols-5 gap-1.5">
+      {/* 出价面板：7 阶 × 5 叫品紧凑网格 + Pass/X/XX */}
+      <div className="rounded-xl border border-line bg-surface p-2.5">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
+          <span>
+            点击记录为{' '}
+            <strong className="font-semibold text-ink">
+              {nextSeat} · {SEAT_NAME[nextSeat]}家
+            </strong>
+          </span>
+          <span>灰色表示当前不合法</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1">
           {ALL_BIDS.map((bid) => {
             const level = bid.slice(0, 1);
             const denom = bid.slice(1) as Denom;
@@ -489,7 +580,7 @@ function AuctionEditor({ board, onChange }: EditorProps) {
                 type="button"
                 disabled={!allowed}
                 onClick={() => addCall(bid)}
-                className="inline-flex items-center justify-center gap-0.5 rounded-lg border border-line bg-surface px-1 py-1.5 text-[13.5px] font-semibold text-ink transition-all hover:border-gold hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+                className="inline-flex h-[26px] items-center justify-center gap-0.5 rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-ink transition-all hover:border-gold hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
                 title={allowed ? `叫 ${level}${DENOM_LABEL[denom]}` : '必须高于当前定约'}
               >
                 {level}
@@ -498,11 +589,11 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             );
           })}
         </div>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+        <div className="mt-1 grid grid-cols-3 gap-1">
           <button
             type="button"
             onClick={() => addCall('Pass')}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
+            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
           >
             Pass
           </button>
@@ -511,7 +602,7 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             disabled={!xAllowed}
             onClick={() => addCall('X')}
             title={xAllowed ? '加倍（对上一个定约）' : '只有在对方叫出定约、且尚未加倍时可用'}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
           >
             X
           </button>
@@ -520,77 +611,11 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             disabled={!xxAllowed}
             onClick={() => addCall('XX')}
             title={xxAllowed ? '再加倍' : '只有在上一个定约已被加倍时可用'}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
           >
             XX
           </button>
         </div>
-      </div>
-
-      {calls.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12.5px] text-muted">
-          还没有叫牌。点击上方叫牌卡即可依次记录；全部 Pass 时底部会显示 Passed Out。
-        </div>
-      ) : (
-        <ol className="space-y-1.5">
-          {calls.map((call, i) => {
-            const seat = seatAtTurn(board.auctionStart, i);
-            return (
-              <li key={i} className="flex items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-1.5">
-                <span className="w-5 shrink-0 text-right text-[11px] text-muted tnum">{i + 1}</span>
-                <span
-                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11.5px] font-bold ${
-                    seat === 'N' || seat === 'S' ? 'bg-primary-soft text-primary' : 'bg-surface-3 text-ink-2'
-                  }`}
-                  title={`${SEAT_FULL_NAME[seat]}（第 ${i + 1} 个叫品）`}
-                >
-                  {seat}
-                </span>
-                <CallText call={call.call} className="w-11 shrink-0 text-[15px] text-ink" />
-                <select
-                  value={call.suffix ?? ''}
-                  onChange={(e) => updateCall(i, { suffix: e.target.value || undefined })}
-                  className="h-7 shrink-0 rounded-lg border border-line bg-surface px-1 text-[12px] text-ink-2 focus:border-gold focus:outline-none"
-                  title="叫品后缀：! 好叫 / ? 疑问 / !! 极佳 / ?? 严重失误"
-                >
-                  <option value="">—</option>
-                  {SUFFIX_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  value={call.note ?? ''}
-                  onChange={(e) => updateCall(i, { note: e.target.value })}
-                  placeholder="注释（可选）"
-                  className="h-7 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-[12.5px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeCall(i)}
-                  className="btn-icon h-7 w-7 shrink-0 hover:bg-danger-soft hover:text-danger"
-                  title="删除这个叫品"
-                  aria-label="删除这个叫品"
-                >
-                  <Trash2 size={13} />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary-soft/50 px-3 py-2.5 text-[12.5px]">
-        <span className="text-ink-2">由叫牌推导：</span>
-        {derived ? (
-          <span className="font-semibold text-ink">
-            {formatContract({ level: derived.level, denom: derived.denom, doubled: derived.doubled })} · 庄家 {derived.declarer}（
-            {derived.declarer === 'N' || derived.declarer === 'S' ? '南北' : '东西'}方）
-          </span>
-        ) : (
-          <span className="text-muted">全部 Pass（Passed Out）</span>
-        )}
       </div>
     </div>
   );
