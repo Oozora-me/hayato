@@ -32,7 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {themeScript}
         </Script>
       </head>
-      <body>{children}</body>
+      {/* body 也声明 suppressHydrationWarning：浏览器扩展常向 body/html 注入属性，避免误报水合不一致 */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

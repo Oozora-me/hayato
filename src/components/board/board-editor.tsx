@@ -7,22 +7,26 @@ import {
   Eraser,
   FileText,
   LayoutGrid,
+  Lock,
   MessageSquareText,
   Play as PlayIcon,
   Plus,
   Shuffle,
   Trash2,
   TriangleAlert,
+  Undo2,
   X,
 } from 'lucide-react';
 import {
   ALL_BIDS,
+  AUCTION_COLUMNS,
   DENOM_LABEL,
-  bidRank,
+  auctionEndIndex,
+  auctionGridRows,
+  auctionLegality,
   callLabel,
   deriveContract,
   formatContract,
-  isBidCall,
   parseBidCall,
 } from '@/lib/core/auction';
 import { cloneBoard, dealerOf, getTag, resolveContract, resolveResult, vulnerabilityOf, withTag } from '@/lib/core/board';
@@ -379,8 +383,6 @@ function DealEditor({ board, onChange }: EditorProps) {
 
 /* ============================== 叫牌编辑 ============================== */
 
-const SUFFIX_OPTIONS = ['!', '?', '!!', '??', '!?', '?!'];
-
 function CallText({ call, className = '' }: { call: string; className?: string }) {
   const bid = parseBidCall(call);
   if (!bid) return <span className={className}>{callLabel(call)}</span>;
@@ -396,57 +398,41 @@ function CallText({ call, className = '' }: { call: string; className?: string }
 function AuctionEditor({ board, onChange }: EditorProps) {
   const calls = board.auction;
   const derived = deriveContract(calls, board.auctionStart);
-  const nextSeat = seatAtTurn(board.auctionStart, calls.length);
-  const listRef = useRef<HTMLOListElement | null>(null);
+  const legality = auctionLegality(calls, board.auctionStart);
+  const { closed, nextSeat } = legality;
+  const rows = auctionGridRows(calls, board.auctionStart);
+  const validEnd = auctionEndIndex(calls);
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
-  // 新增叫品（或删除）后把叫牌过程滚到底部，保证最新一条始终可见
+  // 新增叫品后把叫牌表滚到底部，最新一行始终可见
   useEffect(() => {
-    const el = listRef.current;
+    const el = gridRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [calls.length]);
-
-  let lastBidIndex = -1;
-  for (let i = calls.length - 1; i >= 0; i -= 1) {
-    if (isBidCall(calls[i]!.call)) {
-      lastBidIndex = i;
-      break;
-    }
-  }
-  const lastBidCall = lastBidIndex >= 0 ? calls[lastBidIndex]!.call : null;
-  const lastBidRank = lastBidCall ? bidRank(lastBidCall) : null;
-  let doubleState: 0 | 1 | 2 = 0;
-  for (let i = lastBidIndex + 1; i < calls.length; i += 1) {
-    const c = calls[i]!.call;
-    if (c === 'X' && doubleState === 0) doubleState = 1;
-    else if (c === 'XX' && doubleState === 1) doubleState = 2;
-  }
-  const bidAllowed = (bid: string) => {
-    const r = bidRank(bid);
-    return lastBidRank === null || (r !== null && r > lastBidRank);
-  };
-  const xAllowed = lastBidIndex >= 0 && doubleState === 0;
-  const xxAllowed = lastBidIndex >= 0 && doubleState === 1;
 
   const commit = (mutate: (b: Board) => void) => {
     const next = cloneBoard(board);
     mutate(next);
     onChange(next);
   };
-  const addCall = (call: string) => commit((b) => void b.auction.push({ call }));
-  const removeCall = (index: number) => commit((b) => void b.auction.splice(index, 1));
-  const updateCall = (index: number, patch: Partial<AuctionCall>) =>
-    commit((b) => {
-      const current = b.auction[index];
-      if (!current) return;
-      const next: AuctionCall = { ...current, ...patch };
-      if (!next.suffix) delete next.suffix;
-      if (next.note !== undefined && next.note === '') delete next.note;
-      b.auction[index] = next;
-    });
+  const addCall = (call: string) => {
+    if (closed) return;
+    commit((b) => void b.auction.push({ call }));
+  };
+  /** 点击叫牌表中的某个叫品：删除它及之后的所有叫品（便于从任意一步重新叫） */
+  const removeFrom = (index: number) => commit((b) => void b.auction.splice(index));
+  const undoLast = () => commit((b) => void b.auction.pop());
+  const clearAuction = () => commit((b) => void (b.auction = []));
+
+  const callTone = (call: string) => {
+    if (call === 'Pass' || call === 'AP') return 'text-muted font-medium';
+    if (call === 'X' || call === 'XX') return 'text-danger font-bold';
+    return 'text-ink';
+  };
 
   return (
-    <div className="space-y-3">
-      {/* 顶部：起始方位 + 推导定约 + 清空 */}
+    <div className="space-y-2.5">
+      {/* 顶部：起始方位 + 推导定约 + 撤销/清空 */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <label className="flex items-center gap-1.5 text-[12px] text-muted">
           起始方位
@@ -472,151 +458,199 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             <span className="text-muted">尚无定约（全部 Pass 即 Passed Out）</span>
           )}
         </span>
-        <button
-          type="button"
-          onClick={() => commit((b) => void (b.auction = []))}
-          disabled={calls.length === 0}
-          className="ml-auto inline-flex items-center gap-1 text-[12px] text-muted underline-offset-2 transition-colors hover:text-danger hover:underline disabled:pointer-events-none disabled:opacity-40"
-        >
-          <Eraser size={12} /> 清空叫牌
-        </button>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={undoLast}
+            disabled={calls.length === 0}
+            className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12px] text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+            title="撤销最后一个叫品"
+          >
+            <Undo2 size={12} /> 撤销
+          </button>
+          <button
+            type="button"
+            onClick={clearAuction}
+            disabled={calls.length === 0}
+            className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12px] text-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:pointer-events-none disabled:opacity-40"
+            title="清空全部叫牌"
+          >
+            <Eraser size={12} /> 清空
+          </button>
+        </div>
       </div>
 
-      {/* 叫牌过程：放在出价按钮上方，限制高度并自动定位到最新一条 */}
+      {/* 叫牌过程：W N E S 四列，每行正好一轮叫牌 */}
       <div className="rounded-xl border border-line bg-surface-2/40 p-2">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[12px] text-muted">
-          <span>
-            叫牌过程 <span className="tnum">{calls.length}</span> 个叫品
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[12px]">
+          <span className="text-muted">
+            叫牌过程 <span className="tnum text-ink-2">{calls.length}</span> 个叫品
           </span>
-          <span>
-            下一个叫品：
-            <strong className="font-semibold text-ink">
-              {nextSeat} · {SEAT_NAME[nextSeat]}家
-            </strong>
-          </span>
+          {closed ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-gold">
+              <Lock size={12} /> 叫牌已结束
+            </span>
+          ) : (
+            <span className="text-muted">
+              下一叫：
+              <strong className="font-semibold text-ink">
+                {nextSeat} · {SEAT_NAME[nextSeat]}家
+              </strong>
+            </span>
+          )}
         </div>
-        {calls.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-line px-3 py-3 text-center text-[12px] text-muted">
-            还没有叫牌。点下方叫品即可依次记录；全部 Pass 会显示 Passed Out。
+        <div ref={gridRef} className="max-h-[204px] overflow-y-auto overflow-x-hidden rounded-lg border border-line bg-surface">
+          <table className="w-full table-fixed border-collapse text-center">
+            <thead className="sticky top-0 z-[1]">
+              <tr className="bg-surface-2/95 backdrop-blur-sm">
+                {AUCTION_COLUMNS.map((seat) => {
+                  const isDealer = seat === board.auctionStart;
+                  return (
+                    <th key={seat} className="px-1 py-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                          isDealer ? 'text-gold' : 'text-muted'
+                        }`}
+                        title={isDealer ? `${SEAT_FULL_NAME[seat]}开叫` : undefined}
+                      >
+                        {seat}
+                        {isDealer && <span className="h-1 w-1 rounded-full bg-gold" />}
+                      </span>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-3 py-3 text-[12px] text-muted">
+                    还没有叫牌。点下方叫品即可按轮记录，每行 4 个叫品。
+                  </td>
+                </tr>
+              ) : (
+                rows.map((row, ri) => (
+                  <tr key={ri} className="border-t border-line/70">
+                    {row.map((cell, ci) => {
+                      const call = cell.call;
+                      if (!call) {
+                        return (
+                          <td key={ci} className="px-1 py-0.5">
+                            <span className="block h-7 rounded-md border border-dashed border-line/45" aria-hidden />
+                          </td>
+                        );
+                      }
+                      const invalid = cell.index >= validEnd;
+                      const latest = cell.index === calls.length - 1;
+                      return (
+                        <td key={ci} className="px-1 py-0.5">
+                          <button
+                            type="button"
+                            onClick={() => removeFrom(cell.index)}
+                            title={
+                              invalid
+                                ? `叫牌结束后的非法叫品（${callLabel(call.call)}），点击删除`
+                                : `删除这个叫品及之后的叫牌（${callLabel(call.call)}）`
+                            }
+                            className={`group inline-flex h-7 w-full items-center justify-center gap-0.5 rounded-md border text-[13.5px] leading-none transition-colors ${
+                              invalid
+                                ? 'border-danger/45 bg-danger-soft/45 hover:border-danger hover:bg-danger-soft'
+                                : latest
+                                  ? 'border-gold/55 bg-gold-soft/35 ring-1 ring-gold/25 hover:border-danger/45 hover:bg-danger-soft'
+                                  : 'border-line/70 bg-surface hover:border-danger/45 hover:bg-danger-soft'
+                            }`}
+                          >
+                            <CallText call={call.call} className={invalid ? 'text-danger' : callTone(call.call)} />
+                            <Trash2 size={11} className="ml-0.5 hidden shrink-0 text-muted group-hover:inline group-hover:text-danger" />
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-1.5 px-1 text-[11px] text-muted">点任意叫品可删除它及之后的叫牌；W N E S 每行正好一轮。</div>
+      </div>
+
+      {/* 出价面板：叫牌结束后锁定，改为提示与撤销入口 */}
+      {closed ? (
+        <div className="rounded-xl border border-dashed border-line bg-surface-2/40 px-3 py-3 text-center text-[12.5px] text-muted">
+          叫牌已结束
+          {derived ? (
+            <>
+              ，定约 <strong className="font-semibold text-ink">{formatContract({ level: derived.level, denom: derived.denom, doubled: derived.doubled })}</strong> · 庄家{' '}
+              {derived.declarer}
+            </>
+          ) : (
+            '（全部 Pass）'
+          )}
+          。要继续修改请先撤销或清空叫牌。
+        </div>
+      ) : (
+        <div className="rounded-xl border border-line bg-surface p-2.5">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
+            <span>
+              点击记录为{' '}
+              <strong className="font-semibold text-ink">
+                {nextSeat} · {SEAT_NAME[nextSeat]}家
+              </strong>
+            </span>
+            <span>灰色表示当前不合法</span>
           </div>
-        ) : (
-          <ol ref={listRef} className="max-h-[168px] space-y-1 overflow-y-auto pr-0.5">
-            {calls.map((call, i) => {
-              const seat = seatAtTurn(board.auctionStart, i);
-              const latest = i === calls.length - 1;
+          <div className="grid grid-cols-5 gap-1">
+            {ALL_BIDS.map((bid) => {
+              const level = bid.slice(0, 1);
+              const denom = bid.slice(1) as Denom;
+              const allowed = legality.bidAllowed(bid);
+              const color = denom === 'S' || denom === 'C' ? 'text-suit-black' : denom === 'NT' ? 'text-primary' : 'text-suit-red';
               return (
-                <li
-                  key={i}
-                  className={`flex items-center gap-1 rounded-lg border bg-surface px-1.5 py-1 ${
-                    latest ? 'border-gold/50 ring-1 ring-gold/25' : 'border-line'
-                  }`}
+                <button
+                  key={bid}
+                  type="button"
+                  disabled={!allowed}
+                  onClick={() => addCall(bid)}
+                  className="inline-flex h-[26px] items-center justify-center gap-0.5 rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-ink transition-all hover:border-gold hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+                  title={allowed ? `叫 ${level}${DENOM_LABEL[denom]}` : '必须高于当前定约'}
                 >
-                  <span className="w-5 shrink-0 text-right text-[10.5px] text-muted tnum">{i + 1}</span>
-                  <span
-                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10.5px] font-bold ${
-                      seat === 'N' || seat === 'S' ? 'bg-primary-soft text-primary' : 'bg-surface-3 text-ink-2'
-                    }`}
-                    title={`${SEAT_FULL_NAME[seat]}（第 ${i + 1} 个叫品）`}
-                  >
-                    {seat}
-                  </span>
-                  <CallText call={call.call} className="w-10 shrink-0 text-[14px] text-ink" />
-                  <select
-                    value={call.suffix ?? ''}
-                    onChange={(e) => updateCall(i, { suffix: e.target.value || undefined })}
-                    className="h-6 shrink-0 rounded-md border border-line bg-surface px-0.5 text-[11.5px] text-ink-2 focus:border-gold focus:outline-none"
-                    title="叫品后缀：! 好叫 / ? 疑问 / !! 极佳 / ?? 严重失误"
-                    aria-label="叫品后缀"
-                  >
-                    <option value="">—</option>
-                    {SUFFIX_OPTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={call.note ?? ''}
-                    onChange={(e) => updateCall(i, { note: e.target.value })}
-                    placeholder="注释（可选）"
-                    className="h-6 min-w-0 flex-1 rounded-md border border-line bg-surface px-1.5 text-[12px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeCall(i)}
-                    className="btn-icon h-6 w-6 shrink-0 hover:bg-danger-soft hover:text-danger"
-                    title="删除这个叫品"
-                    aria-label="删除这个叫品"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </li>
+                  {level}
+                  <span className={color}>{DENOM_LABEL[denom]}</span>
+                </button>
               );
             })}
-          </ol>
-        )}
-      </div>
-
-      {/* 出价面板：7 阶 × 5 叫品紧凑网格 + Pass/X/XX */}
-      <div className="rounded-xl border border-line bg-surface p-2.5">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
-          <span>
-            点击记录为{' '}
-            <strong className="font-semibold text-ink">
-              {nextSeat} · {SEAT_NAME[nextSeat]}家
-            </strong>
-          </span>
-          <span>灰色表示当前不合法</span>
+          </div>
+          <div className="mt-1 grid grid-cols-3 gap-1">
+            <button
+              type="button"
+              disabled={!legality.passAllowed}
+              onClick={() => addCall('Pass')}
+              className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-25"
+            >
+              Pass
+            </button>
+            <button
+              type="button"
+              disabled={!legality.xAllowed}
+              onClick={() => addCall('X')}
+              title={legality.xAllowed ? '加倍（对上一个对方定约）' : '只有对方叫出定约且尚未加倍时可用'}
+              className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+            >
+              X
+            </button>
+            <button
+              type="button"
+              disabled={!legality.xxAllowed}
+              onClick={() => addCall('XX')}
+              title={legality.xxAllowed ? '再加倍' : '只有当己方定约被加倍时可用'}
+              className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
+            >
+              XX
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-5 gap-1">
-          {ALL_BIDS.map((bid) => {
-            const level = bid.slice(0, 1);
-            const denom = bid.slice(1) as Denom;
-            const allowed = bidAllowed(bid);
-            const color = denom === 'S' || denom === 'C' ? 'text-suit-black' : denom === 'NT' ? 'text-primary' : 'text-suit-red';
-            return (
-              <button
-                key={bid}
-                type="button"
-                disabled={!allowed}
-                onClick={() => addCall(bid)}
-                className="inline-flex h-[26px] items-center justify-center gap-0.5 rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-ink transition-all hover:border-gold hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
-                title={allowed ? `叫 ${level}${DENOM_LABEL[denom]}` : '必须高于当前定约'}
-              >
-                {level}
-                <span className={color}>{DENOM_LABEL[denom]}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-1 grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            onClick={() => addCall('Pass')}
-            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
-          >
-            Pass
-          </button>
-          <button
-            type="button"
-            disabled={!xAllowed}
-            onClick={() => addCall('X')}
-            title={xAllowed ? '加倍（对上一个定约）' : '只有在对方叫出定约、且尚未加倍时可用'}
-            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
-          >
-            X
-          </button>
-          <button
-            type="button"
-            disabled={!xxAllowed}
-            onClick={() => addCall('XX')}
-            title={xxAllowed ? '再加倍' : '只有在上一个定约已被加倍时可用'}
-            className="inline-flex h-[26px] items-center justify-center rounded-lg border border-line bg-surface text-[12.5px] font-bold text-danger transition-colors hover:border-danger/50 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-line disabled:hover:bg-surface"
-          >
-            XX
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

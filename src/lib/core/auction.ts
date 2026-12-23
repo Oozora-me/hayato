@@ -174,38 +174,188 @@ export function suffixToNag(suffix: string | undefined, table: Record<string, nu
 export const CALL_NAG_BY_SUFFIX: Record<string, number> = { '!': 1, '?': 2, '!!': 3, '??': 4, '!?': 5, '?!': 6 };
 export const PLAY_NAG_BY_SUFFIX: Record<string, number> = { '!': 7, '?': 8, '!!': 9, '??': 10, '!?': 11, '?!': 12 };
 
+/** 叫牌表固定列顺序：W N E S（与桥牌记分表一致，dealer 所在列高亮） */
+export const AUCTION_COLUMNS: Seat[] = ['W', 'N', 'E', 'S'];
+
+export interface AuctionGridCell {
+  call: AuctionCall | null;
+  /** 在 calls 数组中的下标；空位为 -1 */
+  index: number;
+}
+
+/**
+ * 把线性叫品序列排成 W N E S 四列的叫牌表。
+ * 第一行从 dealer 所在列开始；每满 4 个叫品换下一行，始终按 W→N→E→S 的列顺序继续，
+ * 因此 N 开叫时第一行为「—, N叫品, E叫品, S叫品」，W 的叫品落在下一行第一列。
+ */
+export function auctionGridRows(calls: AuctionCall[], startSeat: Seat): AuctionGridCell[][] {
+  const rows: AuctionGridCell[][] = [];
+  if (calls.length === 0) return rows;
+  const startCol = Math.max(0, AUCTION_COLUMNS.indexOf(startSeat));
+  let idx = 0;
+  let first = true;
+  while (idx < calls.length) {
+    const row: AuctionGridCell[] = [];
+    const rowStart = first ? startCol : 0;
+    first = false;
+    for (let col = 0; col < 4; col += 1) {
+      if (col < rowStart || idx >= calls.length) {
+        row.push({ call: null, index: -1 });
+      } else {
+        row.push({ call: calls[idx]!, index: idx });
+        idx += 1;
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+interface AuctionScan {
+  /** 有效叫品长度：叫牌结束后追加的非法叫品不计入 */
+  endIndex: number;
+  complete: boolean;
+  lastBidIndex: number;
+  lastBidRank: number | null;
+  lastBidSeat: Seat | null;
+  doubled: 0 | 1 | 2;
+}
+
+/** 扫描叫牌：一旦出现 AP 或三家/四家连续 Pass 即判定结束，后续叫品视为无效 */
+function scanAuction(calls: AuctionCall[], startSeat: Seat): AuctionScan {
+  let passes = 0;
+  let hasBid = false;
+  let complete = false;
+  let endIndex = calls.length;
+  let lastBidIndex = -1;
+  let lastBidRank: number | null = null;
+  let lastBidSeat: Seat | null = null;
+  let doubled: 0 | 1 | 2 = 0;
+
+  for (let i = 0; i < calls.length; i += 1) {
+    const call = calls[i]!.call;
+    if (call === 'AP') {
+      complete = true;
+      endIndex = i + 1;
+      break;
+    }
+    if (isBidCall(call)) {
+      hasBid = true;
+      passes = 0;
+      doubled = 0;
+      lastBidIndex = i;
+      lastBidRank = bidRank(call);
+      lastBidSeat = nextSeat(startSeat, i);
+      continue;
+    }
+    if (call === 'X' || call === 'XX') {
+      passes = 0;
+      if (lastBidIndex >= 0) {
+        if (call === 'X' && doubled === 0) doubled = 1;
+        else if (call === 'XX' && doubled === 1) doubled = 2;
+      }
+      continue;
+    }
+    if (call === 'Pass') {
+      passes += 1;
+      if ((!hasBid && passes >= 4) || (hasBid && passes >= 3)) {
+        complete = true;
+        endIndex = i + 1;
+        break;
+      }
+    }
+  }
+
+  return { endIndex, complete, lastBidIndex, lastBidRank, lastBidSeat, doubled };
+}
+
+export interface AuctionLegality {
+  /** 叫牌是否已结束（结束后不能再添加任何叫品） */
+  closed: boolean;
+  nextSeat: Seat;
+  doubled: 0 | 1 | 2;
+  lastBidRank: number | null;
+  bidAllowed: (call: string) => boolean;
+  passAllowed: boolean;
+  xAllowed: boolean;
+  xxAllowed: boolean;
+}
+
+/** 当前叫牌进程下，下一个叫品是否合法（用于叫牌编辑器禁用非法按钮并锁定已结束的叫牌） */
+export function auctionLegality(calls: AuctionCall[], startSeat: Seat): AuctionLegality {
+  const info = scanAuction(calls, startSeat);
+  const seat = nextSeat(startSeat, calls.length);
+  const bidAllowed = (call: string) => {
+    if (info.complete) return false;
+    const rank = bidRank(call);
+    return rank !== null && (info.lastBidRank === null || rank > info.lastBidRank);
+  };
+  const xAllowed =
+    !info.complete &&
+    info.lastBidIndex >= 0 &&
+    info.doubled === 0 &&
+    info.lastBidSeat !== null &&
+    sideOf(seat) !== sideOf(info.lastBidSeat);
+  const xxAllowed =
+    !info.complete &&
+    info.lastBidIndex >= 0 &&
+    info.doubled === 1 &&
+    info.lastBidSeat !== null &&
+    sideOf(seat) === sideOf(info.lastBidSeat);
+  return {
+    closed: info.complete,
+    nextSeat: seat,
+    doubled: info.doubled,
+    lastBidRank: info.lastBidRank,
+    bidAllowed,
+    passAllowed: !info.complete,
+    xAllowed,
+    xxAllowed,
+  };
+}
+
+/** 校验整段叫牌是否合法：只能在结束后前叫牌、叫品递增、X/XX 对象正确；AP 视为结束标记直接通过 */
+export function isAuctionLegal(calls: AuctionCall[], startSeat: Seat): boolean {
+  const prefix: AuctionCall[] = [];
+  for (const item of calls) {
+    const call = item.call;
+    if (call === 'AP') return true;
+    const legality = auctionLegality(prefix, startSeat);
+    if (legality.closed) return false;
+    const ok =
+      call === 'Pass'
+        ? legality.passAllowed
+        : call === 'X'
+          ? legality.xAllowed
+          : call === 'XX'
+            ? legality.xxAllowed
+            : legality.bidAllowed(call);
+    if (!ok) return false;
+    prefix.push(item);
+  }
+  return true;
+}
+
 /**
  * 根据叫牌序列推导最终合约、庄家与加倍状态。
  * 庄家规则：最终定约方中，最先叫出该定约花色（将牌/无将）的牌手。
- * 返回 null 表示全部 Pass（Passed Out）。
+ * 叫牌结束（三家连续 Pass / 四家 Pass / AP）之后追加的非法叫品会被忽略。
+ * 返回 null 表示全部 Pass（Passed Out）或尚无可定约。
  */
 export function deriveContract(
   calls: AuctionCall[],
   startSeat: Seat,
 ): (ContractBid & { declarer: Seat; declarerSide: Side }) | null {
-  let lastBid: { bid: ContractBid; seat: Seat; index: number } | null = null;
-  let doubled: 0 | 1 | 2 = 0;
+  const info = scanAuction(calls, startSeat);
+  if (info.lastBidIndex < 0 || info.lastBidSeat === null) return null;
+  const finalCall = calls[info.lastBidIndex]!.call;
+  const finalBid = parseBidCall(finalCall);
+  if (!finalBid) return null;
 
-  for (let i = 0; i < calls.length; i += 1) {
-    const call = calls[i]!.call;
-    if (call === 'AP') break;
-    const bid = parseBidCall(call);
-    if (bid) {
-      lastBid = { bid, seat: nextSeat(startSeat, i), index: i };
-      doubled = 0;
-    } else if (call === 'X') {
-      if (lastBid && doubled === 0) doubled = 1;
-    } else if (call === 'XX') {
-      if (lastBid && doubled === 1) doubled = 2;
-    }
-  }
-
-  if (!lastBid) return null;
-
-  const finalDenom = lastBid.bid.denom;
-  const declarerSide = sideOf(lastBid.seat);
+  const finalDenom = finalBid.denom;
+  const declarerSide = sideOf(info.lastBidSeat);
   let declarer: Seat | null = null;
-  for (let i = 0; i < calls.length; i += 1) {
+  for (let i = 0; i < info.endIndex; i += 1) {
     const call = calls[i]!.call;
     const seat = nextSeat(startSeat, i);
     if (sideOf(seat) !== declarerSide) continue;
@@ -217,10 +367,10 @@ export function deriveContract(
   }
 
   return {
-    level: lastBid.bid.level,
+    level: finalBid.level,
     denom: finalDenom,
-    doubled,
-    declarer: declarer ?? lastBid.seat,
+    doubled: info.doubled,
+    declarer: declarer ?? info.lastBidSeat,
     declarerSide,
   };
 }
@@ -255,29 +405,16 @@ export function formatContract(contract: ParsedContractTag | null): string {
   return `${contract.level}${DENOM_LABEL[contract.denom]}${contract.doubled === 2 ? 'XX' : contract.doubled === 1 ? 'X' : ''}`;
 }
 
-/** 叫牌是否已结束（三家连续 Pass，或开局四家 Pass，或遇到 AP） */
+/** 叫牌是否已结束（三家连续 Pass，或开局四家 Pass，或遇到 AP；结束后的非法追加不影响判断） */
 export function isAuctionComplete(calls: AuctionCall[]): boolean {
   if (calls.length === 0) return false;
-  if (calls[calls.length - 1]!.call === 'AP') return true;
-  let passes = 0;
-  let hasBid = false;
-  let hasDouble = false;
-  for (const c of calls) {
-    if (isBidCall(c.call)) {
-      hasBid = true;
-      passes = 0;
-      hasDouble = false;
-    } else if (c.call === 'X' || c.call === 'XX') {
-      passes = 0;
-      hasDouble = true;
-    } else if (c.call === 'Pass') {
-      passes += 1;
-      if (!hasBid && passes >= 4) return true;
-      if (hasBid && passes >= 3) return true;
-    }
-  }
-  void hasDouble;
-  return false;
+  return scanAuction(calls, 'N').complete;
+}
+
+/** 有效叫品长度：isAuctionComplete 之后的位置及之后都是结束后追加的非法叫品 */
+export function auctionEndIndex(calls: AuctionCall[]): number {
+  if (calls.length === 0) return 0;
+  return scanAuction(calls, 'N').endIndex;
 }
 
 /** 标准 16 副牌循环：根据牌号推导发牌人 */

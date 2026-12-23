@@ -1,3 +1,5 @@
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseScreenshot } from '@/lib/server/vision';
 
@@ -19,7 +21,7 @@ function fullDeal(): Record<string, Record<string, string>> {
 
 let calls: { url: string; init?: RequestInit; body?: Record<string, unknown> }[] = [];
 
-function stubModelSequence(contents: string[]) {
+function stubModelSequence(contents: string[] = []) {
   calls = [];
   let index = 0;
   vi.stubGlobal(
@@ -27,7 +29,7 @@ function stubModelSequence(contents: string[]) {
     vi.fn(async (url: string, init?: RequestInit) => {
       const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
       calls.push({ url, init, body });
-      const content = contents[Math.min(index, contents.length - 1)]!;
+      const content = contents.length > 0 ? contents[Math.min(index, contents.length - 1)]! : '{}';
       index += 1;
       if (content === '__HTTP_400__') {
         return {
@@ -162,5 +164,111 @@ describe('vision.parseScreenshot', () => {
       code: 'MODEL_ERROR',
       message: '模型接口返回 HTTP 400：max_tokens参数非法：限制数值范围[1,1024]',
     });
+  });
+});
+
+
+const BD7_HANDS = {
+  N: { S: 'KT3', H: 'A', D: 'KQT865', C: 'J72' },
+  E: { S: 'A72', H: 'KJT98', D: '7', C: 'K953' },
+  S: { S: '54', H: '76432', D: 'AJ92', C: 'AT' },
+  W: { S: 'QJ986', H: 'Q5', D: '43', C: 'Q864' },
+};
+const BD7_AUCTION = ['1S', '2D', 'X', 'Pass', '2H', 'Pass', 'Pass', '3D', 'Pass', 'Pass', '3H', '4D', 'Pass', '5D', 'X', 'Pass', 'Pass', 'AP'];
+
+describe('vision: 叫牌表与发牌方', () => {
+  it('识别 W N E S 叫牌表（— 与 =，支持嵌套行数组），并由叫牌推导 5DX 庄家 N', async () => {
+    stubModelSequence([
+      JSON.stringify({
+        boards: [
+          {
+            boardNo: 7,
+            dealer: 'W',
+            hands: BD7_HANDS,
+            auction: [
+              ['1S', '2D', 'X', '—'],
+              ['2H', '—', '—', '3D'],
+              ['—', '—', '3H', '4D'],
+              ['—', '5D', 'X', '—'],
+              ['—', '='],
+            ],
+          },
+        ],
+      }),
+    ]);
+    const result = await parseScreenshot({ image: 'data:image/png;base64,AAAA', apiKey: 'test-key' });
+    const board = result.boards[0]!;
+    expect(board.boardNo).toBe(7);
+    expect(board.dealer).toBe('W');
+    expect(board.dealerAssumed).toBe(false);
+    expect(board.auctionIncluded).toBe(true);
+    expect(board.contract).toBe('5DX');
+    expect(board.declarer).toBe('N');
+    expect(board.pbn).toContain('[Dealer "W"]');
+    expect(board.pbn).toContain('[Contract "5DX"]');
+    expect(board.pbn).toContain('[Declarer "N"]');
+    expect(board.pbn).toContain('[Auction "W"]');
+    expect(board.issues.some((i) => i.includes('重复') || i.includes('张'))).toBe(false);
+  });
+
+  it('thinking 模型使用 4096 max_tokens，并从 <think>/<answer> 中只取答案 JSON', async () => {
+    const content = JSON.stringify({ boards: [{ boardNo: 'BD 7', dealer: 'W', hands: BD7_HANDS, auction: BD7_AUCTION }] });
+    stubModelSequence();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+        calls.push({ url, init, body });
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: `<think>先看叫牌表…{"bad":1}</think><answer>${content}</answer>` } }] }) };
+      }),
+    );
+    const result = await parseScreenshot({
+      image: 'data:image/png;base64,AAAA',
+      apiKey: 'test-key',
+      baseUrl: 'https://example.com/v1',
+      model: 'glm-4.1v-thinking-flash',
+    });
+    expect(calls[0]!.body?.max_tokens).toBe(4096);
+    const board = result.boards[0]!;
+    expect(board.boardNo).toBe(7);
+    expect(board.dealer).toBe('W');
+    expect(board.contract).toBe('5DX');
+    expect(board.declarer).toBe('N');
+  });
+
+  it('fetch failed（本机代理不可用）时回退到 http 直连重试', async () => {
+    const content = JSON.stringify({ boards: [{ boardNo: 7, dealer: 'W', hands: BD7_HANDS, auction: BD7_AUCTION }] });
+    const responseBody = JSON.stringify({ choices: [{ message: { content } }] });
+    const server = http.createServer((req, res) => {
+      req.resume();
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(responseBody);
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed');
+      }),
+    );
+    try {
+      const result = await parseScreenshot({
+        image: 'data:image/png;base64,AAAA',
+        apiKey: 'test-key',
+        baseUrl: `http://127.0.0.1:${port}/v1`,
+        model: 'test-model',
+      });
+      const board = result.boards[0]!;
+      expect(board.dealer).toBe('W');
+      expect(board.contract).toBe('5DX');
+      expect(board.declarer).toBe('N');
+      expect(board.auctionIncluded).toBe(true);
+      expect(board.pbn).toContain('[Dealer "W"]');
+    } finally {
+      server.close();
+    }
   });
 });

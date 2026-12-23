@@ -1,18 +1,24 @@
 'use client';
 
 import { MessageSquareText } from 'lucide-react';
-import { callLabel, isBidCall, parseBidCall } from '@/lib/core/auction';
-import { deriveContract } from '@/lib/core/auction';
-import { formatContract, DENOM_LABEL } from '@/lib/core/auction';
+import {
+  AUCTION_COLUMNS,
+  auctionGridRows,
+  callLabel,
+  deriveContract,
+  formatContract,
+  isAuctionComplete,
+  isBidCall,
+  parseBidCall,
+  DENOM_LABEL,
+} from '@/lib/core/auction';
 import { SEATS, SEAT_FULL_NAME, SEAT_INDEX } from '@/lib/core/cards';
-import type { AuctionCall, Board, Seat } from '@/lib/core/types';
+import type { Board } from '@/lib/core/types';
 
 interface AuctionPanelProps {
   board: Board;
   large?: boolean;
 }
-
-const COL_ORDER: Seat[] = ['W', 'N', 'E', 'S'];
 
 function callClass(call: string): string {
   if (call === 'Pass' || call === 'AP') return 'text-muted font-medium';
@@ -20,39 +26,12 @@ function callClass(call: string): string {
   return 'text-ink font-semibold';
 }
 
-interface Cell {
-  call?: AuctionCall;
-  index: number;
-}
-
-function buildRows(calls: AuctionCall[], start: Seat): Cell[][] {
-  const rows: Cell[][] = [];
-  let idx = 0;
-  let first = true;
-  while (idx < calls.length) {
-    const row: Cell[] = [];
-    const startCol = first ? SEAT_INDEX[start] : 0;
-    first = false;
-    for (let col = 0; col < 4; col += 1) {
-      if (col < startCol) {
-        row.push({ index: -1 });
-      } else if (idx < calls.length) {
-        row.push({ call: calls[idx], index: idx });
-        idx += 1;
-      } else {
-        row.push({ index: -1 });
-      }
-    }
-    rows.push(row);
-  }
-  return rows;
-}
-
 export function AuctionPanel({ board, large = false }: AuctionPanelProps) {
   const calls = board.auction;
   const start = board.auctionStart;
   const derived = deriveContract(calls, start);
-  const rows = buildRows(calls, start);
+  const rows = auctionGridRows(calls, start);
+  const complete = isAuctionComplete(calls);
 
   if (calls.length === 0) {
     return (
@@ -78,7 +57,7 @@ export function AuctionPanel({ board, large = false }: AuctionPanelProps) {
         <table className="w-full table-fixed border-collapse">
           <thead>
             <tr className="bg-surface-2/80">
-              {COL_ORDER.map((seat) => {
+              {AUCTION_COLUMNS.map((seat) => {
                 const isDealer = seat === start;
                 return (
                   <th key={seat} className="relative px-2 py-2.5 text-center">
@@ -131,7 +110,7 @@ export function AuctionPanel({ board, large = false }: AuctionPanelProps) {
         </table>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2/50 px-4 py-3">
           <span className="text-[12px] text-muted">
-            {SEAT_FULL_NAME[start]}开叫 · 共 {calls.length} 个叫品
+            {SEAT_FULL_NAME[start]}开叫 · 共 {calls.length} 个叫品{complete ? ' · 已结束' : ''}
           </span>
           {derived ? (
             <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">

@@ -289,7 +289,8 @@ body::before {
   position: relative;
   width: 100%;
   aspect-ratio: 1.15 / 1;
-  border-radius: clamp(10px, 1.35cqw, 18px);
+  /* 与外层卡片（rounded-2xl=16px，内边距 12px）协调：内层牌桌圆角略小于外层，不再出现内圆角大于外圆角 */
+  border-radius: clamp(8px, 1.0vw, 12px);
   background:
     radial-gradient(120% 90% at 50% 38%, color-mix(in srgb, var(--felt-1) 88%, #2e8f6d 12%) 0%, var(--felt-1) 42%, var(--felt-2) 78%, var(--felt-3) 100%);
   box-shadow:
@@ -414,7 +415,8 @@ body::before {
   background: linear-gradient(180deg, var(--card-paper) 0%, color-mix(in srgb, var(--card-paper) 92%, #e6dcc4 8%) 100%);
   color: var(--card-ink);
   border-radius: clamp(8px, 1.0cqw, 14px);
-  padding: 0.52cqw 1.05cqw 0.58cqw;
+  /* 底部预留绝对定位候选徽标（±N）的高度，避免最后一行花色徽标被 overflow:hidden 裁掉 */
+  padding: 0.52cqw 1.05cqw clamp(13px, 1.9cqw, 24px);
   box-shadow:
     0 0.25cqw 0.5cqw rgba(0, 0, 0, 0.18),
     0 1.2cqw 2.4cqw -0.8cqw rgba(0, 0, 0, 0.45),

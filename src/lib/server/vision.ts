@@ -1,7 +1,12 @@
+import http from 'node:http';
+import https from 'node:https';
 import { z } from 'zod';
 import {
+  auctionEndIndex,
   dealerForBoardNo,
+  deriveContract,
   formatContractTag,
+  isAuctionLegal,
   normalizeVulnerability,
   parseCallToken,
   parseContractTag,
@@ -164,18 +169,39 @@ function readHands(raw: unknown): Record<Seat, Record<Suit, string>> {
 }
 
 function normalizeAuction(raw: unknown): { tokens: string[]; invalid: string[] } {
-  if (!Array.isArray(raw)) return { tokens: [], invalid: [] };
   const tokens: string[] = [];
   const invalid: string[] = [];
-  for (const item of raw) {
+  const push = (item: unknown) => {
+    if (Array.isArray(item)) {
+      for (const sub of item) push(sub);
+      return;
+    }
+    if (item && typeof item === 'object') {
+      const rec = item as Record<string, unknown>;
+      push(rec.call ?? rec.bid ?? rec.value ?? '');
+      return;
+    }
     const text = typeof item === 'string' ? item.trim() : '';
-    if (!text) continue;
+    if (!text) return;
+    // 叫牌表中的空格常写作 — / – / - / −；结束标记为 = / AP / //
+    if (/^[—–\-−]+$/.test(text)) {
+      tokens.push('Pass');
+      return;
+    }
+    if (/^(=|AP|\/\/)$/i.test(text)) {
+      if (tokens[tokens.length - 1] !== 'AP') tokens.push('AP');
+      return;
+    }
     const parsed = parseCallToken(text);
     if (!parsed) {
       invalid.push(text);
-      continue;
+      return;
     }
+    if (tokens[tokens.length - 1] === 'AP') return; // 叫牌结束后的内容忽略
     tokens.push(parsed.call);
+  };
+  if (Array.isArray(raw)) {
+    for (const item of raw) push(item);
   }
   return { tokens, invalid };
 }
@@ -187,10 +213,19 @@ function handText(hand: Record<Suit, string>): string {
 function buildBoard(raw: z.infer<typeof boardSchema>, index: number): VisionBoard {
   const issues: string[] = [];
 
-  const boardNoRaw = typeof raw.boardNo === 'string' ? Number.parseInt(raw.boardNo, 10) : raw.boardNo;
-  const boardNo = typeof boardNoRaw === 'number' && Number.isFinite(boardNoRaw) && boardNoRaw > 0 && boardNoRaw <= 999
-    ? Math.round(boardNoRaw)
-    : index + 1;
+  const boardNoRaw = typeof raw.boardNo === 'string' ? raw.boardNo : raw.boardNo;
+  let boardNoFromModel: number | null = null;
+  if (typeof boardNoRaw === 'number' && Number.isFinite(boardNoRaw)) {
+    boardNoFromModel = boardNoRaw > 0 && boardNoRaw <= 999 ? Math.round(boardNoRaw) : null;
+  } else if (typeof boardNoRaw === 'string') {
+    // 兼容 "BD 7" / "Board 7" / "第 7 副" 等写法
+    const m = /(\d{1,3})/.exec(boardNoRaw);
+    if (m) {
+      const n = Number(m[1]);
+      if (n > 0 && n <= 999) boardNoFromModel = n;
+    }
+  }
+  const boardNo = boardNoFromModel ?? index + 1;
 
   const detectedDealer = normalizeSeat(raw.dealer);
   const dealer = detectedDealer ?? dealerForBoardNo(boardNo);
@@ -202,18 +237,9 @@ function buildBoard(raw: z.infer<typeof boardSchema>, index: number): VisionBoar
   const vulAssumed = !detectedVul;
   if (vulAssumed) issues.push(`未识别到局况，已按第 ${boardNo} 副默认「${vulnerable === 'None' ? '无局' : vulnerable === 'All' ? '双有' : vulnerable === 'NS' ? '南北有局' : '东西有局'}」`);
 
-  const contract = normalizeContract(raw.contract);
+  let contract = normalizeContract(raw.contract);
   let declarer = normalizeSeat(raw.declarer);
-  if (contract && !declarer) {
-    issues.push(`识别到定约 ${contract}，但未识别到庄家，导入后请在编辑器中指定`);
-  }
   if (!contract && declarer) declarer = null;
-
-  let result = normalizeResult(raw.result);
-  if (result !== null && !contract) {
-    issues.push(`识别到结果 ${result} 墩，但没有定约，已忽略结果`);
-    result = null;
-  }
 
   const hands = readHands(raw.hands);
   const cardsDetected = Object.values(hands).some((h) => h.S || h.H || h.D || h.C);
@@ -256,6 +282,33 @@ function buildBoard(raw: z.infer<typeof boardSchema>, index: number): VisionBoar
     auctionIncluded = true;
   } else if (auctionTokens.length > 0) {
     issues.push('叫牌记录不完整（少于 4 个叫品），已忽略');
+  }
+
+  // 只识别到叫牌过程时，按叫牌自动推导最终定约与庄家（如 1S 2D X — ... 5D X — = → 5DX 庄家 N）
+  if (auctionIncluded) {
+    const auctionCalls = auctionTokens.map((call) => ({ call }));
+    if (!isAuctionLegal(auctionCalls, dealer)) {
+      issues.push('叫牌过程不符合叫牌规则（或叫牌结束后仍有叫品），请核对右上角叫牌表并修正');
+    } else if (auctionEndIndex(auctionCalls) < auctionCalls.length) {
+      issues.push('叫牌已结束后仍有叫品，请核对右上角叫牌表的结束标记');
+    }
+    if (!contract || !declarer) {
+      const derived = deriveContract(auctionCalls, dealer);
+      if (derived) {
+        const derivedText = formatContractTag({ level: derived.level, denom: derived.denom, doubled: derived.doubled });
+        if (!contract) contract = derivedText;
+        if (!declarer && parseContractTag(contract)?.denom === derived.denom) declarer = derived.declarer;
+      }
+    }
+  }
+  if (contract && !declarer) {
+    issues.push(`识别到定约 ${contract}，但未识别到庄家，导入后请在编辑器中指定`);
+  }
+
+  let result = normalizeResult(raw.result);
+  if (result !== null && !contract) {
+    issues.push(`识别到结果 ${result} 墩，但没有定约，已忽略结果`);
+    result = null;
   }
 
   let pbn: string | null = null;
@@ -317,16 +370,26 @@ function buildBoard(raw: z.infer<typeof boardSchema>, index: number): VisionBoar
   };
 }
 
-const SYSTEM_PROMPT = `你是桥牌牌局截图识别器，只输出 JSON，不要输出解释或 markdown 代码块。`;
+const SYSTEM_PROMPT = `你是桥牌牌局截图识别器，只输出 JSON，不要输出解释或 markdown 代码块。先看清牌桌四周的发牌方、局况、右上角叫牌表，再逐家逐行抄牌。`;
 
-const USER_PROMPT = `识别图片中的桥牌牌局，只输出一个 JSON：
+const USER_PROMPT = `识别图片中的桥牌牌局（可能是多副），只输出一个 JSON：
 {"boards":[{"boardNo":null,"dealer":null,"vul":null,"contract":null,"declarer":null,"result":null,"hands":{"N":{"S":"","H":"","D":"","C":""},"E":{"S":"","H":"","D":"","C":""},"S":{"S":"","H":"","D":"","C":""},"W":{"S":"","H":"","D":"","C":""}},"auction":[],"confidence":"high","notes":""}]}
-要求：
-- 牌桌布局：N上、W左、E右、S下。每家白框内从上到下依次是 ♠黑桃S、♥红心H、♦方块D、♣梅花C 四行；10 写作 T。
-- 每行牌只抄到对应花色字段，不要把一行抄到另一个花色；每家恰好 13 张，四家共 52 张互不重复。
-- 图上没有明确显示的 boardNo/dealer/vul/contract/declarer/result 填 null，不要猜测；dealer/declarer 用 N/E/S/W；vul 用 None/NS/EW/Both；contract 如 4S/3NT/4HX/Pass；result 是庄家拿到墩数（0-13）。
-- auction 按先后顺序列出叫品（Pass/X/XX/1C..7NT），没有叫牌就不要输出该字段或填空数组。
-- 只输出 JSON，不要 markdown 或解释。`;
+
+识别规则：
+1. 牌桌布局：N 上、W 左、E 右、S 下。每家白框内从上到下依次是 ♠黑桃 S、♥红心 H、♦方块 D、♣梅花 C 四行；10 写作 T。每行牌只抄到对应花色字段，不要把一行抄到另一个花色；每家恰好 13 张，四家共 52 张互不重复。
+2. boardNo：抄牌号数字（如 BD 7 / Board 7）。
+3. dealer（发牌方）：必须仔细识别。优先看牌号旁的 D 标记、座位高亮或发牌指示；如果有叫牌表，叫牌表中第一个有叫品的列就是 dealer（开叫方）。只要能判断就必须填 N/E/S/W，不要因为图上没有写 "Dealer N" 就填 null。
+4. vul（局况）：图上写了就填：双有/双方有局=Both，双无/无局=None，南北=NS，东西=EW；图上没写可填 null，系统会按 boardNo 标准循环推断。
+5. auction（叫牌过程，重点识别）：屏幕右上角或牌桌旁常有一张表头为 W N E S 四列的叫牌表，里面是叫牌过程。必须按实际叫牌先后顺序、逐行从左到右抄录所有非空格子到 auction 数组：
+   - 定约：1♠→"1S"、2♦→"2D"、3NT→"3NT"、4♥X→"4HX"，花色用字母 S/H/D/C，无将用 NT（保留阶数数字）。
+   - 横线 — / – / - 表示 Pass，输出 "Pass"。
+   - X 输出 "X"，XX 输出 "XX"。
+   - = / AP / // 表示叫牌结束，输出 "AP" 放在 auction 末尾。
+   - 若 dealer 不在第一列，第一行它左边的格子留空跳过，不要当成叫品。
+   - 示例：表头 W N E S，各行依次为「— 1♣ 1♥ 1♠」「2♣ — — 2♠」「— — — =」，则 dealer="N"，auction=["1C","1H","1S","2C","Pass","Pass","2S","Pass","Pass","Pass","AP"]。
+   - 图上没有叫牌表或表为空时，auction 输出 []。
+6. contract/declarer/result：图上有明确标注就填（contract 如 4S/3NT/4HX；declarer 用 N/E/S/W；result 是庄家墩数 0-13）；若只看到叫牌表，contract/declarer 可填 null，系统会根据 auction 推导。
+7. 看不清或没有出现的字段才填 null，不要编造牌张或叫品。只输出 JSON，不要 markdown 或解释。`;
 
 interface ChatCompletionResponse {
   choices?: { message?: { content?: unknown } }[];
@@ -349,6 +412,10 @@ function extractText(content: unknown): string {
 
 function extractJson(text: string): unknown {
   let body = text.trim();
+  // glm-4.1v-thinking 等模型把推理过程放在 <think> 里、答案放在 <answer> 里；优先只取 <answer>
+  const answerBlock = /<answer>([\s\S]*?)<\/answer>/i.exec(body);
+  if (answerBlock) body = answerBlock[1]!.trim();
+  body = body.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(body);
   if (fence) body = fence[1]!.trim();
   const objStart = body.indexOf('{');
@@ -384,40 +451,93 @@ interface ChatRequest {
 }
 
 const REQUEST_TIMEOUT_MS = 55_000;
-const MAX_TOKENS_LIMIT = 1024;
+const MAX_TOKENS_DEFAULT = 1024;
+const MAX_TOKENS_THINKING = 4096;
+
+/** glm-4v-flash 等限制 max_tokens ∈ [1,1024]；glm-4.1v-thinking-flash 需要更大额度容纳思考过程 */
+function maxTokensForModel(model: string): number {
+  return /thinking/i.test(model) ? MAX_TOKENS_THINKING : MAX_TOKENS_DEFAULT;
+}
+
+/**
+ * 直连 POST JSON（node:http/https），不读取 HTTP_PROXY/HTTPS_PROXY。
+ * 本机常配了代理环境变量，Node/Next 的 fetch 在代理不可用时会直接 fetch failed；
+ * 视觉模型接口本身可直连，因此 fetch 失败时用这里兜底重试一次。
+ */
+function postJsonDirect(url: URL, headers: Record<string, string>, body: string, timeoutMs: number): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const lib = url.protocol === 'https:' ? https : http;
+    const req = lib.request(
+      {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port || (url.protocol === 'https:' ? 443 : 80),
+        path: `${url.pathname}${url.search}`,
+        method: 'POST',
+        headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => resolve({ status: res.statusCode ?? 502, body: Buffer.concat(chunks).toString('utf8') }));
+        res.on('error', reject);
+      },
+    );
+    req.setTimeout(timeoutMs, () => {
+      const err = new Error('vision request timeout');
+      err.name = 'TimeoutError';
+      req.destroy(err);
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
 
 async function requestContent(req: ChatRequest, prompt: string): Promise<string> {
+  const endpoint = `${req.baseUrl}/chat/completions`;
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${req.apiKey}`,
+  };
+  const body = JSON.stringify({
+    model: req.model,
+    temperature: 0.1,
+    max_tokens: maxTokensForModel(req.model),
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: prompt },
+          { type: 'image_url', image_url: { url: req.image } },
+        ],
+      },
+    ],
+  });
+
   let response: Response;
   try {
-    response = await fetch(`${req.baseUrl}/chat/completions`, {
+    response = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${req.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: req.model,
-        temperature: 0.1,
-        // 智谱 glm-4v-flash 等模型限制 max_tokens ∈ [1, 1024]，超出会返回 HTTP 400
-        max_tokens: MAX_TOKENS_LIMIT,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: prompt },
-              { type: 'image_url', image_url: { url: req.image } },
-            ],
-          },
-        ],
-      }),
+      headers,
+      body,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
     if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
       throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
     }
-    throw new VisionError('MODEL_UNREACHABLE', `无法连接视觉模型接口：${error instanceof Error ? error.message : String(error)}`, 502);
+    // fetch failed：可能是本机代理环境变量指向不可用代理，改用 node:https 直连再试一次
+    try {
+      const direct = await postJsonDirect(new URL(endpoint), headers, body, REQUEST_TIMEOUT_MS);
+      response = new Response(direct.body, { status: direct.status });
+    } catch (fallbackError) {
+      if (fallbackError instanceof Error && (fallbackError.name === 'TimeoutError' || fallbackError.name === 'AbortError')) {
+        throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
+      }
+      const directMessage = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
+      throw new VisionError('MODEL_UNREACHABLE', `无法连接视觉模型接口：${directMessage}`, 502);
+    }
   }
 
   if (!response.ok) {
@@ -465,7 +585,7 @@ function dealProblemScore(boards: VisionBoard[]): number {
   for (const board of boards) {
     if (!board.pbn) score += 10;
     for (const issue of board.issues) {
-      if (/识别到.*张|重复|未识别到四家手牌|牌局校验/.test(issue)) score += 1;
+      if (/识别到.*张|重复|未识别到四家手牌|牌局校验|叫牌/.test(issue)) score += 1;
     }
   }
   return score;
@@ -518,7 +638,7 @@ ${lastText.trim().slice(0, 4000)}
 校验发现以下问题：
 ${issues.join('\n')}
 
-请对照图片重新逐行核对四家手牌（注意每家牌框每行最左侧的花色符号 ♠♥♦♣ 与字段 S/H/D/C 的对应），修正所有重复、缺牌、张数不符和花色归属错误，然后重新输出完整 JSON。`;
+请对照图片重新逐行核对四家手牌（注意每家牌框每行最左侧的花色符号 ♠♥♦♣ 与字段 S/H/D/C 的对应），修正所有重复、缺牌、张数不符和花色归属错误；如果问题与叫牌有关，请重新逐行核对右上角 W N E S 四列叫牌表的每个格子（— 是 Pass，= 是结束，不要漏格、并注意每个格子的列归属），修正叫牌过程、dealer 与推导出的定约，然后重新输出完整 JSON。`;
     try {
       const repairedText = await requestContent(req, repairPrompt);
       const repaired = parseBoards(repairedText);

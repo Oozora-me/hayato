@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  auctionEndIndex,
+  auctionGridRows,
+  auctionLegality,
   dealerForBoardNo,
   deriveContract,
   formatContract,
@@ -113,6 +116,48 @@ describe('auction: 定约与庄家推导', () => {
     expect(isAuctionComplete(calls('1S', 'Pass', 'Pass', 'Pass'))).toBe(true);
     expect(isAuctionComplete(calls('1S', 'X', 'Pass', 'Pass'))).toBe(false);
     expect(isAuctionComplete(calls('1S', 'X', 'Pass', 'Pass', 'Pass'))).toBe(true);
+  });
+});
+
+describe('auction: 叫牌表、结束与合法性', () => {
+  it('W N E S 固定列：N 开叫时第一行从 N 列开始，W 的叫品落到下一行第一列', () => {
+    const rows = auctionGridRows(calls('1C', '1D', '1H', '1S', 'Pass', 'Pass', 'Pass'), 'N');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.map((c) => c.call?.call ?? null)).toEqual([null, '1C', '1D', '1H']);
+    expect(rows[1]!.map((c) => c.call?.call ?? null)).toEqual(['1S', 'Pass', 'Pass', 'Pass']);
+    expect(rows[1]!.map((c) => c.index)).toEqual([3, 4, 5, 6]);
+  });
+
+  it('叫牌结束后追加的非法叫品被忽略，定约按有效前缀推导', () => {
+    const seq = calls('1S', 'Pass', 'Pass', 'Pass', '5D');
+    expect(isAuctionComplete(seq)).toBe(true);
+    expect(auctionEndIndex(seq)).toBe(4);
+    expect(deriveContract(seq, 'N')).toMatchObject({ level: 1, denom: 'S', declarer: 'N', doubled: 0 });
+  });
+
+  it('W 开叫的完整叫牌表推导出 5DX 庄家 N', () => {
+    const seq = calls('1S', '2D', 'X', 'Pass', '2H', 'Pass', 'Pass', '3D', 'Pass', 'Pass', '3H', '4D', 'Pass', '5D', 'X', 'Pass', 'Pass', 'AP');
+    expect(deriveContract(seq, 'W')).toMatchObject({ level: 5, denom: 'D', doubled: 1, declarer: 'N', declarerSide: 'NS' });
+  });
+
+  it('叫牌合法性：结束后全部禁用；X 仅对对方定约、XX 仅对己方被加倍定约', () => {
+    const closed = auctionLegality(calls('1S', 'Pass', 'Pass', 'Pass'), 'N');
+    expect(closed.closed).toBe(true);
+    expect(closed.passAllowed).toBe(false);
+    expect(closed.bidAllowed('2C')).toBe(false);
+
+    const afterBid = auctionLegality(calls('1S'), 'N'); // 轮到 E（对方）
+    expect(afterBid.bidAllowed('2C')).toBe(true);
+    expect(afterBid.bidAllowed('1S')).toBe(false);
+    expect(afterBid.xAllowed).toBe(true);
+    expect(afterBid.xxAllowed).toBe(false);
+
+    const partner = auctionLegality(calls('1S', 'Pass'), 'N'); // 轮到 S，不能加倍同伴定约
+    expect(partner.xAllowed).toBe(false);
+
+    const doubled = auctionLegality(calls('1S', 'X'), 'N'); // 轮到 S，可对己方被加倍定约再加倍
+    expect(doubled.xxAllowed).toBe(true);
+    expect(doubled.xAllowed).toBe(false);
   });
 });
 
