@@ -3,11 +3,10 @@
 import { useEffect, useState } from 'react';
 import { Coffee, Heart, X } from 'lucide-react';
 
-const CONTACT_EMAIL = 'oozora_me@163.com';
+const SUPPORT_URL = 'https://afdian.com/a/oozora';
 
 /**
- * 赞赏入口：低调的文字链接 + 轻量弹窗（不接收款页）。
- * 点击只是表达感谢的提示，不引导任何付款。
+ * 赞赏入口：低调的文字链接 + 轻量弹窗，可跳转到爱发电支持。
  */
 export function SupportLink({ className = '', subtle = false }: { className?: string; subtle?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -60,23 +59,30 @@ export function SupportLink({ className = '', subtle = false }: { className?: st
             <div className="px-5 py-5">
               <p className="font-display text-[19px] font-bold leading-snug text-ink">谢谢你啊，这杯咖啡我记下了。</p>
               <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">
-                BridgeDeck 和桥牌笔记都是免费开放的，目前还没有开通赞赏收款——不过你的心意我收到了。
+                BridgeDeck 和桥牌笔记都是免费开放的。如果它们帮到了你，可以到爱发电请我喝杯咖啡——服务器和域名都靠它续命。
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                如果它们帮到了你，把它分享给牌友、或者提一条反馈，就是最好的支持；想交流的话也欢迎发邮件到{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="text-ink-2 underline decoration-line underline-offset-2 hover:text-primary">
-                  {CONTACT_EMAIL}
-                </a>
-                。
+                不赞赏也完全没关系：把它分享给牌友、或者提一条反馈，同样是很好的支持。
               </p>
-              <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
                   <Heart size={12.5} className="text-danger" />
                   完全自愿，不影响任何功能
                 </span>
-                <button type="button" onClick={() => setOpen(false)} className="btn btn-sm btn-primary">
-                  好嘞
-                </button>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setOpen(false)} className="btn btn-sm btn-ghost">
+                    以后再说
+                  </button>
+                  <a
+                    href={SUPPORT_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => setOpen(false)}
+                  >
+                    去爱发电 <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
