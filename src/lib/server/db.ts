@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS collections (
   subtitle TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
   kind TEXT NOT NULL DEFAULT 'event',
+  category TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
   start_date TEXT NOT NULL DEFAULT '',
   end_date TEXT NOT NULL DEFAULT '',
@@ -71,7 +72,21 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message TEXT NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
+
+/** 轻量迁移：表存在但缺少列时补上（SQLite 不支持 ADD COLUMN IF NOT EXISTS） */
+function ensureColumn(db: DatabaseSync, table: string, column: string, ddl: string): void {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as unknown as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+}
 
 declare global {
   // eslint-disable-next-line no-var
@@ -92,6 +107,16 @@ export function getDb(): DatabaseSync {
   const db = new DatabaseSync(target);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  ensureColumn(db, 'collections', 'category', "category TEXT NOT NULL DEFAULT ''");
+  // 为老数据补齐分类（可被后台修改覆盖）
+  db.exec(`
+    UPDATE collections SET category = CASE
+      WHEN kind = 'teaching' THEN '教学牌例'
+      WHEN kind = 'set' THEN '个人牌集'
+      ELSE '经典赛事'
+    END
+    WHERE category = ''
+  `);
   globalThis.__bridgeDeckDb = { db, path: target };
   return db;
 }

@@ -21,7 +21,6 @@ import {
   resolveContract,
   resolveResult,
   resolveScore,
-  scoringOf,
   vulnerabilityOf,
 } from '@/lib/core/board';
 import { formatNsScore } from '@/lib/core/scoring';
@@ -137,7 +136,6 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
   const vul = vulnerabilityOf(board);
   const dealer = dealerOf(board);
   const boardNo = boardNumberOf(board);
-  const scoring = scoringOf(board);
   const players = playersOf(board);
   const declarer = resolved.declarer;
 
@@ -174,19 +172,6 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
         <strong className="bt-dealer-seat">{dealer}</strong>
         <span className="bt-corner-extra">{SEAT_NAME[dealer]}家</span>
       </div>
-      <div className="bt-corner bt-corner-br">
-        {scoring ? (
-          <>
-            <span className="bt-corner-key">Scoring</span>
-            <strong>{scoring}</strong>
-          </>
-        ) : (
-          <>
-            <span className="bt-corner-key">Vul</span>
-            <strong>{VULNERABILITY_TEXT[vul]}</strong>
-          </>
-        )}
-      </div>
 
       <div className="bt-grid">
         <HandPanel seat="N" board={board} isDeclarer={declarer === 'N'} />
@@ -199,20 +184,6 @@ export function BridgeTable({ board, trick = null }: BridgeTableProps) {
             <TrickOverlay trick={trick} contractText={contractText ? `${contractText} · 庄 ${declarer}` : null} />
           ) : (
             <div className="bt-center-card">
-              <div className="bt-meta-row">
-                <span className="bt-meta" title={`发牌人：${SEAT_ENGLISH[dealer]}（${SEAT_NAME[dealer]}家）`}>
-                  <span className="bt-meta-label">发牌</span>
-                  <strong>{dealer}</strong>
-                  <span className="bt-meta-extra">{SEAT_NAME[dealer]}家</span>
-                </span>
-                <span
-                  className={`bt-meta ${vul !== 'None' ? 'is-vul' : ''}`}
-                  title={`局况：${VULNERABILITY_TEXT[vul]}`}
-                >
-                  <span className="bt-meta-label">局况</span>
-                  <strong>{vulShort}</strong>
-                </span>
-              </div>
               {contractMain ? (
                 <>
                   <div className="bt-contract">

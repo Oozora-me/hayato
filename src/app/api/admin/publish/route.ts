@@ -36,6 +36,7 @@ export async function POST(request: Request) {
       subtitle: note || '由本地牌库上传',
       description: note,
       kind: 'set',
+      category: '个人牌集',
       accent: 'emerald',
       isPublic: true,
     });

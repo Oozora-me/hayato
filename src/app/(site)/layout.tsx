@@ -1,3 +1,4 @@
+import { FeedbackWidget } from '@/components/feedback-widget';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <FeedbackWidget />
     </div>
   );
 }

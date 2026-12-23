@@ -39,6 +39,9 @@ interface PresentModeProps {
   hasNext: boolean;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
+  /** 分析模式（显示候选牌双明手结果） / 实战模式（只按记录出牌） */
+  mode: 'analysis' | 'play';
+  onModeChange: (mode: 'analysis' | 'play') => void;
 }
 
 type PresentTab = 'dd' | 'auction' | 'play';
@@ -65,6 +68,8 @@ export function PresentMode({
   hasNext,
   fullscreen,
   onToggleFullscreen,
+  mode,
+  onModeChange,
 }: PresentModeProps) {
   const [tab, setTab] = useState<PresentTab>('dd');
   const boardNo = boardNumberOf(board) || '—';
@@ -120,7 +125,26 @@ export function PresentMode({
           </button>
         </div>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="演示模式">
+            {(['analysis', 'play'] as const).map((m) => {
+              const active = mode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => onModeChange(m)}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                    active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                  }`}
+                  title={m === 'analysis' ? '分析模式：显示候选牌双明手结果' : '实战模式：只按记录出牌'}
+                >
+                  {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
+                  {m === 'analysis' ? '分析' : '实战'}
+                </button>
+              );
+            })}
+          </div>
           <button type="button" onClick={onToggleFullscreen} className="btn btn-sm btn-surface" title="切换浏览器全屏">
             {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             {fullscreen ? '退出全屏' : '全屏'}
@@ -174,16 +198,22 @@ export function PresentMode({
             {tab === 'auction' && <AuctionPanel board={board} large />}
             {tab === 'play' && (
               <div className="space-y-4">
-                <NextCardsBar
-                  board={board}
-                  position={position}
-                  recordedNextCard={recordedNextCard}
-                  exploring={exploring}
-                  branch={branch}
-                  onPick={onPickCard}
-                  onReset={onResetExplore}
-                  compact
-                />
+                {mode === 'analysis' ? (
+                  <NextCardsBar
+                    board={board}
+                    position={position}
+                    recordedNextCard={recordedNextCard}
+                    exploring={exploring}
+                    branch={branch}
+                    onPick={onPickCard}
+                    onReset={onResetExplore}
+                    compact
+                  />
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-line px-3.5 py-3 text-[12.5px] leading-relaxed text-muted">
+                    实战模式：只按牌局记录逐张出牌，不显示双明手提示。
+                  </div>
+                )}
                 <PlayPanel board={board} line={line} step={step} onStepChange={onStepChange} large />
               </div>
             )}

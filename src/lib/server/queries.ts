@@ -15,6 +15,7 @@ export interface CollectionSummary {
   subtitle: string;
   description: string;
   kind: string;
+  category: string;
   location: string;
   startDate: string;
   endDate: string;
@@ -81,6 +82,7 @@ interface RawCollectionRow {
   subtitle: string;
   description: string;
   kind: string;
+  category: string;
   location: string;
   start_date: string;
   end_date: string;
@@ -110,6 +112,7 @@ function mapCollection(row: RawCollectionRow): CollectionSummary {
     subtitle: row.subtitle ?? '',
     description: row.description ?? '',
     kind: row.kind ?? 'event',
+    category: row.category ?? '',
     location: row.location ?? '',
     startDate: row.start_date ?? '',
     endDate: row.end_date ?? '',

@@ -10,6 +10,7 @@ const createSchema = z.object({
   subtitle: z.string().max(200).optional(),
   description: z.string().max(4000).optional(),
   kind: z.enum(['event', 'set', 'teaching']).optional(),
+  category: z.string().max(30).optional(),
   location: z.string().max(120).optional(),
   startDate: z.string().max(20).optional(),
   endDate: z.string().max(20).optional(),

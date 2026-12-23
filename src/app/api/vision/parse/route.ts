@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError } from '@/lib/server/api';
-import { isAdmin } from '@/lib/server/auth';
+import { clientIp, hitRateLimit } from '@/lib/server/rate-limit';
 import { parseScreenshot, VisionError } from '@/lib/server/vision';
 
 export const maxDuration = 120;
@@ -36,11 +36,14 @@ export async function POST(request: Request) {
   const envModel = process.env.VISION_MODEL?.trim() || undefined;
 
   let apiKey = clientKey;
-  let baseUrl = parsed.data.baseUrl?.trim() || envBaseUrl;
-  let model = parsed.data.model?.trim() || envModel;
+  const baseUrl = parsed.data.baseUrl?.trim() || envBaseUrl;
+  const model = parsed.data.model?.trim() || envModel;
   if (!apiKey) {
-    // 服务端环境变量里的 Key 只允许管理员会话使用，避免公开接口被匿名消耗额度
-    if (envKey && (await isAdmin())) {
+    // 服务端已配置视觉模型时直接复用（按 IP 限流，避免被匿名刷额度）；否则要求用户填写自己的 Key
+    if (envKey) {
+      if (hitRateLimit(`vision:${clientIp(request)}`, 12, 10 * 60 * 1000)) {
+        return apiError('截图识别太频繁了，请稍后再试，或在「模型设置」里填写自己的 API Key', 429);
+      }
       apiKey = envKey;
     } else {
       return NextResponse.json({ error: 'NO_VISION_CONFIG', message: NO_CONFIG_MESSAGE }, { status: 400 });

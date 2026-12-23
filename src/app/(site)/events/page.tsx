@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Trophy } from 'lucide-react';
-import { CollectionCard } from '@/components/collection-card';
+import { EventsFilter } from '@/components/events-filter';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getSiteStats, listCollections } from '@/lib/server/queries';
 
@@ -44,11 +44,7 @@ export default function EventsPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {collections.map((c) => (
-            <CollectionCard key={c.id} collection={c} />
-          ))}
-        </div>
+        <EventsFilter collections={collections} />
       )}
     </div>
   );

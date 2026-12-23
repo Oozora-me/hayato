@@ -17,6 +17,7 @@ import {
   Play,
   Presentation,
   Save,
+  Sparkles,
 } from 'lucide-react';
 import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
@@ -27,6 +28,8 @@ import { BoardEditor } from './board-editor';
 import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { NextCardsBar, type BranchInfo } from './next-cards-bar';
+import { AiPanel } from './ai-panel';
+import { SEAT_NAME, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { formatContract } from '@/lib/core/auction';
 import { matchupLabel, resolveContract, resolveResult, resolveScore } from '@/lib/core/board';
@@ -37,7 +40,9 @@ import { serializeBoard } from '@/lib/core/serialize';
 import { formatNsScore } from '@/lib/core/scoring';
 import type { Board, Seat } from '@/lib/core/types';
 
-type Tab = 'dd' | 'auction' | 'play' | 'info';
+type Tab = 'dd' | 'auction' | 'play' | 'info' | 'ai';
+/** 实战模式：只按实战记录逐张出牌（不显示双明手候选结果）；分析模式：显示每张候选牌的双明手结果并可推演分支 */
+export type ViewMode = 'analysis' | 'play';
 
 interface EditOverlay {
   pbn: string;
@@ -65,7 +70,73 @@ const TABS: { key: Tab; label: string; icon: typeof Calculator }[] = [
   { key: 'auction', label: '叫牌', icon: MessageSquareText },
   { key: 'play', label: '打牌', icon: Play },
   { key: 'info', label: '概览', icon: Info },
+  { key: 'ai', label: 'AI 点评', icon: Sparkles },
 ];
+
+/** 实战模式下替代候选牌条的轻量提示：只显示按记录下一张该出什么牌 */
+function PlayNextBar({
+  position,
+  recordedNextCard,
+  step,
+  total,
+  onAdvance,
+  onRestart,
+}: {
+  position: ReturnType<typeof buildPlayLine>;
+  recordedNextCard: string | null;
+  step: number;
+  total: number;
+  onAdvance: () => void;
+  onRestart: () => void;
+}) {
+  if (total === 0) return null;
+  const trickNo = Math.floor(position.count / 4) + 1;
+  const cardInTrick = (position.count % 4) + 1;
+  const done = step >= total;
+  return (
+    <section className="next-bar" aria-label="实战出牌">
+      <div className="next-bar-head">
+        <div className="next-bar-title">
+          {!done && <span className={`next-turn pos-${position.toPlay}`}>{position.toPlay}</span>}
+          <div className="min-w-0">
+            <div className="next-bar-line">
+              {done ? (
+                <strong>实战记录已全部打完</strong>
+              ) : (
+                <>
+                  轮到 <strong>{position.toPlay}</strong>
+                  <span className="next-bar-sub">（{SEAT_NAME[position.toPlay]}家）</span>
+                  <span className="next-bar-dot">·</span>
+                  <span className="next-bar-sub">
+                    第 {trickNo} 墩 · 第 {cardInTrick} 张
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="next-bar-sub2">
+              {done
+                ? '实战模式只按记录逐张出牌，不显示双明手提示；想比较不同打法可切到「分析模式」。'
+                : '实战模式：按牌局记录逐张出牌，不显示双明手候选结果。'}
+            </div>
+          </div>
+        </div>
+        <div className="next-bar-side">
+          {done ? (
+            <button type="button" className="btn btn-sm btn-surface" onClick={onRestart}>
+              从头再看
+            </button>
+          ) : recordedNextCard ? (
+            <button type="button" className="btn btn-sm btn-primary" onClick={onAdvance} title="按实战记录打出这一张（空格）">
+              打出 {cardLabel(recordedNextCard)}
+            </button>
+          ) : (
+            <span className="next-status">此处没有后续出牌记录</span>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function parseBoard(pbn: string, fallbackNo: number): Board {
   try {
@@ -91,6 +162,8 @@ export function BoardWorkbench({
   /** 已保存的编辑覆盖层：board id -> 最新 PBN 与摘要 */
   const [edits, setEdits] = useState<Record<string, EditOverlay>>({});
   const [tab, setTab] = useState<Tab>('dd');
+  /** 分析模式显示候选牌双明手结果；实战模式只按记录出牌 */
+  const [viewMode, setViewMode] = useState<ViewMode>('analysis');
   /** null 表示跟随出牌总数（显示全部） */
   const [step, setStep] = useState<number | null>(initialPresenting ? 0 : null);
   const [editing, setEditing] = useState(initialEditing);
@@ -205,9 +278,28 @@ export function BoardWorkbench({
     setStep((prev) => (prev === null ? null : Math.min(prev, recordedLine.length)));
   }, [recordedLine]);
 
+  const changeViewMode = useCallback((next: ViewMode) => {
+    setViewMode(next);
+    if (next === 'play') setExplore(null);
+    try {
+      localStorage.setItem('bd-view-mode', next);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('bd-view-mode');
+      if (saved === 'play' || saved === 'analysis') setViewMode(saved);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   const pickCard = useCallback(
     (card: string) => {
-      if (editing) return;
+      if (editing || viewMode === 'play') return;
       const k = effectiveStep;
       if (!explore) {
         if (recordedLine[k] === card) {
@@ -225,7 +317,7 @@ export function BoardWorkbench({
       setExplore(backToRecord ? null : next);
       setStep(next.length);
     },
-    [editing, effectiveStep, explore, recordedLine],
+    [editing, viewMode, effectiveStep, explore, recordedLine],
   );
 
   // 切换到另一副牌 / 保存后牌局内容变化时，退出推演分支
@@ -530,6 +622,8 @@ export function BoardWorkbench({
         hasNext={Boolean(nextVariant)}
         fullscreen={fullscreen}
         onToggleFullscreen={toggleFullscreen}
+        mode={viewMode}
+        onModeChange={changeViewMode}
       />
     );
   }
@@ -595,6 +689,27 @@ export function BoardWorkbench({
               <button type="button" onClick={startEditing} className="btn btn-sm btn-surface" title="编辑牌型、叫牌、打牌与标签">
                 <PencilLine size={14} /> 编辑牌局
               </button>
+            )}
+            {!editing && (
+              <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
+                {(['analysis', 'play'] as ViewMode[]).map((m) => {
+                  const active = viewMode === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => changeViewMode(m)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                        active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                      }`}
+                      title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：只按记录逐张出牌，不显示双明手提示'}
+                    >
+                      {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
+                      {m === 'analysis' ? '分析模式' : '实战模式'}
+                    </button>
+                  );
+                })}
+              </div>
             )}
             {!editing && (
               <button type="button" onClick={enterPresent} className="btn btn-sm btn-primary" title="进入投屏演示模式">
@@ -689,17 +804,28 @@ export function BoardWorkbench({
         <div className="flex min-w-0 flex-col gap-3">
           <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 210px) * 1.3))' }}>
             <BridgeTable board={displayBoard} trick={tableTrick} />
-            {!editing && (
-              <NextCardsBar
-                board={displayBoard}
-                position={position}
-                recordedNextCard={explore ? null : (recordedLine[effectiveStep] ?? null)}
-                exploring={Boolean(explore)}
-                branch={branchInfo}
-                onPick={pickCard}
-                onReset={resetExplore}
-              />
-            )}
+            {!editing &&
+              total > 0 &&
+              (viewMode === 'analysis' ? (
+                <NextCardsBar
+                  board={displayBoard}
+                  position={position}
+                  recordedNextCard={explore ? null : (recordedLine[effectiveStep] ?? null)}
+                  exploring={Boolean(explore)}
+                  branch={branchInfo}
+                  onPick={pickCard}
+                  onReset={resetExplore}
+                />
+              ) : (
+                <PlayNextBar
+                  position={position}
+                  recordedNextCard={recordedLine[effectiveStep] ?? null}
+                  step={effectiveStep}
+                  total={total}
+                  onAdvance={() => changeStep(effectiveStep + 1)}
+                  onRestart={() => changeStep(0)}
+                />
+              ))}
             {total > 0 && (
               <PlayTransport total={total} step={effectiveStep} onStepChange={changeStep} />
             )}
@@ -751,7 +877,15 @@ export function BoardWorkbench({
                   </button>
                 );
               })}
-              <span className="ml-auto hidden pb-1.5 pr-1 text-[11.5px] text-muted sm:inline">本机双明手引擎</span>
+              <a
+                href="https://www.npmjs.com/package/bridge-dds"
+                target="_blank"
+                rel="noreferrer"
+                className="ml-auto hidden shrink-0 whitespace-nowrap pb-1.5 pr-1 text-[11.5px] text-muted underline decoration-line underline-offset-2 hover:text-primary lg:inline"
+                title="双明手引擎：DDS（Double Dummy Solver，Bo Haglund 等）的 WASM 移植 bridge-dds，在本机浏览器内求解；点击查看 npm 包"
+              >
+                DDS 引擎
+              </a>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               {tab === 'dd' && <DdPanel board={displayBoard} />}
@@ -760,6 +894,7 @@ export function BoardWorkbench({
                 <PlayPanel board={displayBoard} line={activeLine} step={effectiveStep} onStepChange={changeStep} />
               )}
               {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
+              {tab === 'ai' && <AiPanel board={displayBoard} line={activeLine} step={effectiveStep} />}
             </div>
           </aside>
         )}

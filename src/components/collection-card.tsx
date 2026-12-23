@@ -21,7 +21,7 @@ export function accentStyle(accent: string) {
 
 export function CollectionCard({ collection }: { collection: CollectionSummary }) {
   const accent = accentStyle(collection.accent);
-  const kind = KIND_LABEL[collection.kind] ?? '牌集';
+  const kind = collection.category || KIND_LABEL[collection.kind] || '牌集';
   const dateText = collection.startDate
     ? collection.endDate && collection.endDate !== collection.startDate
       ? `${collection.startDate} — ${collection.endDate}`

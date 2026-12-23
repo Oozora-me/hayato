@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FolderOpen, Menu, Moon, Sun, Trophy, House, Settings2, X } from 'lucide-react';
+import { SupportLink } from './support-link';
 
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
@@ -145,20 +146,25 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-surface-2/40">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="mt-16 border-t border-line bg-surface-2/40">
+      <div className="container-page grid gap-8 py-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Brand />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-            面向桥牌复盘与教学的 PBN 工作台：解析、编辑、双明手分析与大屏演示，一处完成。
+          <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted">
+            PBN 解析与编辑、双明手分析、赛事牌谱存档与投屏演示 —— 为桥牌复盘和教学准备的一站式牌谱工作台。
           </p>
-          <p className="mt-4 text-xs leading-relaxed text-muted/80">
-            引擎：PBN 2.1 自研解析器 · bridge-dds (WASM) · Next.js + SQLite
+          <p className="mt-3 text-[12px] leading-relaxed text-muted/85">
+            双明手引擎：<span className="text-ink-2">DDS（Double Dummy Solver）</span> · WASM 移植{' '}
+            <a href="https://www.npmjs.com/package/bridge-dds" target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2 hover:text-primary">
+              bridge-dds
+            </a>
+            <br />
+            网站：Next.js · SQLite · 浏览器内求解
           </p>
         </div>
         <div>
           <div className="eyebrow">探索</div>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
+          <ul className="mt-3.5 space-y-2 text-[13px] text-ink-2">
             <li><Link href="/events" className="hover:text-primary">赛事存档</Link></li>
             <li><Link href="/library" className="hover:text-primary">导入我的 PBN</Link></li>
             <li><Link href="/events/usbc-2026-open" className="hover:text-primary">2026 USBC 公开组</Link></li>
@@ -166,18 +172,22 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <div className="eyebrow">说明</div>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
+          <div className="eyebrow">Oozora</div>
+          <ul className="mt-3.5 space-y-2 text-[13px] text-ink-2">
+            <li><a href="https://www.oozora.top/" className="hover:text-primary">个人主页</a></li>
+            <li><a href="https://www.oozora.top/md/" className="hover:text-primary">桥牌笔记</a></li>
+            <li><a href="https://github.com/Oozora-me/bridge-deck" className="hover:text-primary">GitHub 仓库</a></li>
             <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>
-            <li className="text-muted">赛事牌谱来源：USBF 公开档案</li>
-            <li className="text-muted">本地牌库保存在当前浏览器</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-line/70">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col gap-2 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} BridgeDeck · 桥牌牌谱工作台</span>
-          <span className="font-display italic">把每一副牌，讲清楚。</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="text-muted/80">赛事牌谱来源：USBF 公开档案</span>
+            <SupportLink subtle />
+          </div>
         </div>
       </div>
     </footer>

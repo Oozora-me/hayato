@@ -12,6 +12,7 @@ import {
   ListChecks,
   LoaderCircle,
   LogOut,
+  MessageSquareText,
   Pencil,
   Plus,
   Trash2,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
+import { AdminFeedback } from './admin-feedback';
 import type { CollectionDetail, RoundSummary, StageSummary } from '@/lib/server/queries';
 
 interface AdminConsoleProps {
@@ -27,7 +29,7 @@ interface AdminConsoleProps {
   seededAt: string | null;
 }
 
-type AdminTab = 'collections' | 'import' | 'boards';
+type AdminTab = 'collections' | 'import' | 'boards' | 'feedback';
 
 interface CollectionFormState {
   id: number | null;
@@ -36,6 +38,7 @@ interface CollectionFormState {
   subtitle: string;
   description: string;
   kind: 'event' | 'set' | 'teaching';
+  category: string;
   location: string;
   startDate: string;
   endDate: string;
@@ -51,6 +54,7 @@ const EMPTY_FORM: CollectionFormState = {
   subtitle: '',
   description: '',
   kind: 'event',
+  category: '经典赛事',
   location: '',
   startDate: '',
   endDate: '',
@@ -58,6 +62,8 @@ const EMPTY_FORM: CollectionFormState = {
   accent: 'emerald',
   isPublic: true,
 };
+
+const CATEGORIES = ['经典赛事', '线下牌局', '教学牌例', '个人牌集'];
 
 const ACCENTS = [
   { value: 'emerald', label: '墨绿 Emerald' },
@@ -80,6 +86,7 @@ function formFromCollection(c: CollectionDetail): CollectionFormState {
     subtitle: c.subtitle,
     description: c.description,
     kind: c.kind === 'set' || c.kind === 'teaching' ? c.kind : 'event',
+    category: c.category || '经典赛事',
     location: c.location,
     startDate: c.startDate,
     endDate: c.endDate,
@@ -93,6 +100,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'collections', label: '牌集管理', icon: FolderPlus },
   { key: 'import', label: '导入 PBN', icon: Upload },
   { key: 'boards', label: '牌局管理', icon: ListChecks },
+  { key: 'feedback', label: '反馈', icon: MessageSquareText },
 ];
 
 export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
@@ -125,6 +133,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
       subtitle: form.subtitle.trim(),
       description: form.description.trim(),
       kind: form.kind,
+      category: form.category.trim(),
       location: form.location.trim(),
       startDate: form.startDate.trim(),
       endDate: form.endDate.trim(),
@@ -312,6 +321,16 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                       {KINDS.map((k) => (
                         <option key={k.value} value={k.value}>
                           {k.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="label">分类（赛事存档筛选用）</span>
+                    <select value={form.category} onChange={(e) => patchForm({ category: e.target.value })} className="input">
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
                         </option>
                       ))}
                     </select>
@@ -562,6 +581,8 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
         )}
 
         {tab === 'boards' && <AdminBoards collections={collections} initialCollectionId={boardsPreset} />}
+
+        {tab === 'feedback' && <AdminFeedback />}
       </div>
     </div>
   );

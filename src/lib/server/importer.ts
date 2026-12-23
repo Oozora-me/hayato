@@ -14,6 +14,7 @@ export interface NewCollectionInput {
   subtitle?: string;
   description?: string;
   kind?: string;
+  category?: string;
   location?: string;
   startDate?: string;
   endDate?: string;
@@ -92,8 +93,8 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
   const maxOrder = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM collections').get() as { m: number };
   const result = db
     .prepare(`
-      INSERT INTO collections (slug, title, subtitle, description, kind, location, start_date, end_date, source_url, accent, is_public, sort_order, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO collections (slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, sort_order, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       slug,
@@ -101,6 +102,7 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
       input.subtitle?.trim() ?? '',
       input.description?.trim() ?? '',
       input.kind?.trim() || 'event',
+      input.category?.trim() ?? '',
       input.location?.trim() ?? '',
       input.startDate?.trim() ?? '',
       input.endDate?.trim() ?? '',
@@ -121,7 +123,7 @@ export function updateCollection(id: number, patch: Partial<NewCollectionInput>)
   let slug = (patch.slug ?? String(current.slug ?? '')).trim() || String(current.slug);
   slug = uniqueSlug(slugify(slug), id);
   db.prepare(`
-    UPDATE collections SET slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, sort_order = ?, updated_at = ?
+    UPDATE collections SET slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, category = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, sort_order = ?, updated_at = ?
     WHERE id = ?
   `).run(
     slug,
@@ -129,6 +131,7 @@ export function updateCollection(id: number, patch: Partial<NewCollectionInput>)
     (patch.subtitle ?? String(current.subtitle ?? '')).trim(),
     (patch.description ?? String(current.description ?? '')).trim(),
     (patch.kind ?? String(current.kind ?? 'event')).trim() || 'event',
+    (patch.category ?? String(current.category ?? '')).trim() || String(current.category ?? ''),
     (patch.location ?? String(current.location ?? '')).trim(),
     (patch.startDate ?? String(current.start_date ?? '')).trim(),
     (patch.endDate ?? String(current.end_date ?? '')).trim(),
@@ -397,6 +400,7 @@ export function seedFromManifest(options?: { force?: boolean }): { collectionsCr
           subtitle: col.subtitle,
           description: col.description,
           kind: col.kind ?? 'event',
+          category: col.category ?? '经典赛事',
           location: col.location,
           startDate: col.startDate,
           endDate: col.endDate,
