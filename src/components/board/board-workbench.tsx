@@ -973,7 +973,7 @@ export function BoardWorkbench({
         </div>
 
         {editing ? (
-          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-200px)]">
+          <aside className="card flex min-h-0 flex-col overflow-hidden p-0 lg:sticky lg:top-[82px] lg:h-[calc(100vh-150px)]">
             <div className="border-b border-line bg-gold-soft/45 px-4 py-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[13px] font-semibold text-ink">

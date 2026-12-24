@@ -19,9 +19,9 @@ import {
 } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
 import {
-  ALL_BIDS,
   AUCTION_COLUMNS,
   DENOM_LABEL,
+  DENOM_ORDER,
   auctionEndIndex,
   auctionGridRows,
   auctionLegality,
@@ -61,6 +61,9 @@ import {
 import type { AuctionCall, Board, Denom, Rank, Seat } from '@/lib/core/types';
 
 type EditorTab = 'deal' | 'auction' | 'play' | 'tags';
+
+/** 叫品面板排列：按花色分行、1-7 阶排列（7 列 × 5 行，比按级别 5 列 × 7 行更省高度） */
+const BID_PAD_ORDER: string[] = DENOM_ORDER.flatMap((denom) => Array.from({ length: 7 }, (_, i) => `${i + 1}${denom}`));
 
 interface EditorProps {
   board: Board;
@@ -104,7 +107,7 @@ export function BoardEditor({ board, onChange, className = '' }: BoardEditorProp
           );
         })}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto pt-3.5 pr-0.5">
+      <div className={`min-h-0 flex-1 pt-3.5 pr-0.5 ${tab === 'auction' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         {tab === 'deal' && <DealEditor board={board} onChange={onChange} />}
         {tab === 'auction' && <AuctionEditor board={board} onChange={onChange} />}
         {tab === 'play' && <PlayEditor board={board} onChange={onChange} />}
@@ -432,9 +435,9 @@ function AuctionEditor({ board, onChange }: EditorProps) {
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="flex h-full min-h-0 flex-col gap-2.5">
       {/* 顶部：起始方位 + 推导定约 + 撤销/清空 */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5">
         <label className="flex items-center gap-1.5 text-[12px] text-muted">
           起始方位
           <SelectField
@@ -483,10 +486,13 @@ function AuctionEditor({ board, onChange }: EditorProps) {
         </div>
       </div>
 
-      {/* 叫牌过程：W N E S 四列，每行正好一轮叫牌 */}
-      <div className="rounded-xl border border-line bg-surface-2/40 p-2">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[12px]">
-          <span className="text-muted">
+      {/* 叫牌过程：W N E S 四列，每行正好一轮叫牌；高度自适应，叫牌多了在表格内滚动，不顶走下方叫品面板 */}
+      <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-surface-2/40 p-2">
+        <div className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[12px]">
+          <span
+            className="cursor-help text-muted"
+            title="点任意叫品可删除它及之后的叫牌；W N E S 每行正好一轮"
+          >
             叫牌过程 <span className="tnum text-ink-2">{calls.length}</span> 个叫品
           </span>
           {closed ? (
@@ -502,7 +508,7 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             </span>
           )}
         </div>
-        <div ref={gridRef} className="max-h-[204px] overflow-y-auto overflow-x-hidden rounded-lg border border-line bg-surface">
+        <div ref={gridRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-lg border border-line bg-surface">
           <table className="w-full table-fixed border-collapse text-center">
             <thead className="sticky top-0 z-[1]">
               <tr className="bg-surface-2/95 backdrop-blur-sm">
@@ -575,12 +581,11 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             </tbody>
           </table>
         </div>
-        <div className="mt-1.5 px-1 text-[11px] text-muted">点任意叫品可删除它及之后的叫牌；W N E S 每行正好一轮。</div>
       </div>
 
-      {/* 出价面板：叫牌结束后锁定，改为提示与撤销入口 */}
+      {/* 出价面板：固定在底部，始终可点 Pass/X/XX */}
       {closed ? (
-        <div className="rounded-xl border border-dashed border-line bg-surface-2/40 px-3 py-3 text-center text-[12.5px] text-muted">
+        <div className="shrink-0 rounded-xl border border-dashed border-line bg-surface-2/40 px-3 py-3 text-center text-[12.5px] text-muted">
           叫牌已结束
           {derived ? (
             <>
@@ -593,7 +598,7 @@ function AuctionEditor({ board, onChange }: EditorProps) {
           。要继续修改请先撤销或清空叫牌。
         </div>
       ) : (
-        <div className="rounded-xl border border-line bg-surface p-2.5">
+        <div className="shrink-0 rounded-xl border border-line bg-surface p-2.5">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
             <span>
               点击记录为{' '}
@@ -603,8 +608,8 @@ function AuctionEditor({ board, onChange }: EditorProps) {
             </span>
             <span>灰色表示当前不合法</span>
           </div>
-          <div className="grid grid-cols-5 gap-1">
-            {ALL_BIDS.map((bid) => {
+          <div className="grid grid-cols-7 gap-1">
+            {BID_PAD_ORDER.map((bid) => {
               const level = bid.slice(0, 1);
               const denom = bid.slice(1) as Denom;
               const allowed = legality.bidAllowed(bid);
