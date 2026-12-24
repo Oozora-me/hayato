@@ -7,6 +7,7 @@ import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
 import { AnalysisStatus } from './analysis-status';
+import { HandMaskMenu } from './hand-mask-menu';
 import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
@@ -46,6 +47,10 @@ interface PresentModeProps {
   /** 分析模式（显示候选牌双明手结果） / 实战模式（只按记录出牌） */
   mode: 'analysis' | 'play';
   onModeChange: (mode: 'analysis' | 'play') => void;
+  /** 演示时遮挡手牌的座位 */
+  maskedSeats: Seat[];
+  onToggleMaskedSeat: (seat: Seat) => void;
+  onClearMaskedSeats: () => void;
 }
 
 type PresentTab = 'dd' | 'auction';
@@ -74,6 +79,9 @@ export function PresentMode({
   onToggleFullscreen,
   mode,
   onModeChange,
+  maskedSeats,
+  onToggleMaskedSeat,
+  onClearMaskedSeats,
 }: PresentModeProps) {
   const [tab, setTab] = useState<PresentTab>('dd');
   const boardNo = boardNumberOf(board) || '—';
@@ -208,6 +216,12 @@ export function PresentMode({
               );
             })}
           </div>
+          <HandMaskMenu
+            variant="pill"
+            masked={maskedSeats}
+            onToggle={onToggleMaskedSeat}
+            onClear={onClearMaskedSeats}
+          />
           <button type="button" onClick={onToggleFullscreen} className="btn btn-sm btn-surface" title="切换浏览器全屏">
             {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             {fullscreen ? '退出全屏' : '全屏'}
@@ -232,6 +246,7 @@ export function PresentMode({
               candidatesPending={analysisActive && candidateState.status === 'solving'}
               declarerTricks={declarerTricks ?? null}
               completedTricks={completedTricks ?? null}
+              hiddenSeats={maskedSeats}
             />
           </div>
           <div className="w-full space-y-2.5" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>

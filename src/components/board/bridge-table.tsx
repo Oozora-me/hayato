@@ -12,6 +12,7 @@ import {
   sortSuitRanks,
   SEAT_ENGLISH,
 } from '@/lib/core/cards';
+import { EyeOff } from 'lucide-react';
 import { DENOM_LABEL } from '@/lib/core/auction';
 import {
   boardNumberOf,
@@ -55,6 +56,8 @@ interface BridgeTableProps {
   declarerTricks?: number | null;
   /** 已完成的整墩数 */
   completedTricks?: number | null;
+  /** 演示时遮挡手牌的座位（隐藏牌张与点数） */
+  hiddenSeats?: Seat[] | null;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -151,11 +154,13 @@ function HandPanel({
   candidates,
   candidatesPending,
   badgeCards,
+  hidden = false,
   onPickCard,
 }: {
   seat: Seat;
   board: Board;
   isDeclarer: boolean;
+  hidden?: boolean;
   activeSeat: Seat | null;
   playable: Set<string> | null;
   hintCard: string | null;
@@ -170,12 +175,12 @@ function HandPanel({
   // 有玩家名才展示，没有就留空（不再重复 North / East 等方位英文）
   const playerName = (players[seat] ?? '').trim();
   const hcp = hasCards ? countHcp(hand) : null;
-  const canPickSeat = activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
+  const canPickSeat = !hidden && activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
   // 双明手徽标只在轮到出牌的座位的手牌上显示；实战模式下牌不可点（只读徽标）
-  const showBadges = activeSeat === seat && Boolean(candidates && badgeCards && badgeCards.size > 0);
+  const showBadges = !hidden && activeSeat === seat && Boolean(candidates && badgeCards && badgeCards.size > 0);
 
   return (
-    <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''} ${canPickSeat ? 'is-active' : ''}`}>
+    <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''} ${canPickSeat ? 'is-active' : ''} ${hidden ? 'is-masked' : ''}`}>
       <div className="bt-hand-head">
         <span className="bt-seat-badge">{seat}</span>
         <div className="bt-hand-meta">
@@ -184,33 +189,40 @@ function HandPanel({
               {playerName}
             </span>
           )}
-          {hcp !== null && (
+          {hcp !== null && !hidden && (
             <span className="bt-hcp" title={`${hcp} 大牌点（HCP）`}>
               {hcp} <em>HCP</em>
             </span>
           )}
         </div>
       </div>
-      {SUITS.map((suit) => (
-        <div key={suit} className="bt-suit-row">
-          <span className={`bt-suit-sym ${RED_SUITS.has(suit) ? 'is-red' : 'is-black'}`}>{SUIT_SYMBOL[suit]}</span>
-          {hasCards ? (
-            <Ranks
-              ranks={sortSuitRanks(hand[suit])}
-              suit={suit}
-              seat={seat}
-              playable={canPickSeat ? playable : null}
-              hintCard={canPickSeat ? hintCard : null}
-              candidates={showBadges ? candidates : null}
-              candidatesPending={showBadges && candidatesPending}
-              badgeCards={showBadges ? badgeCards : null}
-              onPickCard={onPickCard}
-            />
-          ) : (
-            <span className="bt-ranks is-void">{board.hasDeal ? '—' : '···'}</span>
-          )}
+      {hidden ? (
+        <div className="bt-hand-masked" role="note" aria-label={`${SEAT_ENGLISH[seat]} 家手牌已遮挡`}>
+          <EyeOff size={18} aria-hidden="true" />
+          <span>手牌已遮挡</span>
         </div>
-      ))}
+      ) : (
+        SUITS.map((suit) => (
+          <div key={suit} className="bt-suit-row">
+            <span className={`bt-suit-sym ${RED_SUITS.has(suit) ? 'is-red' : 'is-black'}`}>{SUIT_SYMBOL[suit]}</span>
+            {hasCards ? (
+              <Ranks
+                ranks={sortSuitRanks(hand[suit])}
+                suit={suit}
+                seat={seat}
+                playable={canPickSeat ? playable : null}
+                hintCard={canPickSeat ? hintCard : null}
+                candidates={showBadges ? candidates : null}
+                candidatesPending={showBadges && candidatesPending}
+                badgeCards={showBadges ? badgeCards : null}
+                onPickCard={onPickCard}
+              />
+            ) : (
+              <span className="bt-ranks is-void">{board.hasDeal ? '—' : '···'}</span>
+            )}
+          </div>
+        ))
+      )}
     </div>
   );
 }
@@ -250,6 +262,7 @@ export function BridgeTable({
   candidateCards = null,
   declarerTricks = null,
   completedTricks = null,
+  hiddenSeats = null,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -269,6 +282,7 @@ export function BridgeTable({
     candidateCards && candidateCards.length > 0
       ? new Set(candidateCards)
       : playable;
+  const hiddenSet = new Set<Seat>(hiddenSeats ?? []);
 
   return (
     <div
@@ -331,6 +345,7 @@ export function BridgeTable({
           seat="N"
           board={board}
           isDeclarer={declarer === 'N'}
+          hidden={hiddenSet.has('N')}
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
@@ -343,6 +358,7 @@ export function BridgeTable({
           seat="W"
           board={board}
           isDeclarer={declarer === 'W'}
+          hidden={hiddenSet.has('W')}
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
@@ -355,6 +371,7 @@ export function BridgeTable({
           seat="E"
           board={board}
           isDeclarer={declarer === 'E'}
+          hidden={hiddenSet.has('E')}
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
@@ -367,6 +384,7 @@ export function BridgeTable({
           seat="S"
           board={board}
           isDeclarer={declarer === 'S'}
+          hidden={hiddenSet.has('S')}
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}

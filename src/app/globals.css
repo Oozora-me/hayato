@@ -430,6 +430,35 @@ body::before {
   min-height: 0;
   overflow: hidden;
 }
+.bt-hand.is-masked {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-paper) 88%, #cbbfa4 12%) 0%, color-mix(in srgb, var(--card-paper) 78%, #b9ab8d 22%) 100%);
+}
+.bt-hand-masked {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45cqw;
+  min-height: 0;
+  margin-top: 0.55cqw;
+  border-radius: 0.75cqw;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.055) 0 5px, transparent 5px 10px),
+    linear-gradient(160deg, var(--felt-1) 0%, var(--felt-2) 58%, var(--felt-3) 100%);
+  color: rgba(247, 240, 222, 0.86);
+  font-size: clamp(10px, 1.15cqw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 240, 222, 0.22),
+    inset 0 0 1.6cqw rgba(0, 0, 0, 0.28);
+}
+.bt-hand-masked svg {
+  width: clamp(14px, 1.7cqw, 24px);
+  height: clamp(14px, 1.7cqw, 24px);
+  opacity: 0.82;
+}
 .bt-hand.is-declarer {
   box-shadow:
     0 0 0 0.22cqw rgba(232, 196, 120, 0.85),

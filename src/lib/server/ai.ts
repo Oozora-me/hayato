@@ -117,54 +117,89 @@ export async function chatComplete(input: {
     );
   }
   const url = `${rt.baseUrl}/chat/completions`;
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${rt.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: rt.model,
-        messages: input.messages,
-        temperature: input.temperature ?? 0.4,
-        max_tokens: Math.min(input.maxTokens ?? 900, 2048),
-        stream: false,
-      }),
-      signal: AbortSignal.timeout(input.timeoutMs ?? 45_000),
-    });
-  } catch (error) {
-    const name = error instanceof Error ? error.name : '';
-    if (name === 'TimeoutError' || name === 'AbortError') {
-      throw new AiError('MODEL_TIMEOUT', '模型响应超时，请稍后重试。', 504);
+  // DeepSeek flash 是推理模型：默认会先输出大量 reasoning_content，
+  // 若 token 预算被思考吃光，content 会为空（finish_reason=length）。
+  // 桥牌点评需要快速给出正文，默认关闭深度思考（可用 DEEPSEEK_THINKING=on 打开）。
+  const allowThinking = input.provider === 'deepseek' && process.env.DEEPSEEK_THINKING?.trim() === 'on';
+  const maxTokens = Math.min(Math.max(input.maxTokens ?? 1200, 256), 4096);
+
+  const request = async (withThinkingDisabled: boolean) => {
+    const payload: Record<string, unknown> = {
+      model: rt.model,
+      messages: input.messages,
+      temperature: input.temperature ?? 0.4,
+      max_tokens: maxTokens,
+      stream: false,
+    };
+    if (input.provider === 'deepseek' && withThinkingDisabled) {
+      payload.thinking = { type: 'disabled' };
     }
-    throw new AiError('MODEL_UNREACHABLE', `无法连接模型服务：${error instanceof Error ? error.message : String(error)}`, 502);
-  }
-  const text = await res.text().catch(() => '');
-  if (!res.ok) {
-    let detail = text.slice(0, 300);
+    let res: Response;
     try {
-      const j = JSON.parse(text) as { error?: { message?: string } | string; message?: string };
-      const msg = typeof j.error === 'string' ? j.error : j.error?.message || j.message;
-      if (msg) detail = msg;
-    } catch {
-      /* ignore */
+      res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${rt.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(input.timeoutMs ?? 45_000),
+      });
+    } catch (error) {
+      const name = error instanceof Error ? error.name : '';
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        throw new AiError('MODEL_TIMEOUT', '模型响应超时，请稍后重试。', 504);
+      }
+      throw new AiError('MODEL_UNREACHABLE', `无法连接模型服务：${error instanceof Error ? error.message : String(error)}`, 502);
     }
-    const status = res.status === 401 || res.status === 403 ? 401 : res.status === 429 ? 429 : 502;
-    const code = res.status === 429 ? 'MODEL_RATE_LIMITED' : res.status === 401 || res.status === 403 ? 'MODEL_AUTH' : 'MODEL_ERROR';
-    throw new AiError(code, `模型调用失败（HTTP ${res.status}）：${detail.slice(0, 240)}`, status);
-  }
-  let json: {
-    choices?: { message?: { content?: string | null } }[];
+    const text = await res.text().catch(() => '');
+    if (!res.ok) {
+      let detail = text.slice(0, 300);
+      try {
+        const j = JSON.parse(text) as { error?: { message?: string } | string; message?: string };
+        const msg = typeof j.error === 'string' ? j.error : j.error?.message || j.message;
+        if (msg) detail = msg;
+      } catch {
+        /* ignore */
+      }
+      const status = res.status === 401 || res.status === 403 ? 401 : res.status === 429 ? 429 : 502;
+      const code = res.status === 429 ? 'MODEL_RATE_LIMITED' : res.status === 401 || res.status === 403 ? 'MODEL_AUTH' : 'MODEL_ERROR';
+      throw new AiError(code, `模型调用失败（HTTP ${res.status}）：${detail.slice(0, 240)}`, status);
+    }
+    let json: {
+      choices?: { message?: { content?: string | null; reasoning_content?: string | null }; finish_reason?: string }[];
+    };
+    try {
+      json = JSON.parse(text) as typeof json;
+    } catch {
+      throw new AiError('BAD_MODEL_OUTPUT', '模型返回了无法解析的内容。', 502);
+    }
+    const choice = json.choices?.[0];
+    const raw = choice?.message?.content ?? '';
+    const content = (typeof raw === 'string' ? raw : '').trim();
+    return { content, finishReason: choice?.finish_reason ?? '', hasReasoning: Boolean(choice?.message?.reasoning_content?.trim()) };
   };
-  try {
-    json = JSON.parse(text) as typeof json;
-  } catch {
-    throw new AiError('BAD_MODEL_OUTPUT', '模型返回了无法解析的内容。', 502);
+
+  const first = await request(input.provider === 'deepseek' && !allowThinking);
+  if (first.content) {
+    return { content: first.content, model: rt.model, provider: rt.id, label: rt.label };
   }
-  const raw = json.choices?.[0]?.message?.content ?? '';
-  const content = (typeof raw === 'string' ? raw : '').trim();
-  if (!content) throw new AiError('BAD_MODEL_OUTPUT', '模型没有返回文本内容（可能触发了内容策略或额度耗尽），请重试。', 502);
-  return { content, model: rt.model, provider: rt.id, label: rt.label };
+  // 极端情况下仍为空（如服务端忽略 thinking 参数且思考耗尽预算）：重试一次关闭思考
+  let result = first;
+  if (input.provider === 'deepseek' && !allowThinking && first.finishReason !== 'content_filter') {
+    result = await request(true);
+    if (result.content) {
+      return { content: result.content, model: rt.model, provider: rt.id, label: rt.label };
+    }
+  }
+  if (result.finishReason === 'content_filter') {
+    throw new AiError('MODEL_CONTENT_FILTERED', '模型因内容策略未返回文本，请调整提问后重试。', 502);
+  }
+  if (result.finishReason === 'length') {
+    throw new AiError('MODEL_TRUNCATED', '模型思考过长、输出被长度限制截断，没有生成正文，请重试或缩短问题。', 502);
+  }
+  if (result.hasReasoning) {
+    throw new AiError('MODEL_NO_CONTENT', '模型只返回了思考过程、没有输出正文，请重试。', 502);
+  }
+  throw new AiError('BAD_MODEL_OUTPUT', '模型没有返回文本内容（可能触发了内容策略或额度限制），请重试。', 502);
 }

@@ -31,6 +31,7 @@ import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { AnalysisStatus } from './analysis-status';
 import { AiPanel } from './ai-panel';
+import { HandMaskMenu } from './hand-mask-menu';
 import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
@@ -119,6 +120,8 @@ export function BoardWorkbench({
   const [toast, setToast] = useState<string | null>(null);
   /** 推演分支：非 null 时表示用户选中了一条偏离实战记录（或实战记录之外）的出牌线 */
   const [explore, setExplore] = useState<string[] | null>(null);
+  /** 演示时遮挡手牌的座位（保存在当前浏览器，跨牌局保持） */
+  const [maskedSeats, setMaskedSeats] = useState<Seat[]>([]);
 
   const presentingRef = useRef(initialPresenting);
   /** 投屏中通过路由切换到下一副牌：旧实例卸载时不要清理投屏状态 */
@@ -586,6 +589,42 @@ export function BoardWorkbench({
   };
 
   // ---------- 副作用 ----------
+  // 读取/保存手牌遮挡设置（仅本机浏览器，方便演示时持续隐藏某位玩家）
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('bd-masked-seats');
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter((x): x is Seat => x === 'N' || x === 'E' || x === 'S' || x === 'W');
+        if (valid.length) setMaskedSeats(valid);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const toggleMaskedSeat = useCallback((seat: Seat) => {
+    setMaskedSeats((prev) => {
+      const next = prev.includes(seat) ? prev.filter((s) => s !== seat) : [...prev, seat];
+      try {
+        localStorage.setItem('bd-masked-seats', JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
+
+  const clearMaskedSeats = useCallback(() => {
+    setMaskedSeats([]);
+    try {
+      localStorage.removeItem('bd-masked-seats');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   useEffect(() => {
     presentingRef.current = presenting;
   }, [presenting]);
@@ -704,6 +743,9 @@ export function BoardWorkbench({
         onToggleFullscreen={toggleFullscreen}
         mode={viewMode}
         onModeChange={changeViewMode}
+        maskedSeats={maskedSeats}
+        onToggleMaskedSeat={toggleMaskedSeat}
+        onClearMaskedSeats={clearMaskedSeats}
       />
     );
   }
@@ -848,6 +890,9 @@ export function BoardWorkbench({
             </div>
           )}
           {!editing && (
+            <HandMaskMenu masked={maskedSeats} onToggle={toggleMaskedSeat} onClear={clearMaskedSeats} />
+          )}
+          {!editing && (
             <button
               type="button"
               onClick={toggleHints}
@@ -948,6 +993,7 @@ export function BoardWorkbench({
                 candidateCards={showDdHints ? position.legal : null}
                 declarerTricks={position.declarerTricksSoFar}
                 completedTricks={position.completedTricks}
+                hiddenSeats={maskedSeats}
               />
             </div>
             {analysisActive && (
