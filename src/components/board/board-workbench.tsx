@@ -898,7 +898,7 @@ export function BoardWorkbench({
               type="button"
               onClick={startEditing}
               className="btn-icon-bordered h-8 w-8 shrink-0"
-              title="编辑牌局：牌型、叫牌、打牌与标签"
+              title="编辑牌局：编辑牌型与叫牌（原始打牌记录与标签保持不变）"
               aria-label="编辑牌局"
             >
               <PencilLine size={14.5} />
@@ -990,7 +990,7 @@ export function BoardWorkbench({
                   </button>
                 </div>
               </div>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">保存仅本地演示，不写入牌局库</p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">仅编辑牌型与叫牌 · 保存为本地演示，不写入牌局库</p>
             </div>
             {saveError && <div className="border-b border-danger/30 bg-danger-soft/50 px-4 py-2 text-[12.5px] text-danger">{saveError}</div>}
             <div className="min-h-0 flex-1 p-4">

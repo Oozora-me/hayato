@@ -5,17 +5,13 @@ import {
   Check,
   ClipboardPaste,
   Eraser,
-  FileText,
   LayoutGrid,
   Lock,
   MessageSquareText,
-  Play as PlayIcon,
-  Plus,
   Shuffle,
   Trash2,
   TriangleAlert,
   Undo2,
-  X,
 } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
 import {
@@ -30,15 +26,13 @@ import {
   formatContract,
   parseBidCall,
 } from '@/lib/core/auction';
-import { cloneBoard, dealerOf, getTag, resolveContract, resolveResult, vulnerabilityOf, withTag } from '@/lib/core/board';
-import { buildPlayLine, resolvePlay, type ResolvedPlayStep } from '@/lib/core/play-line';
+import { cloneBoard, resolveContract, withTag } from '@/lib/core/board';
 import {
   RANKS,
   RANK_LABEL,
   RED_SUITS,
   SEATS,
   SEAT_FULL_NAME,
-  SEAT_INDEX,
   SEAT_NAME,
   SUITS,
   SUIT_SYMBOL,
@@ -46,21 +40,19 @@ import {
   countHcp,
   dealCards,
   emptyHands,
-  fullDeck,
   handCount,
   missingCards,
   nextSeat,
   parseDeal,
   randomDeal,
   removeCardFromHand,
-  seatAtTurn,
   shapeOf,
   sortSuitRanks,
   validateDeal,
 } from '@/lib/core/cards';
-import type { AuctionCall, Board, Denom, Rank, Seat } from '@/lib/core/types';
+import type { Board, Denom, Rank, Seat } from '@/lib/core/types';
 
-type EditorTab = 'deal' | 'auction' | 'play' | 'tags';
+type EditorTab = 'deal' | 'auction';
 
 /** 叫品面板排列：按花色分行、1-7 阶排列（7 列 × 5 行，比按级别 5 列 × 7 行更省高度） */
 const BID_PAD_ORDER: string[] = DENOM_ORDER.flatMap((denom) => Array.from({ length: 7 }, (_, i) => `${i + 1}${denom}`));
@@ -80,25 +72,44 @@ function derivedPlayStart(board: Board): Seat {
   return declarer ? nextSeat(declarer) : nextSeat(board.auctionStart);
 }
 
-/** 牌局编辑器：牌型 / 叫牌 / 打牌 / 标签，所有修改实时回传父组件 */
+/** 牌局编辑器：只编辑牌型与叫牌（本地演示）；原始标签与出牌记录保持不动，并自动消除与叫牌的冲突 */
 export function BoardEditor({ board, onChange, className = '' }: BoardEditorProps) {
   const [tab, setTab] = useState<EditorTab>('deal');
-  // 修改叫牌/定约/庄家导致庄家变化时，若还没有出牌记录，自动把首攻方位同步为庄家左手
   const emitChange = (next: Board) => {
-    if (next.play.length === 0) {
-      const nextStart = derivedPlayStart(next);
-      if (nextStart !== derivedPlayStart(board)) {
-        onChange({ ...next, playStart: nextStart });
-        return;
-      }
+    const auctionChanged =
+      next.auctionStart !== board.auctionStart ||
+      next.auction.length !== board.auction.length ||
+      next.auction.some((c, i) => c.call !== board.auction[i]?.call || c.note !== board.auction[i]?.note);
+    let adjusted = next;
+
+    // 叫牌是定约与庄家的唯一来源：去掉会覆盖叫牌推导的 Contract / Declarer 标签
+    if (auctionChanged) {
+      adjusted = withTag(withTag(adjusted, 'Contract', null), 'Declarer', null);
     }
-    onChange(next);
+
+    // 庄家变化导致首攻方变化：无出牌记录时同步首攻方位；有出牌记录时原记录已不匹配，一并清掉
+    const prevLeader = derivedPlayStart(board);
+    const nextLeader = derivedPlayStart(adjusted);
+    if (nextLeader !== prevLeader) {
+      if (adjusted.play.length > 0) {
+        adjusted = withTag({ ...adjusted, play: [] }, 'Result', null);
+      }
+      adjusted = { ...adjusted, playStart: nextLeader };
+    }
+
+    // 修改牌型后，原来的出牌记录不再适用
+    if (
+      adjusted.play.length > 0 &&
+      (adjusted.hasDeal !== board.hasDeal || JSON.stringify(adjusted.deal) !== JSON.stringify(board.deal))
+    ) {
+      adjusted = { ...adjusted, play: [] };
+    }
+
+    onChange(adjusted);
   };
   const tabs: { key: EditorTab; label: string; icon: typeof LayoutGrid; hint: string }[] = [
     { key: 'deal', label: '牌型', icon: LayoutGrid, hint: board.hasDeal ? `${dealCards(board.deal).length} 张` : '未录入' },
     { key: 'auction', label: '叫牌', icon: MessageSquareText, hint: `${board.auction.length}` },
-    { key: 'play', label: '打牌', icon: PlayIcon, hint: `${resolvePlay(board).cards.length}` },
-    { key: 'tags', label: '标签', icon: FileText, hint: '' },
   ];
 
   return (
@@ -127,8 +138,6 @@ export function BoardEditor({ board, onChange, className = '' }: BoardEditorProp
       <div className={`min-h-0 flex-1 pt-3.5 pr-0.5 ${tab === 'auction' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         {tab === 'deal' && <DealEditor board={board} onChange={emitChange} />}
         {tab === 'auction' && <AuctionEditor board={board} onChange={emitChange} />}
-        {tab === 'play' && <PlayEditor board={board} onChange={emitChange} />}
-        {tab === 'tags' && <TagsEditor board={board} onChange={emitChange} />}
       </div>
     </div>
   );
@@ -676,424 +685,6 @@ function AuctionEditor({ board, onChange }: EditorProps) {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/* ============================== 打牌编辑 ============================== */
-
-function PlayEditor({ board, onChange }: EditorProps) {
-  const parsed = useMemo(() => resolvePlay(board), [board]);
-  const ordered = parsed.cards;
-  const total = ordered.length;
-  const linePosition = useMemo(() => buildPlayLine(board, ordered), [board, ordered]);
-  const toPlaySeat = linePosition.toPlay;
-  const completeDeal = board.hasDeal && validateDeal(board.deal).length === 0;
-
-  const baseCards = useMemo(() => (completeDeal ? dealCards(board.deal) : fullDeck()), [completeDeal, board.deal]);
-  const played = useMemo(() => new Set(ordered), [ordered]);
-  const remaining = useMemo(() => baseCards.filter((c) => !played.has(c)), [baseCards, played]);
-  const playable = completeDeal ? linePosition.legal : remaining;
-  const remainingBySuit = SUITS.map((suit) => ({
-    suit,
-    cards: playable
-      .filter((c) => c[0] === suit)
-      .sort((a, b) => RANKS.indexOf(a[1] as Rank) - RANKS.indexOf(b[1] as Rank)),
-  })).filter((g) => g.cards.length > 0);
-
-  const resolvedResult = resolveResult(board);
-
-  /** 按原记录习惯（固定方位列 / 出牌顺序）把出牌序列还原为 board.play tokens */
-  const rebuildTokens = (steps: ResolvedPlayStep[]): Board['play'] => {
-    if (steps.length === 0) return [];
-    if (parsed.convention === 'columns') {
-      const trickCount = Math.ceil(steps.length / 4);
-      const tokens: Board['play'] = Array.from({ length: trickCount * 4 }, () => ({ card: null }));
-      const startIdx = SEAT_INDEX[board.playStart];
-      for (const step of steps) {
-        const col = (SEAT_INDEX[step.seat] - startIdx + 4) % 4;
-        tokens[step.trickIndex * 4 + col] = step.token?.card ? step.token : { card: step.card };
-      }
-      return tokens;
-    }
-    return steps.map((step) => (step.token?.card ? step.token : { card: step.card }));
-  };
-
-  const commit = (mutate: (b: Board) => void) => {
-    const next = cloneBoard(board);
-    mutate(next);
-    onChange(next);
-  };
-  const addCard = (card: string) => {
-    const step: ResolvedPlayStep = {
-      seat: toPlaySeat,
-      card,
-      tokenIndex: -1,
-      trickIndex: Math.floor(total / 4),
-      token: { card },
-    };
-    const tokens = rebuildTokens([...parsed.steps, step]);
-    commit((b) => void (b.play = tokens));
-  };
-  const undoLast = () => commit((b) => void (b.play = rebuildTokens(parsed.steps.slice(0, -1))));
-  const truncateAt = (index: number) => commit((b) => void (b.play = rebuildTokens(parsed.steps.slice(0, index))));
-  const clearPlay = () => commit((b) => void (b.play = []));
-
-  interface Cell {
-    seat: Seat | null;
-    card: string | null;
-    stepIndex: number | null;
-  }
-  const rows = useMemo<Cell[][]>(() => {
-    const trickCount = Math.min(13, Math.floor(total / 4) + (total % 4 > 0 || total < 52 ? 1 : 0));
-    const out: Cell[][] = [];
-    for (let t = 0; t < trickCount; t += 1) {
-      const trick = parsed.tricks[t];
-      const cells: Cell[] = [];
-      if (trick) {
-        for (let j = 0; j < 4; j += 1) {
-          const step = trick.steps[j];
-          if (step) {
-            cells.push({ seat: step.seat, card: step.card, stepIndex: parsed.steps.indexOf(step) });
-          } else {
-            cells.push({ seat: nextSeat(trick.leader, j), card: null, stepIndex: null });
-          }
-        }
-      } else {
-        let leader: Seat | null = null;
-        if (t === 0) leader = board.playStart;
-        else {
-          const prev = parsed.tricks[t - 1];
-          if (prev?.complete && prev.winner) leader = prev.winner;
-        }
-        for (let j = 0; j < 4; j += 1) {
-          cells.push({ seat: leader ? nextSeat(leader, j) : null, card: null, stepIndex: null });
-        }
-      }
-      out.push(cells);
-    }
-    return out;
-  }, [parsed, total, board.playStart]);
-
-  const fullTricks = Math.floor(total / 4);
-  const partial = total % 4;
-
-  return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-[12.5px] text-muted">
-          首攻方位
-          <SelectField
-            value={board.playStart}
-            onChange={(e) => onChange({ ...board, playStart: e.target.value as Seat })}
-            wrapperClassName="inline-flex items-center"
-            className="rounded-lg border border-line bg-surface pl-2 pr-7 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
-            title="选择首攻方位"
-          >
-            {SEATS.map((s) => (
-              <option key={s} value={s}>
-                {s} · {SEAT_NAME[s]}家
-              </option>
-            ))}
-          </SelectField>
-        </label>
-        <div className="flex items-center gap-1.5">
-          <button type="button" className="btn btn-sm btn-surface" onClick={undoLast} disabled={total === 0}>
-            撤销最后一张
-          </button>
-          <button type="button" className="btn btn-sm btn-danger" onClick={clearPlay} disabled={total === 0}>
-            清空出牌
-          </button>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2.5 text-[12.5px]">
-        {total >= 52 ? (
-          <span className="font-medium text-success">13 墩出牌已全部记录。</span>
-        ) : (
-          <span className="text-muted">
-            下一张：{' '}
-            <span className="font-semibold text-ink">
-              第 {fullTricks + 1} 墩 · 第 {partial + 1} 张 · {toPlaySeat}（{SEAT_NAME[toPlaySeat]}家）
-            </span>
-          </span>
-        )}
-        <span className="ml-auto text-muted">
-          {resolvedResult.tricks !== null ? (
-            <>
-              庄家方赢墩：
-              <strong className="text-ink tnum">{resolvedResult.tricks}</strong>
-              <span className="ml-1 text-[11.5px]">
-                （{resolvedResult.source === 'tag' ? '来自 Result 标签' : '由完整出牌推算'}）
-              </span>
-            </>
-          ) : (
-            '完整记录 13 墩后自动推算结果'
-          )}
-        </span>
-      </div>
-
-      <div className="space-y-1.5">
-        {rows.map((cells, t) => (
-          <div key={t} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5">
-            <span className="w-10 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted">第 {t + 1} 墩</span>
-            <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
-              {cells.map((cell, j) => (
-                <div key={j} className="flex h-8 items-center gap-1 rounded-lg border border-line/70 px-1.5">
-                  <span className="w-3.5 shrink-0 text-[10.5px] font-semibold text-muted">{cell.seat ?? '·'}</span>
-                  {cell.card && cell.stepIndex !== null ? (
-                    <button
-                      type="button"
-                      onClick={() => truncateAt(cell.stepIndex!)}
-                      className={`inline-flex min-w-0 items-baseline gap-0.5 rounded px-1 py-0.5 text-[13.5px] font-semibold leading-none transition-colors hover:bg-danger-soft hover:text-danger ${
-                        RED_SUITS.has(cell.card[0] as never) ? 'text-suit-red' : 'text-suit-black'
-                      }`}
-                      title="删除这张牌及之后的全部出牌"
-                    >
-                      {RANK_LABEL[cell.card[1] as Rank]}
-                      <span className="text-[0.86em]">{SUIT_SYMBOL[cell.card[0] as 'S' | 'H' | 'D' | 'C']}</span>
-                    </button>
-                  ) : (
-                    <span className="text-[12px] text-muted/40">·</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="text-[11.5px] leading-relaxed text-muted">
-        点击已记录的牌张可删除它及其之后的出牌（用于回退重录）；每墩按「上一墩赢家领出」的顺序显示。导入的固定方位列记录会自动换算，保存时保持原记录习惯。
-      </p>
-
-      {total < 52 && (
-        <div className="rounded-xl border border-line bg-surface-2/40 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-[12.5px] font-semibold text-ink">
-              可出的牌 <span className="ml-1 font-normal text-muted tnum">{playable.length} 张</span>
-            </div>
-            <div className="text-[11.5px] text-muted">
-              {completeDeal ? '按跟花规则列出合法出牌' : '牌型不完整，按全副牌减去已出牌列出'}
-            </div>
-          </div>
-          <div className="mt-2.5 space-y-1.5">
-            {remainingBySuit.map(({ suit, cards }) => {
-              const red = RED_SUITS.has(suit);
-              return (
-                <div key={suit} className="flex flex-wrap items-center gap-1.5">
-                  <span className={`w-4 shrink-0 text-center text-[14px] ${red ? 'text-suit-red' : 'text-suit-black'}`}>
-                    {SUIT_SYMBOL[suit]}
-                  </span>
-                  {cards.map((card) => (
-                    <button
-                      key={card}
-                      type="button"
-                      className={`pick-card ${red ? 'is-red' : 'is-black'}`}
-                      onClick={() => addCard(card)}
-                      title={`记录为 ${toPlaySeat} 打出的 ${RANK_LABEL[card[1] as Rank]}${SUIT_SYMBOL[suit]}`}
-                    >
-                      {RANK_LABEL[card[1] as Rank]}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ============================== 标签编辑 ============================== */
-
-interface FieldDef {
-  name: string;
-  label: string;
-  type?: 'text' | 'select';
-  options?: string[];
-  optionLabels?: Record<string, string>;
-  placeholder?: string;
-  /** null 表示不允许为空（必选）；字符串为「空值」对应的选项文案 */
-  emptyLabel?: string | null;
-}
-
-const TAG_FIELDS: FieldDef[] = [
-  { name: 'Event', label: '赛事', placeholder: '如 2026 USBC 公开组' },
-  { name: 'Site', label: '地点', placeholder: '如 Chicago, USA' },
-  { name: 'Date', label: '日期', placeholder: '如 2026.04.12' },
-  { name: 'Round', label: '轮次', placeholder: '如 Round Robin 3' },
-  { name: 'Table', label: '牌桌', placeholder: '如 5' },
-  { name: 'Room', label: '房间', placeholder: 'Open / Closed' },
-  { name: 'Board', label: '牌号', placeholder: '如 12' },
-  { name: 'Scoring', label: '计分方式', placeholder: 'MP / IMP' },
-  { name: 'North', label: '北家', placeholder: 'North 牌手' },
-  { name: 'South', label: '南家', placeholder: 'South 牌手' },
-  { name: 'East', label: '东家', placeholder: 'East 牌手' },
-  { name: 'West', label: '西家', placeholder: 'West 牌手' },
-  {
-    name: 'Dealer',
-    label: '发牌',
-    type: 'select',
-    options: ['N', 'E', 'S', 'W'],
-    optionLabels: { N: 'N · 北', E: 'E · 东', S: 'S · 南', W: 'W · 西' },
-    emptyLabel: null,
-  },
-  {
-    name: 'Vulnerable',
-    label: '局况',
-    type: 'select',
-    options: ['None', 'NS', 'EW', 'All'],
-    optionLabels: { None: '无局 None', NS: '南北有局 NS', EW: '东西有局 EW', All: '双方有局 All' },
-    emptyLabel: null,
-  },
-  {
-    name: 'Declarer',
-    label: '庄家',
-    type: 'select',
-    options: ['N', 'E', 'S', 'W'],
-    optionLabels: { N: 'N · 北', E: 'E · 东', S: 'S · 南', W: 'W · 西' },
-    emptyLabel: '自动推导',
-  },
-  { name: 'Contract', label: '定约', placeholder: '如 4S、3NTX；留空自动推导' },
-  { name: 'Result', label: '结果（赢墩）', placeholder: '如 10；留空自动推算' },
-];
-
-const HIDDEN_EXTRA_TAGS = new Set([
-  'deal',
-  'auction',
-  'play',
-  'note',
-  'optimumscore',
-  'optimumresulttable',
-  'actiontable',
-  'resulttable',
-]);
-
-function TagsEditor({ board, onChange }: EditorProps) {
-  const known = useMemo(() => new Set(TAG_FIELDS.map((f) => f.name.toLowerCase())), []);
-  const extras = Object.keys(board.tags).filter((k) => {
-    const lower = k.toLowerCase();
-    return !known.has(lower) && !HIDDEN_EXTRA_TAGS.has(lower);
-  });
-  const [newKey, setNewKey] = useState('');
-  const [newValue, setNewValue] = useState('');
-
-  const derived = deriveContract(board.auction, board.auctionStart);
-  const derivedLabel = derived
-    ? `${formatContract({ level: derived.level, denom: derived.denom, doubled: derived.doubled })} · 庄家 ${derived.declarer}`
-    : board.auction.length > 0
-      ? '全部 Pass'
-      : '尚无叫牌';
-
-  const addExtra = () => {
-    const key = newKey.trim();
-    if (!key) return;
-    onChange(withTag(board, key, newValue));
-    setNewKey('');
-    setNewValue('');
-  };
-
-  return (
-    <div className="space-y-3.5">
-      <div className="rounded-xl border border-line bg-surface-2/50 px-3 py-2.5 text-[12px] leading-relaxed text-muted">
-        定约与庄家优先取自 <code className="rounded bg-surface px-1 text-ink-2">Contract</code> /{' '}
-        <code className="rounded bg-surface px-1 text-ink-2">Declarer</code> 标签，留空时由叫牌自动推导（当前：
-        <span className="font-medium text-ink-2">{derivedLabel}</span>）。修改牌号不会自动改动发牌与局况。
-      </div>
-
-      <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
-        {TAG_FIELDS.map((field) => {
-          const raw = getTag(board, field.name) ?? '';
-          if (field.type === 'select') {
-            const fallback =
-              field.name === 'Dealer'
-                ? dealerOf(board)
-                : field.name === 'Vulnerable'
-                  ? vulnerabilityOf(board)
-                  : '';
-            const value = raw || fallback;
-            return (
-              <label key={field.name} className="block">
-                <span className="label">{field.label}</span>
-                <SelectField
-                  value={value}
-                  onChange={(e) => onChange(withTag(board, field.name, e.target.value))}
-                  wrapperClassName="block w-full"
-                  className="w-full rounded-lg border border-line bg-surface pl-2.5 pr-8 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
-                  title={`选择${field.label}`}
-                >
-                  {field.emptyLabel !== null && <option value="">{field.emptyLabel ?? '—'}</option>}
-                  {field.options?.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {field.optionLabels?.[opt] ?? opt}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
-            );
-          }
-          return (
-            <label key={field.name} className="block">
-              <span className="label">
-                {field.label} <span className="font-mono text-[10px] text-muted/60">{field.name}</span>
-              </span>
-              <input
-                value={raw}
-                onChange={(e) => onChange(withTag(board, field.name, e.target.value))}
-                placeholder={field.placeholder}
-                className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
-              />
-            </label>
-          );
-        })}
-      </div>
-
-      <div>
-        <div className="eyebrow mb-2">扩展标签</div>
-        {extras.length === 0 ? (
-          <p className="text-[12px] text-muted">没有其他扩展标签。</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {extras.map((key) => (
-              <li key={key} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5">
-                <span className="w-28 shrink-0 truncate font-mono text-[12px] font-semibold text-ink-2" title={key}>
-                  {key}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink" title={board.tags[key]}>
-                  {board.tags[key]}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onChange(withTag(board, key, null))}
-                  className="btn-icon h-7 w-7 shrink-0 hover:bg-danger-soft hover:text-danger"
-                  title={`删除标签 ${key}`}
-                  aria-label={`删除标签 ${key}`}
-                >
-                  <X size={13} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <input
-            value={newKey}
-            onChange={(e) => setNewKey(e.target.value)}
-            placeholder="标签名，如 Competition"
-            className="h-8 w-36 rounded-lg border border-line bg-surface px-2.5 text-[12.5px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
-          />
-          <input
-            value={newValue}
-            onChange={(e) => setNewValue(e.target.value)}
-            placeholder="标签值"
-            className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 text-[12.5px] text-ink placeholder:text-muted/50 focus:border-gold focus:outline-none"
-          />
-          <button type="button" className="btn btn-sm btn-surface" onClick={addExtra} disabled={!newKey.trim()}>
-            <Plus size={13} /> 添加
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
