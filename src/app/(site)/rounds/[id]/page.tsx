@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ChevronRight, Download, Table2 } from 'lucide-react';
 import { DENOM_LABEL, VULNERABILITY_TEXT } from '@/lib/core/auction';
-import { formatScore, scoreDiffToImps } from '@/lib/core/scoring';
+import { formatNsScore, resultDeltaLabel, scoreDiffToImps } from '@/lib/core/scoring';
 import type { Denom } from '@/lib/core/types';
 import { displayStageTitle, roomLabel } from '@/components/board/types';
 import type { BoardSummary } from '@/lib/server/boards';
@@ -14,6 +14,11 @@ export const dynamic = 'force-dynamic';
 interface RoundPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ table?: string }>;
+}
+
+function contractLevelOf(contract: string): number | null {
+  const m = /^([1-7])(NT|S|H|D|C)/.exec(contract);
+  return m ? Number(m[1]) : null;
 }
 
 function ContractText({ contract }: { contract: string }) {
@@ -189,14 +194,18 @@ export default async function RoundPage({ params, searchParams }: RoundPageProps
                             <ContractText contract={v.contract} />
                           </span>
                           {v.declarer && <span className="text-[12px] text-muted">庄家 {v.declarer}</span>}
-                          {v.result !== null && <span className="text-[12.5px] text-ink-2 tnum">{v.result} 墩</span>}
+                          {v.result !== null && (
+                            <span className="text-[12.5px] text-ink-2 tnum" title={`${v.result} 墩`}>
+                              {contractLevelOf(v.contract) ? resultDeltaLabel(contractLevelOf(v.contract)!, v.result) : `${v.result} 墩`}
+                            </span>
+                          )}
                         </div>
                         <div className="mt-0.5 truncate text-[11.5px] text-muted">
                           NS {v.nsNames || '—'} · EW {v.ewNames || '—'}
                         </div>
                       </div>
                       <span className={`shrink-0 text-[13px] font-semibold tnum ${v.nsScore === null ? 'text-muted' : 'text-ink'}`}>
-                        {v.nsScore !== null ? formatScore(v.nsScore) : '—'}
+                        {v.nsScore !== null ? formatNsScore(v.nsScore) : '—'}
                       </span>
                       <ArrowRight size={14} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gold" />
                     </Link>

@@ -390,12 +390,11 @@ export function BridgeTable({
                   <div className="bt-declarer">庄家 {declarer ?? '待定'}</div>
                   {result.tricks !== null && score ? (
                     <div className="bt-result-row">
-                      <span className={`bt-result-pill ${score.made ? 'is-positive' : 'is-negative'}`}>
-                        {score.made
-                          ? score.delta === 0
-                            ? `${result.tricks} 墩 · 刚好做成`
-                            : `${result.tricks} 墩 · 超 ${score.delta}`
-                          : `${result.tricks} 墩 · 宕 ${-score.delta}`}
+                      <span
+                        className={`bt-result-pill ${score.made ? 'is-positive' : 'is-negative'}`}
+                        title={`${result.tricks} 墩`}
+                      >
+                        {formatDelta(score.delta)} · {result.tricks} 墩
                       </span>
                       <span className="bt-result-note">{formatNsScore(score.nsScore)}</span>
                     </div>

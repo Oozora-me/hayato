@@ -113,7 +113,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
-          <button type="button" className="btn-icon md:hidden" onClick={() => setOpen((v) => !v)} aria-label="打开导航菜单">
+          <button
+            type="button"
+            className="btn-icon md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? '关闭导航菜单' : '打开导航菜单'}
+            title={open ? '关闭导航菜单' : '打开导航菜单'}
+          >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>

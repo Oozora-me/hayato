@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { createEmptyBoard } from '@/lib/core/pbn';
+import { SelectField } from '@/components/select-field';
 import { serializeBoard } from '@/lib/core/serialize';
 import {
   createLocalCollectionFromFiles,
@@ -51,9 +52,10 @@ function downloadCollection(collection: LocalCollection) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function LibraryView() {
+export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: string; title: string; subtitle: string }[] }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [targetSlug, setTargetSlug] = useState(uploadTargets[0]?.slug ?? '');
 
   const [collections, setCollections] = useState<LocalCollection[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -160,6 +162,10 @@ export function LibraryView() {
 
   const publishCollection = async (collection: LocalCollection) => {
     if (uploadingId) return;
+    if (!targetSlug) {
+      setPublishMsg({ kind: 'err', text: '当前没有开放上传的牌集，请管理员在后台为牌集开启「允许上传」' });
+      return;
+    }
     const content = `${collection.boards.map((b) => b.pbn.trim()).join('\n\n')}\n`;
     if (!content.trim()) {
       setPublishMsg({ kind: 'err', text: '这个牌集里还没有牌局，无法上传' });
@@ -172,6 +178,7 @@ export function LibraryView() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          collectionSlug: targetSlug,
           title: collection.title,
           note: `由本地牌库上传 · ${collection.boards.length} 副牌`,
           files: [{ name: `${collection.title}.pbn`, content }],
@@ -180,7 +187,9 @@ export function LibraryView() {
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         boardsInserted?: number;
-        slug?: string;
+        collectionSlug?: string;
+        collectionTitle?: string;
+        roundHref?: string;
       };
       if (res.status === 401) {
         setPublishMsg({
@@ -195,8 +204,8 @@ export function LibraryView() {
       }
       setPublishMsg({
         kind: 'ok',
-        text: `已上传到云端牌库「${collection.title}」· ${data.boardsInserted ?? collection.boards.length} 副牌，所有访问者都能在赛事存档中看到`,
-        href: data.slug ? `/events/${data.slug}` : undefined,
+        text: `已上传到「${data.collectionTitle ?? '云端牌集'}」· ${data.boardsInserted ?? collection.boards.length} 副牌，已生成新轮次`,
+        href: data.roundHref ?? (data.collectionSlug ? `/events/${data.collectionSlug}` : undefined),
       });
     } catch (err) {
       setPublishMsg({ kind: 'err', text: err instanceof Error ? err.message : '上传失败' });
@@ -216,7 +225,7 @@ export function LibraryView() {
         <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">我的本地牌谱</h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
           把任意 PBN 文件拖进来，就能在浏览器里解析、编辑、做双明手分析和投屏演示。本地牌库保存在当前浏览器的 IndexedDB 中，
-          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，点每个牌集右上角的「上传云端」按钮手动上传（需先登录管理后台）。
+          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择下面的目标牌集，再点牌集右上角的「上传云端」按钮（需先登录管理后台，且目标牌集已开启上传权限）。
         </p>
       </div>
 
@@ -384,6 +393,36 @@ export function LibraryView() {
             {collections && collections.length > 0 && <span className="text-[12px] text-muted">{collections.length} 个牌集</span>}
           </div>
 
+          {uploadTargets.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-2/40 px-3.5 py-2.5">
+              <label htmlFor="library-upload-target" className="shrink-0 text-[12px] text-muted">
+                上传到云端牌集
+              </label>
+              <SelectField
+                id="library-upload-target"
+                value={targetSlug}
+                onChange={(e) => setTargetSlug(e.target.value)}
+                wrapperClassName="min-w-0 flex-1 basis-40"
+                className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
+                title="选择本地牌库上传的目标牌集"
+              >
+                {uploadTargets.map((t) => (
+                  <option key={t.slug} value={t.slug}>
+                    {t.title}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+          ) : (
+            <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
+              当前没有开放上传的云端牌集。管理员可在
+              <Link href="/admin" target="_blank" className="link-quiet mx-1">
+                管理后台
+              </Link>
+              为某个牌集打开「允许本地牌库上传」。
+            </div>
+          )}
+
           {publishMsg && (
             <div
               className={`animate-pop mt-3 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
@@ -399,7 +438,7 @@ export function LibraryView() {
                 <span>{publishMsg.text}</span>
                 {publishMsg.kind === 'ok' && publishMsg.href && (
                   <Link href={publishMsg.href} className="link-quiet ml-2 inline-flex items-center gap-0.5 font-medium">
-                    查看云端牌集 <ArrowRight size={12} />
+                    查看上传结果 <ArrowRight size={12} />
                   </Link>
                 )}
                 {publishMsg.kind === 'err' && publishMsg.text.includes('/admin') && (
@@ -408,7 +447,7 @@ export function LibraryView() {
                   </Link>
                 )}
               </div>
-              <button type="button" className="btn-icon h-6 w-6 shrink-0" onClick={() => setPublishMsg(null)} aria-label="关闭提示">
+              <button type="button" className="btn-icon h-6 w-6 shrink-0" onClick={() => setPublishMsg(null)} aria-label="关闭提示" title="关闭提示">
                 <X size={13} />
               </button>
             </div>
@@ -451,10 +490,14 @@ export function LibraryView() {
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-gold hover:bg-gold-soft hover:text-gold disabled:opacity-50"
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-gold hover:bg-gold-soft hover:text-gold disabled:cursor-not-allowed disabled:opacity-50"
                         onClick={() => void publishCollection(c)}
-                        disabled={uploadingId !== null}
-                        title="上传到云端牌库（所有访问者可见，需先登录管理后台）"
+                        disabled={uploadingId !== null || uploadTargets.length === 0}
+                        title={
+                          uploadTargets.length === 0
+                            ? '当前没有开放上传的云端牌集'
+                            : `上传到「${uploadTargets.find((t) => t.slug === targetSlug)?.title ?? '云端牌集'}」（需先登录管理后台）`
+                        }
                         aria-label="上传到云端牌库"
                       >
                         {uploadingId === c.id ? (
@@ -504,12 +547,11 @@ export function LibraryView() {
             <p className="mt-1.5">
               本地牌库只存在当前浏览器里。点牌集上的
               <CloudUpload size={12} className="mx-1 inline align-[-1px]" />
-              「上传云端」按钮可直接上传为云端牌集（所有访问者都能在「赛事存档」中看到）；
-              上传前需要先登录
+              「上传云端」按钮上传到上面选中的云端牌集（每次上传生成一个新轮次）；只有开启了「允许上传」的牌集才能接收上传，默认是「牌友上传」牌集。上传前需要先登录
               <Link href="/admin" className="link-quiet mx-1">
                 管理后台
               </Link>
-              ，也可以在后台创建牌集后导入更多 PBN。
+              ，管理员可在后台为其他牌集开关上传权限。
             </p>
           </div>
         </section>

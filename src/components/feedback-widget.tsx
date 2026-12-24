@@ -92,6 +92,7 @@ export function FeedbackWidget() {
               disabled={busy}
               className="btn-icon h-7 w-7 text-muted hover:text-ink"
               aria-label="关闭反馈"
+              title="关闭反馈"
             >
               <X size={15} />
             </button>
@@ -154,6 +155,7 @@ export function FeedbackWidget() {
           }}
           className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-2 text-[12.5px] font-medium text-ink-2 shadow-[var(--shadow-card)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:text-ink"
           aria-label="打开反馈面板"
+          title="反馈与建议"
         >
           <MessageSquareText size={14} className="text-muted transition-colors group-hover:text-primary" />
           反馈

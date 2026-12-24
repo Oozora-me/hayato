@@ -17,6 +17,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
+import { SelectField } from '@/components/select-field';
 import {
   ALL_BIDS,
   AUCTION_COLUMNS,
@@ -436,17 +437,19 @@ function AuctionEditor({ board, onChange }: EditorProps) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <label className="flex items-center gap-1.5 text-[12px] text-muted">
           起始方位
-          <select
+          <SelectField
             value={board.auctionStart}
             onChange={(e) => onChange({ ...board, auctionStart: e.target.value as Seat })}
-            className="h-7 rounded-lg border border-line bg-surface px-2 text-[12.5px] text-ink focus:border-gold focus:outline-none"
+            wrapperClassName="inline-flex items-center"
+            className="h-7 rounded-lg border border-line bg-surface pl-2 pr-7 text-[12.5px] text-ink focus:border-gold focus:outline-none"
+            title="选择叫牌起始方位"
           >
             {SEATS.map((s) => (
               <option key={s} value={s}>
                 {s} · {SEAT_NAME[s]}家
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <span className="inline-flex min-w-0 items-center rounded-full border border-primary/20 bg-primary-soft/50 px-2.5 py-1 text-[12px]">
           {derived ? (
@@ -758,17 +761,19 @@ function PlayEditor({ board, onChange }: EditorProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-[12.5px] text-muted">
           首攻方位
-          <select
+          <SelectField
             value={board.playStart}
             onChange={(e) => onChange({ ...board, playStart: e.target.value as Seat })}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
+            wrapperClassName="inline-flex items-center"
+            className="rounded-lg border border-line bg-surface pl-2 pr-7 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
+            title="选择首攻方位"
           >
             {SEATS.map((s) => (
               <option key={s} value={s}>
                 {s} · {SEAT_NAME[s]}家
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <div className="flex items-center gap-1.5">
           <button type="button" className="btn btn-sm btn-surface" onClick={undoLast} disabled={total === 0}>
@@ -989,10 +994,12 @@ function TagsEditor({ board, onChange }: EditorProps) {
             return (
               <label key={field.name} className="block">
                 <span className="label">{field.label}</span>
-                <select
+                <SelectField
                   value={value}
                   onChange={(e) => onChange(withTag(board, field.name, e.target.value))}
-                  className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
+                  wrapperClassName="block w-full"
+                  className="w-full rounded-lg border border-line bg-surface pl-2.5 pr-8 py-1.5 text-[13px] text-ink focus:border-gold focus:outline-none"
+                  title={`选择${field.label}`}
                 >
                   {field.emptyLabel !== null && <option value="">{field.emptyLabel ?? '—'}</option>}
                   {field.options?.map((opt) => (
@@ -1000,7 +1007,7 @@ function TagsEditor({ board, onChange }: EditorProps) {
                       {field.optionLabels?.[opt] ?? opt}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
             );
           }

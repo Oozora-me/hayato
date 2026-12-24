@@ -37,15 +37,16 @@ export function SupportLink({
         className={
           className ||
           (floating
-            ? 'inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft/75 px-3 py-2 text-[12.5px] font-semibold text-gold shadow-[var(--shadow-card)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-gold hover:bg-gold-soft'
+            ? 'inline-flex h-8 w-8 items-center justify-center rounded-full border border-line/70 bg-surface/80 text-muted shadow-[var(--shadow-card)] backdrop-blur transition-colors hover:border-gold/50 hover:text-gold'
             : subtle
               ? 'inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold'
               : 'inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-2 transition-colors hover:text-gold')
         }
         title="请 Oozora 喝杯咖啡（支持 Hayato 与桥牌笔记）"
+        aria-label="请 Oozora 喝杯咖啡"
       >
-        <Coffee size={floating ? 15 : subtle ? 13.5 : 15} />
-        {floating ? '请我喝咖啡' : 'Buy Oozora a coffee'}
+        <Coffee size={floating ? 14 : subtle ? 13.5 : 15} />
+        {!floating && 'Buy Oozora a coffee'}
       </button>
 
       {open && (
@@ -64,7 +65,7 @@ export function SupportLink({
                 <Coffee size={17} className="text-gold" />
                 Buy Oozora a coffee
               </span>
-              <button type="button" onClick={() => setOpen(false)} className="btn-icon h-8 w-8 text-muted hover:text-ink" aria-label="关闭">
+              <button type="button" onClick={() => setOpen(false)} className="btn-icon h-8 w-8 text-muted hover:text-ink" aria-label="关闭" title="关闭">
                 <X size={15} />
               </button>
             </div>

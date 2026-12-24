@@ -22,6 +22,8 @@ export interface CollectionSummary {
   sourceUrl: string;
   accent: string;
   isPublic: boolean;
+  /** 是否允许从本地牌库上传牌局到此牌集 */
+  allowUpload: boolean;
   sortOrder: number;
   createdAt: string;
   boardCount: number;
@@ -89,6 +91,7 @@ interface RawCollectionRow {
   source_url: string;
   accent: string;
   is_public: number;
+  allow_upload?: number;
   sort_order: number;
   created_at: string;
   board_count?: number;
@@ -119,6 +122,7 @@ function mapCollection(row: RawCollectionRow): CollectionSummary {
     sourceUrl: row.source_url ?? '',
     accent: row.accent ?? 'emerald',
     isPublic: Boolean(row.is_public),
+    allowUpload: Boolean(row.allow_upload),
     sortOrder: row.sort_order ?? 0,
     createdAt: row.created_at,
     boardCount: Number(row.board_count ?? 0),
@@ -133,6 +137,21 @@ export function listCollections(options?: { includePrivate?: boolean }): Collect
     .prepare(`${COLLECTION_SELECT} ${where} ORDER BY c.sort_order ASC, c.id ASC`)
     .all() as unknown as RawCollectionRow[];
   return rows.map(mapCollection);
+}
+
+export interface UploadTarget {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+}
+
+/** 允许本地牌库上传牌局的公开牌集（后台可为任意牌集开启 allow_upload） */
+export function listUploadableCollections(): UploadTarget[] {
+  const rows = getDb()
+    .prepare('SELECT id, slug, title, subtitle FROM collections WHERE allow_upload = 1 AND is_public = 1 ORDER BY sort_order ASC, id ASC')
+    .all() as unknown as { id: number; slug: string; title: string; subtitle: string }[];
+  return rows.map((r) => ({ id: r.id, slug: r.slug, title: r.title, subtitle: r.subtitle ?? '' }));
 }
 
 function getCollectionRow(slugOrId: string | number): RawCollectionRow | undefined {

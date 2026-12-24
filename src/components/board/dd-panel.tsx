@@ -11,6 +11,7 @@ import {
 } from '@/lib/core/dd';
 import { resolveContract, resolveResult } from '@/lib/core/board';
 import { DENOM_LABEL } from '@/lib/core/auction';
+import { formatDelta } from '@/lib/core/play-line';
 import { RED_SUITS } from '@/lib/core/cards';
 import { useBoardDd } from '@/lib/client/use-board-dd';
 import type { Board, DdResult, Denom, Seat } from '@/lib/core/types';
@@ -202,33 +203,29 @@ function DdInsight({ board, result, large }: { board: Board; result: DdResult; l
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-2">
         <span className="font-semibold text-ink">定约 {contractLabel}</span>
         <span className="text-muted">{resolved.declarer} 主打</span>
-        <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap">
+        <span className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="text-muted">双明手</span>
-          <strong className="tnum font-display text-[17px] font-bold leading-none text-ink">{tricks}</strong>
-          <span className="text-muted">/{target} 墩</span>
+          <span className="tnum font-semibold text-ink">{tricks}/{target}</span>
           <span
-            className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
               made ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
             }`}
           >
-            {delta === 0 ? '刚好做成' : delta > 0 ? `超 ${delta} 墩` : `宕 ${-delta} 墩`}
+            {formatDelta(delta)}
           </span>
         </span>
       </div>
       {actual.tricks !== null && (
         <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-muted">
-          <span>实战 {actual.tricks} 墩</span>
-          <span className="text-muted/50">·</span>
-          <span className={actual.tricks === tricks ? '' : 'font-medium text-gold'}>
-            {actual.tricks === tricks
-              ? '与双明手一致'
-              : actual.tricks < tricks
-                ? `少 ${tricks - actual.tricks} 墩`
-                : `多 ${actual.tricks - tricks} 墩`}
-          </span>
+          <span>实战</span>
+          <span className="tnum font-semibold text-ink-2">{formatDelta(actual.tricks - target)}</span>
+          <span>({actual.tricks} 墩)</span>
+          {actual.tricks !== tricks && (
+            <span className="font-medium text-gold">· 较双明手 {formatDelta(actual.tricks - tricks)}</span>
+          )}
         </div>
       )}
-      {large && <div className="mt-1 text-[12.5px] text-muted">双明手假设四家明牌、最优攻防下的理论墩数。</div>}
+      {large && <div className="mt-1 text-[12.5px] text-muted">双明手 = 四家明牌、最优攻防下的理论结果。</div>}
     </div>
   );
 }
@@ -258,7 +255,6 @@ function ParCard({ result, large }: { result: DdResult; large?: boolean }) {
           <div className={`mt-1.5 font-display font-bold tracking-tight text-ink ${large ? 'text-4xl' : 'text-[28px]'} leading-none`}>
             {passOut ? 'Pass Out' : formatParScore(scoreNS)}
           </div>
-          <div className="mt-1.5 text-[12px] text-muted">Par（标准定约）：双方最优叫牌与攻防下的理论结果</div>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-surface/70 text-gold">
           <Sparkles size={18} />

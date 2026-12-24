@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
-    "fetch:seed": "tsx scripts/fetch-seed.ts"
+    "fetch:seed": "tsx scripts/fetch-seed.ts",
+    "smoke": "node scripts/smoke.mjs",
+    "tour:record": "bash scripts/record-tutorial.sh"
   },
   "dependencies": {
     "bridge-dds": "^1.4.0",

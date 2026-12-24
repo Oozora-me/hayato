@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { formatScore } from '@/lib/core/scoring';
+import { SelectField } from '@/components/select-field';
 import type { CollectionDetail } from '@/lib/server/queries';
 
 interface AdminBoardRow {
@@ -136,18 +137,26 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
 
   const pageStart = total === 0 ? 0 : offset + 1;
   const pageEnd = Math.min(total, offset + PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageNo = Math.floor(offset / PAGE_SIZE) + 1;
+  const goPage = (delta: number) => {
+    if (loading) return;
+    setOffset(Math.min(Math.max(0, offset + delta * PAGE_SIZE), Math.max(0, (totalPages - 1) * PAGE_SIZE)));
+  };
 
   return (
     <div className="space-y-4">
       <div className="card flex flex-wrap items-center gap-2 p-3.5">
-        <select
+        <SelectField
           value={collectionId === '' ? '' : String(collectionId)}
           onChange={(e) => {
             setCollectionId(e.target.value === '' ? '' : Number(e.target.value));
             setOffset(0);
           }}
-          className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px] text-ink focus:border-gold focus:outline-none"
+          wrapperClassName="inline-flex w-40 shrink-0 items-center sm:w-44"
+          className="h-[38px] w-full truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-[13px] text-ink focus:border-gold focus:outline-none"
           aria-label="按牌集筛选"
+          title="按牌集筛选"
         >
           <option value="">全部牌集</option>
           {collections.map((c) => (
@@ -155,7 +164,7 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
               {c.title}
             </option>
           ))}
-        </select>
+        </SelectField>
 
         <div className="relative min-w-[180px] flex-1">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -170,9 +179,38 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
         <button type="button" className="btn btn-sm btn-surface" onClick={() => setReloadKey((k) => k + 1)} title="刷新列表">
           <RefreshCw size={14} className={loading ? 'animate-spin-slow' : ''} /> 刷新
         </button>
-        <span className="ml-auto text-[12px] text-muted tnum">
-          共 {total} 条{total > 0 ? ` · 第 ${pageStart}–${pageEnd} 条` : ''}
-        </span>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="text-[12px] text-muted tnum">
+            共 {total} 条{total > 0 ? ` · 第 ${pageStart}–${pageEnd} 条` : ''}
+          </span>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className={`btn-icon h-8 w-8 border border-line bg-surface ${pageNo <= 1 || loading ? 'cursor-not-allowed opacity-35' : 'hover:border-gold/60 hover:text-gold'}`}
+                onClick={() => goPage(-1)}
+                aria-disabled={pageNo <= 1 || loading}
+                aria-label="上一页"
+                title="上一页"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <span className="min-w-[72px] text-center text-[12px] text-ink-2 tnum" title={`共 ${totalPages} 页`}>
+                {pageNo} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                className={`btn-icon h-8 w-8 border border-line bg-surface ${pageNo >= totalPages || loading ? 'cursor-not-allowed opacity-35' : 'hover:border-gold/60 hover:text-gold'}`}
+                onClick={() => goPage(1)}
+                aria-disabled={pageNo >= totalPages || loading}
+                aria-label="下一页"
+                title="下一页"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -272,18 +310,18 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
               type="button"
               className="btn btn-sm btn-surface"
               disabled={offset === 0 || loading}
-              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              onClick={() => goPage(-1)}
             >
               <ChevronLeft size={14} /> 上一页
             </button>
             <span className="text-[12px] text-muted tnum">
-              {pageStart}–{pageEnd} / {total}
+              {pageStart}–{pageEnd} / {total} · 第 {pageNo} / {totalPages} 页
             </span>
             <button
               type="button"
               className="btn btn-sm btn-surface"
               disabled={offset + PAGE_SIZE >= total || loading}
-              onClick={() => setOffset(offset + PAGE_SIZE)}
+              onClick={() => goPage(1)}
             >
               下一页 <ChevronRight size={14} />
             </button>

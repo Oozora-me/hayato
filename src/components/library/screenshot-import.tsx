@@ -118,6 +118,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [settings, setSettings] = useState<VisionSettings>({ baseUrl: DEFAULT_BASE_URL, model: '', apiKey: '' });
   const [image, setImage] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -200,13 +201,20 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy && !importing) onClose();
+      if (e.key !== 'Escape') return;
+      if (previewOpen) {
+        setPreviewOpen(false);
+        return;
+      }
+      if (!busy && !importing) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, busy, importing, onClose]);
+  }, [open, busy, importing, onClose, previewOpen]);
 
-  if (!open) return null;
+  if (!open) {
+    return null;
+  }
 
   const recognize = async () => {
     if (!image) {
@@ -311,6 +319,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
                   className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted transition-colors hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                   aria-label="截图识别说明"
                   aria-describedby="shot-help-tip"
+                  title="截图识别说明"
                 >
                   <CircleHelp size={13} />
                 </button>
@@ -327,7 +336,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
               上传牌局截图，识别并导入牌库
             </h2>
           </div>
-          <button type="button" className="btn-icon shrink-0" onClick={onClose} disabled={busy || importing} aria-label="关闭">
+          <button type="button" className="btn-icon shrink-0" onClick={onClose} disabled={busy || importing} aria-label="关闭" title="关闭">
             <X size={17} />
           </button>
         </div>
@@ -357,12 +366,23 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           >
             {image ? (
               <div className="flex flex-col items-center gap-3 p-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image}
-                  alt="待识别的牌局截图预览"
-                  className="max-h-60 w-auto max-w-full rounded-xl border border-line bg-white object-contain shadow-sm"
-                />
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  className="group/preview relative inline-flex max-w-full cursor-zoom-in items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                  title="点击放大预览截图"
+                  aria-label="放大预览截图"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image}
+                    alt="待识别的牌局截图预览"
+                    className="max-h-60 w-auto max-w-full rounded-xl border border-line bg-white object-contain shadow-sm transition-opacity group-hover/preview:opacity-90"
+                  />
+                  <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white opacity-0 transition-opacity group-hover/preview:opacity-100">
+                    点击放大
+                  </span>
+                </button>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button type="button" className="btn btn-sm btn-surface" onClick={() => fileInputRef.current?.click()} disabled={busy}>
                     <RefreshCw size={13} /> 更换截图
@@ -618,6 +638,34 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           )}
         </div>
       </div>
+
+      {previewOpen && image && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="截图大图预览"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            className="fixed right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            onClick={() => setPreviewOpen(false)}
+            aria-label="关闭图片预览"
+            title="关闭图片预览（Esc）"
+          >
+            <X size={18} />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt="牌局截图大图预览"
+            className="max-h-[92vh] max-w-[94vw] rounded-xl bg-white object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }

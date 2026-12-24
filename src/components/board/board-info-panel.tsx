@@ -1,17 +1,11 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Download, FileText, Users } from 'lucide-react';
 import { formatContract } from '@/lib/core/auction';
-import {
-  boardNumberOf,
-  matchupLabel,
-  playersOf,
-  resolveContract,
-  resolveResult,
-  resolveScore,
-  roomOf,
-} from '@/lib/core/board';
-import { formatNsScore } from '@/lib/core/scoring';
+import { playersOf, resolveContract, resolveResult, resolveScore } from '@/lib/core/board';
+import { formatDelta } from '@/lib/core/play-line';
+import { formatScore } from '@/lib/core/scoring';
 import type { Board } from '@/lib/core/types';
 import type { WorkbenchContext, WorkbenchVariant } from './types';
 
@@ -34,40 +28,49 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
 
   const target = resolved.contract ? resolved.contract.level + 6 : null;
   const delta = target !== null && result.tricks !== null ? result.tricks - target : null;
-  const resultText =
-    resolved.passedOut
-      ? '四家 Pass'
-      : result.tricks === null
-        ? '暂无结果'
-        : delta === null
-          ? `${result.tricks} 墩`
-          : delta === 0
-            ? `${result.tricks} 墩 · 刚好做成`
-            : delta > 0
-              ? `${result.tricks} 墩 · 超 ${delta} 墩`
-              : `${result.tricks} 墩 · 宕 ${-delta} 墩`;
+  const resultText = resolved.passedOut
+    ? 'Pass'
+    : result.tricks === null
+      ? '—'
+      : delta !== null
+        ? formatDelta(delta)
+        : `${result.tricks} 墩`;
 
-  const contractText = resolved.contract
-    ? `${formatContract(resolved.contract)}${resolved.contract.denom === 'NT' ? '' : ''}`
-    : resolved.passedOut
-      ? 'Pass Out'
-      : '—';
+  const contractText = resolved.contract ? formatContract(resolved.contract) : resolved.passedOut ? 'Pass' : '—';
+
+  const declarer = resolved.declarer;
+  const nsPoints = score ? Math.max(score.nsScore, 0) : 0;
+  const ewPoints = score ? Math.max(-score.nsScore, 0) : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2.5">
-        <Fact label="定约" value={contractText} sub={resolved.source === 'tag' ? '来自 Contract 标签' : resolved.source === 'auction' ? '由叫牌推导' : undefined} accent />
-        <Fact label="庄家" value={resolved.declarer ? `${resolved.declarer}${players[resolved.declarer] ? ` · ${players[resolved.declarer]}` : ''}` : '—'} sub={resolved.declarer ? undefined : '尚无定约'} />
+        <Fact label="定约" value={contractText} accent />
+        <Fact label="庄家" value={declarer ?? '—'} title={declarer && players[declarer] ? players[declarer] : undefined} />
         <Fact
           label="结果"
           value={resultText}
-          sub={result.source === 'tag' ? '来自 Result 标签' : result.source === 'play' ? '由完整出牌推算' : undefined}
+          title={result.tricks !== null ? `${result.tricks} 墩` : resolved.passedOut ? '四家 Pass' : undefined}
         />
         <Fact
-          label="NS 得分"
-          value={score ? formatNsScore(score.nsScore) : '—'}
-          sub={score ? (score.made ? '定约方做成' : '定约方宕牌') : undefined}
-        />
+          label="得分"
+          title={score ? `NS ${formatScore(nsPoints)} · EW ${formatScore(ewPoints)}` : undefined}
+        >
+          {score ? (
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 font-display text-[18px] font-bold leading-tight">
+              <span className="inline-flex items-baseline gap-1">
+                <span className="text-[11px] font-semibold text-primary">NS</span>
+                <span className={`tnum ${nsPoints > 0 ? 'text-ink' : 'text-muted'}`}>{formatScore(nsPoints)}</span>
+              </span>
+              <span className="inline-flex items-baseline gap-1">
+                <span className="text-[11px] font-semibold text-gold">EW</span>
+                <span className={`tnum ${ewPoints > 0 ? 'text-ink' : 'text-muted'}`}>{formatScore(ewPoints)}</span>
+              </span>
+            </div>
+          ) : (
+            <div className="mt-1 font-display text-[20px] font-bold leading-tight text-muted">—</div>
+          )}
+        </Fact>
       </div>
 
       {(players.N || players.S || players.E || players.W) && (
@@ -75,7 +78,7 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             <Users size={13} /> 对阵双方
           </div>
-          <div className="mt-2 grid grid-cols-1 gap-1.5 text-[13px] sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-1 gap-1.5 text-[13px]">
             <div>
               <span className="mr-2 rounded-md bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary">NS</span>
               <span className="text-ink">{players.N || '北家'}</span>
@@ -89,7 +92,6 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
               <span className="text-ink">{players.W || '西家'}</span>
             </div>
           </div>
-          {matchupLabel(board) && <div className="mt-2 text-[11.5px] text-muted">第 {boardNumberOf(board) || '—'} 副 · {roomOf(board) || '未标注房间'}</div>}
         </div>
       )}
 
@@ -144,12 +146,28 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
   );
 }
 
-function Fact({ label, value, sub, accent = false }: { label: string; value: string; sub?: string; accent?: boolean }) {
+function Fact({
+  label,
+  value,
+  title,
+  accent = false,
+  children,
+}: {
+  label: string;
+  value?: string;
+  title?: string;
+  accent?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <div className={`rounded-2xl border px-3.5 py-3 ${accent ? 'border-gold/35 bg-gold-soft/40' : 'border-line bg-surface-2/40'}`}>
+    <div
+      className={`rounded-2xl border px-3.5 py-3 ${accent ? 'border-gold/35 bg-gold-soft/40' : 'border-line bg-surface-2/40'}`}
+      title={title}
+    >
       <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</div>
-      <div className="mt-1 break-words font-display text-[20px] font-bold leading-tight text-ink">{value}</div>
-      {sub && <div className="mt-0.5 text-[11.5px] text-muted">{sub}</div>}
+      {children ?? (
+        <div className="mt-1 break-words font-display text-[20px] font-bold leading-tight text-ink">{value}</div>
+      )}
     </div>
   );
 }

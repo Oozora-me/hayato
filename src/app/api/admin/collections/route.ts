@@ -18,6 +18,7 @@ const createSchema = z.object({
   sourceUrl: z.string().max(500).optional(),
   accent: z.string().max(20).optional(),
   isPublic: z.boolean().optional(),
+  allowUpload: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {

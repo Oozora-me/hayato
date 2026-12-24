@@ -68,7 +68,7 @@ export function providerRuntime(id: AiProviderId): ProviderRuntime | null {
     id,
     label: 'DeepSeek',
     baseUrl: trimSlash(process.env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com'),
-    model: defaultModelFor('deepseek', 'deepseek-chat'),
+    model: defaultModelFor('deepseek', 'deepseek-flash'),
     apiKey,
   };
 }
@@ -87,7 +87,7 @@ export function listProviders(): AiProviderInfo[] {
     return {
       id,
       label: rt?.label ?? (id === 'zhipu' ? '智谱 GLM' : 'DeepSeek'),
-      model: rt?.model ?? (id === 'zhipu' ? 'GLM-4-Flash' : 'deepseek-chat'),
+      model: rt?.model ?? (id === 'zhipu' ? 'GLM-4-Flash' : 'deepseek-flash'),
       configured: Boolean(rt),
     };
   });

@@ -103,6 +103,10 @@ export function PlayPanel({ board, line, step, onStepChange, large = false }: Pl
   }
 
   const stepLabel = clamped === 0 ? '尚未开始' : `第 ${Math.floor((clamped - 1) / 4) + 1} 墩 · 第 ${((clamped - 1) % 4) + 1} 张`;
+  // 不用原生 disabled：禁用按钮在浏览器里不会弹出 title 悬浮提示；改用 aria-disabled + 点击守卫
+  const resetOff = clamped === 0;
+  const prevOff = clamped === 0;
+  const nextOff = clamped >= total;
 
   return (
     <div className="space-y-3.5">
@@ -115,16 +119,48 @@ export function PlayPanel({ board, line, step, onStepChange, large = false }: Pl
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" className="btn-icon-bordered h-8 w-8" onClick={() => onStepChange(0)} disabled={clamped === 0} title="回到开始">
+            <button
+              type="button"
+              className={`btn-icon-bordered h-8 w-8 ${resetOff ? 'cursor-not-allowed opacity-35' : ''}`}
+              onClick={() => {
+                if (!resetOff) onStepChange(0);
+              }}
+              aria-disabled={resetOff}
+              title={resetOff ? '已经在开头了' : '回到开始'}
+            >
               <ListRestart size={15} />
             </button>
-            <button type="button" className="btn-icon-bordered h-8 w-8" onClick={() => onStepChange(clamped - 1)} disabled={clamped === 0} title="上一张（Shift + 空格）">
+            <button
+              type="button"
+              className={`btn-icon-bordered h-8 w-8 ${prevOff ? 'cursor-not-allowed opacity-35' : ''}`}
+              onClick={() => {
+                if (!prevOff) onStepChange(clamped - 1);
+              }}
+              aria-disabled={prevOff}
+              title={prevOff ? '已经是第一张' : '上一张（Shift + 空格）'}
+            >
               <ChevronLeft size={16} />
             </button>
-            <button type="button" className="btn-icon-bordered h-8 w-8" onClick={() => onStepChange(clamped + 1)} disabled={clamped >= total} title="下一张（空格）">
+            <button
+              type="button"
+              className={`btn-icon-bordered h-8 w-8 ${nextOff ? 'cursor-not-allowed opacity-35' : ''}`}
+              onClick={() => {
+                if (!nextOff) onStepChange(clamped + 1);
+              }}
+              aria-disabled={nextOff}
+              title={nextOff ? '已经出完所有牌' : '下一张（空格）'}
+            >
               <ChevronRight size={16} />
             </button>
-            <button type="button" className="btn-icon-bordered h-8 w-8" onClick={() => onStepChange(total)} disabled={clamped >= total} title="显示全部">
+            <button
+              type="button"
+              className={`btn-icon-bordered h-8 w-8 ${nextOff ? 'cursor-not-allowed opacity-35' : ''}`}
+              onClick={() => {
+                if (!nextOff) onStepChange(total);
+              }}
+              aria-disabled={nextOff}
+              title={nextOff ? '已经显示全部' : '显示全部'}
+            >
               <SkipForward size={15} />
             </button>
           </div>
@@ -139,10 +175,11 @@ export function PlayPanel({ board, line, step, onStepChange, large = false }: Pl
           aria-label="出牌进度"
         />
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-          <span>首攻：{board.playStart}</span>
+          <span>首攻 {board.playStart}</span>
           {declarerSideNS !== null && (
             <span>
-              庄家方已赢 <strong className="text-ink">{declarerTricks}</strong> 墩（完成 {revealedTricks}/13 墩）
+              庄家方 <strong className="text-ink">{declarerTricks}</strong> · 防守方{' '}
+              <strong className="text-ink">{revealedTricks - declarerTricks}</strong>
             </span>
           )}
           <span className="hidden sm:inline">快捷键：空格下一张 · Shift+空格 上一张</span>
@@ -187,8 +224,11 @@ export function PlayPanel({ board, line, step, onStepChange, large = false }: Pl
               {trick.cards.length === 4 && trick.cards.every((c) => c.index < clamped) && (
                 <div className="mt-1.5 flex items-center gap-2 pl-14 text-[12px]">
                   {trick.winner ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                      赢家 {trick.winner} · {SEAT_ENGLISH[trick.winner]}
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary"
+                      title={`${trick.winner} · ${SEAT_ENGLISH[trick.winner]}`}
+                    >
+                      赢家 {SEAT_ENGLISH[trick.winner]}
                     </span>
                   ) : (
                     <span className="text-muted">未判定赢家</span>

@@ -1,4 +1,8 @@
 import { LibraryView } from '@/components/library/library-view';
+import { ensureSeeded } from '@/lib/server/importer';
+import { listUploadableCollections } from '@/lib/server/queries';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: '本地牌库',
@@ -6,5 +10,7 @@ export const metadata = {
 };
 
 export default function LibraryPage() {
-  return <LibraryView />;
+  ensureSeeded();
+  const uploadTargets = listUploadableCollections();
+  return <LibraryView uploadTargets={uploadTargets} />;
 }

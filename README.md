@@ -2,6 +2,8 @@
 
 把一份 PBN 文件，变成一副看得清、讲得透的牌。
 
+线上地址：`https://hayato.oozora.top`（旧域名 `bridge.oozora.top` 已 301 跳转到新域名）。
+
 Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复盘与教学**的 Web 工作台：解析与编辑 PBN、浏览器内双明手（Double Dummy）分析、专业赛事牌谱存档，以及适合投屏演示的大屏模式。第一版以 PBN 为核心，架构上为后续迭代（分享、用户体系、更多数据源）留好了位置。
 
 ## 功能一览
@@ -14,9 +16,10 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享 |
 | 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage` |
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）、叫牌（叫牌卡，自动校验合法性）、打牌（逐张点击、可回退截断）、标签（含 Dealer / Vulnerable / Declarer / Contract / Result） |
-| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器 |
+| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录管理员后可选择目标牌集上传云端（默认归档到「牌友上传」牌集，每个牌集可在后台单独开启上传权限） |
 | 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
-| 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API |
+| 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API；反馈查看；访问统计看板（PV / UV、日趋势、热门页面、来源） |
+| 访问统计 | 站点页面自动上报访问（`/admin`、`/api` 除外），按 IP+UA+日期哈希生成每日匿名访客 ID，不保存原始 IP/UA |
 | 导出 | `/api/export?board=<id>`、`?round=<id>`、`?collection=<slug>` 导出标准 PBN |
 | 主题与响应式 | 纸感浅色 + 墨绿深色双主题；桌面 / 移动端自适应 |
 
@@ -44,7 +47,28 @@ npm test             # 单元测试（vitest，PBN / 计分 / DDS / 导入等）
 npm run typecheck    # TypeScript 类型检查
 npm run seed         # 从 seed/manifest.json 重建数据库（加 -- --force 清空后重建）
 npm run fetch:seed   # 重新抓取 USBF 公开 PBN 到 seed/
+npm run smoke        # 冒烟测试（默认为 http://127.0.0.1:3100，可用 SMOKE_BASE_URL 指向线上）
+npm run tour:record  # 重新录制首页「使用视频」（需本地 dev 正在运行）
 ```
+
+### 上线前验证与线上冒烟
+
+```bash
+npm run typecheck && npm test        # 本地静态检查与单元测试
+SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线上基准验证
+```
+
+`scripts/smoke.mjs` 会检查首页（含教程视频引用）、赛事列表 / 详情、逐级发现并访问轮次与牌局工作台、本地牌库、管理后台、私密牌集非 5xx、教程视频静态资源和埋点接口；任何一项失败会以退出码 1 结束。
+
+### 更新引导视频
+
+首页「使用视频」弹窗播放 `public/tutorial/hayato-tour.mp4`。功能或 UI 变更后重新录制：
+
+1. 启动本地 dev（`npm run dev`）
+2. `npm run tour:record` —— 用 Playwright 自动走一遍核心流程录屏，`ffmpeg` 转码到 `public/tutorial/hayato-tour.mp4`，生成封面 `hayato-tour-poster.jpg` 与 `manifest.json`
+3. 提交 `public/tutorial/` 的变更并部署
+
+`manifest.json` 会带上视频内容哈希版本号，前端弹窗读取它来拼接 `?v=...`，无需改代码即可让浏览器 / nginx 缓存失效。录制脚本在 `scripts/record-tutorial.cjs`（依赖 `playwright-core`；可通过 `PLAYWRIGHT_CHROME`、`PLAYWRIGHT_MODULE_DIR`、`TUTORIAL_BASE_URL` 指定环境）和 `scripts/record-tutorial.sh`，解说文案与操作步骤都可在 `.cjs` 中修改。
 
 ## 环境变量
 

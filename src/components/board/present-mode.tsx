@@ -161,10 +161,12 @@ export function PresentMode({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="btn-icon-bordered h-8 w-8"
-            onClick={onPrev}
-            disabled={!hasPrev}
-            title="上一副（←）"
+            className={`btn-icon-bordered h-8 w-8 ${!hasPrev ? 'cursor-not-allowed opacity-40' : ''}`}
+            onClick={() => {
+              if (hasPrev) onPrev();
+            }}
+            aria-disabled={!hasPrev}
+            title={hasPrev ? '上一副（←）' : '已经是第一副'}
             aria-label="上一副"
           >
             <ChevronLeft size={16} />
@@ -174,10 +176,12 @@ export function PresentMode({
           </span>
           <button
             type="button"
-            className="btn-icon-bordered h-8 w-8"
-            onClick={onNext}
-            disabled={!hasNext}
-            title="下一副（→）"
+            className={`btn-icon-bordered h-8 w-8 ${!hasNext ? 'cursor-not-allowed opacity-40' : ''}`}
+            onClick={() => {
+              if (hasNext) onNext();
+            }}
+            aria-disabled={!hasNext}
+            title={hasNext ? '下一副（→）' : '已经是最后一副'}
             aria-label="下一副"
           >
             <ChevronRight size={16} />

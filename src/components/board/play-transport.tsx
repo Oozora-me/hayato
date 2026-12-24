@@ -21,6 +21,13 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
   const cardInTrick = (clamped % 4) + 1;
   const prevTrick = Math.max(0, Math.floor((clamped - 1) / 4) * 4);
   const nextTrick = Math.min(total, (Math.floor(clamped / 4) + 1) * 4);
+  // 不用原生 disabled：禁用按钮在浏览器里不会弹出 title 悬浮提示；改用 aria-disabled + 点击守卫
+  const resetOff = clamped === 0;
+  const prevTrickOff = clamped === 0 || prevTrick === clamped;
+  const prevOff = clamped === 0;
+  const nextOff = exploring || clamped >= total;
+  const nextTrickOff = exploring || clamped >= total || nextTrick === clamped;
+  const showAllOff = exploring || clamped >= total;
 
   return (
     <div className="rounded-2xl border border-line bg-surface px-2.5 py-2 sm:px-3 sm:py-2.5">
@@ -29,20 +36,26 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
         <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-none sm:gap-2">
           <button
             type="button"
-            className="btn-icon-bordered h-9 w-9 shrink-0"
-            onClick={() => onStepChange(0)}
-            disabled={clamped === 0}
-            title="回到开始"
+            className={`btn-icon-bordered h-9 w-9 shrink-0 ${resetOff ? 'cursor-not-allowed opacity-35' : ''}`}
+            onClick={() => {
+              if (!resetOff) onStepChange(0);
+            }}
+            aria-disabled={resetOff}
+            title={resetOff ? '已经在开头了' : '回到开始'}
             aria-label="回到开始"
           >
             <ListRestart size={15} />
           </button>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35 sm:w-auto sm:px-2.5"
-            onClick={() => onStepChange(prevTrick)}
-            disabled={clamped === 0 || prevTrick === clamped}
-            title="上一墩"
+            className={`inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors sm:w-auto sm:px-2.5 ${
+              prevTrickOff ? 'cursor-not-allowed opacity-35' : 'hover:border-gold hover:text-ink'
+            }`}
+            onClick={() => {
+              if (!prevTrickOff) onStepChange(prevTrick);
+            }}
+            aria-disabled={prevTrickOff}
+            title={prevTrickOff ? '已经是第一墩' : '上一墩'}
             aria-label="上一墩"
           >
             <ChevronsLeft size={15} />
@@ -50,10 +63,12 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
           </button>
           <button
             type="button"
-            className="btn-icon-bordered h-9 w-9 shrink-0"
-            onClick={() => onStepChange(clamped - 1)}
-            disabled={clamped === 0}
-            title="上一张（Shift + 空格）"
+            className={`btn-icon-bordered h-9 w-9 shrink-0 ${prevOff ? 'cursor-not-allowed opacity-35' : ''}`}
+            onClick={() => {
+              if (!prevOff) onStepChange(clamped - 1);
+            }}
+            aria-disabled={prevOff}
+            title={prevOff ? '已经是第一张' : '上一张（Shift + 空格）'}
             aria-label="上一张"
           >
             <ChevronLeft size={17} />
@@ -76,20 +91,28 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
         <div className="order-3 ml-auto flex shrink-0 items-center gap-1.5 sm:order-none sm:gap-2">
           <button
             type="button"
-            className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-40"
-            onClick={() => onStepChange(clamped + 1)}
-            disabled={exploring || clamped >= total}
-            title={exploring ? '推演中：点击牌桌上的手牌继续出牌' : '下一张（空格）'}
+            className={`inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-ink transition-colors ${
+              nextOff ? 'cursor-not-allowed opacity-40' : 'hover:bg-primary-hover'
+            }`}
+            onClick={() => {
+              if (!nextOff) onStepChange(clamped + 1);
+            }}
+            aria-disabled={nextOff}
+            title={exploring ? '推演中：点击牌桌上的手牌继续出牌' : clamped >= total ? '已经出完所有牌' : '下一张（空格）'}
           >
             下一张
             <ChevronRight size={16} />
           </button>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35 sm:w-auto sm:px-2.5"
-            onClick={() => onStepChange(nextTrick)}
-            disabled={exploring || clamped >= total || nextTrick === clamped}
-            title="下一墩"
+            className={`inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors sm:w-auto sm:px-2.5 ${
+              nextTrickOff ? 'cursor-not-allowed opacity-35' : 'hover:border-gold hover:text-ink'
+            }`}
+            onClick={() => {
+              if (!nextTrickOff) onStepChange(nextTrick);
+            }}
+            aria-disabled={nextTrickOff}
+            title={exploring ? '推演中不可跳过' : clamped >= total ? '已经出完所有牌' : nextTrick === clamped ? '已经是最后一墩' : '下一墩'}
             aria-label="下一墩"
           >
             <span className="hidden sm:inline">下一墩</span>
@@ -97,10 +120,12 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
           </button>
           <button
             type="button"
-            className="btn-icon-bordered h-9 w-9 shrink-0"
-            onClick={() => onStepChange(total)}
-            disabled={exploring || clamped >= total}
-            title="显示全部"
+            className={`btn-icon-bordered h-9 w-9 shrink-0 ${showAllOff ? 'cursor-not-allowed opacity-35' : ''}`}
+            onClick={() => {
+              if (!showAllOff) onStepChange(total);
+            }}
+            aria-disabled={showAllOff}
+            title={showAllOff ? '已经显示全部' : '显示全部'}
             aria-label="显示全部"
           >
             <SkipForward size={15} />

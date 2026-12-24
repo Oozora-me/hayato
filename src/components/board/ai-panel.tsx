@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, ChevronDown, LoaderCircle, Send, Sparkles, TriangleAlert, UserRound } from 'lucide-react';
+import { Bot, LoaderCircle, Send, Sparkles, TriangleAlert, UserRound } from 'lucide-react';
+import { SelectField } from '@/components/select-field';
 import { DENOM_LABEL } from '@/lib/core/auction';
 import { resolveContract, vulnerabilityOf } from '@/lib/core/board';
 import { SEAT_NAME, SUIT_SYMBOL, cardLabel } from '@/lib/core/cards';
@@ -192,35 +193,34 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
             会附带当前牌局 PBN 与双明手结果一起提问；内容由模型生成，仅供参考。
           </p>
         </div>
-        <label className="relative inline-flex shrink-0 items-center">
-          <select
-            value={provider}
-            onChange={(e) => {
-              const id = e.target.value === 'deepseek' ? 'deepseek' : 'zhipu';
-              setProvider(id);
-              try {
-                localStorage.setItem('bd-ai-provider', id);
-              } catch {
-                /* ignore */
-              }
-            }}
-            className="appearance-none rounded-full border border-line bg-surface py-1 pl-3 pr-7 text-[12px] font-medium text-ink-2 focus:border-gold focus:outline-none"
-            aria-label="切换 AI 模型"
-          >
-            {(providers.length
-              ? providers
-              : [
-                  { id: 'zhipu' as const, label: '智谱 GLM', model: 'GLM-4-Flash', configured: true },
-                  { id: 'deepseek' as const, label: 'DeepSeek', model: 'deepseek-chat', configured: true },
-                ]
-            ).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label} · {p.model}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 text-muted" />
-        </label>
+        <SelectField
+          value={provider}
+          onChange={(e) => {
+            const id = e.target.value === 'deepseek' ? 'deepseek' : 'zhipu';
+            setProvider(id);
+            try {
+              localStorage.setItem('bd-ai-provider', id);
+            } catch {
+              /* ignore */
+            }
+          }}
+          wrapperClassName="inline-flex shrink-0 items-center"
+          className="rounded-full border border-line bg-surface py-1 pl-3 pr-8 text-[12px] font-medium text-ink-2 focus:border-gold focus:outline-none"
+          aria-label="切换 AI 模型"
+          title="切换 AI 模型"
+        >
+          {(providers.length
+            ? providers
+            : [
+                { id: 'zhipu' as const, label: '智谱 GLM', model: 'GLM-4-Flash', configured: true },
+                { id: 'deepseek' as const, label: 'DeepSeek', model: 'deepseek-flash', configured: true },
+              ]
+          ).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label} · {p.model}
+            </option>
+          ))}
+        </SelectField>
       </div>
 
       {providerUnavailable && (

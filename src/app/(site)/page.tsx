@@ -13,6 +13,7 @@ import {
 import { BridgeTable } from '@/components/board/bridge-table';
 import { CollectionCard } from '@/components/collection-card';
 import { SupportLink } from '@/components/support-link';
+import { TutorialVideo } from '@/components/tutorial-video';
 import { parsePbn } from '@/lib/core/pbn';
 import type { Board } from '@/lib/core/types';
 import { getDb } from '@/lib/server/db';
@@ -121,6 +122,7 @@ export default function HomePage() {
               <Link href="/library" className="btn btn-outline px-4.5 py-2.5 text-[14px]">
                 <Import size={15} /> 导入我的 PBN
               </Link>
+              <TutorialVideo />
             </div>
 
             <dl className="mt-8 grid max-w-lg grid-cols-4 gap-x-4 gap-y-2 border-t border-line/80 pt-4">
@@ -189,7 +191,7 @@ export default function HomePage() {
             AI 牌局点评（可选）
           </span>
           <span className="text-muted">
-            工作台内置「AI 点评」页，已接入智谱 GLM-4-Flash 与 DeepSeek（deepseek-chat），会结合当前牌局 PBN 和双明手结果回答；模型生成内容仅供参考。
+            工作台内置「AI 点评」页，已接入智谱 GLM-4-Flash 与 DeepSeek（deepseek-flash），会结合当前牌局 PBN 和双明手结果回答；模型生成内容仅供参考。
           </span>
         </div>
       </section>

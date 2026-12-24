@@ -14,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { SelectField } from '@/components/select-field';
 import type { CollectionDetail } from '@/lib/server/queries';
 
 interface ImportOutcome {
@@ -158,18 +159,20 @@ export function AdminImport({ collections, collectionId, onCollectionChange, onO
             <label className="label" htmlFor="import-collection">
               目标牌集
             </label>
-            <select
+            <SelectField
               id="import-collection"
               value={collectionId}
               onChange={(e) => onCollectionChange(Number(e.target.value))}
-              className="input"
+              wrapperClassName="block w-full"
+              className="input pr-9"
+              title="选择要导入的牌集"
             >
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}（{c.boardCount} 条记录）
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -177,7 +180,7 @@ export function AdminImport({ collections, collectionId, onCollectionChange, onO
               <label className="label" htmlFor="import-stage">
                 归入阶段
               </label>
-              <select
+              <SelectField
                 id="import-stage"
                 value={stageMode === 'existing' ? String(stageId) : 'new'}
                 onChange={(e) => {
@@ -189,7 +192,9 @@ export function AdminImport({ collections, collectionId, onCollectionChange, onO
                     setStageId(Number(e.target.value));
                   }
                 }}
-                className="input"
+                wrapperClassName="block w-full"
+                className="input pr-9"
+                title="选择归入的阶段"
               >
                 <option value="new">＋ 新建阶段</option>
                 {(target?.stages ?? []).map((s) => (
@@ -197,7 +202,7 @@ export function AdminImport({ collections, collectionId, onCollectionChange, onO
                     追加到：{s.title}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
             {stageMode === 'new' ? (
               <div>

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS collections (
   source_url TEXT NOT NULL DEFAULT '',
   accent TEXT NOT NULL DEFAULT 'emerald',
   is_public INTEGER NOT NULL DEFAULT 1,
+  allow_upload INTEGER NOT NULL DEFAULT 0,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -80,6 +81,15 @@ CREATE TABLE IF NOT EXISTS feedback (
   page TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS page_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL,
+  referrer TEXT NOT NULL DEFAULT '',
+  visitor TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_page_views_created ON page_views(created_at);
 `;
 
 /** 轻量迁移：表存在但缺少列时补上（SQLite 不支持 ADD COLUMN IF NOT EXISTS） */
@@ -108,6 +118,7 @@ export function getDb(): DatabaseSync {
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
   ensureColumn(db, 'collections', 'category', "category TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'collections', 'allow_upload', 'allow_upload INTEGER NOT NULL DEFAULT 0');
   // 为老数据补齐分类（可被后台修改覆盖）
   db.exec(`
     UPDATE collections SET category = CASE

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
+  ChartColumn,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -19,8 +20,10 @@ import {
   TriangleAlert,
   Upload,
 } from 'lucide-react';
+import { AdminAnalytics } from './admin-analytics';
 import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
+import { SelectField } from '@/components/select-field';
 import { AdminFeedback } from './admin-feedback';
 import type { CollectionDetail, RoundSummary, StageSummary } from '@/lib/server/queries';
 
@@ -29,7 +32,7 @@ interface AdminConsoleProps {
   seededAt: string | null;
 }
 
-type AdminTab = 'collections' | 'import' | 'boards' | 'feedback';
+type AdminTab = 'collections' | 'import' | 'boards' | 'feedback' | 'analytics';
 
 interface CollectionFormState {
   id: number | null;
@@ -45,6 +48,7 @@ interface CollectionFormState {
   sourceUrl: string;
   accent: string;
   isPublic: boolean;
+  allowUpload: boolean;
 }
 
 const EMPTY_FORM: CollectionFormState = {
@@ -61,6 +65,7 @@ const EMPTY_FORM: CollectionFormState = {
   sourceUrl: '',
   accent: 'emerald',
   isPublic: true,
+  allowUpload: false,
 };
 
 const CATEGORIES = ['经典赛事', '线下牌局', '教学牌例', '个人牌集'];
@@ -93,6 +98,7 @@ function formFromCollection(c: CollectionDetail): CollectionFormState {
     sourceUrl: c.sourceUrl,
     accent: c.accent || 'emerald',
     isPublic: c.isPublic,
+    allowUpload: c.allowUpload,
   };
 }
 
@@ -101,6 +107,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'import', label: '导入 PBN', icon: Upload },
   { key: 'boards', label: '牌局管理', icon: ListChecks },
   { key: 'feedback', label: '反馈', icon: MessageSquareText },
+  { key: 'analytics', label: '访问统计', icon: ChartColumn },
 ];
 
 export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
@@ -140,6 +147,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
       sourceUrl: form.sourceUrl.trim(),
       accent: form.accent,
       isPublic: form.isPublic,
+      allowUpload: form.allowUpload,
     };
     try {
       const res = form.id
@@ -317,23 +325,35 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                   </label>
                   <label className="block">
                     <span className="label">类型</span>
-                    <select value={form.kind} onChange={(e) => patchForm({ kind: e.target.value as CollectionFormState['kind'] })} className="input">
+                    <SelectField
+                      value={form.kind}
+                      onChange={(e) => patchForm({ kind: e.target.value as CollectionFormState['kind'] })}
+                      wrapperClassName="block w-full"
+                      className="input pr-9"
+                      title="选择牌集类型"
+                    >
                       {KINDS.map((k) => (
                         <option key={k.value} value={k.value}>
                           {k.label}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   </label>
                   <label className="block">
                     <span className="label">分类（赛事存档筛选用）</span>
-                    <select value={form.category} onChange={(e) => patchForm({ category: e.target.value })} className="input">
+                    <SelectField
+                      value={form.category}
+                      onChange={(e) => patchForm({ category: e.target.value })}
+                      wrapperClassName="block w-full"
+                      className="input pr-9"
+                      title="选择分类"
+                    >
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>
                           {c}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   </label>
                   <label className="block sm:col-span-2 lg:col-span-1">
                     <span className="label">副标题</span>
@@ -346,13 +366,19 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                   </label>
                   <label className="block">
                     <span className="label">封面色调</span>
-                    <select value={form.accent} onChange={(e) => patchForm({ accent: e.target.value })} className="input">
+                    <SelectField
+                      value={form.accent}
+                      onChange={(e) => patchForm({ accent: e.target.value })}
+                      wrapperClassName="block w-full"
+                      className="input pr-9"
+                      title="选择封面色调"
+                    >
                       {ACCENTS.map((a) => (
                         <option key={a.value} value={a.value}>
                           {a.label}
                         </option>
                       ))}
-                    </select>
+                    </SelectField>
                   </label>
                   <label className="block">
                     <span className="label">地点</span>
@@ -387,16 +413,28 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                   </label>
                 </div>
 
-                <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
-                  <input
-                    type="checkbox"
-                    checked={form.isPublic}
-                    onChange={(e) => patchForm({ isPublic: e.target.checked })}
-                    className="h-4 w-4 accent-[var(--primary)]"
-                  />
-                  <span className="text-[13px] text-ink">公开显示在「赛事存档」</span>
-                  <span className="text-[11.5px] text-muted">取消勾选后仅管理员可在工作台查看</span>
-                </label>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={form.isPublic}
+                      onChange={(e) => patchForm({ isPublic: e.target.checked })}
+                      className="h-4 w-4 accent-[var(--primary)]"
+                    />
+                    <span className="text-[13px] text-ink">公开显示在「赛事存档」</span>
+                    <span className="text-[11.5px] text-muted">取消勾选后仅管理员可在工作台查看</span>
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={form.allowUpload}
+                      onChange={(e) => patchForm({ allowUpload: e.target.checked })}
+                      className="h-4 w-4 accent-[var(--primary)]"
+                    />
+                    <span className="text-[13px] text-ink">允许本地牌库上传到此牌集</span>
+                    <span className="text-[11.5px] text-muted">默认关闭；上传会按新轮次归档，需同时公开</span>
+                  </label>
+                </div>
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -454,6 +492,12 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                               {c.isPublic ? <Globe size={11} /> : null}
                               {c.isPublic ? '公开' : '私密'}
                             </span>
+                            {c.allowUpload && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft/70 px-2 py-0.5 text-[11px] font-medium text-gold">
+                                <Upload size={10} />
+                                允许上传
+                              </span>
+                            )}
                             <span className="font-mono text-[11.5px] text-muted">/{c.slug}</span>
                           </div>
                           <div className="mt-1 text-[12px] text-muted">
@@ -583,6 +627,8 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
         {tab === 'boards' && <AdminBoards collections={collections} initialCollectionId={boardsPreset} />}
 
         {tab === 'feedback' && <AdminFeedback />}
+
+        {tab === 'analytics' && <AdminAnalytics />}
       </div>
     </div>
   );

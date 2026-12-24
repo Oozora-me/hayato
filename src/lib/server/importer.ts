@@ -21,6 +21,8 @@ export interface NewCollectionInput {
   sourceUrl?: string;
   accent?: string;
   isPublic?: boolean;
+  /** 是否允许从本地牌库上传牌局到此牌集（默认不允许） */
+  allowUpload?: boolean;
   sortOrder?: number;
 }
 
@@ -93,8 +95,8 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
   const maxOrder = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM collections').get() as { m: number };
   const result = db
     .prepare(`
-      INSERT INTO collections (slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, sort_order, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO collections (slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, allow_upload, sort_order, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       slug,
@@ -109,6 +111,7 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
       input.sourceUrl?.trim() ?? '',
       input.accent?.trim() || 'emerald',
       input.isPublic === false ? 0 : 1,
+      input.allowUpload ? 1 : 0,
       input.sortOrder ?? Number(maxOrder.m ?? 0) + 1,
       nowIso(),
       nowIso(),
@@ -142,6 +145,36 @@ export function ensureDefaultCollection(db: DatabaseSync = getDb()): number {
   );
 }
 
+export const UPLOAD_COLLECTION_SLUG = 'uploads';
+export const UPLOAD_COLLECTION_TITLE = '牌友上传';
+
+/**
+ * 保证「牌友上传」默认牌集存在（幂等）：
+ * 只有开启了 allow_upload 的牌集才能接收本地牌库的云端上传；默认只自动创建这一个。
+ */
+export function ensureUploadCollection(db: DatabaseSync = getDb()): number {
+  const existing = db.prepare('SELECT id FROM collections WHERE slug = ?').get(UPLOAD_COLLECTION_SLUG) as { id: number } | undefined;
+  if (existing) return existing.id;
+  const anyAllowed = db.prepare('SELECT id FROM collections WHERE allow_upload = 1 LIMIT 1').get() as { id: number } | undefined;
+  if (anyAllowed) return anyAllowed.id;
+  return createCollection(
+    {
+      title: UPLOAD_COLLECTION_TITLE,
+      slug: UPLOAD_COLLECTION_SLUG,
+      subtitle: '从本地牌库上传的牌局统一归档在这里',
+      description:
+        '牌友通过本地牌库上传的牌局会按上传时的牌集名称分轮次归档。管理员可在「管理后台 → 牌集管理」中为其他牌集开启或关闭上传权限。',
+      kind: 'set',
+      category: '个人牌集',
+      accent: 'emerald',
+      isPublic: true,
+      allowUpload: true,
+      sortOrder: 30,
+    },
+    db,
+  );
+}
+
 export function updateCollection(id: number, patch: Partial<NewCollectionInput>): void {
   const db = getDb();
   const current = db.prepare('SELECT * FROM collections WHERE id = ?').get(id) as Record<string, unknown> | undefined;
@@ -149,7 +182,7 @@ export function updateCollection(id: number, patch: Partial<NewCollectionInput>)
   let slug = (patch.slug ?? String(current.slug ?? '')).trim() || String(current.slug);
   slug = uniqueSlug(slugify(slug), id);
   db.prepare(`
-    UPDATE collections SET slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, category = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, sort_order = ?, updated_at = ?
+    UPDATE collections SET slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, category = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, allow_upload = ?, sort_order = ?, updated_at = ?
     WHERE id = ?
   `).run(
     slug,
@@ -164,6 +197,7 @@ export function updateCollection(id: number, patch: Partial<NewCollectionInput>)
     (patch.sourceUrl ?? String(current.source_url ?? '')).trim(),
     (patch.accent ?? String(current.accent ?? 'emerald')).trim() || 'emerald',
     patch.isPublic === undefined ? Number(current.is_public) : patch.isPublic ? 1 : 0,
+    patch.allowUpload === undefined ? Number(current.allow_upload ?? 0) : patch.allowUpload ? 1 : 0,
     patch.sortOrder ?? Number(current.sort_order ?? 0),
     nowIso(),
     id,
@@ -471,4 +505,5 @@ export function ensureSeeded(): void {
     }
   }
   ensureDefaultCollection(db);
+  ensureUploadCollection(db);
 }
