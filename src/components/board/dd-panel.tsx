@@ -238,15 +238,22 @@ function ParCard({ result, large }: { result: DdResult; large?: boolean }) {
   const scoreNS = result.par.score;
   const passOut = contracts.every((c) => /^pass$/i.test(c)) || contracts.length === 0;
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-gold-soft/70 via-surface to-surface px-4 py-4">
+    <div className="relative rounded-2xl border border-gold/35 bg-gradient-to-br from-gold-soft/70 via-surface to-surface px-4 py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div
-            className="eyebrow inline-flex items-center gap-1"
-            title="PAR（Par score / Par contract，标准定约）：双方都采用最优叫牌与攻防时，这副牌的理论最终定约与得分"
-          >
-            最佳定约 · PAR
-            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[9px] font-bold leading-none">?</span>
+          <div className="eyebrow">
+            <span className="group/par relative inline-flex items-center gap-1">
+              最佳定约 · PAR
+              <span
+                className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-current text-[10px] font-bold leading-none"
+                title="PAR（Par score / Par contract，标准定约）：双方都采用最优叫牌与攻防时，这副牌的理论最终定约与得分"
+              >
+                ?
+              </span>
+              <span className="pointer-events-none absolute left-0 top-full z-30 mt-2 w-64 rounded-xl border border-line bg-surface px-3 py-2 text-left text-[11.5px] font-normal normal-case leading-relaxed tracking-normal text-ink-2 opacity-0 shadow-[var(--shadow-float)] transition-opacity duration-150 group-hover/par:opacity-100 group-focus-within/par:opacity-100">
+                PAR 即 Par score / Par contract（标准定约）：双方都采用最优叫牌与攻防时，这副牌的理论最终定约与得分。
+              </span>
+            </span>
           </div>
           <div className={`mt-1.5 font-display font-bold tracking-tight text-ink ${large ? 'text-4xl' : 'text-[28px]'} leading-none`}>
             {passOut ? 'Pass Out' : formatParScore(scoreNS)}

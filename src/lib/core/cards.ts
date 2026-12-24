@@ -16,7 +16,7 @@ export const SEAT_INDEX: Record<Seat, number> = { N: 0, E: 1, S: 2, W: 3 };
 export const RED_SUITS = new Set<Suit>(['H', 'D']);
 
 export const RANK_LABEL: Record<Rank, string> = {
-  A: 'A', K: 'K', Q: 'Q', J: 'J', T: '10', 9: '9', 8: '8', 7: '7', 6: '6', 5: '5', 4: '4', 3: '3', 2: '2',
+  A: 'A', K: 'K', Q: 'Q', J: 'J', T: 'T', 9: '9', 8: '8', 7: '7', 6: '6', 5: '5', 4: '4', 3: '3', 2: '2',
 };
 
 export const RANK_VALUE: Record<Rank, number> = {

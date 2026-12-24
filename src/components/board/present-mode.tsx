@@ -6,7 +6,7 @@ import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
-import { AnalysisStatus, type BranchInfo } from './analysis-status';
+import { AnalysisStatus } from './analysis-status';
 import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
@@ -27,8 +27,6 @@ interface PresentModeProps {
   /** 当前局面下实战记录的下一张牌 */
   recordedNextCard: string | null;
   exploring: boolean;
-  branch: BranchInfo | null;
-  onResetExplore: () => void;
   /** 赛事 · 轮次 等上下文标题 */
   title: string;
   variantLabel: string;
@@ -58,8 +56,6 @@ export function PresentMode({
   onPickCard,
   recordedNextCard,
   exploring,
-  branch,
-  onResetExplore,
   title,
   variantLabel,
   positionLabel,
@@ -232,9 +228,7 @@ export function PresentMode({
                 status={candidateState.status}
                 error={candidateState.error}
                 exploring={exploring}
-                branch={branch}
                 noContract={analysisMode.missingContract}
-                onReset={onResetExplore}
               />
             )}
             {hasPlay ? (
