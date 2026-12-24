@@ -242,6 +242,7 @@ function ParCard({ result, large }: { result: DdResult; large?: boolean }) {
             <span className="group/par relative inline-flex items-center gap-1">
               最佳定约 · PAR
               <span
+                data-no-tooltip
                 className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-current text-[10px] font-bold leading-none"
                 title="PAR（Par score / Par contract，标准定约）：双方都采用最优叫牌与攻防时，这副牌的理论最终定约与得分"
               >

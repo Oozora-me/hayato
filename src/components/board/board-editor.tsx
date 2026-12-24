@@ -74,9 +74,26 @@ interface BoardEditorProps extends EditorProps {
   className?: string;
 }
 
+/** 由当前定约/庄家推导默认首攻方位（庄家左手）；尚无定约时按叫牌起始方位（发牌方）左手 */
+function derivedPlayStart(board: Board): Seat {
+  const declarer = resolveContract(board).declarer ?? deriveContract(board.auction, board.auctionStart)?.declarer ?? null;
+  return declarer ? nextSeat(declarer) : nextSeat(board.auctionStart);
+}
+
 /** 牌局编辑器：牌型 / 叫牌 / 打牌 / 标签，所有修改实时回传父组件 */
 export function BoardEditor({ board, onChange, className = '' }: BoardEditorProps) {
   const [tab, setTab] = useState<EditorTab>('deal');
+  // 修改叫牌/定约/庄家导致庄家变化时，若还没有出牌记录，自动把首攻方位同步为庄家左手
+  const emitChange = (next: Board) => {
+    if (next.play.length === 0) {
+      const nextStart = derivedPlayStart(next);
+      if (nextStart !== derivedPlayStart(board)) {
+        onChange({ ...next, playStart: nextStart });
+        return;
+      }
+    }
+    onChange(next);
+  };
   const tabs: { key: EditorTab; label: string; icon: typeof LayoutGrid; hint: string }[] = [
     { key: 'deal', label: '牌型', icon: LayoutGrid, hint: board.hasDeal ? `${dealCards(board.deal).length} 张` : '未录入' },
     { key: 'auction', label: '叫牌', icon: MessageSquareText, hint: `${board.auction.length}` },
@@ -108,10 +125,10 @@ export function BoardEditor({ board, onChange, className = '' }: BoardEditorProp
         })}
       </div>
       <div className={`min-h-0 flex-1 pt-3.5 pr-0.5 ${tab === 'auction' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-        {tab === 'deal' && <DealEditor board={board} onChange={onChange} />}
-        {tab === 'auction' && <AuctionEditor board={board} onChange={onChange} />}
-        {tab === 'play' && <PlayEditor board={board} onChange={onChange} />}
-        {tab === 'tags' && <TagsEditor board={board} onChange={onChange} />}
+        {tab === 'deal' && <DealEditor board={board} onChange={emitChange} />}
+        {tab === 'auction' && <AuctionEditor board={board} onChange={emitChange} />}
+        {tab === 'play' && <PlayEditor board={board} onChange={emitChange} />}
+        {tab === 'tags' && <TagsEditor board={board} onChange={emitChange} />}
       </div>
     </div>
   );

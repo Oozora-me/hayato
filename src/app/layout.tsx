@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import { GlobalTooltip } from '@/components/global-tooltip';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -33,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
       </head>
       {/* body 也声明 suppressHydrationWarning：浏览器扩展常向 body/html 注入属性，避免误报水合不一致 */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <GlobalTooltip />
+      </body>
     </html>
   );
 }

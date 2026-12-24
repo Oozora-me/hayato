@@ -316,6 +316,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
               <span className="group/help relative ml-0.5 inline-flex">
                 <button
                   type="button"
+                  data-no-tooltip
                   className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted transition-colors hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                   aria-label="截图识别说明"
                   aria-describedby="shot-help-tip"
