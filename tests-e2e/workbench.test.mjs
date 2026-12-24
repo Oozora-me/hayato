@@ -1,0 +1,212 @@
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BASE_URL, clickBidPad, goto, launchBrowser, openPage } from './helpers.mjs';
+
+let browser;
+
+before(async () => {
+  browser = await launchBrowser();
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+describe('牌局工作台', () => {
+  test('遮挡手牌按钮在牌桌内，可遮挡/恢复并跨刷新保持', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/boards/8461');
+
+      // 按钮必须在牌桌（.bt）内部，而不是顶部操作栏
+      const placement = await page.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll('button[aria-label="遮挡玩家手牌"]'));
+        return btns.map((b) => Boolean(b.closest('.bt')));
+      });
+      assert.equal(placement.length, 1, '应只有一个遮挡手牌按钮');
+      assert.equal(placement[0], true, '遮挡手牌按钮应位于牌桌内部');
+
+      await page.locator('button[aria-label="遮挡玩家手牌"]').click();
+      const dialog = page.locator('[role="dialog"][aria-label="遮挡玩家手牌"]');
+      await dialog.waitFor({ state: 'visible' });
+      await dialog.locator('button').filter({ hasText: '东家' }).click();
+      await page.waitForTimeout(300);
+
+      const masked = await page.evaluate(() => {
+        const e = document.querySelector('.bt-pos-E');
+        return {
+          masked: e?.className.includes('is-masked'),
+          text: e?.innerText.includes('手牌已遮挡'),
+          hasHcp: Boolean(e?.querySelector('.bt-hcp')),
+          buttons: e?.querySelectorAll('button').length,
+        };
+      });
+      assert.deepEqual(masked, { masked: true, text: true, hasHcp: false, buttons: 0 });
+
+      // 菜单 Esc 关闭
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
+      assert.equal(await dialog.count(), 0, 'Esc 后遮挡菜单应关闭');
+
+      // 刷新后保持遮挡
+      await goto(page, '/boards/8461');
+      const persisted = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.bt-hand.is-masked')).map((el) => el.className.match(/bt-pos-([NESW])/)?.[1]),
+      );
+      assert.deepEqual(persisted, ['E']);
+
+      // 全部显示
+      await page.locator('button[aria-label="遮挡玩家手牌"]').click();
+      await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"] button').filter({ hasText: '全部显示' }).click();
+      await page.waitForTimeout(250);
+      const remaining = await page.locator('.bt-hand.is-masked').count();
+      assert.equal(remaining, 0, '全部显示后不应有遮挡手牌');
+    } finally {
+      await page.evaluate(() => localStorage.removeItem('bd-masked-seats')).catch(() => undefined);
+      await context.close();
+    }
+  });
+
+  test('投屏模式牌桌内可遮挡手牌，Esc 先关菜单再退出投屏', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/boards/8461');
+      await page.locator('button[aria-label="投屏演示"]').first().click();
+      await page.waitForTimeout(700);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.present), '1');
+
+      const inBoard = await page.evaluate(() => {
+        const btn = document.querySelector('button[aria-label="遮挡玩家手牌"]');
+        return Boolean(btn && btn.closest('.bt'));
+      });
+      assert.equal(inBoard, true, '投屏模式下遮挡按钮也应在牌桌上');
+
+      await page.locator('button[aria-label="遮挡玩家手牌"]').click();
+      await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"] button').filter({ hasText: '西家' }).click();
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.bt-pos-W.is-masked').count(), 1);
+
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      assert.equal(await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"]').count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.present), '1', '第一次 Esc 只关菜单');
+
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.present), undefined, '第二次 Esc 退出投屏');
+    } finally {
+      await page.evaluate(() => localStorage.removeItem('bd-masked-seats')).catch(() => undefined);
+      await context.close();
+    }
+  });
+
+  test('编辑器仅保留牌型/叫牌，4♣ 庄家 E 保存演示后首攻为 S', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/boards/8461?edit=1', 1000);
+
+      const tabs = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('aside button'))
+          .map((b) => b.textContent?.replace(/\s+/g, ' ').trim() || '')
+          .filter((t) => /^(牌型|叫牌|打牌|标签)/.test(t)),
+      );
+      assert.ok(tabs.some((t) => t.startsWith('牌型')), '应有牌型页签');
+      assert.ok(tabs.some((t) => t.startsWith('叫牌')), '应有叫牌页签');
+      assert.ok(!tabs.some((t) => t.startsWith('打牌')), '不应有打牌页签');
+      assert.ok(!tabs.some((t) => t === '标签'), '不应有标签页签');
+
+      await page.getByRole('button', { name: /^叫牌/ }).first().click();
+      await page.waitForTimeout(300);
+      const cleared = await page.evaluate(() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === '清空');
+        if (!btn || btn.disabled) return false;
+        btn.click();
+        return true;
+      });
+      assert.equal(cleared, true, '应能清空原叫牌');
+      await page.waitForTimeout(300);
+
+      // 起始 N：N Pass、E 1♣、S Pass、W 4♣、N/E/S Pass → 4♣ 庄家 E
+      for (const bid of ['Pass', '1♣', 'Pass', '4♣', 'Pass', 'Pass', 'Pass']) {
+        const ok = await clickBidPad(page, bid);
+        assert.equal(ok, true, `叫品 ${bid} 应可点击`);
+      }
+      await page.waitForTimeout(300);
+
+      const asideText = await page.evaluate(() => document.querySelector('aside')?.innerText.replace(/\s+/g, ' ') || '');
+      assert.match(asideText, /4♣/, '编辑后应推导出 4♣ 定约');
+      assert.match(asideText, /庄家\s*E|E\s*主打/, '编辑后庄家应为 E');
+
+      await page.getByRole('button', { name: '保存演示' }).click();
+      await page.waitForTimeout(1000);
+
+      // 保存演示（序列化→重新解析）后，无出牌记录时分析模式首攻应为庄家左手 S
+      await page.waitForFunction(() => document.querySelectorAll('.bt-pos-S .bt-rank-delta').length > 0, null, {
+        timeout: 15000,
+      });
+      const result = await page.evaluate(() => ({
+        activeSeat: document.querySelector('.bt-hand.is-active')?.className.match(/bt-pos-([NESW])/)?.[1] ?? null,
+        declarerSeat: document.querySelector('.bt-hand.is-declarer')?.className.match(/bt-pos-([NESW])/)?.[1] ?? null,
+        sBadges: document.querySelectorAll('.bt-pos-S .bt-rank-delta').length,
+      }));
+      assert.equal(result.declarerSeat, 'E');
+      assert.equal(result.activeSeat, 'S', '首攻高亮应在 S（庄家 E 的左手）');
+      assert.ok(result.sBadges > 0, 'S 的手牌应显示双明手候选徽标');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('全局悬浮提示对普通与 aria-disabled 按钮均可显示', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/boards/8461');
+
+      const editBtn = page.locator('button[title^="编辑牌局"]').first();
+      await editBtn.hover();
+      await page.waitForTimeout(400);
+      let tip = await page.evaluate(() => document.querySelector('[role="tooltip"]')?.textContent?.trim() || '');
+      assert.match(tip, /编辑牌局/, '编辑按钮应显示自定义悬浮提示');
+
+      const prevBtn = page.locator('button[aria-label="上一副"]').first();
+      await prevBtn.hover();
+      await page.waitForTimeout(400);
+      tip = await page.evaluate(() => document.querySelector('[role="tooltip"]')?.textContent?.trim() || '');
+      assert.match(tip, /已经是第一副/, '禁用态（aria-disabled）的上一副按钮也应显示提示');
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+describe('AI 接口', () => {
+  test('模型列表接口可用，非法请求返回 400 而非 500', async () => {
+    const listRes = await fetch(`${BASE_URL}/api/ai/chat`);
+    assert.equal(listRes.status, 200);
+    const list = await listRes.json();
+    assert.equal(list.ok, true);
+    assert.ok(Array.isArray(list.providers) && list.providers.length >= 1);
+
+    const badRes = await fetch(`${BASE_URL}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'deepseek', messages: [] }),
+    });
+    assert.equal(badRes.status, 400);
+  });
+
+  test('DeepSeek 实际调用返回正文', { skip: process.env.E2E_LIVE_AI !== '1' }, async () => {
+    const res = await fetch(`${BASE_URL}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: 'deepseek',
+        messages: [{ role: 'user', content: '请用一句话点评：4♣ 由 E 主打，首攻 S，双方无局。' }],
+      }),
+    });
+    const json = await res.json().catch(() => ({}));
+    assert.equal(res.status, 200, JSON.stringify(json));
+    assert.equal(json.ok, true);
+    assert.ok(typeof json.content === 'string' && json.content.trim().length > 0, '应返回非空正文');
+  });
+});

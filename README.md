@@ -13,7 +13,7 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | PBN 解析 / 序列化 | 自研 PBN 2.1 解析器：标签、Auction / Play 段、`=n=` 注释、`[Note]`、NAG（`$n`）、`!?` 后缀、`^I/^R` 违规、`{内联注释}`、`;` 行注释、`-` 占位、`*` 结束符；缺省 Dealer / Vulnerable 按 16 副循环推导 |
 | 牌局工作台 | 牌桌 + 右侧面板（双明手 / 叫牌 / 打牌 / 概览）；上一副 / 下一副、同副开室·闭室版本切换、牌桌切换、复制 / 下载 PBN |
 | 逐张打牌演示 | 空格下一张、Shift+空格上一张、进度滑块；牌桌中央实时叠加当前墩 |
-| 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享；工作台与投屏头部均可按座位遮挡手牌（演示时隐藏指定玩家的牌） |
+| 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享；牌桌右下角可按座位遮挡手牌（工作台与投屏通用，演示时隐藏指定玩家的牌） |
 | 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage` |
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）与叫牌（叫牌卡，自动校验合法性）；原始打牌记录与标签保持只读（在概览中查看），编辑叫牌会自动清理冲突的 Contract / Declarer 标签与失效首攻设置 |
 | AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；API Key 仅存服务端环境变量 |
@@ -49,6 +49,7 @@ npm run typecheck    # TypeScript 类型检查
 npm run seed         # 从 seed/manifest.json 重建数据库（加 -- --force 清空后重建）
 npm run fetch:seed   # 重新抓取 USBF 公开 PBN 到 seed/
 npm run smoke        # 冒烟测试（默认为 http://127.0.0.1:3100，可用 SMOKE_BASE_URL 指向线上）
+npm run e2e          # 浏览器 E2E 回归（默认 http://127.0.0.1:3100，需本地 dev 在运行；E2E_BASE_URL 可指向线上；E2E_LIVE_AI=1 额外测真实 DeepSeek）
 npm run tour:record  # 重新录制首页「使用视频」（需本地 dev 正在运行）
 ```
 
@@ -102,6 +103,7 @@ src/
 seed/                      内置赛事存档（manifest.json + 原始 PBN）
 scripts/                   seed / fetch-seed 维护脚本
 tests/                     单元测试
+tests-e2e/                 浏览器 E2E 测试（Playwright）
 data/                      SQLite 数据文件（已 gitignore）
 ```
 

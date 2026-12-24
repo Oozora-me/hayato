@@ -31,7 +31,6 @@ import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { AnalysisStatus } from './analysis-status';
 import { AiPanel } from './ai-panel';
-import { HandMaskMenu } from './hand-mask-menu';
 import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
@@ -890,9 +889,6 @@ export function BoardWorkbench({
             </div>
           )}
           {!editing && (
-            <HandMaskMenu masked={maskedSeats} onToggle={toggleMaskedSeat} onClear={clearMaskedSeats} />
-          )}
-          {!editing && (
             <button
               type="button"
               onClick={toggleHints}
@@ -994,6 +990,8 @@ export function BoardWorkbench({
                 declarerTricks={position.declarerTricksSoFar}
                 completedTricks={position.completedTricks}
                 hiddenSeats={maskedSeats}
+                onToggleMaskedSeat={toggleMaskedSeat}
+                onClearMaskedSeats={clearMaskedSeats}
               />
             </div>
             {analysisActive && (

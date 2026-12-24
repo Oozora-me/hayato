@@ -25,6 +25,7 @@ import {
 } from '@/lib/core/board';
 import { formatNsScore } from '@/lib/core/scoring';
 import { formatDelta } from '@/lib/core/play-line';
+import { HandMaskMenu } from './hand-mask-menu';
 import type { CandidateResult } from '@/lib/client/use-candidate-results';
 import type { Board, Rank, Seat, Suit, Vulnerability } from '@/lib/core/types';
 
@@ -58,6 +59,10 @@ interface BridgeTableProps {
   completedTricks?: number | null;
   /** 演示时遮挡手牌的座位（隐藏牌张与点数） */
   hiddenSeats?: Seat[] | null;
+  /** 切换某座位的手牌遮挡（传入后牌桌右下角显示遮挡按钮） */
+  onToggleMaskedSeat?: (seat: Seat) => void;
+  /** 取消全部手牌遮挡 */
+  onClearMaskedSeats?: () => void;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -263,6 +268,8 @@ export function BridgeTable({
   declarerTricks = null,
   completedTricks = null,
   hiddenSeats = null,
+  onToggleMaskedSeat,
+  onClearMaskedSeats,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -339,6 +346,16 @@ export function BridgeTable({
           </span>
         )}
       </div>
+
+      {onToggleMaskedSeat && onClearMaskedSeats && (
+        <div className="bt-mask-control" onClick={(e) => e.stopPropagation()}>
+          <HandMaskMenu
+            masked={hiddenSet ? Array.from(hiddenSet) : []}
+            onToggle={onToggleMaskedSeat}
+            onClear={onClearMaskedSeats}
+          />
+        </div>
+      )}
 
       <div className="bt-grid">
         <HandPanel

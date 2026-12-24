@@ -408,6 +408,48 @@ body::before {
   color: #fff7ef;
 }
 
+.bt-mask-control {
+  position: absolute;
+  right: 2.4cqw;
+  bottom: 2.2cqw;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+}
+.bt-mask-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35cqw;
+  padding: 0.42cqw 0.75cqw;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 206, 140, 0.32);
+  background: rgba(6, 30, 22, 0.62);
+  color: rgba(247, 240, 222, 0.86);
+  font-size: clamp(10px, 1.08cqw, 14px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.bt-mask-btn:hover {
+  border-color: rgba(236, 206, 140, 0.7);
+  color: #fdf6e4;
+  background: rgba(6, 30, 22, 0.78);
+}
+.bt-mask-btn.is-on {
+  border-color: rgba(232, 196, 120, 0.78);
+  background: rgba(60, 42, 12, 0.72);
+  color: #f4d79c;
+}
+.bt-mask-btn svg {
+  width: clamp(12px, 1.15cqw, 16px);
+  height: clamp(12px, 1.15cqw, 16px);
+  flex-shrink: 0;
+}
+
 /* 手牌面板 */
 .bt-hand {
   /* 单张牌一行的高度基准：文本、可点按钮、缺门占位都占同一行高，出牌/候选切换时行位不跳动 */

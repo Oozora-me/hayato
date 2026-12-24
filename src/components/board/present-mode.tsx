@@ -7,7 +7,6 @@ import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
 import { AnalysisStatus } from './analysis-status';
-import { HandMaskMenu } from './hand-mask-menu';
 import { BrandMark } from '@/components/site-chrome';
 import { SEATS, SUITS } from '@/lib/core/cards';
 import { boardNumberOf, resolveContract } from '@/lib/core/board';
@@ -216,12 +215,6 @@ export function PresentMode({
               );
             })}
           </div>
-          <HandMaskMenu
-            variant="pill"
-            masked={maskedSeats}
-            onToggle={onToggleMaskedSeat}
-            onClear={onClearMaskedSeats}
-          />
           <button type="button" onClick={onToggleFullscreen} className="btn btn-sm btn-surface" title="切换浏览器全屏">
             {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             {fullscreen ? '退出全屏' : '全屏'}
@@ -247,6 +240,8 @@ export function PresentMode({
               declarerTricks={declarerTricks ?? null}
               completedTricks={completedTricks ?? null}
               hiddenSeats={maskedSeats}
+              onToggleMaskedSeat={onToggleMaskedSeat}
+              onClearMaskedSeats={onClearMaskedSeats}
             />
           </div>
           <div className="w-full space-y-2.5" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>

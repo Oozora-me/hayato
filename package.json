@@ -12,7 +12,8 @@
     "seed": "tsx scripts/seed.ts",
     "fetch:seed": "tsx scripts/fetch-seed.ts",
     "smoke": "node scripts/smoke.mjs",
-    "tour:record": "bash scripts/record-tutorial.sh"
+    "tour:record": "bash scripts/record-tutorial.sh",
+    "e2e": "node --test --test-concurrency=1 tests-e2e/*.test.mjs"
   },
   "dependencies": {
     "bridge-dds": "^1.4.0",
@@ -28,6 +29,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "playwright-core": "^1.57.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
