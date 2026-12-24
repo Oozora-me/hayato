@@ -39,15 +39,26 @@ function trimSlash(url: string): string {
   return url.replace(/\/+$/, '');
 }
 
+function defaultModelFor(id: AiProviderId, fallback: string): string {
+  const explicit = (id === 'zhipu' ? process.env.ZHIPU_MODEL : process.env.DEEPSEEK_MODEL)?.trim();
+  if (explicit) return explicit;
+  // 环境里配了全局默认模型（AI_DEFAULT_PROVIDER + AI_DEFAULT_MODEL）且正好指向这家时采用它
+  if (process.env.AI_DEFAULT_PROVIDER?.trim() === id) {
+    const shared = process.env.AI_DEFAULT_MODEL?.trim();
+    if (shared) return shared;
+  }
+  return fallback;
+}
+
 export function providerRuntime(id: AiProviderId): ProviderRuntime | null {
   if (id === 'zhipu') {
     const apiKey = process.env.ZHIPU_API_KEY?.trim() ?? '';
     if (!apiKey) return null;
     return {
       id,
-      label: '智谱 GLM-4-Flash',
+      label: '智谱 GLM',
       baseUrl: trimSlash(process.env.ZHIPU_BASE_URL?.trim() || 'https://open.bigmodel.cn/api/paas/v4'),
-      model: process.env.ZHIPU_MODEL?.trim() || 'GLM-4-Flash',
+      model: defaultModelFor('zhipu', 'GLM-4-Flash'),
       apiKey,
     };
   }
@@ -55,9 +66,9 @@ export function providerRuntime(id: AiProviderId): ProviderRuntime | null {
   if (!apiKey) return null;
   return {
     id,
-    label: 'DeepSeek Chat',
+    label: 'DeepSeek',
     baseUrl: trimSlash(process.env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com'),
-    model: process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
+    model: defaultModelFor('deepseek', 'deepseek-chat'),
     apiKey,
   };
 }

@@ -215,7 +215,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
                 ]
             ).map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {p.label} · {p.model}
               </option>
             ))}
           </select>
@@ -226,7 +226,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
       {providerUnavailable && (
         <div className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3 py-2 text-[12px] leading-relaxed text-ink-2">
           <TriangleAlert size={14} className="mt-0.5 shrink-0 text-gold" />
-          服务端尚未配置 {activeProvider?.label} 的 API Key，可在服务器 .env 中补充 ZHIPU_API_KEY / DEEPSEEK_API_KEY。
+          服务端尚未配置 {activeProvider?.label}（{activeProvider?.model}）的 API Key，可在服务器 .env 中补充 ZHIPU_API_KEY / DEEPSEEK_API_KEY。
         </div>
       )}
 
@@ -277,7 +277,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
               <Bot size={13} />
             </span>
             <LoaderCircle size={13} className="animate-spin-slow" />
-            {activeProvider?.label ?? '模型'} 正在思考…
+            {activeProvider?.label ? `${activeProvider.label} · ${activeProvider.model}` : '模型'} 正在思考…
           </div>
         )}
       </div>

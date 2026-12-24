@@ -49,6 +49,8 @@ interface BridgeTableProps {
   candidates?: Map<string, CandidateResult> | null;
   /** 分析模式：双明手结果仍在计算中（手牌徽标显示占位） */
   candidatesPending?: boolean;
+  /** 显示双明手徽标的牌（默认与 playableCards 相同；实战模式只看结果时传所有合法牌） */
+  candidateCards?: string[] | null;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -66,6 +68,7 @@ function Ranks({
   hintCard,
   candidates,
   candidatesPending,
+  badgeCards,
   onPickCard,
 }: {
   ranks: Board['deal']['N']['S'];
@@ -75,6 +78,7 @@ function Ranks({
   hintCard: string | null;
   candidates: Map<string, CandidateResult> | null;
   candidatesPending: boolean;
+  badgeCards: Set<string> | null;
   onPickCard?: (seat: Seat, card: string) => void;
 }) {
   if (ranks.length === 0) return <span className="bt-ranks is-void">—</span>;
@@ -85,8 +89,9 @@ function Ranks({
         const label = RANK_LABEL[rank];
         const canPick = Boolean(playable && playable.has(card) && onPickCard);
         const isHint = hintCard === card;
-        const res = canPick ? (candidates?.get(card) ?? null) : null;
-        const pending = canPick && !res && candidatesPending;
+        const showBadge = Boolean(badgeCards && badgeCards.has(card));
+        const res = showBadge ? (candidates?.get(card) ?? null) : null;
+        const pending = showBadge && !res && candidatesPending;
         const deltaCls = res ? (res.delta > 0 ? 'is-up' : res.delta === 0 ? 'is-even' : 'is-down') : '';
         let title = `出 ${label}${SUIT_SYMBOL[suit]}`;
         if (isHint) title = `打出 ${label}${SUIT_SYMBOL[suit]}（按实战记录）`;
@@ -98,24 +103,30 @@ function Ranks({
         } else if (pending) {
           title = `出 ${label}${SUIT_SYMBOL[suit]}（双明手结果计算中…）`;
         }
+        const badgeCls = `${res || pending ? 'has-dd' : ''} ${deltaCls} ${res?.best ? 'is-best' : ''} ${pending ? 'is-pending' : ''}`;
+        const badgeNode = res ? (
+          <span className="bt-rank-delta">{formatDelta(res.delta)}</span>
+        ) : pending ? (
+          <span className="bt-rank-delta">···</span>
+        ) : null;
         return (
           <span key={rank} className={`bt-rank ${rank === 'T' ? 'rank-ten' : ''}`}>
             {canPick ? (
               <button
                 type="button"
-                className={`bt-rank-btn ${isHint ? 'is-hint' : ''} ${res || pending ? 'has-dd' : ''} ${deltaCls} ${
-                  res?.best ? 'is-best' : ''
-                } ${pending ? 'is-pending' : ''}`}
+                className={`bt-rank-btn ${isHint ? 'is-hint' : ''} ${badgeCls}`}
                 onClick={() => onPickCard?.(seat, card)}
                 title={title}
               >
                 <span className="bt-rank-label">{label}</span>
-                {res ? (
-                  <span className="bt-rank-delta">{formatDelta(res.delta)}</span>
-                ) : pending ? (
-                  <span className="bt-rank-delta">···</span>
-                ) : null}
+                {badgeNode}
               </button>
+            ) : res || pending ? (
+              // 实战模式显示双明手提示但不可点：与按钮同样渲染徽标，仅去掉交互
+              <span className={`bt-rank-static ${badgeCls}`} title={title}>
+                <span className="bt-rank-label">{label}</span>
+                {badgeNode}
+              </span>
             ) : (
               label
             )}
@@ -135,6 +146,7 @@ function HandPanel({
   hintCard,
   candidates,
   candidatesPending,
+  badgeCards,
   onPickCard,
 }: {
   seat: Seat;
@@ -145,6 +157,7 @@ function HandPanel({
   hintCard: string | null;
   candidates: Map<string, CandidateResult> | null;
   candidatesPending: boolean;
+  badgeCards: Set<string> | null;
   onPickCard?: (seat: Seat, card: string) => void;
 }) {
   const players = playersOf(board);
@@ -154,6 +167,8 @@ function HandPanel({
   const playerName = (players[seat] ?? '').trim();
   const hcp = hasCards ? countHcp(hand) : null;
   const canPickSeat = activeSeat === seat && Boolean(playable && playable.size > 0 && onPickCard);
+  // 双明手徽标只在轮到出牌的座位的手牌上显示；实战模式下牌不可点（只读徽标）
+  const showBadges = activeSeat === seat && Boolean(candidates && badgeCards && badgeCards.size > 0);
 
   return (
     <div className={`bt-hand bt-pos-${seat} ${isDeclarer ? 'is-declarer' : ''} ${canPickSeat ? 'is-active' : ''}`}>
@@ -182,8 +197,9 @@ function HandPanel({
               seat={seat}
               playable={canPickSeat ? playable : null}
               hintCard={canPickSeat ? hintCard : null}
-              candidates={canPickSeat ? candidates : null}
-              candidatesPending={canPickSeat && candidatesPending}
+              candidates={showBadges ? candidates : null}
+              candidatesPending={showBadges && candidatesPending}
+              badgeCards={showBadges ? badgeCards : null}
               onPickCard={onPickCard}
             />
           ) : (
@@ -227,6 +243,7 @@ export function BridgeTable({
   onPickCard,
   candidates = null,
   candidatesPending = false,
+  candidateCards = null,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -242,6 +259,10 @@ export function BridgeTable({
 
   const isPlaceholderDeal = !board.hasDeal || SEATS.some((s) => handCount(board.deal[s]) === 0);
   const playable = playableCards && playableCards.length > 0 ? new Set(playableCards) : null;
+  const badgeSet =
+    candidateCards && candidateCards.length > 0
+      ? new Set(candidateCards)
+      : playable;
 
   return (
     <div
@@ -252,15 +273,16 @@ export function BridgeTable({
       }`}
     >
       <div className="bt-corner bt-corner-tl">
-        <span className="bt-corner-key">Board</span>
-        <strong className="bt-board-no">{boardNo || '—'}</strong>
-      </div>
-      <div className="bt-corner bt-corner-tr">
-        <span className="bt-corner-group" title={`发牌人 ${dealer}（${SEAT_ENGLISH[dealer]}）`}>
+        <div className="bt-corner-line">
+          <span className="bt-corner-key">Board</span>
+          <strong className="bt-board-no">{boardNo || '—'}</strong>
+        </div>
+        <div className="bt-corner-line" title={`发牌人 ${dealer}（${SEAT_ENGLISH[dealer]}）`}>
           <span className="bt-corner-key">Dealer</span>
           <strong className="bt-dealer-seat">{dealer}</strong>
-        </span>
-        <span className="bt-corner-sep" aria-hidden="true" />
+        </div>
+      </div>
+      <div className="bt-corner bt-corner-tr">
         <span className="bt-corner-group" title={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
           <span className="bt-corner-key">局况</span>
           <span className="bt-vul-mat" aria-label={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
@@ -282,6 +304,7 @@ export function BridgeTable({
           hintCard={hintCard}
           candidates={candidates}
           candidatesPending={candidatesPending}
+          badgeCards={badgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -293,6 +316,7 @@ export function BridgeTable({
           hintCard={hintCard}
           candidates={candidates}
           candidatesPending={candidatesPending}
+          badgeCards={badgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -304,6 +328,7 @@ export function BridgeTable({
           hintCard={hintCard}
           candidates={candidates}
           candidatesPending={candidatesPending}
+          badgeCards={badgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -315,6 +340,7 @@ export function BridgeTable({
           hintCard={hintCard}
           candidates={candidates}
           candidatesPending={candidatesPending}
+          badgeCards={badgeSet}
           onPickCard={onPickCard}
         />
 

@@ -6,10 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calculator,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Info,
   LoaderCircle,
   MessageSquareText,
@@ -97,6 +100,10 @@ export function BoardWorkbench({
   const [tab, setTab] = useState<Tab>('dd');
   /** 分析模式显示候选牌双明手结果；实战模式只按记录出牌 */
   const [viewMode, setViewMode] = useState<ViewMode>('play');
+  /** 实战模式：是否额外显示每张合法牌的双明手结果（只看好不好，不改变只能按记录出牌） */
+  const [playHints, setPlayHints] = useState(false);
+  /** 切桌导航中的目标桌号：RSC 返回前先让下拉框停在新选项上，避免弹回旧值闪一下 */
+  const [tablePending, setTablePending] = useState<string | null>(null);
   /** null 表示跟随出牌总数（显示全部） */
   const [step, setStep] = useState<number | null>(0);
   const [editing, setEditing] = useState(initialEditing);
@@ -170,7 +177,12 @@ export function BoardWorkbench({
     [editing, presenting, viewMode, displayBoard, position],
   );
   const analysisActive = analysisMode.active;
-  const candidateState = useCandidateResults(displayBoard, analysisActive ? position : null, analysisActive);
+  // 实战模式开启「双明手提示」时：只读展示当前出牌者每张合法牌的 ±墩结果
+  const playHintsActive =
+    !editing && !presenting && viewMode === 'play' && playHints && displayBoard.hasDeal && !position.allPlayed && position.legal.length > 0;
+  const hintPosition = analysisActive ? position : playHintsActive ? position : null;
+  const showDdHints = analysisActive || playHintsActive;
+  const candidateState = useCandidateResults(displayBoard, hintPosition, showDdHints);
 
   /** 当前记录/分支下的下一张牌（实战模式高亮、下一步按钮用） */
   const recordedNextCard = explore ? null : (recordedLine[effectiveStep] ?? null);
@@ -370,9 +382,49 @@ export function BoardWorkbench({
 
   const changeTable = (value: string) => {
     if (editing && !window.confirm('当前有未保存的修改，确定切换牌桌吗？')) return;
+    if (value === (context.tableNo ?? '')) return;
+    // 客户端直接跳到目标牌桌的 board id（服务端已给出映射），避免先请求当前 id 再由服务端 redirect 造成闪屏
+    const targetId = context.tableTargets?.[value] ?? boardProp.id;
     const p = new URLSearchParams();
     if (value) p.set('table', value);
-    router.push(`/boards/${boardProp.id}${p.toString() ? `?${p}` : ''}`);
+    setTablePending(value);
+    router.push(`/boards/${targetId}${p.toString() ? `?${p}` : ''}`, { scroll: false });
+  };
+
+  // 目标牌桌已加载（context.tableNo 更新或路由切换）后清掉 pending
+  useEffect(() => {
+    setTablePending(null);
+  }, [context.tableNo, boardProp.id]);
+
+  // 预取各牌桌当前牌号的页面，切桌时即时切换不闪
+  useEffect(() => {
+    if (context.mode !== 'server') return;
+    const targets = context.tableTargets ?? {};
+    for (const t of context.tableOptions ?? []) {
+      const id = targets[t];
+      if (id && id !== boardProp.id) router.prefetch(`/boards/${id}?table=${encodeURIComponent(t)}`);
+    }
+  }, [context.mode, context.tableOptions, context.tableTargets, boardProp.id, router]);
+
+  // 实战模式双明手提示开关（记住偏好）
+  useEffect(() => {
+    try {
+      setPlayHints(localStorage.getItem('bd-play-hints') === '1');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const togglePlayHints = () => {
+    setPlayHints((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('bd-play-hints', next ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
   };
 
   // ---------- 编辑 ----------
@@ -632,33 +684,75 @@ export function BoardWorkbench({
 
   return (
     <div className="container-page py-4">
-      {/* 顶部工具条 */}
-      {/* 顶部工具条：返回 + 面包屑 + 牌副导航 + 工具合并为一行，减少纵向占用 */}
-      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {/* 顶部工具条：第一行 返回+面包屑+图标；第二行 牌副导航+开闭室+牌桌/模式 */}
+      <div className="mb-3 flex flex-col gap-2">
+        <div className="flex items-center gap-2">
           <Link href={context.backHref} className="btn btn-sm btn-surface shrink-0 px-2.5" title={`返回${context.backLabel}`}>
             <ArrowLeft size={14} />
             <span className="hidden lg:inline">{context.backLabel}</span>
           </Link>
-          <nav className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-muted">
+          <nav className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] text-muted">
             <span className="truncate font-semibold text-ink-2">{context.collectionTitle}</span>
             {context.stageTitle && (
               <>
-                <ChevronRight size={13} className="shrink-0 opacity-60" />
-                <span className="whitespace-nowrap">{context.stageTitle}</span>
+                <ChevronRight size={13} className="hidden shrink-0 opacity-60 sm:block" />
+                <span className="hidden whitespace-nowrap sm:inline">{context.stageTitle}</span>
               </>
             )}
             {context.roundTitle && (
               <>
-                <ChevronRight size={13} className="shrink-0 opacity-60" />
-                <span className="whitespace-nowrap">{context.roundTitle}</span>
+                <ChevronRight size={13} className="hidden shrink-0 opacity-60 sm:block" />
+                <span className="hidden whitespace-nowrap sm:inline">{context.roundTitle}</span>
               </>
             )}
           </nav>
+          <div className="flex shrink-0 items-center gap-1">
+            {!editing && edits[boardProp.id] && (
+              <span className="inline-flex items-center gap-1">
+                <span
+                  className="rounded-full border border-gold/45 bg-gold-soft/60 px-2 py-1 text-[11px] font-medium text-gold"
+                  title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
+                >
+                  本地演示
+                </span>
+                <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost px-2 text-[12px]" title="还原为牌局库内容">
+                  还原
+                </button>
+              </span>
+            )}
+            {!editing && (
+              <button
+                type="button"
+                onClick={enterPresent}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-ink transition-colors hover:bg-primary-hover"
+                title="进入投屏演示"
+                aria-label="投屏演示"
+              >
+                <Presentation size={15} />
+              </button>
+            )}
+            {canEdit && !editing && (
+              <button
+                type="button"
+                onClick={startEditing}
+                className="btn-icon-bordered h-8 w-8"
+                title="编辑牌局：牌型、叫牌、打牌与标签"
+                aria-label="编辑牌局"
+              >
+                <PencilLine size={14.5} />
+              </button>
+            )}
+            <button type="button" onClick={copyPbn} className="btn-icon-bordered h-8 w-8" title="复制当前牌局的 PBN 文本" aria-label="复制 PBN">
+              <Copy size={14.5} />
+            </button>
+            <button type="button" onClick={downloadPbn} className="btn-icon-bordered h-8 w-8" title="下载当前牌局 PBN 文件" aria-label="下载 PBN">
+              <Download size={14.5} />
+            </button>
+          </div>
+        </div>
 
-          <span className="hidden h-4 w-px shrink-0 bg-line sm:inline-block" />
-
-          {/* 牌副导航 */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {/* 牌副导航：手机只显示 1/11，桌面显示「第 1 副 1/11」 */}
           <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
@@ -671,8 +765,8 @@ export function BoardWorkbench({
               <ChevronLeft size={15} />
             </button>
             <span className="whitespace-nowrap px-1">
-              <span className="font-display text-[15px] font-bold text-ink">{groupTitle(currentGroup.boardNo)}</span>
-              <span className="ml-1.5 text-[12px] text-muted tnum">
+              <span className="hidden font-display text-[15px] font-bold text-ink sm:inline">{groupTitle(currentGroup.boardNo)}</span>
+              <span className="text-[12px] text-muted tnum sm:ml-1.5">
                 {groupIndex + 1} / {allGroups.length}
               </span>
             </span>
@@ -700,10 +794,10 @@ export function BoardWorkbench({
                       type="button"
                       onClick={() => selectVariant(v)}
                       disabled={editing && !active}
-                      className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                      className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ${
                         active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface disabled:opacity-40'
                       }`}
-                      title={v.id === boardProp.id ? '当前查看' : '切换到这份记录'}
+                      title={v.id === boardProp.id ? '当前查看' : `切换到${variantLabel(v) || '这份记录'}`}
                     >
                       {variantLabel(v) || '默认记录'}
                     </button>
@@ -712,86 +806,67 @@ export function BoardWorkbench({
               </div>
             </>
           )}
-        </div>
 
-        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1">
-          {tableOptions.length > 1 && !editing && (
-            <select
-              value={context.tableNo ?? ''}
-              onChange={(e) => changeTable(e.target.value)}
-              aria-label="切换牌桌"
-              title="切换牌桌"
-              className="h-8 rounded-full border border-line bg-surface px-2.5 text-[12px] text-ink focus:border-gold focus:outline-none"
-            >
-              {tableOptions.map((t) => (
-                <option key={t || 'none'} value={t}>
-                  {t ? `第 ${t} 桌` : '未分桌'}
-                </option>
-              ))}
-            </select>
-          )}
-          {!editing && (
-            <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
-              {(['analysis', 'play'] as ViewMode[]).map((m) => {
-                const active = viewMode === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => changeViewMode(m)}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                      active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
-                    }`}
-                    title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：只按记录逐张出牌，不显示双明手提示'}
-                  >
-                    {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
-                    {m === 'analysis' ? '分析模式' : '实战模式'}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {!editing && (
-            <button
-              type="button"
-              onClick={enterPresent}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-ink transition-colors hover:bg-primary-hover"
-              title="进入投屏演示"
-              aria-label="投屏演示"
-            >
-              <Presentation size={15} />
-            </button>
-          )}
-          {canEdit && !editing && (
-            <button
-              type="button"
-              onClick={startEditing}
-              className="btn-icon-bordered h-8 w-8"
-              title="编辑牌局：牌型、叫牌、打牌与标签"
-              aria-label="编辑牌局"
-            >
-              <PencilLine size={14.5} />
-            </button>
-          )}
-          {canEdit && !editing && edits[boardProp.id] && (
-            <span className="inline-flex items-center gap-1">
-              <span
-                className="rounded-full border border-gold/45 bg-gold-soft/60 px-2 py-1 text-[11px] font-medium text-gold"
-                title="编辑改动仅保存在当前页面（本地演示），刷新或离开后恢复为牌局库内容；可导出 PBN 后另行上传"
+          <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
+            {tableOptions.length > 1 && !editing && (
+              <label className="relative inline-flex shrink-0 items-center">
+                <select
+                  value={tablePending ?? context.tableNo ?? ''}
+                  onChange={(e) => changeTable(e.target.value)}
+                  aria-label="切换牌桌"
+                  title="切换牌桌"
+                  className="h-8 appearance-none rounded-full border border-line bg-surface pl-3 pr-7 text-[12px] text-ink focus:border-gold focus:outline-none"
+                >
+                  {tableOptions.map((t) => (
+                    <option key={t || 'none'} value={t}>
+                      {t ? `第 ${t} 桌` : '未分桌'}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={13} className="pointer-events-none absolute right-2.5 text-muted" />
+              </label>
+            )}
+            {!editing && (
+              <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="查看模式">
+                {(['analysis', 'play'] as ViewMode[]).map((m) => {
+                  const active = viewMode === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => changeViewMode(m)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium transition-colors sm:px-2.5 ${
+                        active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                      }`}
+                      title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：按记录逐张出牌；可另开「双明手提示」看每张牌的结果'}
+                    >
+                      {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
+                      {m === 'analysis' ? '分析模式' : '实战模式'}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {!editing && viewMode === 'play' && (
+              <button
+                type="button"
+                onClick={togglePlayHints}
+                aria-pressed={playHints}
+                className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[12px] font-medium transition-colors ${
+                  playHints ? 'border-gold/55 bg-gold-soft/60 text-gold' : 'border-line bg-surface text-ink-2 hover:text-ink'
+                }`}
+                title={
+                  playHints
+                    ? '隐藏实战模式下的双明手结果'
+                    : '实战模式下也显示每张合法牌的双明手结果（只看结果，仍按记录出牌）'
+                }
+                aria-label="实战模式双明手提示"
               >
-                本地演示
-              </span>
-              <button type="button" onClick={resetLocalEdit} className="btn btn-sm btn-ghost px-2 text-[12px]" title="还原为牌局库内容">
-                还原
+                {playHints ? <Eye size={13} /> : <EyeOff size={13} />}
+                <span className="hidden sm:inline">双明手提示</span>
               </button>
-            </span>
-          )}
-          <button type="button" onClick={copyPbn} className="btn-icon-bordered h-8 w-8" title="复制当前牌局的 PBN 文本" aria-label="复制 PBN">
-            <Copy size={14.5} />
-          </button>
-          <button type="button" onClick={downloadPbn} className="btn-icon-bordered h-8 w-8" title="下载当前牌局 PBN 文件" aria-label="下载 PBN">
-            <Download size={14.5} />
-          </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -800,11 +875,12 @@ export function BoardWorkbench({
         className={`grid gap-4 ${editing ? 'lg:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)]' : 'lg:grid-cols-[minmax(0,1.62fr)_minmax(320px,0.74fr)]'}`}
       >
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="mx-auto flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 190px) * 1.15))' }}>
+          {/* 去掉 mx-auto：小高度的宽屏下牌桌受视口高度限制变窄时，仍与左侧工具栏/面包屑对齐 */}
+          <div className="flex w-full flex-col gap-3" style={{ maxWidth: 'min(100%, calc((100vh - 190px) * 1.15))' }}>
             <BridgeTable
               board={tableBoard}
               trick={tableTrick}
-              activeSeat={!editing && (analysisActive || total > 0) && !position.allPlayed ? position.toPlay : null}
+              activeSeat={!editing && (analysisActive || showDdHints || total > 0) && !position.allPlayed ? position.toPlay : null}
               playableCards={
                 editing || position.allPlayed
                   ? null
@@ -818,8 +894,9 @@ export function BoardWorkbench({
               }
               hintCard={viewMode === 'play' && !editing ? recordedNextCard : null}
               onPickCard={handleHandPick}
-              candidates={analysisActive ? candidateState.results : null}
-              candidatesPending={analysisActive && candidateState.status === 'solving'}
+              candidates={showDdHints ? candidateState.results : null}
+              candidatesPending={showDdHints && candidateState.status === 'solving'}
+              candidateCards={showDdHints ? position.legal : null}
             />
             {analysisActive && (
               <AnalysisStatus

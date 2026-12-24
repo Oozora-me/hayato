@@ -78,7 +78,7 @@ async function compressImage(file: File): Promise<string> {
       el.onerror = () => reject(new Error('无法解析这张图片'));
       el.src = objectUrl;
     });
-    const maxSide = 1800;
+    const maxSide = 2400;
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const width = Math.max(1, Math.round(img.naturalWidth * scale));
     const height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -90,7 +90,7 @@ async function compressImage(file: File): Promise<string> {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
-    return canvas.toDataURL('image/jpeg', 0.86);
+    return canvas.toDataURL('image/jpeg', 0.9);
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
@@ -291,7 +291,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(10,16,13,0.58)] backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(10,16,13,0.58)] backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="shot-title"

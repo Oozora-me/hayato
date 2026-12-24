@@ -84,6 +84,15 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
   }
   if (!currentVariant.pbn) currentVariant = { ...currentVariant, pbn: data.board.pbn };
 
+  // 切桌目标：同一轮次、同一牌号在各张牌桌的 board id（客户端切桌时直接跳到目标 id，不再走服务端 redirect 造成闪屏）
+  const tableTargets: Record<string, string> = {};
+  if (data.round) {
+    for (const t of data.tableOptions) {
+      const tid = findBoardIdInTable(data.round.id, data.board.boardNo, t);
+      if (tid) tableTargets[t] = String(tid);
+    }
+  }
+
   const tableQuery = data.tableNo ? `?table=${encodeURIComponent(data.tableNo)}` : '';
   const backHref = data.round ? `/rounds/${data.round.id}${tableQuery}` : `/events/${data.collection.slug}`;
 
@@ -101,6 +110,7 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
     backHref,
     backLabel: data.round ? '返回轮次' : '返回赛事',
     tableOptions: data.tableOptions,
+    tableTargets,
   };
 
   return (
@@ -108,9 +118,10 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
       context={context}
       board={currentVariant}
       groups={groups}
-      canEdit={admin}
-      initialEditing={admin && sp.edit === '1'}
-      initialPresenting={sp.present === '1' && !(admin && sp.edit === '1')}
+      // 编辑只在本页生成「本地演示」草稿（不写库，可导出 PBN），移动端/访客也可用
+      canEdit
+      initialEditing={sp.edit === '1'}
+      initialPresenting={sp.present === '1' && sp.edit !== '1'}
     />
   );
 }

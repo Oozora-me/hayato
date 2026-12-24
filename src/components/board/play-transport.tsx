@@ -29,76 +29,83 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
   const nextTrick = Math.min(total, (Math.floor(clamped / 4) + 1) * 4);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface px-3 py-2.5">
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button
-          type="button"
-          className="btn-icon-bordered h-9 w-9 shrink-0"
-          onClick={() => onStepChange(0)}
-          disabled={clamped === 0}
-          title="回到开始"
-          aria-label="回到开始"
-        >
-          <ListRestart size={15} />
-        </button>
-        <button
-          type="button"
-          className="inline-flex h-9 items-center gap-0.5 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35"
-          onClick={() => onStepChange(prevTrick)}
-          disabled={clamped === 0 || prevTrick === clamped}
-          title="上一墩"
-          aria-label="上一墩"
-        >
-          <ChevronsLeft size={15} />
-          上一墩
-        </button>
-        <button
-          type="button"
-          className="btn-icon-bordered h-9 w-9 shrink-0"
-          onClick={() => onStepChange(clamped - 1)}
-          disabled={clamped === 0}
-          title="上一张（Shift + 空格）"
-          aria-label="上一张"
-        >
-          <ChevronLeft size={17} />
-        </button>
-        <div className="min-w-[110px] flex-1 px-1 text-center">
-          <div className="truncate text-[13.5px] font-semibold text-ink">{label}</div>
+    <div className="rounded-2xl border border-line bg-surface px-2.5 py-2 sm:px-3 sm:py-2.5">
+      {/* 手机：上一行显示进度文案，下一行左右两组按钮；桌面：全部一行 */}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:flex-nowrap sm:gap-2">
+        <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-none sm:gap-2">
+          <button
+            type="button"
+            className="btn-icon-bordered h-9 w-9 shrink-0"
+            onClick={() => onStepChange(0)}
+            disabled={clamped === 0}
+            title="回到开始"
+            aria-label="回到开始"
+          >
+            <ListRestart size={15} />
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35 sm:w-auto sm:px-2.5"
+            onClick={() => onStepChange(prevTrick)}
+            disabled={clamped === 0 || prevTrick === clamped}
+            title="上一墩"
+            aria-label="上一墩"
+          >
+            <ChevronsLeft size={15} />
+            <span className="hidden sm:inline">上一墩</span>
+          </button>
+          <button
+            type="button"
+            className="btn-icon-bordered h-9 w-9 shrink-0"
+            onClick={() => onStepChange(clamped - 1)}
+            disabled={clamped === 0}
+            title="上一张（Shift + 空格）"
+            aria-label="上一张"
+          >
+            <ChevronLeft size={17} />
+          </button>
+        </div>
+
+        <div className="order-1 w-full min-w-0 px-1 text-center sm:order-none sm:min-w-[110px] sm:flex-1">
+          <div className="truncate text-[13px] font-semibold text-ink sm:text-[13.5px]">{label}</div>
           <div className="text-[11.5px] text-muted tnum">
             已出 {clamped} / {total} 张 · 第 {Math.min(trickNo, totalTricks)} / {totalTricks} 墩
           </div>
         </div>
-        <button
-          type="button"
-          className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-40"
-          onClick={() => onStepChange(clamped + 1)}
-          disabled={exploring || clamped >= total}
-          title={exploring ? '推演中：点击牌桌上的手牌继续出牌' : '下一张（空格）'}
-        >
-          下一张
-          <ChevronRight size={16} />
-        </button>
-        <button
-          type="button"
-          className="inline-flex h-9 items-center gap-0.5 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35"
-          onClick={() => onStepChange(nextTrick)}
-          disabled={exploring || clamped >= total || nextTrick === clamped}
-          title="下一墩"
-          aria-label="下一墩"
-        >
-          下一墩
-          <ChevronsRight size={15} />
-        </button>
-        <button
-          type="button"
-          className="btn-icon-bordered h-9 w-9 shrink-0"
-          onClick={() => onStepChange(total)}
-          disabled={exploring || clamped >= total}
-          title="显示全部"
-          aria-label="显示全部"
-        >
-          <SkipForward size={15} />
-        </button>
+
+        <div className="order-3 ml-auto flex shrink-0 items-center gap-1.5 sm:order-none sm:gap-2">
+          <button
+            type="button"
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-ink transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-40"
+            onClick={() => onStepChange(clamped + 1)}
+            disabled={exploring || clamped >= total}
+            title={exploring ? '推演中：点击牌桌上的手牌继续出牌' : '下一张（空格）'}
+          >
+            下一张
+            <ChevronRight size={16} />
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center gap-0.5 rounded-full border border-line bg-surface text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:pointer-events-none disabled:opacity-35 sm:w-auto sm:px-2.5"
+            onClick={() => onStepChange(nextTrick)}
+            disabled={exploring || clamped >= total || nextTrick === clamped}
+            title="下一墩"
+            aria-label="下一墩"
+          >
+            <span className="hidden sm:inline">下一墩</span>
+            <ChevronsRight size={15} />
+          </button>
+          <button
+            type="button"
+            className="btn-icon-bordered h-9 w-9 shrink-0"
+            onClick={() => onStepChange(total)}
+            disabled={exploring || clamped >= total}
+            title="显示全部"
+            aria-label="显示全部"
+          >
+            <SkipForward size={15} />
+          </button>
+        </div>
       </div>
       {showSlider && (
         <input

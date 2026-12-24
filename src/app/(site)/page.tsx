@@ -188,7 +188,7 @@ export default function HomePage() {
             AI 牌局点评（可选）
           </span>
           <span className="text-muted">
-            工作台内置「AI 点评」页，已接入智谱 GLM-4-Flash 与 DeepSeek，会结合当前牌局 PBN 和双明手结果回答；模型生成内容仅供参考。
+            工作台内置「AI 点评」页，已接入智谱 GLM-4-Flash 与 DeepSeek（deepseek-chat），会结合当前牌局 PBN 和双明手结果回答；模型生成内容仅供参考。
           </span>
         </div>
       </section>

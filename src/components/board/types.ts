@@ -25,6 +25,8 @@ export interface WorkbenchContext {
   backLabel: string;
   /** 同一轮次内可切换的牌桌号（服务端模式） */
   tableOptions?: string[];
+  /** 牌桌号 -> 当前牌号在该桌的牌局 id（服务端预取，供切桌不经过服务端重定向、直接客户端跳转） */
+  tableTargets?: Record<string, string>;
 }
 
 /** 把同一桌的记录按牌号分组（开室/闭室归为同一副牌的不同版本） */
@@ -61,16 +63,18 @@ export function roomLabel(room: string): string {
   return room.trim();
 }
 
-/** 版本标签：如 "1 桌 · 开室"；没有牌桌信息时只显示 "开室" */
+/**
+ * 版本标签：所在牌桌已由页面的「第 N 桌」下拉框表达，这里只显示 "开室" / "闭室"，
+ * 避免胶囊里重复出现 "1 桌 · 开室"；没有房间信息时才退回显示桌号。
+ */
 export function variantLabel(v: Pick<BoardSummaryFields, 'tableNo' | 'room'>): string {
-  const parts: string[] = [];
+  const room = roomLabel(v.room);
+  if (room) return room;
   if (v.tableNo) {
     const n = Number(v.tableNo);
-    parts.push(Number.isFinite(n) ? `${n} 桌` : `${v.tableNo} 桌`);
+    return Number.isFinite(n) ? `${n} 桌` : `${v.tableNo} 桌`;
   }
-  const room = roomLabel(v.room);
-  if (room) parts.push(room);
-  return parts.join(' · ');
+  return '';
 }
 
 export function groupTitle(boardNo: number): string {
