@@ -84,13 +84,13 @@ async function main() {
   const eventHtml = await checkPage(`赛事详情 /events/${SLUG}`, `/events/${SLUG}`, { contains: 'USBC' });
   await checkPage('本地牌库 /library', '/library', { contains: '本地牌库' });
   await checkPage('管理后台 /admin', '/admin', { contains: '管理后台' });
-  // 默认牌集为私密：线上应 404，本地可能 404/200；两者都不能是 5xx
+  // 默认牌集：空牌集应显示空状态页（200）；任何情况下都不能 5xx
   try {
     const r = await get('/events/default', { readText: true });
     const ok = r.status < 500;
-    record('私密牌集 /events/default 非 5xx', ok, `HTTP ${r.status}`, r.ms);
+    record('默认牌集 /events/default 非 5xx', ok, `HTTP ${r.status}`, r.ms);
   } catch (error) {
-    record('私密牌集 /events/default 非 5xx', false, error instanceof Error ? error.message : String(error), 0);
+    record('默认牌集 /events/default 非 5xx', false, error instanceof Error ? error.message : String(error), 0);
   }
 
   // 2. 逐级发现轮次与牌局工作台

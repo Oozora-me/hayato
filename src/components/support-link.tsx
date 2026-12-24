@@ -37,7 +37,7 @@ export function SupportLink({
         className={
           className ||
           (floating
-            ? 'inline-flex h-8 w-8 items-center justify-center rounded-full border border-line/70 bg-surface/80 text-muted shadow-[var(--shadow-card)] backdrop-blur transition-colors hover:border-gold/50 hover:text-gold'
+            ? 'inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/45 bg-gold-soft/70 text-gold shadow-[var(--shadow-card)] backdrop-blur transition-colors hover:border-gold hover:bg-gold-soft'
             : subtle
               ? 'inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold'
               : 'inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-2 transition-colors hover:text-gold')
@@ -45,7 +45,7 @@ export function SupportLink({
         title="请 Oozora 喝杯咖啡（支持 Hayato 与桥牌笔记）"
         aria-label="请 Oozora 喝杯咖啡"
       >
-        <Coffee size={floating ? 14 : subtle ? 13.5 : 15} />
+        <Coffee size={floating ? 14 : subtle ? 13.5 : 15} className={floating ? 'text-gold' : undefined} />
         {!floating && 'Buy Oozora a coffee'}
       </button>
 
