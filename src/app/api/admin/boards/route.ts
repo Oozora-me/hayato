@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { getDb, nowIso } from '@/lib/server/db';
 import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
@@ -64,6 +65,7 @@ export async function PUT(request: Request) {
       const detail = getRoundDetail(existing.round_id, { includePrivate: true });
       groups = detail?.groups ?? [];
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true, pbn: canonical, board: { ...meta, id }, groups });
   } catch (error) {
     return apiError(errorMessage(error));
@@ -78,6 +80,7 @@ export async function DELETE(request: Request) {
     const id = Number(searchParams.get('id'));
     if (!Number.isFinite(id) || id <= 0) return apiError('缺少牌局 ID');
     getDb().prepare('DELETE FROM boards WHERE id = ?').run(id);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true });
   } catch (error) {
     return apiError(errorMessage(error));

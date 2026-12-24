@@ -8,7 +8,16 @@ const SUPPORT_URL = 'https://afdian.com/a/oozora';
 /**
  * 赞赏入口：低调的文字链接 + 轻量弹窗，可跳转到爱发电支持。
  */
-export function SupportLink({ className = '', subtle = false }: { className?: string; subtle?: boolean }) {
+export function SupportLink({
+  className = '',
+  subtle = false,
+  floating = false,
+}: {
+  className?: string;
+  subtle?: boolean;
+  /** 悬浮在页面右下角（与反馈按钮并排）的醒目入口 */
+  floating?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,13 +36,16 @@ export function SupportLink({ className = '', subtle = false }: { className?: st
         onClick={() => setOpen(true)}
         className={
           className ||
-          (subtle
-            ? 'inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold'
-            : 'inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-2 transition-colors hover:text-gold')
+          (floating
+            ? 'inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft/75 px-3 py-2 text-[12.5px] font-semibold text-gold shadow-[var(--shadow-card)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-gold hover:bg-gold-soft'
+            : subtle
+              ? 'inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold'
+              : 'inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-2 transition-colors hover:text-gold')
         }
+        title="请 Oozora 喝杯咖啡（支持 Hayato 与桥牌笔记）"
       >
-        <Coffee size={subtle ? 13.5 : 15} />
-        Buy Oozora a coffee
+        <Coffee size={floating ? 15 : subtle ? 13.5 : 15} />
+        {floating ? '请我喝咖啡' : 'Buy Oozora a coffee'}
       </button>
 
       {open && (
@@ -59,7 +71,7 @@ export function SupportLink({ className = '', subtle = false }: { className?: st
             <div className="px-5 py-5">
               <p className="font-display text-[19px] font-bold leading-snug text-ink">谢谢你啊，这杯咖啡我记下了。</p>
               <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">
-                BridgeDeck 和桥牌笔记都是免费开放的。如果它们帮到了你，可以到爱发电请我喝杯咖啡——服务器和域名都靠它续命。
+                Hayato 和桥牌笔记都是免费开放的。如果它们帮到了你，可以到爱发电请我喝杯咖啡——服务器和域名都靠它续命。
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">
                 不赞赏也完全没关系：把它分享给牌友、或者提一条反馈，同样是很好的支持。

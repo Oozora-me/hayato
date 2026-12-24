@@ -141,11 +141,11 @@ export function DdPanel({ board, large = false }: DdPanelProps) {
           type="button"
           onClick={dd.solve}
           disabled={dd.status === 'solving'}
-          className="btn btn-sm btn-surface shrink-0"
-          title="重新求解（使用浏览器本地 WASM 引擎）"
+          className="btn-icon-bordered h-8 w-8 shrink-0"
+          title="重新计算（使用浏览器本地 WASM 引擎）"
+          aria-label="重新计算双明手"
         >
-          <RefreshCw size={13} className={dd.status === 'solving' ? 'animate-spin-slow' : ''} />
-          重新计算
+          <RefreshCw size={14} className={dd.status === 'solving' ? 'animate-spin-slow' : ''} />
         </button>
       </div>
 
@@ -198,21 +198,36 @@ function DdInsight({ board, result, large }: { board: Board; result: DdResult; l
   }`;
 
   return (
-    <div className={`rounded-2xl border px-4 py-3.5 ${made ? 'border-success/30 bg-success-soft/60' : 'border-danger/25 bg-danger-soft/50'}`}>
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-relaxed text-ink">
-        <span className="font-semibold">当前定约 {contractLabel}</span>
-        <span className="text-ink-2">由 {resolved.declarer} 主打：双明手可赢</span>
-        <span className="tnum font-display text-xl font-bold">{tricks}</span>
-        <span className="text-ink-2">墩，需要 {target} 墩，</span>
-        <span className={`font-semibold ${made ? 'text-success' : 'text-danger'}`}>
-          {delta === 0 ? '刚好做成（=）' : delta > 0 ? `超 ${delta} 墩（+${delta}）` : `差 ${-delta} 墩（${delta}）`}
-        </span>
-        {actual.tricks !== null && (
-          <span className="text-muted">
-            ；实战结果 {actual.tricks} 墩（{actual.tricks === tricks ? '与双明手一致' : `少 ${tricks - actual.tricks} 墩`}）
+    <div className={`rounded-2xl border px-3.5 py-2.5 ${made ? 'border-success/30 bg-success-soft/55' : 'border-danger/25 bg-danger-soft/45'}`}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-2">
+        <span className="font-semibold text-ink">定约 {contractLabel}</span>
+        <span className="text-muted">{resolved.declarer} 主打</span>
+        <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap">
+          <span className="text-muted">双明手</span>
+          <strong className="tnum font-display text-[17px] font-bold leading-none text-ink">{tricks}</strong>
+          <span className="text-muted">/{target} 墩</span>
+          <span
+            className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              made ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
+            }`}
+          >
+            {delta === 0 ? '刚好做成' : delta > 0 ? `超 ${delta} 墩` : `宕 ${-delta} 墩`}
           </span>
-        )}
+        </span>
       </div>
+      {actual.tricks !== null && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-muted">
+          <span>实战 {actual.tricks} 墩</span>
+          <span className="text-muted/50">·</span>
+          <span className={actual.tricks === tricks ? '' : 'font-medium text-gold'}>
+            {actual.tricks === tricks
+              ? '与双明手一致'
+              : actual.tricks < tricks
+                ? `少 ${tricks - actual.tricks} 墩`
+                : `多 ${actual.tricks - tricks} 墩`}
+          </span>
+        </div>
+      )}
       {large && <div className="mt-1 text-[12.5px] text-muted">双明手假设四家明牌、最优攻防下的理论墩数。</div>}
     </div>
   );
@@ -226,11 +241,17 @@ function ParCard({ result, large }: { result: DdResult; large?: boolean }) {
     <div className="relative overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-gold-soft/70 via-surface to-surface px-4 py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="eyebrow">最佳定约 · PAR</div>
+          <div
+            className="eyebrow inline-flex items-center gap-1"
+            title="PAR（Par score / Par contract，标准定约）：双方都采用最优叫牌与攻防时，这副牌的理论最终定约与得分"
+          >
+            最佳定约 · PAR
+            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[9px] font-bold leading-none">?</span>
+          </div>
           <div className={`mt-1.5 font-display font-bold tracking-tight text-ink ${large ? 'text-4xl' : 'text-[28px]'} leading-none`}>
             {passOut ? 'Pass Out' : formatParScore(scoreNS)}
           </div>
-          <div className="mt-1.5 text-[12px] text-muted">按标准叫牌与最优坐庄/防守推算的双方理论结果</div>
+          <div className="mt-1.5 text-[12px] text-muted">Par（标准定约）：双方最优叫牌与攻防下的理论结果</div>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-surface/70 text-gold">
           <Sparkles size={18} />

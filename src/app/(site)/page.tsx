@@ -19,7 +19,8 @@ import { getDb } from '@/lib/server/db';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getSiteStats, listCollections } from '@/lib/server/queries';
 
-export const dynamic = 'force-dynamic';
+// 首页数据变化不频繁：ISR 缓存 5 分钟，避免每次访问都查库渲染
+export const revalidate = 300;
 
 interface HeroPick {
   id: number;
@@ -79,7 +80,7 @@ const FEATURES = [
   {
     icon: Trophy,
     title: '赛事存档',
-    body: '内置真实赛事牌谱（如 2026 USBC 公开组 / 混合组），按「经典赛事 / 线下牌局 / 教学牌例 / 个人牌集」分类浏览。',
+    body: '内置真实赛事牌谱（USBC 公开组 / 混合组，以及百慕大杯、威尼斯杯、Vanderbilt、Spingold 等经典决赛），按分类浏览。',
   },
 ];
 
@@ -102,7 +103,7 @@ export default function HomePage() {
       <section className="container-page pb-8 pt-10 lg:pb-10 lg:pt-14">
         <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-12">
           <div className="animate-rise">
-            <div className="eyebrow">BridgeDeck · 桥牌牌谱工作台</div>
+            <div className="eyebrow">Hayato · 桥牌牌谱工作台</div>
             <h1 className="mt-3 font-display text-[38px] font-bold leading-[1.12] tracking-tight text-ink sm:text-[46px]">
               把每一副牌，
               <br />
@@ -248,7 +249,7 @@ export default function HomePage() {
 
         <div className="mt-6 flex flex-col items-center gap-2 text-center">
           <p className="text-[12.5px] text-muted">
-            BridgeDeck 是个人维护的免费工具，欢迎把问题、错漏或想加的功能告诉我。
+            Hayato 是个人维护的免费工具，欢迎把问题、错漏或想加的功能告诉我。
           </p>
           <SupportLink className="inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold" />
         </div>

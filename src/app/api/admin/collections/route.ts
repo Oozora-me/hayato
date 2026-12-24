@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const input = createSchema.parse(body) as NewCollectionInput;
     const id = createCollection(input);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true, id, collection: getCollectionById(id) });
   } catch (error) {
     if (error instanceof z.ZodError) return apiError(error.issues[0]?.message ?? '参数不正确');
@@ -44,6 +46,7 @@ export async function PATCH(request: Request) {
     if (!Number.isFinite(id) || id <= 0) return apiError('缺少牌集 ID');
     const patch = patchSchema.parse(body.patch ?? {});
     updateCollection(id, patch as Partial<NewCollectionInput>);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true, collection: getCollectionById(id) });
   } catch (error) {
     if (error instanceof z.ZodError) return apiError(error.issues[0]?.message ?? '参数不正确');
@@ -59,6 +62,7 @@ export async function DELETE(request: Request) {
     const id = Number(searchParams.get('id'));
     if (!Number.isFinite(id) || id <= 0) return apiError('缺少牌集 ID');
     deleteCollection(id);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true });
   } catch (error) {
     return apiError(errorMessage(error));

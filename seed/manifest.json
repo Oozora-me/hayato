@@ -439,6 +439,351 @@
         }
       ],
       "category": "经典赛事"
+    },
+    {
+      "slug": "bermuda-bowl-2015-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2015 百慕大杯决赛",
+      "subtitle": "Bermuda Bowl 2015 Final · Sweden vs Poland",
+      "description": "2015 年百慕大杯决赛（印度金奈），瑞典对阵波兰。资料来自公开 PBN 档案，共 8 节 128 副牌，每副含开室与闭室记录。",
+      "location": "Chennai, India",
+      "startDate": "2015-10-03",
+      "endDate": "2015-10-10",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "blue",
+      "sortOrder": 110,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–16",
+              "subtitle": "Segment 1 · Boards 1-16",
+              "file": "bermuda-bowl-2015-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 17–32",
+              "subtitle": "Segment 2 · Boards 17-32",
+              "file": "bermuda-bowl-2015-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–16",
+              "subtitle": "Segment 3 · Boards 1-16",
+              "file": "bermuda-bowl-2015-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 17–32",
+              "subtitle": "Segment 4 · Boards 17-32",
+              "file": "bermuda-bowl-2015-final/set-04.pbn"
+            },
+            {
+              "title": "第 5 节 · 牌 1–16",
+              "subtitle": "Segment 5 · Boards 1-16",
+              "file": "bermuda-bowl-2015-final/set-05.pbn"
+            },
+            {
+              "title": "第 6 节 · 牌 17–32",
+              "subtitle": "Segment 6 · Boards 17-32",
+              "file": "bermuda-bowl-2015-final/set-06.pbn"
+            },
+            {
+              "title": "第 7 节 · 牌 1–16",
+              "subtitle": "Segment 7 · Boards 1-16",
+              "file": "bermuda-bowl-2015-final/set-07.pbn"
+            },
+            {
+              "title": "第 8 节 · 牌 17–32",
+              "subtitle": "Segment 8 · Boards 17-32",
+              "file": "bermuda-bowl-2015-final/set-08.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "bermuda-bowl-2017-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2017 百慕大杯决赛",
+      "subtitle": "Bermuda Bowl 2017 Final · France vs USA2",
+      "description": "2017 年百慕大杯决赛（法国里昂），法国对阵美国 2 队。共 6 节 96 副牌，含开闭室叫牌与打牌记录。",
+      "location": "Lyon, France",
+      "startDate": "2017-08-12",
+      "endDate": "2017-08-26",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "amber",
+      "sortOrder": 111,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–16",
+              "subtitle": "Segment 1 · Boards 1-16",
+              "file": "bermuda-bowl-2017-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 17–32",
+              "subtitle": "Segment 2 · Boards 17-32",
+              "file": "bermuda-bowl-2017-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–16",
+              "subtitle": "Segment 3 · Boards 1-16",
+              "file": "bermuda-bowl-2017-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 17–32",
+              "subtitle": "Segment 4 · Boards 17-32",
+              "file": "bermuda-bowl-2017-final/set-04.pbn"
+            },
+            {
+              "title": "第 5 节 · 牌 1–16",
+              "subtitle": "Segment 5 · Boards 1-16",
+              "file": "bermuda-bowl-2017-final/set-05.pbn"
+            },
+            {
+              "title": "第 6 节 · 牌 17–32",
+              "subtitle": "Segment 6 · Boards 17-32",
+              "file": "bermuda-bowl-2017-final/set-06.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "bermuda-bowl-2019-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2019 百慕大杯决赛",
+      "subtitle": "Bermuda Bowl 2019 Final · Poland vs Netherlands",
+      "description": "2019 年百慕大杯决赛（中国武汉），波兰对阵荷兰，另附英格兰对丹麦的三四名赛。共 6 节牌，含开闭室叫牌与打牌记录。",
+      "location": "Wuhan, China",
+      "startDate": "2019-09-14",
+      "endDate": "2019-09-28",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "emerald",
+      "sortOrder": 112,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–16",
+              "subtitle": "Segment 1 · Boards 1-16",
+              "file": "bermuda-bowl-2019-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 17–32",
+              "subtitle": "Segment 2 · Boards 17-32",
+              "file": "bermuda-bowl-2019-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–16",
+              "subtitle": "Segment 3 · Boards 1-16",
+              "file": "bermuda-bowl-2019-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 17–32",
+              "subtitle": "Segment 4 · Boards 17-32",
+              "file": "bermuda-bowl-2019-final/set-04.pbn"
+            },
+            {
+              "title": "第 5 节 · 牌 17–32",
+              "subtitle": "Segment 5 · Boards 17-32",
+              "file": "bermuda-bowl-2019-final/set-05.pbn"
+            },
+            {
+              "title": "三四名赛 · 英格兰 vs 丹麦（牌 1–16）",
+              "subtitle": "3rd place · England vs Denmark",
+              "file": "bermuda-bowl-2019-final/set-06.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "venice-cup-2019-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2019 威尼斯杯决赛",
+      "subtitle": "Venice Cup 2019 Final · China vs Sweden",
+      "description": "2019 年威尼斯杯（世界女子桥牌团体赛）决赛（中国武汉），中国女队对阵瑞典。共 6 节 96 副牌，含开闭室叫牌与打牌记录。",
+      "location": "Wuhan, China",
+      "startDate": "2019-09-14",
+      "endDate": "2019-09-28",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "crimson",
+      "sortOrder": 113,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–16",
+              "subtitle": "Segment 1 · Boards 1-16",
+              "file": "venice-cup-2019-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 17–32",
+              "subtitle": "Segment 2 · Boards 17-32",
+              "file": "venice-cup-2019-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–16",
+              "subtitle": "Segment 3 · Boards 1-16",
+              "file": "venice-cup-2019-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 17–32",
+              "subtitle": "Segment 4 · Boards 17-32",
+              "file": "venice-cup-2019-final/set-04.pbn"
+            },
+            {
+              "title": "第 5 节 · 牌 1–16",
+              "subtitle": "Segment 5 · Boards 1-16",
+              "file": "venice-cup-2019-final/set-05.pbn"
+            },
+            {
+              "title": "第 6 节 · 牌 17–32",
+              "subtitle": "Segment 6 · Boards 17-32",
+              "file": "venice-cup-2019-final/set-06.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "vanderbilt-2019-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2019 Vanderbilt 决赛",
+      "subtitle": "Vanderbilt Cup 2019 Final · Wolfson vs Nickell",
+      "description": "2019 年 Vanderbilt 杯决赛（美国孟菲斯），Wolfson 对阵 Nickell。共 4 节 60 副牌，含开闭室记录。",
+      "location": "Memphis, USA",
+      "startDate": "2019-03-16",
+      "endDate": "2019-03-17",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "amber",
+      "sortOrder": 114,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–15",
+              "subtitle": "Segment 1 · Boards 1-15",
+              "file": "vanderbilt-2019-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 16–30",
+              "subtitle": "Segment 2 · Boards 16-30",
+              "file": "vanderbilt-2019-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–15",
+              "subtitle": "Segment 3 · Boards 1-15",
+              "file": "vanderbilt-2019-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 16–30",
+              "subtitle": "Segment 4 · Boards 16-30",
+              "file": "vanderbilt-2019-final/set-04.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "spingold-2019-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2019 Spingold 决赛",
+      "subtitle": "Spingold Cup 2019 Final · Zimmermann vs Blass",
+      "description": "2019 年 Spingold 杯决赛（美国拉斯维加斯），Zimmermann 对阵 Team Blass。共 4 节 60 副牌，含开闭室记录。",
+      "location": "Las Vegas, USA",
+      "startDate": "2019-07-27",
+      "endDate": "2019-07-28",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "blue",
+      "sortOrder": 115,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–15",
+              "subtitle": "Segment 1 · Boards 1-15",
+              "file": "spingold-2019-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 16–30",
+              "subtitle": "Segment 2 · Boards 16-30",
+              "file": "spingold-2019-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–15",
+              "subtitle": "Segment 3 · Boards 1-15",
+              "file": "spingold-2019-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 16–30",
+              "subtitle": "Segment 4 · Boards 16-30",
+              "file": "spingold-2019-final/set-04.pbn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "soloway-2019-final",
+      "kind": "event",
+      "category": "经典赛事",
+      "title": "2019 Soloway 决赛",
+      "subtitle": "Soloway Knockout 2019 Final · Blass vs Nickell",
+      "description": "2019 年 Soloway 淘汰赛决赛，Blass 对阵 Nickell。共 4 节 60 副牌，含开闭室记录。",
+      "location": "",
+      "startDate": "2019",
+      "endDate": "2019",
+      "sourceUrl": "https://www.computerbridge.se/finals-world-championship-in-pbn/",
+      "accent": "emerald",
+      "sortOrder": 116,
+      "stages": [
+        {
+          "title": "决赛",
+          "description": "决赛分节 PBN：每副牌通常包含开室与闭室两份记录，可在工作台切换对比。",
+          "rounds": [
+            {
+              "title": "第 1 节 · 牌 1–15",
+              "subtitle": "Segment 1 · Boards 1-15",
+              "file": "soloway-2019-final/set-01.pbn"
+            },
+            {
+              "title": "第 2 节 · 牌 16–30",
+              "subtitle": "Segment 2 · Boards 16-30",
+              "file": "soloway-2019-final/set-02.pbn"
+            },
+            {
+              "title": "第 3 节 · 牌 1–15",
+              "subtitle": "Segment 3 · Boards 1-15",
+              "file": "soloway-2019-final/set-03.pbn"
+            },
+            {
+              "title": "第 4 节 · 牌 16–30",
+              "subtitle": "Segment 4 · Boards 16-30",
+              "file": "soloway-2019-final/set-04.pbn"
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "updatedAt": "2026-12-24T20:10:00.000Z"
 }

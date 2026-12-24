@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { CheckCircle2, LoaderCircle, MessageSquareText, Send, X } from 'lucide-react';
+import { SupportLink } from './support-link';
 
 /**
  * 右下角反馈入口：低调的悬浮按钮 + 轻量弹层。
@@ -143,18 +144,21 @@ export function FeedbackWidget() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((v) => !v);
-          setDone(false);
-        }}
-        className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-2 text-[12.5px] font-medium text-ink-2 shadow-[var(--shadow-card)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:text-ink"
-        aria-label="打开反馈面板"
-      >
-        <MessageSquareText size={14} className="text-muted transition-colors group-hover:text-primary" />
-        反馈
-      </button>
+      <div className="flex items-center gap-2">
+        <SupportLink floating />
+        <button
+          type="button"
+          onClick={() => {
+            setOpen((v) => !v);
+            setDone(false);
+          }}
+          className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-2 text-[12.5px] font-medium text-ink-2 shadow-[var(--shadow-card)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:text-ink"
+          aria-label="打开反馈面板"
+        >
+          <MessageSquareText size={14} className="text-muted transition-colors group-hover:text-primary" />
+          反馈
+        </button>
+      </div>
     </div>
   );
 }

@@ -3,9 +3,15 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, ExternalLink, MapPin, Play, Trophy } from 'lucide-react';
 import { accentStyle } from '@/components/collection-card';
 import { ensureSeeded } from '@/lib/server/importer';
-import { getCollectionDetail } from '@/lib/server/queries';
+import { getCollectionDetail, listCollections } from '@/lib/server/queries';
 
-export const dynamic = 'force-dynamic';
+// 赛事详情：ISR 缓存 5 分钟；构建时预渲染所有公开牌集，便于客户端预取
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  ensureSeeded();
+  return listCollections().map((c) => ({ slug: c.slug }));
+}
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;

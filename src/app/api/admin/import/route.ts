@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
     const totalSize = input.files.reduce((sum, f) => sum + f.content.length, 0);
     if (totalSize > 40 * 1024 * 1024) return apiError('单次导入内容过大（上限约 40MB），请分批导入');
     const result = importPbn(input);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     if (error instanceof z.ZodError) return apiError(error.issues[0]?.message ?? '参数不正确');

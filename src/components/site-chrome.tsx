@@ -32,9 +32,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       <BrandMark size={compact ? 30 : 36} />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[19px] font-bold tracking-tight text-ink transition-colors group-hover:text-primary">
-          BridgeDeck
+          Hayato
         </span>
-        {!compact && <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-muted">牌谱工作台</span>}
+        {!compact && <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-muted">桥牌牌谱工作台</span>}
       </span>
     </Link>
   );
@@ -43,7 +43,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 const NAV = [
   { href: '/', label: '首页', icon: House, match: (p: string) => p === '/' },
   { href: '/events', label: '赛事存档', icon: Trophy, match: (p: string) => p.startsWith('/events') || p.startsWith('/rounds') || p.startsWith('/boards') },
-  { href: '/library', label: '牌谱工作台', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
+  { href: '/library', label: '本地牌库', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
   { href: '/admin', label: '管理后台', icon: Settings2, match: (p: string) => p.startsWith('/admin') },
 ];
 
@@ -183,9 +183,9 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line/70">
         <div className="container-page flex flex-col gap-2 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} BridgeDeck · 桥牌牌谱工作台</span>
+          <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-muted/80">赛事牌谱来源：USBF 公开档案</span>
+            <span className="text-muted/80">赛事牌谱来源：USBF / WBF / ACBL 公开档案</span>
             <SupportLink subtle />
           </div>
         </div>

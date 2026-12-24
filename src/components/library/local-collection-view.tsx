@@ -20,7 +20,7 @@ const CONTEXT_BASE = {
   mode: 'local' as const,
   collectionSubtitle: '本地牌库 · 仅保存在当前浏览器',
   backHref: '/library',
-  backLabel: '返回牌谱工作台',
+  backLabel: '返回本地牌库',
 };
 
 export function LocalCollectionView({ collectionId, initialEditing = false }: LocalCollectionViewProps) {
@@ -121,7 +121,7 @@ export function LocalCollectionView({ collectionId, initialEditing = false }: Lo
           <div className="mt-3 text-[15px] font-semibold text-ink">读取本地牌集失败</div>
           <p className="mt-1.5 text-[13px] text-muted">{error}</p>
           <Link href="/library" className="btn btn-sm btn-surface mt-5">
-            <ArrowLeft size={14} /> 返回牌谱工作台
+            <ArrowLeft size={14} /> 返回本地牌库
           </Link>
         </div>
       </div>
@@ -137,7 +137,7 @@ export function LocalCollectionView({ collectionId, initialEditing = false }: Lo
             它可能已被删除，或者当前浏览器里没有对应的本地数据（本地牌库不会跨设备同步）。
           </p>
           <Link href="/library" className="btn btn-sm btn-primary mt-5">
-            <ArrowLeft size={14} /> 返回牌谱工作台
+            <ArrowLeft size={14} /> 返回本地牌库
           </Link>
         </div>
       </div>

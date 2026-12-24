@@ -211,12 +211,12 @@ export function LibraryView() {
     <div className="container-page py-9 lg:py-12">
       <div className="max-w-3xl">
         <div className="eyebrow inline-flex items-center gap-2">
-          <FolderOpen size={13} /> 牌谱工作台
+          <FolderOpen size={13} /> 本地牌库
         </div>
         <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">我的本地牌谱</h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
           把任意 PBN 文件拖进来，就能在浏览器里解析、编辑、做双明手分析和投屏演示。本地牌库保存在当前浏览器的 IndexedDB 中，
-          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，点牌集右侧的云朵按钮手动上传（需先登录管理后台）。
+          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，点每个牌集右上角的「上传云端」按钮手动上传（需先登录管理后台）。
         </p>
       </div>
 
@@ -451,17 +451,18 @@ export function LibraryView() {
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
-                        className="btn-icon h-8 w-8"
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-gold hover:bg-gold-soft hover:text-gold disabled:opacity-50"
                         onClick={() => void publishCollection(c)}
                         disabled={uploadingId !== null}
                         title="上传到云端牌库（所有访问者可见，需先登录管理后台）"
                         aria-label="上传到云端牌库"
                       >
                         {uploadingId === c.id ? (
-                          <LoaderCircle size={15} className="animate-spin-slow" />
+                          <LoaderCircle size={14} className="animate-spin-slow" />
                         ) : (
-                          <CloudUpload size={15} />
+                          <CloudUpload size={14} />
                         )}
+                        <span className="hidden sm:inline">{uploadingId === c.id ? '上传中…' : '上传云端'}</span>
                       </button>
                       <button
                         type="button"
@@ -503,7 +504,7 @@ export function LibraryView() {
             <p className="mt-1.5">
               本地牌库只存在当前浏览器里。点牌集上的
               <CloudUpload size={12} className="mx-1 inline align-[-1px]" />
-              云朵按钮可直接上传为云端牌集（所有访问者都能在「赛事存档」中看到）；
+              「上传云端」按钮可直接上传为云端牌集（所有访问者都能在「赛事存档」中看到）；
               上传前需要先登录
               <Link href="/admin" className="link-quiet mx-1">
                 管理后台

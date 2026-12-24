@@ -1,0 +1,1421 @@
+% PBN 2.1 
+% File converted with "LinToPbnConverter" (Version 1.3)
+% (c) J.L PELISSON 2009  : pelissonjl@aol.com
+% Free for a non commercial use only 
+% 
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[HomeTeam "Zimmermann"]
+[VisitTeam "Team Blass"]
+[Board "16"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:42.K5.T86.AKQT95 T876.QJ82.Q53.J8 J3.T973.AK97.732 AKQ95.A64.J42.64"]
+{
+                   Nord
+                   X876
+                   DV82
+                   D53
+                   V8
+  Ouest                            Est
+  42                               V3
+  R5                               X973
+  X86                              AR97
+  ARDX95                           732
+                   Sud
+                   ARD95
+                   A64
+                   V42
+                   64
+}
+[Declarer "S"]
+[Contract "3S"]
+[Result "8"]
+[Score "NS -50"]
+[Auction "W"]
+1C    Pass  1H    1S
+2C    3S    Pass  Pass
+Pass
+[Play "W"]
+CA C8 C3 C6
+CK CJ C2 C4
+D8 D3 DK D4
+D6 D5 DA D2
+H5 H2 H9 HA
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "16"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:42.K5.T86.AKQT95 T876.QJ82.Q53.J8 J3.T973.AK97.732 AKQ95.A64.J42.64"]
+{
+                   Nord
+                   X876
+                   DV82
+                   D53
+                   V8
+  Ouest                            Est
+  42                               V3
+  R5                               X973
+  X86                              AR97
+  ARDX95                           732
+                   Sud
+                   ARD95
+                   A64
+                   V42
+                   64
+}
+[Declarer "S"]
+[Contract "3S"]
+[Result "8"]
+[Score "NS -50"]
+[Auction "W"]
+1C    Pass  1H    1S
+2C    2S    3C    3S
+Pass  Pass  Pass
+[Play "W"]
+CA -  -  -
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "17"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:Q8.KT74.A82.AT63 K52.Q6.Q63.K9742 AJT.82.KJT954.J8 97643.AJ953.7.Q5"]
+{
+                   Nord
+                   D8
+                   RX74
+                   A82
+                   AX63
+  Ouest                            Est
+  97643                            R52
+  AV953                            D6
+  7                                D63
+  D5                               R9742
+                   Sud
+                   AVX
+                   82
+                   RVX954
+                   V8
+}
+[Declarer "S"]
+[Contract "3D"]
+[Result "11"]
+[Score "NS 150"]
+[Auction "N"]
+1C    Pass  1S  =1=    2C  =2=
+Pass  2S    3D    Pass
+Pass  Pass
+[Note "1:no major"]
+[Note "2:majors"]
+[Play "W"]
+S7 SQ SK SA
+D7 DA D3 DJ
+H3 D2 D6 D9
+S3 D8 DQ DK
+H5 HK H6 H8
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "17"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:Q8.KT74.A82.AT63 K52.Q6.Q63.K9742 AJT.82.KJT954.J8 97643.AJ953.7.Q5"]
+{
+                   Nord
+                   D8
+                   RX74
+                   A82
+                   AX63
+  Ouest                            Est
+  97643                            R52
+  AV953                            D6
+  7                                D63
+  D5                               R9742
+                   Sud
+                   AVX
+                   82
+                   RVX954
+                   V8
+}
+[Declarer "N"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 400"]
+[Auction "N"]
+1NT   Pass  2C    Pass
+2H    Pass  3NT   Pass
+Pass  Pass
+[Play "E"]
+C2 C8 CQ CA
+D3 DK D7 D2
+D6 D4 S9 DA
+DQ D5 S7 D8
+C4 CJ C5 C3
+SK ST S3 S8
+CK H2 H5 C6
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "18"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:95.KQ876.76.QJ98 KT7642.A9.AK982. AQJ3.J543.43.AK5 8.T2.QJT5.T76432"]
+{
+                   Nord
+                   8
+                   X2
+                   DVX5
+                   X76432
+  Ouest                            Est
+  ADV3                             95
+  V543                             RD876
+  43                               76
+  AR5                              DV98
+                   Sud
+                   RX7642
+                   A9
+                   AR982
+                   -
+}
+[Declarer "S"]
+[Contract "5DX"]
+[Result "11"]
+[Score "NS 750"]
+[Auction "E"]
+Pass  1S    1NT   Pass
+2D    3D    3H    5D
+X     Pass  Pass  Pass
+[Play "W"]
+CK C2 C8 D2
+SJ S8 S5 S2
+H3 H2 HQ HA
+SQ DQ S9 ST
+D3 D5 D6 D8
+D4 DT D7 DK
+-  -  -  S6
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "18"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:95.KQ876.76.QJ98 KT7642.A9.AK982. AQJ3.J543.43.AK5 8.T2.QJT5.T76432"]
+{
+                   Nord
+                   8
+                   X2
+                   DVX5
+                   X76432
+  Ouest                            Est
+  ADV3                             95
+  V543                             RD876
+  43                               76
+  AR5                              DV98
+                   Sud
+                   RX7642
+                   A9
+                   AR982
+                   -
+}
+[Declarer "W"]
+[Contract "4HX"]
+[Result "8"]
+[Score "NS 300"]
+[Auction "E"]
+Pass  1S    1NT   Pass
+2D    2H    3H    Pass
+4H    X     Pass  Pass
+Pass
+[Play "N"]
+S8 S9 ST SQ
+H2 H6 HA HJ
+DT D6 DK D4
+D5 D7 DA D3
+HT -  S2 S3
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "19"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:AKQT2.96.876.QT8 J964.AK732.K.KJ3 83.Q5.AQT53.A962 75.JT84.J942.754"]
+{
+                   Nord
+                   83
+                   D5
+                   ADX53
+                   A962
+  Ouest                            Est
+  V964                             75
+  AR732                            VX84
+  R                                V942
+  RV3                              754
+                   Sud
+                   ARDX2
+                   96
+                   876
+                   DX8
+}
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS -50"]
+[Auction "S"]
+1S    2H    3D    Pass
+3S    Pass  4S    Pass
+Pass  Pass
+[Play "W"]
+HA H5 HJ H9
+HK HQ HT H6
+DK DA D2 D7
+S4 S3 S5 SA
+S6 S8 S7 SK
+S9 D3 H8 SQ
+CJ CA C4 CT
+CK C2 C5 CQ
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "19"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:AKQT2.96.876.QT8 J964.AK732.K.KJ3 83.Q5.AQT53.A962 75.JT84.J942.754"]
+{
+                   Nord
+                   83
+                   D5
+                   ADX53
+                   A962
+  Ouest                            Est
+  V964                             75
+  AR732                            VX84
+  R                                V942
+  RV3                              754
+                   Sud
+                   ARDX2
+                   96
+                   876
+                   DX8
+}
+[Declarer "N"]
+[Contract "3D"]
+[Result "7"]
+[Score "NS -100"]
+[Auction "S"]
+1NT   2C    2H    Pass
+2S    Pass  3D    Pass
+Pass  Pass
+[Play "E"]
+S7 SA S4 S8
+D4 D6 DK DA
+D2 D7 H2 DQ
+S5 SK S6 S3
+D9 SQ S9 H5
+DJ D8 H3 D3
+H4 H6 HA HQ
+H8 H9 HK D5
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "20"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:K962.K987.532.T2 QJ8.T32.KJ84.J84 A4.Q65.AT976.965 T753.AJ4.Q.AKQ73"]
+{
+                   Nord
+                   DV8
+                   X32
+                   RV84
+                   V84
+  Ouest                            Est
+  R962                             A4
+  R987                             D65
+  532                              AX976
+  X2                               965
+                   Sud
+                   X753
+                   AV4
+                   D
+                   ARD73
+}
+[Declarer "N"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 600"]
+[Auction "W"]
+Pass  Pass  Pass  1C
+Pass  1NT   Pass  3NT
+Pass  Pass  Pass
+[Play "E"]
+DT DQ D5 D4
+SA S3 S6 SQ
+HQ HA H7 H2
+S4 S5 S2 SJ
+H5 HJ H8 H3
+C5 CA C2 C4
+C6 C3 CT CJ
+C9 CK D3 C8
+D6 CQ S9 D8
+-  C7 -  -
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "20"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:K962.K987.532.T2 QJ8.T32.KJ84.J84 A4.Q65.AT976.965 T753.AJ4.Q.AKQ73"]
+{
+                   Nord
+                   DV8
+                   X32
+                   RV84
+                   V84
+  Ouest                            Est
+  R962                             A4
+  R987                             D65
+  532                              AX976
+  X2                               965
+                   Sud
+                   X753
+                   AV4
+                   D
+                   ARD73
+}
+[Declarer "S"]
+[Contract "2C"]
+[Result "9"]
+[Score "NS 110"]
+[Auction "W"]
+Pass  Pass  Pass  1C
+Pass  1D    Pass  1S  =1=
+Pass  2C    Pass  Pass
+Pass
+[Note "1:!"]
+[Play "W"]
+CT C4 C5 CA
+D2 D4 DA DQ
+S2 S8 SA S3
+SK SJ S4 S5
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "21"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:Q54.QJ3.A9.Q7653 63.AT7.JT76.AKT8 T.98654.KQ43.J92 AKJ9872.K2.852.4"]
+{
+                   Nord
+                   D54
+                   DV3
+                   A9
+                   D7653
+  Ouest                            Est
+  ARV9872                          63
+  R2                               AX7
+  852                              VX76
+  4                                ARX8
+                   Sud
+                   X
+                   98654
+                   RD43
+                   V92
+}
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -420"]
+[Auction "N"]
+Pass  1D    Pass  1S
+Pass  1NT   Pass  4S
+Pass  Pass  Pass
+[Play "N"]
+HQ H7 H4 HK
+S4 S3 ST SA
+S5 S6 H9 SK
+C3 CA C2 C4
+C5 CK C9 D2
+C6 C8 CJ S2
+SQ D6 H8 S7
+CQ CT D3 S8
+C7 D7 H5 SJ
+D9 DT D4 S9
+H3 HA H6 H2
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "21"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:Q54.QJ3.A9.Q7653 63.AT7.JT76.AKT8 T.98654.KQ43.J92 AKJ9872.K2.852.4"]
+{
+                   Nord
+                   D54
+                   DV3
+                   A9
+                   D7653
+  Ouest                            Est
+  ARV9872                          63
+  R2                               AX7
+  852                              VX76
+  4                                ARX8
+                   Sud
+                   X
+                   98654
+                   RD43
+                   V92
+}
+[Declarer "W"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS -420"]
+[Auction "N"]
+Pass  1C    Pass  1S
+Pass  1NT   Pass  4S
+Pass  Pass  Pass
+[Play "N"]
+HQ H7 H6 HK
+S4 S3 ST SA
+S5 S6 D3 SK
+C3 CA C2 C4
+C5 CK C9 D2
+C6 C8 CJ S2
+H3 HA H4 H2
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "22"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:KJ84.654.J9543.T A9.KJ7.AKT87.876 QT76.T92.Q2.KJ43 532.AQ83.6.AQ952"]
+{
+                   Nord
+                   532
+                   AD83
+                   6
+                   AD952
+  Ouest                            Est
+  DX76                             RV84
+  X92                              654
+  D2                               V9543
+  RV43                             X
+                   Sud
+                   A9
+                   RV7
+                   ARX87
+                   876
+}
+[Declarer "S"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 400"]
+[Auction "E"]
+Pass  1D    Pass  2C
+Pass  2NT   Pass  3H
+Pass  3S    Pass  3NT
+Pass  Pass  Pass
+[Play "W"]
+S6 S2 SK S9
+S7 S3 S4 SA
+H2 HQ H6 H7
+SQ S5 S8 D7
+ST C2 SJ D8
+D2 D6 D4 DK
+C3 C5 CT C6
+H9 H3 H5 HK
+C4 CQ D3 C7
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "22"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:KJ84.654.J9543.T A9.KJ7.AKT87.876 QT76.T92.Q2.KJ43 532.AQ83.6.AQ952"]
+{
+                   Nord
+                   532
+                   AD83
+                   6
+                   AD952
+  Ouest                            Est
+  DX76                             RV84
+  X92                              654
+  D2                               V9543
+  RV43                             X
+                   Sud
+                   A9
+                   RV7
+                   ARX87
+                   876
+}
+[Declarer "S"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 400"]
+[Auction "E"]
+Pass  1C    Pass  1H
+Pass  1NT   Pass  2D
+Pass  2H    Pass  3C
+Pass  3D    Pass  3NT
+Pass  Pass  Pass
+[Play "W"]
+S7 S2 SK S9
+S6 S3 S4 SA
+C4 C9 CT C7
+SQ S5 SJ D7
+ST C2 S8 D8
+C3 CQ D9 -
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "23"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:864.A2.9873.KJ92 9.KT8.KJ6.QT8543 KJT53.Q64.T42.A6 AQ72.J9753.AQ5.7"]
+{
+                   Nord
+                   RVX53
+                   D64
+                   X42
+                   A6
+  Ouest                            Est
+  9                                AD72
+  RX8                              V9753
+  RV6                              AD5
+  DX8543                           7
+                   Sud
+                   864
+                   A2
+                   9873
+                   RV92
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -620"]
+[Auction "S"]
+Pass  Pass  1S    2H
+2S    3S    Pass  4H
+Pass  Pass  Pass
+[Play "S"]
+S4 S9 ST SQ
+S6 C3 S3 SA
+S8 H8 S5 S7
+D3 D6 D2 DA
+C9 HT SJ S2
+HA HK H4 H3
+D7 DJ D4 DQ
+H2 C4 HQ HJ
+-  -  SK H7
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "23"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:864.A2.9873.KJ92 9.KT8.KJ6.QT8543 KJT53.Q64.T42.A6 AQ72.J9753.AQ5.7"]
+{
+                   Nord
+                   RVX53
+                   D64
+                   X42
+                   A6
+  Ouest                            Est
+  9                                AD72
+  RX8                              V9753
+  RV6                              AD5
+  DX8543                           7
+                   Sud
+                   864
+                   A2
+                   9873
+                   RV92
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -620"]
+[Auction "S"]
+Pass  Pass  Pass  1H
+Pass  2C  =1=    Pass  2D
+Pass  4H    Pass  Pass
+Pass
+[Note "1:!"]
+[Play "S"]
+S4 S9 SK SA
+S6 C3 S3 SQ
+S8 H8 S5 S2
+D3 D6 D2 DA
+C2 HT ST S7
+HA HK H4 H3
+D7 DJ D4 DQ
+H2 C4 HQ HJ
+-  -  SJ H5
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "24"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:AKJ62.Q76.J.J986 QT43.T2.AKQ987.A 7.AKJ854.T53.T42 985.93.642.KQ753"]
+{
+                   Nord
+                   DX43
+                   X2
+                   ARD987
+                   A
+  Ouest                            Est
+  ARV62                            7
+  D76                              ARV854
+  V                                X53
+  V986                             X42
+                   Sud
+                   985
+                   93
+                   642
+                   RD753
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -420"]
+[Auction "W"]
+1S    2D    2H    Pass
+4H    Pass  Pass  Pass
+[Play "S"]
+CK C6 CA CT
+D2 DJ DQ D3
+H9 HQ H2 H4
+S5 SA S3 S7
+S8 SK S4 D5
+H3 H6 HT HA
+D4 H7 D7 DT
+S9 S2 ST H5
+-  -  -  HK
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "24"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:AKJ62.Q76.J.J986 QT43.T2.AKQ987.A 7.AKJ854.T53.T42 985.93.642.KQ753"]
+{
+                   Nord
+                   DX43
+                   X2
+                   ARD987
+                   A
+  Ouest                            Est
+  ARV62                            7
+  D76                              ARV854
+  V                                X53
+  V986                             X42
+                   Sud
+                   985
+                   93
+                   642
+                   RD753
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -420"]
+[Auction "W"]
+1S    2D    2H    3C
+4H    Pass  Pass  Pass
+[Play "S"]
+D2 DJ DQ D5
+H3 H6 H2 HA
+D4 H7 D7 D3
+S5 SA S3 S7
+S8 SK S4 C2
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "25"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:.A87642.T4.AJT76 98762.J5.K7.KQ95 AKT53.KQT.Q92.43 QJ4.93.AJ8653.82"]
+{
+                   Nord
+                   -
+                   A87642
+                   X4
+                   AVX76
+  Ouest                            Est
+  DV4                              98762
+  93                               V5
+  AV8653                           R7
+  82                               RD95
+                   Sud
+                   ARX53
+                   RDX
+                   D92
+                   43
+}
+[Declarer "N"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS -50"]
+[Auction "N"]
+1H    Pass  1S    Pass
+2C    Pass  2D    X
+2H    Pass  4H    Pass
+Pass  Pass
+[Play "E"]
+DK D2 D8 DT
+D7 D9 DJ D4
+HJ DQ DA H8
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "25"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:.A87642.T4.AJT76 98762.J5.K7.KQ95 AKT53.KQT.Q92.43 QJ4.93.AJ8653.82"]
+{
+                   Nord
+                   -
+                   A87642
+                   X4
+                   AVX76
+  Ouest                            Est
+  DV4                              98762
+  93                               V5
+  AV8653                           R7
+  82                               RD95
+                   Sud
+                   ARX53
+                   RDX
+                   D92
+                   43
+}
+[Declarer "N"]
+[Contract "4H"]
+[Result "12"]
+[Score "NS 480"]
+[Auction "N"]
+1H    Pass  2C    Pass
+2D    Pass  4H    Pass
+Pass  Pass
+[Play "E"]
+CK C3 C2 CA
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "26"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:KJ853.J964.AQ82. A74.K73.73.AQ976 T2.AT2.KJ95.KJT5 Q96.Q85.T64.8432"]
+{
+                   Nord
+                   D96
+                   D85
+                   X64
+                   8432
+  Ouest                            Est
+  X2                               RV853
+  AX2                              V964
+  RV95                             AD82
+  RVX5                             -
+                   Sud
+                   A74
+                   R73
+                   73
+                   AD976
+}
+[Declarer "S"]
+[Contract "2CX"]
+[Result "6"]
+[Score "NS -500"]
+[Auction "E"]
+1S    X     XX    1NT
+Pass  2C    X     Pass
+Pass  Pass
+[Play "W"]
+ST SQ SK SA
+DJ D4 D2 D7
+S2 S6 S8 S4
+D5 S9 SJ S7
+HA H5 H4 H7
+H2 H8 HJ HK
+HT HQ H6 H3
+D9 D6 DA D3
+CT DT S5 C6
+DK C2 D8 C7
+CK -  -  CQ
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "26"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:KJ853.J964.AQ82. A74.K73.73.AQ976 T2.AT2.KJ95.KJT5 Q96.Q85.T64.8432"]
+{
+                   Nord
+                   D96
+                   D85
+                   X64
+                   8432
+  Ouest                            Est
+  X2                               RV853
+  AX2                              V964
+  RV95                             AD82
+  RVX5                             -
+                   Sud
+                   A74
+                   R73
+                   73
+                   AD976
+}
+[Declarer "W"]
+[Contract "3NT"]
+[Result "10"]
+[Score "NS -630"]
+[Auction "E"]
+1S    Pass  2C    Pass
+2H    Pass  3NT   Pass
+Pass  Pass
+[Play "N"]
+D6 D2 D3 DJ
+SQ SK SA ST
+C2 D8 CA C5
+C3 H4 C6 CT
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "27"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:KT.KT542.K6.T954 AQJ63.87.T53.832 98752.AQJ6.J9.AK 4.93.AQ8742.QJ76"]
+{
+                   Nord
+                   98752
+                   ADV6
+                   V9
+                   AR
+  Ouest                            Est
+  ADV63                            4
+  87                               93
+  X53                              AD8742
+  832                              DV76
+                   Sud
+                   RX
+                   RX542
+                   R6
+                   X954
+}
+[Declarer "N"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Auction "S"]
+Pass  Pass  1S    2D
+X     3D    4H    Pass
+Pass  Pass
+[Play "E"]
+CQ C4 C8 CA
+H3 H2 H7 HQ
+H9 H4 H8 HJ
+S4 SK SA S2
+D2 ST SJ S5
+C7 C5 C3 CK
+D4 H5 S3 S7
+C6 C9 C2 H6
+D7 HT S6 S8
+CJ CT D3 HA
+DA -  -  D9
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "27"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:KT.KT542.K6.T954 AQJ63.87.T53.832 98752.AQJ6.J9.AK 4.93.AQ8742.QJ76"]
+{
+                   Nord
+                   98752
+                   ADV6
+                   V9
+                   AR
+  Ouest                            Est
+  ADV63                            4
+  87                               93
+  X53                              AD8742
+  832                              DV76
+                   Sud
+                   RX
+                   RX542
+                   R6
+                   X954
+}
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Auction "S"]
+Pass  Pass  1S    2D
+2H    Pass  4H    Pass
+Pass  Pass
+[Play "W"]
+H8 HJ H3 H4
+SA S2 S4 SK
+H7 HQ H9 H2
+SJ S5 D7 ST
+D3 DJ DA D6
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "28"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:J5.AJ542.K.AJ732 Q98643.QT3.QJ62. A7.K987.T954.KQ6 KT2.6.A873.T9854"]
+{
+                   Nord
+                   D98643
+                   DX3
+                   DV62
+                   -
+  Ouest                            Est
+  V5                               A7
+  AV542                            R987
+  R                                X954
+  AV732                            RD6
+                   Sud
+                   RX2
+                   6
+                   A873
+                   X9854
+}
+[Declarer "W"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -420"]
+[Auction "W"]
+1H    1S    2D    2S
+3H    3S    4H    Pass
+Pass  Pass
+[Play "N"]
+S6 SA S2 S5
+H3 HK H6 H2
+HT H7 C4 HA
+S3 C6 C5 CJ
+S8 CQ C8 C2
+D6 D4 DA DK
+S4 S7 SK SJ
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "28"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:J5.AJ542.K.AJ732 Q98643.QT3.QJ62. A7.K987.T954.KQ6 KT2.6.A873.T9854"]
+{
+                   Nord
+                   D98643
+                   DX3
+                   DV62
+                   -
+  Ouest                            Est
+  V5                               A7
+  AV542                            R987
+  R                                X954
+  AV732                            RD6
+                   Sud
+                   RX2
+                   6
+                   A873
+                   X9854
+}
+[Declarer "W"]
+[Contract "6HX"]
+[Result "11"]
+[Score "NS 100"]
+[Auction "W"]
+1H    2S    2NT   4S
+5C    5S    6H    X
+Pass  Pass  Pass
+[Play "N"]
+DJ D4 DA DK
+H3 C6 C8 C2
+S8 SA S2 S5
+HT HK H6 H2
+-  H7 -  -
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "29"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:J43.AT75.753.AK9 KQ86.98.AKQT8.J6 A9.Q432.962.Q543 T752.KJ6.J4.T872"]
+{
+                   Nord
+                   V43
+                   AX75
+                   753
+                   AR9
+  Ouest                            Est
+  X752                             RD86
+  RV6                              98
+  V4                               ARDX8
+  X872                             V6
+                   Sud
+                   A9
+                   D432
+                   962
+                   D543
+}
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Auction "N"]
+1C    1D    X =1=      Pass
+2H  =2=    2S    Pass  Pass
+Pass
+[Note "1:hearts"]
+[Note "2:4 hearts"]
+[Play "S"]
+H4 HJ HA H8
+C5 C2 CK C6
+C3 C7 CA CJ
+C4 C8 C9 S8
+SA S2 S3 SK
+CQ CT D3 S6
+D2 DJ D5 D8
+D6 D4 D7 DA
+S9 S5 S4 SQ
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "29"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:J43.AT75.753.AK9 KQ86.98.AKQT8.J6 A9.Q432.962.Q543 T752.KJ6.J4.T872"]
+{
+                   Nord
+                   V43
+                   AX75
+                   753
+                   AR9
+  Ouest                            Est
+  X752                             RD86
+  RV6                              98
+  V4                               ARDX8
+  X872                             V6
+                   Sud
+                   A9
+                   D432
+                   962
+                   D543
+}
+[Declarer "E"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS -110"]
+[Auction "N"]
+1C    1D    X     Pass
+2H    2S    Pass  Pass
+Pass
+[Play "S"]
+H3 HJ HA H8
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "30"]
+[West "Kalita"]
+[North "Zimmermann"]
+[East "Pepsi"]
+[South "Multon"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:K9852.AKT52.T8.6 4.QJ763.96.Q9843 Q7.984.KQJ5.K752 AJT63..A7432.AJT"]
+{
+                   Nord
+                   AVX63
+                   -
+                   A7432
+                   AVX
+  Ouest                            Est
+  D7                               R9852
+  984                              ARX52
+  RDV5                             X8
+  R752                             6
+                   Sud
+                   4
+                   DV763
+                   96
+                   D9843
+}
+[Declarer "E"]
+[Contract "2S"]
+[Result "6"]
+[Score "NS 100"]
+[Auction "E"]
+1S    Pass  1NT   Pass
+2H    Pass  2S    Pass
+Pass  Pass
+[Play "S"]
+S4 S7 ST SK
+D9 D5 D2 DT
+D6 DJ DA D8
+C3 SQ SA S2
+H3 C2 S3 S5
+C4 H4 SJ S9
+H6 H8 S6 S8
+H7 H9 D3 HA
+HJ C5 D4 HK
+C8 CK CA C6
+CQ C7 CJ H2
+HQ -  -  -
+*
+
+[Event "2019 SPINGOLD FINAL"]
+[Site "Segment 2 of 4"]
+[Board "30"]
+[West "Martens"]
+[North "BasDrijver"]
+[East "Helness|"]
+[South "Brink"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:K9852.AKT52.T8.6 4.QJ763.96.Q9843 Q7.984.KQJ5.K752 AJT63..A7432.AJT"]
+{
+                   Nord
+                   AVX63
+                   -
+                   A7432
+                   AVX
+  Ouest                            Est
+  D7                               R9852
+  984                              ARX52
+  RDV5                             X8
+  R752                             6
+                   Sud
+                   4
+                   DV763
+                   96
+                   D9843
+}
+[Declarer "W"]
+[Contract "2NT"]
+[Result "7"]
+[Score "NS 50"]
+[Auction "E"]
+1S    Pass  1NT   2D
+2H    Pass  2NT   Pass
+Pass  Pass
+[Play "N"]
+S3 S2 S4 S7
+SA S5 H3 SQ
+CJ C6 C3 C2
+D2 DT D6 D5
+D3 D8 D9 DK
+DA H2 H6 DQ
+ST SK C4 H4
+D4 HA H7 H8
+SJ S8 C8 C5
+CA -  -  -
+*

@@ -1,0 +1,1495 @@
+% PBN 2.1 
+% File converted with "LinToPbnConverter" (Version 1.3)
+% (c) J.L PELISSON 2009  : pelissonjl@aol.com
+% Free for a non commercial use only 
+% 
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[HomeTeam "Blass NPC"]
+[VisitTeam "Nickell"]
+[Board "16"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:J83.JT982.KT3.43 QT62.Q75.Q7.8765 AK9.K643.842.KT2 754.A.AJ965.AQJ9"]
+{
+                   Nord
+                   DX62
+                   D75
+                   D7
+                   8765
+  Ouest                            Est
+  V83                              AR9
+  VX982                            R643
+  RX3                              842
+  43                               RX2
+                   Sud
+                   754
+                   A
+                   AV965
+                   ADV9
+}
+[Declarer "N"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS 110"]
+[Auction "W"]
+Pass  Pass  1D    Pass
+1H    Pass  2H    X
+Pass  2S    Pass  Pass
+Pass
+[Play "E"]
+D2 D5 DT DQ
+D8 DJ DK D7
+C2 C9 C4 C7
+SK S4 S8 ST
+H3 HA HJ H5
+S9 S5 SJ S2
+SA S7 S3 S6
+HK CJ H2 H7
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "16"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:J83.JT982.KT3.43 QT62.Q75.Q7.8765 AK9.K643.842.KT2 754.A.AJ965.AQJ9"]
+{
+                   Nord
+                   DX62
+                   D75
+                   D7
+                   8765
+  Ouest                            Est
+  V83                              AR9
+  VX982                            R643
+  RX3                              842
+  43                               RX2
+                   Sud
+                   754
+                   A
+                   AV965
+                   ADV9
+}
+[Declarer "S"]
+[Contract "3C"]
+[Result "8"]
+[Score "NS -50"]
+[Auction "W"]
+Pass  Pass  1C  =1=    1D
+X =2=      Pass  2H  =3=    3C
+Pass  Pass  Pass
+[Note "1:2+"]
+[Note "2:!hs"]
+[Note "3:4 !hs"]
+[Play "W"]
+HJ H5 H3 HA
+S3 ST SK S5
+DK D7 D2 D5
+HT H7 H4 C9
+SJ SQ SA S7
+H2 HQ HK S4
+S8 S2 S9 CJ
+D3 DQ D4 D6
+C3 C5 C2 CQ
+C4 C6 CT CA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "17"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:QJ2.A4.A2.QJT953 K6.KT85.KT543.K7 AT98754.J2.Q9.84 3.Q9763.J876.A62"]
+{
+                   Nord
+                   DV2
+                   A4
+                   A2
+                   DVX953
+  Ouest                            Est
+  3                                R6
+  D9763                            RX85
+  V876                             RX543
+  A62                              R7
+                   Sud
+                   AX98754
+                   V2
+                   D9
+                   84
+}
+[Declarer "E"]
+[Contract "5DX"]
+[Result "9"]
+[Score "NS 300"]
+[Auction "N"]
+1NT   2D  =1=    3H    Pass
+4S    Pass  Pass  4NT
+X     Pass  Pass  5D
+X     Pass  Pass  Pass
+[Note "1:D + M"]
+[Play "S"]
+C4 CA C3 C7
+D9 DJ DA D4
+C8 C2 C9 CK
+H2 H3 HA HK
+DQ C6 CT D5
+SA S3 S2 S6
+ST D6 SQ SK
+S4 D7 D2 DK
+HJ -  -  HT
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "17"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:QJ2.A4.A2.QJT953 K6.KT85.KT543.K7 AT98754.J2.Q9.84 3.Q9763.J876.A62"]
+{
+                   Nord
+                   DV2
+                   A4
+                   A2
+                   DVX953
+  Ouest                            Est
+  3                                R6
+  D9763                            RX85
+  V876                             RX543
+  A62                              R7
+                   Sud
+                   AX98754
+                   V2
+                   D9
+                   84
+}
+[Declarer "S"]
+[Contract "4S"]
+[Result "9"]
+[Score "NS -50"]
+[Auction "N"]
+1C    1NT =1=    2S    4D
+4S    Pass  Pass  Pass
+[Note "1:5+!ds and a 4 card Major"]
+[Play "W"]
+D7 D2 DK D9
+DJ DA DT DQ
+CA CQ C7 C8
+H3 HA H5 H2
+S3 SQ SK SA
+H6 S2 S6 ST
+HQ H4 HK HJ
+C2 C3 CK C4
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "18"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:KT75.T8542.Q982. 962.A9.AKT64.KJ4 A84.K63.J75.AT52 QJ3.QJ7.3.Q98763"]
+{
+                   Nord
+                   DV3
+                   DV7
+                   3
+                   D98763
+  Ouest                            Est
+  A84                              RX75
+  R63                              X8542
+  V75                              D982
+  AX52                             -
+                   Sud
+                   962
+                   A9
+                   ARX64
+                   RV4
+}
+[Declarer "S"]
+[Contract "5C"]
+[Result "10"]
+[Score "NS -100"]
+[Auction "E"]
+Pass  1NT   Pass  2S  =1=
+Pass  3C    Pass  3D
+Pass  3H    Pass  4H
+Pass  5C    Pass  Pass
+Pass
+[Note "1:RF or C"]
+[Play "W"]
+SA S3 S5 S6
+S8 SJ SK S2
+S4 SQ S7 S9
+D5 D3 D2 DA
+D7 C9 D8 D4
+C2 C8 ST CJ
+DJ C3 D9 D6
+C5 C6 H4 CK
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "18"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:KT75.T8542.Q982. 962.A9.AKT64.KJ4 A84.K63.J75.AT52 QJ3.QJ7.3.Q98763"]
+{
+                   Nord
+                   DV3
+                   DV7
+                   3
+                   D98763
+  Ouest                            Est
+  A84                              RX75
+  R63                              X8542
+  V75                              D982
+  AX52                             -
+                   Sud
+                   962
+                   A9
+                   ARX64
+                   RV4
+}
+[Declarer "W"]
+[Contract "2D"]
+[Result "8"]
+[Score "NS -90"]
+[Auction "E"]
+Pass  1NT   Pass  Pass
+2C  =1=    Pass  2D  =2=    Pass
+Pass  Pass
+[Note "1:Majors"]
+[Note "2:bid your longer Major"]
+[Play "N"]
+D3 D8 DK D5
+C6 D2 DA D7
+C7 D9 D4 DJ
+HJ H2 H9 H6
+H7 H4 HA H3
+S3 DQ D6 C2
+HQ H5 S2 HK
+SJ SK S6 S4
+C3 H8 DT C5
+C8 S5 CJ CA
+SQ S7 S9 SA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "19"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:KT97.AJ5.72.KQ63 .Q432.KT6543.AT8 AJ86.K86.QJ98.J2 Q5432.T97.A.9754"]
+{
+                   Nord
+                   AV86
+                   R86
+                   DV98
+                   V2
+  Ouest                            Est
+  -                                 D5432
+  D432                             X97
+  RX6543                           A
+  AX8                              9754
+                   Sud
+                   RX97
+                   AV5
+                   72
+                   RD63
+}
+[Declarer "S"]
+[Contract "4S"]
+[Result "10"]
+[Score "NS 420"]
+[Auction "S"]
+1C    1D    1H    Pass
+2S    Pass  4S    Pass
+Pass  Pass
+[Play "W"]
+H3 H6 H7 HJ
+DK D8 DA D2
+CA C2 C5 C3
+D5 D9 S2 D7
+C8 CJ C4 C6
+H4 H8 H9 HA
+CT HK C7 CK
+HQ S6 HT H5
+D3 SA S3 S7
+D4 DJ S4 S9
+D6 S8 C9 CQ
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "19"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:KT97.AJ5.72.KQ63 .Q432.KT6543.AT8 AJ86.K86.QJ98.J2 Q5432.T97.A.9754"]
+{
+                   Nord
+                   AV86
+                   R86
+                   DV98
+                   V2
+  Ouest                            Est
+  -                                 D5432
+  D432                             X97
+  RX6543                           A
+  AX8                              9754
+                   Sud
+                   RX97
+                   AV5
+                   72
+                   RD63
+}
+[Declarer "E"]
+[Contract "2HX"]
+[Result "5"]
+[Score "NS 800"]
+[Auction "S"]
+1C    1NT =1=    X =2=      Pass
+Pass  XX =3=     Pass  2H
+Pass  Pass  X     Pass
+Pass  Pass
+[Note "1:5+ !ds & 4 card Major"]
+[Note "2:values"]
+[Note "3:4 !hs"]
+[Play "S"]
+CK CA C2 C4
+D7 D3 D9 DA
+ST H2 S8 S2
+D2 D4 D8 H7
+S7 H3 S6 S3
+HJ D5 DJ HT
+HA H4 H6 H9
+H5 HQ HK S4
+C3 C8 CJ C5
+SK D6 SJ S5
+CQ CT DQ C7
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "20"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:72.K9754.J96.J85 AT.62.AT843.QT92 KQ963.AQJT.Q2.76 J854.83.K75.AK43"]
+{
+                   Nord
+                   AX
+                   62
+                   AX843
+                   DX92
+  Ouest                            Est
+  72                               RD963
+  R9754                            ADVX
+  V96                              D2
+  V85                              76
+                   Sud
+                   V854
+                   83
+                   R75
+                   AR43
+}
+[Declarer "N"]
+[Contract "1NT"]
+[Result "8"]
+[Score "NS 120"]
+[Auction "W"]
+Pass  Pass  1S    Pass
+Pass  1NT   Pass  Pass
+Pass
+[Play "E"]
+S6 S4 S2 ST
+C7 CA C8 C2
+C6 CK C5 C9
+S3 C3 CJ CQ
+HQ C4 S7 CT
+S9 S5 H4 SA
+D2 DK D9 D4
+DQ D5 D6 DA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "20"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:72.K9754.J96.J85 AT.62.AT843.QT92 KQ963.AQJT.Q2.76 J854.83.K75.AK43"]
+{
+                   Nord
+                   AX
+                   62
+                   AX843
+                   DX92
+  Ouest                            Est
+  72                               RD963
+  R9754                            ADVX
+  V96                              D2
+  V85                              76
+                   Sud
+                   V854
+                   83
+                   R75
+                   AR43
+}
+[Declarer "N"]
+[Contract "3D"]
+[Result "9"]
+[Score "NS 110"]
+[Auction "W"]
+Pass  Pass  1S    Pass
+Pass  2D    Pass  3D
+Pass  Pass  Pass
+[Play "E"]
+HQ H3 H4 H2
+HT H8 HK H6
+S3 S4 S7 SA
+SQ S5 S2 ST
+C7 C3 CJ CQ
+D2 DK D6 D3
+DQ D5 D9 DT
+C6 CA C5 C2
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "21"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:T976.AJ42.KT.962 A8.KQ753.Q65.Q84 Q3.86.A42.AJT753 KJ542.T9.J9873.K"]
+{
+                   Nord
+                   X976
+                   AV42
+                   RX
+                   962
+  Ouest                            Est
+  RV542                            A8
+  X9                               RD753
+  V9873                            D65
+  R                                D84
+                   Sud
+                   D3
+                   86
+                   A42
+                   AVX753
+}
+[Declarer "S"]
+[Contract "3C"]
+[Result "9"]
+[Score "NS 110"]
+[Auction "N"]
+Pass  1H    2C    X
+3C    Pass  Pass  Pass
+[Play "W"]
+HT HA H3 H6
+CK C2 C4 CA
+D9 DK D6 D2
+D8 DT D5 DA
+D7 C9 DQ D4
+S2 C6 CQ C3
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "21"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:T976.AJ42.KT.962 A8.KQ753.Q65.Q84 Q3.86.A42.AJT753 KJ542.T9.J9873.K"]
+{
+                   Nord
+                   X976
+                   AV42
+                   RX
+                   962
+  Ouest                            Est
+  RV542                            A8
+  X9                               RD753
+  V9873                            D65
+  R                                D84
+                   Sud
+                   D3
+                   86
+                   A42
+                   AVX753
+}
+[Declarer "E"]
+[Contract "2D"]
+[Result "9"]
+[Score "NS -110"]
+[Auction "N"]
+Pass  1H    Pass  1S
+Pass  1NT   Pass  2C  =1=
+Pass  2D  =2=    Pass  Pass
+Pass
+[Note "1:checkback"]
+[Note "2:denies 3 !ss"]
+[Play "S"]
+D2 D3 DT DQ
+S3 S2 S7 SA
+SQ SK S6 S8
+CJ S4 S9 D5
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "22"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:AK52.AQT52.5.AK3 QT83.K986.A97.J5 976.43.KQJT84.92 J4.J7.632.QT8764"]
+{
+                   Nord
+                   V4
+                   V7
+                   632
+                   DX8764
+  Ouest                            Est
+  976                              AR52
+  43                               ADX52
+  RDVX84                           5
+  92                               AR3
+                   Sud
+                   DX83
+                   R986
+                   A97
+                   V5
+}
+[Declarer "E"]
+[Contract "3NT"]
+[Result "8"]
+[Score "NS 100"]
+[Auction "E"]
+1C    X     1D  =1=    Pass
+1H    Pass  3D    Pass
+3NT   Pass  Pass  Pass
+[Note "1:6-7"]
+[Play "S"]
+S3 S6 SJ SK
+D9 DK D6 D5
+HK H3 H7 HT
+SQ S7 S4 SA
+H6 H4 HJ HA
+H8 C2 D2 HQ
+H9 D4 C4 H5
+DA D8 D3 C3
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "22"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:AK52.AQT52.5.AK3 QT83.K986.A97.J5 976.43.KQJT84.92 J4.J7.632.QT8764"]
+{
+                   Nord
+                   V4
+                   V7
+                   632
+                   DX8764
+  Ouest                            Est
+  976                              AR52
+  43                               ADX52
+  RDVX84                           5
+  92                               AR3
+                   Sud
+                   DX83
+                   R986
+                   A97
+                   V5
+}
+[Declarer "W"]
+[Contract "5D"]
+[Result "11"]
+[Score "NS -600"]
+[Auction "E"]
+1H    Pass  1NT   Pass
+2C    Pass  3D    Pass
+5D    Pass  Pass  Pass
+[Play "N"]
+SJ SA S8 S6
+D3 D5 D9 DK
+D2 H2 DA DQ
+S4 SK SQ S7
+C6 CA C5 C2
+C4 CK CJ C9
+C7 C3 D7 DJ
+D6 H5 H6 DT
+C8 S2 ST S9
+-  -  S3 -
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "23"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:JT.AKQ.AQJ65.985 92.J9853.KT9.J74 843.7.872.AKQ632 AKQ765.T642.43.T"]
+{
+                   Nord
+                   843
+                   7
+                   872
+                   ARD632
+  Ouest                            Est
+  92                               ARD765
+  V9853                            X642
+  RX9                              43
+  V74                              X
+                   Sud
+                   VX
+                   ARD
+                   ADV65
+                   985
+}
+[Declarer "S"]
+[Contract "3NT"]
+[Result "7"]
+[Score "NS -200"]
+[Auction "S"]
+1NT   Pass  2S    X
+Pass  Pass  3H    Pass
+3NT   Pass  Pass  Pass
+[Play "W"]
+S9 S3 SK ST
+S2 S4 SQ SJ
+-  -  SA D5
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "23"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:JT.AKQ.AQJ65.985 92.J9853.KT9.J74 843.7.872.AKQ632 AKQ765.T642.43.T"]
+{
+                   Nord
+                   843
+                   7
+                   872
+                   ARD632
+  Ouest                            Est
+  92                               ARD765
+  V9853                            X642
+  RX9                              43
+  V74                              X
+                   Sud
+                   VX
+                   ARD
+                   ADV65
+                   985
+}
+[Declarer "S"]
+[Contract "5C"]
+[Result "10"]
+[Score "NS -100"]
+[Auction "S"]
+1NT   Pass  2S  =1=    Pass
+3C  =2=    Pass  3H  =3=    Pass
+5C    Pass  Pass  Pass
+[Note "1:range ask or !cs"]
+[Note "2:Max"]
+[Note "3:splinter"]
+[Play "W"]
+S9 S3 SK ST
+S2 S4 SA SJ
+CJ S8 S7 C9
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "24"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:AQ752.K986.Q.973 J963.T3.KT953.AK .AJ72.A864.JT862 KT84.Q54.J72.Q54"]
+{
+                   Nord
+                   V963
+                   X3
+                   RX953
+                   AR
+  Ouest                            Est
+  AD752                            -
+  R986                             AV72
+  D                                A864
+  973                              VX862
+                   Sud
+                   RX84
+                   D54
+                   V72
+                   D54
+}
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Auction "W"]
+1S    2D    Pass  Pass
+X     Pass  3D    Pass
+3H    Pass  4H    Pass
+Pass  Pass
+[Play "N"]
+CK C2 C5 C7
+HT HJ H4 H8
+CA C6 C4 C9
+H3 H2 H5 H6
+D5 CJ CQ C3
+S3 H7 HQ HK
+S6 HA S4 S2
+D3 CT D7 S5
+D9 C8 D2 S7
+DT DA DJ DQ
+DK D4 S8 H9
+S9 D6 ST SA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "24"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:AQ752.K986.Q.973 J963.T3.KT953.AK .AJ72.A864.JT862 KT84.Q54.J72.Q54"]
+{
+                   Nord
+                   V963
+                   X3
+                   RX953
+                   AR
+  Ouest                            Est
+  AD752                            -
+  R986                             AV72
+  D                                A864
+  973                              VX862
+                   Sud
+                   RX84
+                   D54
+                   V72
+                   D54
+}
+[Declarer "W"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 50"]
+[Auction "W"]
+1S    Pass  1NT   Pass
+2H  =1=    Pass  4H    Pass
+Pass  Pass
+[Note "1:NAT, but max of 14 HCPs"]
+[Play "N"]
+CK C6 C5 C3
+CA C2 C4 C9
+S3 D4 SK SA
+H3 H2 H4 HK
+HT HJ HQ H6
+S6 D6 S4 SQ
+DK DA D2 DQ
+D3 D8 DJ H8
+D5 HA H5 H9
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "25"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:QT3.QJ72.KT5.AJ9 42.AK865.J86.Q76 AKJ975.43.AQ92.3 86.T9.743.KT8542"]
+{
+                   Nord
+                   DX3
+                   DV72
+                   RX5
+                   AV9
+  Ouest                            Est
+  86                               42
+  X9                               AR865
+  743                              V86
+  RX8542                           D76
+                   Sud
+                   ARV975
+                   43
+                   AD92
+                   3
+}
+[Declarer "N"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Auction "N"]
+1C    1H    2H  =1=    Pass
+2S    Pass  3D    Pass
+3S    Pass  4C    Pass
+4D    Pass  4S    Pass
+Pass  Pass
+[Note "1:S weak or GF"]
+[Play "E"]
+HK H3 HT H7
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "25"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:QT3.QJ72.KT5.AJ9 42.AK865.J86.Q76 AKJ975.43.AQ92.3 86.T9.743.KT8542"]
+{
+                   Nord
+                   DX3
+                   DV72
+                   RX5
+                   AV9
+  Ouest                            Est
+  86                               42
+  X9                               AR865
+  743                              V86
+  RX8542                           D76
+                   Sud
+                   ARV975
+                   43
+                   AD92
+                   3
+}
+[Declarer "S"]
+[Contract "4S"]
+[Result "11"]
+[Score "NS 450"]
+[Auction "N"]
+1C    1H    1S    Pass
+2S    Pass  4C  =1=    Pass
+4S    Pass  Pass  Pass
+[Note "1:splinter"]
+[Play "W"]
+HT HQ HK H4
+H9 H2 HA H3
+C8 H7 H5 SA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "26"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:AT7.T9876.KJ4.A8 85.Q53.AQ93.T542 KQ96.AK2.872.Q96 J432.J4.T65.KJ73"]
+{
+                   Nord
+                   V432
+                   V4
+                   X65
+                   RV73
+  Ouest                            Est
+  RD96                             AX7
+  AR2                              X9876
+  872                              RV4
+  D96                              A8
+                   Sud
+                   85
+                   D53
+                   AD93
+                   X542
+}
+[Declarer "E"]
+[Contract "3NT"]
+[Result "10"]
+[Score "NS -630"]
+[Auction "E"]
+1H    Pass  2C    Pass
+2NT   Pass  3NT   Pass
+Pass  Pass
+[Play "S"]
+D3 D2 DT DJ
+H3 HA H4 HT
+H5 HK HJ H6
+HQ H2 D6 H9
+S5 S6 SJ SA
+C2 D7 S2 H8
+C5 C6 S3 H7
+S8 SK S4 S7
+C4 SQ C3 ST
+D9 S9 C7 D4
+CT C9 CJ CA
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "26"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:AT7.T9876.KJ4.A8 85.Q53.AQ93.T542 KQ96.AK2.872.Q96 J432.J4.T65.KJ73"]
+{
+                   Nord
+                   V432
+                   V4
+                   X65
+                   RV73
+  Ouest                            Est
+  RD96                             AX7
+  AR2                              X9876
+  872                              RV4
+  D96                              A8
+                   Sud
+                   85
+                   D53
+                   AD93
+                   X542
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS -620"]
+[Auction "E"]
+1H    Pass  2C  =1=    Pass
+2D  =2=    Pass  2S  =3=    Pass
+2NT =4=    Pass  3S  =5=    Pass
+4H    Pass  Pass  Pass
+[Note "1:art, fg, asking"]
+[Note "2:minimum"]
+[Note "3:usually looking for 3N with heart fit"]
+[Note "4:good for NT"]
+[Note "5:!s values"]
+[Play "S"]
+DA D2 D5 D4
+CT CQ CK CA
+H3 HA H4 H6
+H5 HK HJ H7
+C2 C6 CJ C8
+D3 D7 D6 DK
+S5 SK S2 S7
+C4 C9 C3 DJ
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "27"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:42.T98.Q643.K732 T976.753.AT7.AJT AK83.AQJ2.J82.Q8 QJ5.K64.K95.9654"]
+{
+                   Nord
+                   AR83
+                   ADV2
+                   V82
+                   D8
+  Ouest                            Est
+  X976                             DV5
+  753                              R64
+  AX7                              R95
+  AVX                              9654
+                   Sud
+                   42
+                   X98
+                   D643
+                   R732
+}
+[Declarer "N"]
+[Contract "1NT"]
+[Result "7"]
+[Score "NS 90"]
+[Auction "S"]
+Pass  Pass  1NT   Pass
+Pass  Pass
+[Play "E"]
+SQ S2 ST S3
+H4 H8 H7 H2
+HK HT H5 HQ
+C6 C2 CT CQ
+H6 H9 H3 HA
+C4 D3 D7 HJ
+D5 DQ DA D2
+S5 S4 S6 SA
+D9 D4 DT D8
+SJ D6 S9 SK
+C5 C3 CJ C8
+C9 C7 CA DJ
+DK CK S7 S8
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "27"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:42.T98.Q643.K732 T976.753.AT7.AJT AK83.AQJ2.J82.Q8 QJ5.K64.K95.9654"]
+{
+                   Nord
+                   AR83
+                   ADV2
+                   V82
+                   D8
+  Ouest                            Est
+  X976                             DV5
+  753                              R64
+  AX7                              R95
+  AVX                              9654
+                   Sud
+                   42
+                   X98
+                   D643
+                   R732
+}
+[Declarer "N"]
+[Contract "1NT"]
+[Result "6"]
+[Score "NS -50"]
+[Auction "S"]
+Pass  Pass  1NT   Pass
+Pass  Pass
+[Play "E"]
+C6 C2 CT CQ
+H6 H8 H3 HA
+H4 HT H5 H2
+S5 S2 S6 SA
+HK H9 H7 HQ
+SQ S4 S7 SK
+D5 D3 D7 HJ
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "28"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:Q84.A9.KJ8763.AK J62.J4.AT4.QT872 K953.Q87532.5.65 AT7.KT6.Q92.J943"]
+{
+                   Nord
+                   V62
+                   V4
+                   AX4
+                   DX872
+  Ouest                            Est
+  D84                              R953
+  A9                               D87532
+  RV8763                           5
+  AR                               65
+                   Sud
+                   AX7
+                   RX6
+                   D92
+                   V943
+}
+[Declarer "W"]
+[Contract "3H"]
+[Result "9"]
+[Score "NS -140"]
+[Auction "W"]
+1C    Pass  1D    Pass
+1NT   Pass  2D    Pass
+2H    Pass  3H    Pass
+Pass  Pass
+[Play "N"]
+C7 C5 CJ CA
+C2 C6 C3 CK
+H4 H2 H6 HA
+HJ H3 HT H9
+CQ H5 C4 D3
+DA D5 D9 DJ
+SJ SK SA S4
+C8 H7 HK D6
+S2 S3 S7 S8
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "28"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:Q84.A9.KJ8763.AK J62.J4.AT4.QT872 K953.Q87532.5.65 AT7.KT6.Q92.J943"]
+{
+                   Nord
+                   V62
+                   V4
+                   AX4
+                   DX872
+  Ouest                            Est
+  D84                              R953
+  A9                               D87532
+  RV8763                           5
+  AR                               65
+                   Sud
+                   AX7
+                   RX6
+                   D92
+                   V943
+}
+[Declarer "W"]
+[Contract "3D"]
+[Result "7"]
+[Score "NS 100"]
+[Auction "W"]
+1D  =1=    Pass  1H    Pass
+3C  =2=    Pass  3D    Pass
+Pass  Pass
+[Note "1:unbalanced"]
+[Note "2:longer !ds, <3 !hs"]
+[Play "N"]
+C2 C5 CJ CA
+H4 HQ HK H9
+C7 C6 C3 CK
+S2 SK SA S4
+HJ H2 H6 HA
+S6 S3 S7 SQ
+SJ S5 ST S8
+CQ D5 C4 D3
+DT H3 HT D6
+C8 S9 C9 D7
+D4 H5 DQ DJ
+DA H7 D2 D8
+CT H8 D9 DK
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "29"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:43.T943.Q5.AT862 AKQJ9.Q.K987.K74 T8752.AK8762.3.J 6.J5.AJT642.Q953"]
+{
+                   Nord
+                   43
+                   X943
+                   D5
+                   AX862
+  Ouest                            Est
+  6                                ARDV9
+  V5                               D
+  AVX642                           R987
+  D953                             R74
+                   Sud
+                   X8752
+                   AR8762
+                   3
+                   V
+}
+[Declarer "S"]
+[Contract "5HX"]
+[Result "9"]
+[Score "NS -500"]
+[Auction "N"]
+Pass  1C    3H    X
+4H    4S    Pass  Pass
+5C    Pass =1=   5H    Pass
+Pass  X     Pass  Pass
+Pass
+[Note "1: "]
+[Play "W"]
+S6 S3 SJ S5
+D2 S4 SK S2
+D4 D5 DK D3
+HJ DQ SQ S7
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "29"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:43.T943.Q5.AT862 AKQJ9.Q.K987.K74 T8752.AK8762.3.J 6.J5.AJT642.Q953"]
+{
+                   Nord
+                   43
+                   X943
+                   D5
+                   AX862
+  Ouest                            Est
+  6                                ARDV9
+  V5                               D
+  AVX642                           R987
+  D953                             R74
+                   Sud
+                   X8752
+                   AR8762
+                   3
+                   V
+}
+[Declarer "W"]
+[Contract "5D"]
+[Result "10"]
+[Score "NS 100"]
+[Auction "N"]
+Pass  1S    Pass  1NT =1=
+Pass  2C  =2=    Pass  2D
+Pass  2NT   Pass  3S  =3=
+Pass  4C    Pass  4D  =4=
+Pass  4NT =5=    Pass  5C  =6=
+Pass  5D    Pass  Pass
+Pass
+[Note "1:NF"]
+[Note "2:NAT or extra values"]
+[Note "3:6 1ds"]
+[Note "4:minimum"]
+[Note "5:KCB"]
+[Note "6:! keycard"]
+[Play "N"]
+CA C4 CJ C5
+C6 C7 D3 C3
+H3 HQ HA H5
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "30"]
+[West "Meckstroth"]
+[North "Pepsi"]
+[East "Rodwell"]
+[South "Kalita"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:KT98.9654.T2.Q43 54.AQ7.AQ8743.98 Q6.KJ83.J96.AJ72 AJ732.T2.K5.KT65"]
+{
+                   Nord
+                   AV732
+                   X2
+                   R5
+                   RX65
+  Ouest                            Est
+  D6                               RX98
+  RV83                             9654
+  V96                              X2
+  AV72                             D43
+                   Sud
+                   54
+                   AD7
+                   AD8743
+                   98
+}
+[Declarer "S"]
+[Contract "3D"]
+[Result "7"]
+[Score "NS -100"]
+[Auction "E"]
+Pass  1D    Pass  1S
+Pass  2D    Pass  2H
+Pass  2S    Pass  3D
+Pass  Pass  Pass
+[Play "W"]
+D6 D5 D2 D7
+C2 C5 CQ C8
+SQ S2 S9 S4
+S6 SJ SK S5
+HK H2 H6 HQ
+D9 DK DT D3
+DJ SA S8 C9
+*
+
+[Event "2019 Soloway FINAL"]
+[Site "Segment 2 of 4"]
+[Board "30"]
+[West "Brink"]
+[North "Nickell"]
+[East "BasDrijver|"]
+[South "Katz"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:KT98.9654.T2.Q43 54.AQ7.AQ8743.98 Q6.KJ83.J96.AJ72 AJ732.T2.K5.KT65"]
+{
+                   Nord
+                   AV732
+                   X2
+                   R5
+                   RX65
+  Ouest                            Est
+  D6                               RX98
+  RV83                             9654
+  V96                              X2
+  AV72                             D43
+                   Sud
+                   54
+                   AD7
+                   AD8743
+                   98
+}
+[Declarer "N"]
+[Contract "4S"]
+[Result "7"]
+[Score "NS -150"]
+[Auction "E"]
+Pass  1D    Pass  1S
+Pass  2D    Pass  2H
+Pass  2S    Pass  3S
+Pass  4S    Pass  Pass
+Pass
+[Play "E"]
+H5 HQ HK H2
+H4 HA HJ HT
+CQ C8 C2 C5
+DT DQ D6 D5
+C4 C9 CA C6
+S8 S4 S6 SA
+C3 D3 C7 CK
+S9 D4 CJ CT
+H9 H7 H3 S2
+D2 DA D9 DK
+ST D7 DJ S3
+SK S5 SQ S7
+H6 D8 H8 SJ
+*

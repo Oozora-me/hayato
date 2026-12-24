@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CircleCheck,
+  CircleHelp,
   ImageUp,
   KeyRound,
   LoaderCircle,
@@ -304,6 +305,23 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           <div>
             <div className="eyebrow inline-flex items-center gap-1.5">
               <ImageUp size={13} /> 截图识别
+              <span className="group/help relative ml-0.5 inline-flex">
+                <button
+                  type="button"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted transition-colors hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                  aria-label="截图识别说明"
+                  aria-describedby="shot-help-tip"
+                >
+                  <CircleHelp size={13} />
+                </button>
+                <span
+                  id="shot-help-tip"
+                  role="tooltip"
+                  className="pointer-events-none absolute left-[-56px] top-full z-10 mt-2 w-60 rounded-xl border border-line bg-surface px-3 py-2 text-[11.5px] font-normal leading-relaxed text-ink-2 opacity-0 shadow-[var(--shadow-float)] transition-opacity duration-150 group-hover/help:opacity-100 group-focus-within/help:opacity-100"
+                >
+                  内置视觉模型有免费额度限制（按访问频率限流）。如果识别失败或提示额度已用完，可展开下方「模型设置」，填入你自己的视觉模型 API Key 继续识别。
+                </span>
+              </span>
             </div>
             <h2 id="shot-title" className="mt-1 font-display text-[22px] font-bold leading-tight tracking-tight text-ink">
               上传牌局截图，识别并导入牌库

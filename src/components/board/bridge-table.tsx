@@ -227,7 +227,9 @@ function TrickOverlay({ trick, contractText }: { trick: TableTrick; contractText
       })}
       <div className="bt-trick-label">
         <strong>第 {trick.trickNo} 墩</strong>
-        {trick.cards.length}/4 · {SEAT_ENGLISH[trick.leader]} 首攻
+        {trick.cards.length}/4
+        {/* 只有第一墩才叫首攻；方位直接用 N/E/S/W 简写，避免小屏换行 */}
+        {trick.trickNo === 1 && <> · {trick.leader} 首攻</>}
         {contractText && <span className="bt-trick-contract">定约 {contractText}</span>}
       </div>
     </div>

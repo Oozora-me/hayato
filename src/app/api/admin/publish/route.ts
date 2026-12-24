@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
         deleteCollection(collectionId);
         return apiError(result.errors[0] ?? '没有解析到任何牌局');
       }
+      revalidatePath('/', 'layout');
       return NextResponse.json({
         ok: true,
         collectionId,

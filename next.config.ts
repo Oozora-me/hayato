@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  experimental: {
+    // 客户端路由缓存：动态页面返回后 30 秒内复用，返回/前进与重复切换不再重新请求
+    staleTimes: { dynamic: 30, static: 300 },
+  },
   async redirects() {
     return [{ source: '/favicon.ico', destination: '/icon.svg', permanent: false }];
   },

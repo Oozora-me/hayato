@@ -4,12 +4,12 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'BridgeDeck · 桥牌牌谱工作台',
-    template: '%s · BridgeDeck',
+    default: 'Hayato · 桥牌牌谱工作台',
+    template: '%s · Hayato',
   },
   description:
-    'BridgeDeck 是一个面向桥牌复盘与教学的 PBN 工作台：解析与编辑 PBN、浏览器内双明手分析、专业赛事牌谱存档，以及适合投屏的大屏演示模式。',
-  applicationName: 'BridgeDeck',
+    'Hayato 是一个面向桥牌复盘与教学的 PBN 工作台：解析与编辑 PBN、浏览器内双明手分析、专业赛事牌谱存档，以及适合投屏的大屏演示模式。',
+  applicationName: 'Hayato',
   keywords: ['桥牌', 'PBN', '双明手', 'double dummy', '桥牌复盘', '桥牌教学', 'USBC'],
 };
 

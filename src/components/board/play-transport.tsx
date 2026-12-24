@@ -16,15 +16,9 @@ interface PlayTransportProps {
 export function PlayTransport({ total, step, onStepChange, showSlider = false, exploring = false }: PlayTransportProps) {
   if (total === 0) return null;
   const clamped = Math.max(0, Math.min(step, total));
-  const trickNo = Math.floor(clamped / 4) + 1;
   const totalTricks = Math.ceil(total / 4);
-  const label = exploring
-    ? `推演中 · 第 ${Math.floor(clamped / 4) + 1} 墩 · 第 ${(clamped % 4) + 1} 张`
-    : clamped === 0
-      ? '尚未出牌'
-      : clamped >= total
-        ? '本副已全部打完'
-        : `第 ${Math.floor(clamped / 4) + 1} 墩 · 第 ${(clamped % 4) + 1} 张`;
+  const currentTrick = Math.min(Math.floor(clamped / 4) + 1, totalTricks);
+  const cardInTrick = (clamped % 4) + 1;
   const prevTrick = Math.max(0, Math.floor((clamped - 1) / 4) * 4);
   const nextTrick = Math.min(total, (Math.floor(clamped / 4) + 1) * 4);
 
@@ -66,11 +60,17 @@ export function PlayTransport({ total, step, onStepChange, showSlider = false, e
           </button>
         </div>
 
-        <div className="order-1 w-full min-w-0 px-1 text-center sm:order-none sm:min-w-[110px] sm:flex-1">
-          <div className="truncate text-[13px] font-semibold text-ink sm:text-[13.5px]">{label}</div>
-          <div className="text-[11.5px] text-muted tnum">
-            已出 {clamped} / {total} 张 · 第 {Math.min(trickNo, totalTricks)} / {totalTricks} 墩
-          </div>
+        <div className="order-1 w-full min-w-0 truncate px-1 text-center text-[12.5px] text-ink-2 sm:order-none sm:min-w-[120px] sm:flex-1 sm:text-[13px]">
+          {exploring && <span className="mr-1.5 font-medium text-gold">推演中</span>}
+          <span className="whitespace-nowrap">
+            第 <strong className="tnum font-display text-[15px] font-bold text-ink">{currentTrick}</strong>/{totalTricks} 墩
+          </span>
+          <span className="mx-1.5 text-muted/55">·</span>
+          <span className="whitespace-nowrap">
+            <strong className="tnum font-display text-[15px] font-bold text-ink">{clamped}</strong>/{total} 张
+          </span>
+          {exploring && <span className="ml-1.5 hidden text-[11.5px] text-muted sm:inline">（当前第 {cardInTrick} 张）</span>}
+          {!exploring && clamped >= total && <span className="ml-1.5 text-[11.5px] text-muted">已出完</span>}
         </div>
 
         <div className="order-3 ml-auto flex shrink-0 items-center gap-1.5 sm:order-none sm:gap-2">

@@ -134,7 +134,7 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
             ) : null}
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-            导出的文件为 PBN 2.1 格式，可直接导入其他桥牌软件或本站在「牌谱工作台」中的本地牌库。
+            导出的文件为 PBN 2.1 格式，可直接导入其他桥牌软件或本站的本地牌库。
           </p>
         </div>
       ) : (

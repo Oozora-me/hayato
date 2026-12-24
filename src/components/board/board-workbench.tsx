@@ -751,9 +751,9 @@ export function BoardWorkbench({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          {/* 牌副导航：手机只显示 1/11，桌面显示「第 1 副 1/11」 */}
-          <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:flex-nowrap">
+          {/* 牌副导航：只保留 1/11 这类计数（桌面端强制单行，不展示「第 N 副」文字） */}
+          <div className="flex shrink-0 items-center gap-0.5" title={groupTitle(currentGroup.boardNo)}>
             <button
               type="button"
               className="btn-icon-bordered h-7 w-7"
@@ -764,11 +764,10 @@ export function BoardWorkbench({
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="whitespace-nowrap px-1">
-              <span className="hidden font-display text-[15px] font-bold text-ink sm:inline">{groupTitle(currentGroup.boardNo)}</span>
-              <span className="text-[12px] text-muted tnum sm:ml-1.5">
-                {groupIndex + 1} / {allGroups.length}
-              </span>
+            <span className="whitespace-nowrap px-1 font-display text-[15px] font-bold text-ink tnum">
+              {groupIndex + 1}
+              <span className="mx-0.5 text-[12px] font-normal text-muted">/</span>
+              <span className="text-[12px] font-normal text-muted">{allGroups.length}</span>
             </span>
             <button
               type="button"
@@ -794,7 +793,7 @@ export function BoardWorkbench({
                       type="button"
                       onClick={() => selectVariant(v)}
                       disabled={editing && !active}
-                      className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ${
+                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ${
                         active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface disabled:opacity-40'
                       }`}
                       title={v.id === boardProp.id ? '当前查看' : `切换到${variantLabel(v) || '这份记录'}`}
@@ -835,7 +834,7 @@ export function BoardWorkbench({
                       key={m}
                       type="button"
                       onClick={() => changeViewMode(m)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium transition-colors sm:px-2.5 ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[12px] font-medium transition-colors sm:px-2.5 ${
                         active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
                       }`}
                       title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：按记录逐张出牌；可另开「双明手提示」看每张牌的结果'}
@@ -852,7 +851,7 @@ export function BoardWorkbench({
                 type="button"
                 onClick={togglePlayHints}
                 aria-pressed={playHints}
-                className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[12px] font-medium transition-colors ${
+                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
                   playHints ? 'border-gold/55 bg-gold-soft/60 text-gold' : 'border-line bg-surface text-ink-2 hover:text-ink'
                 }`}
                 title={
@@ -862,8 +861,7 @@ export function BoardWorkbench({
                 }
                 aria-label="实战模式双明手提示"
               >
-                {playHints ? <Eye size={13} /> : <EyeOff size={13} />}
-                <span className="hidden sm:inline">双明手提示</span>
+                {playHints ? <Eye size={14} /> : <EyeOff size={14} />}
               </button>
             )}
           </div>

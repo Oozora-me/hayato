@@ -139,7 +139,7 @@ export function PlayPanel({ board, line, step, onStepChange, large = false }: Pl
           aria-label="出牌进度"
         />
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-          <span>首攻：{SEAT_ENGLISH[board.playStart]}</span>
+          <span>首攻：{board.playStart}</span>
           {declarerSideNS !== null && (
             <span>
               庄家方已赢 <strong className="text-ink">{declarerTricks}</strong> 墩（完成 {revealedTricks}/13 墩）

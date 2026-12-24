@@ -4,11 +4,12 @@ import { EventsFilter } from '@/components/events-filter';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getSiteStats, listCollections } from '@/lib/server/queries';
 
-export const dynamic = 'force-dynamic';
+// 赛事列表：ISR 缓存 1 分钟（后台发布新牌集后最多 1 分钟可见）
+export const revalidate = 60;
 
 export const metadata = {
   title: '赛事存档',
-  description: '浏览 BridgeDeck 内置的真实桥牌赛事牌谱：按阶段与轮次查看每一副牌的四手牌、叫牌与打牌记录。',
+  description: '浏览 Hayato 内置的真实桥牌赛事牌谱：按阶段与轮次查看每一副牌的四手牌、叫牌与打牌记录。',
 };
 
 export default function EventsPage() {

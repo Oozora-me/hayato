@@ -1,0 +1,1540 @@
+% PBN 2.1 
+% File converted with "LinToPbnConverter" (Version 1.3)
+% (c) J.L PELISSON 2009  : pelissonjl@aol.com
+% Free for a non commercial use only 
+% 
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[HomeTeam "FRANCE"]
+[VisitTeam "USA2"]
+[Board "17"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:J2.AKJ874.K8.832 T654.62.AQ54.KJ6 AQ973.T9.76.T974 K8.Q53.JT932.AQ5"]
+{
+                   Nord
+                   V2
+                   ARV874
+                   R8
+                   832
+  Ouest                            Est
+  R8                               X654
+  D53                              62
+  VX932                            AD54
+  AD5                              RV6
+                   Sud
+                   AD973
+                   X9
+                   76
+                   X974
+}
+[Declarer "N"]
+[Contract "2H"]
+[Result "6"]
+[Score "NS -100"]
+[Auction "N"]
+1H    Pass  1S    Pass
+2H    Pass  Pass  Pass
+[Play "E"]
+S5 S3 S8 SJ
+H2 H9 H3 HA
+H6 HT H5 HK
+S4 SQ SK S2
+DA D6 DT DK
+D4 D7 D9 D8
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "17"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "N"]
+[Deal "N:J2.AKJ874.K8.832 T654.62.AQ54.KJ6 AQ973.T9.76.T974 K8.Q53.JT932.AQ5"]
+{
+                   Nord
+                   V2
+                   ARV874
+                   R8
+                   832
+  Ouest                            Est
+  R8                               X654
+  D53                              62
+  VX932                            AD54
+  AD5                              RV6
+                   Sud
+                   AD973
+                   X9
+                   76
+                   X974
+}
+[Declarer "N"]
+[Contract "2H"]
+[Result "9"]
+[Score "NS 140"]
+[Auction "N"]
+1H    Pass  1S    Pass
+2D    Pass  2H    Pass
+Pass  Pass
+[Play "E"]
+C6 C4 CA C2
+H2 H9 H3 HA
+S6 S3 S8 SJ
+CJ C7 C5 C8
+S5 SA SK S2
+S4 SQ HQ HK
+CK C9 CQ C3
+DA D6 -  -
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "18"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:765.KT.JT.J97543 84.Q85.K97643.QT KJ32.J976.AQ2.A6 AQT9.A432.85.K82"]
+{
+                   Nord
+                   ADX9
+                   A432
+                   85
+                   R82
+  Ouest                            Est
+  RV32                             765
+  V976                             RX
+  AD2                              VX
+  A6                               V97543
+                   Sud
+                   84
+                   D85
+                   R97643
+                   DX
+}
+[Declarer "E"]
+[Contract "3C"]
+[Result "7"]
+[Score "NS 100"]
+[Auction "E"]
+Pass  Pass  1NT   Pass
+2S    Pass  2NT   Pass
+3C    Pass  Pass  Pass
+[Play "S"]
+S8 SJ SQ S5
+S4 S2 SA S6
+CT S3 ST S7
+H5 H6 HA HT
+CQ SK S9 DT
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "18"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "E"]
+[Deal "E:765.KT.JT.J97543 84.Q85.K97643.QT KJ32.J976.AQ2.A6 AQT9.A432.85.K82"]
+{
+                   Nord
+                   ADX9
+                   A432
+                   85
+                   R82
+  Ouest                            Est
+  RV32                             765
+  V976                             RX
+  AD2                              VX
+  A6                               V97543
+                   Sud
+                   84
+                   D85
+                   R97643
+                   DX
+}
+[Declarer "E"]
+[Contract "4C"]
+[Result "7"]
+[Score "NS 150"]
+[Auction "E"]
+3C    Pass  3D    Pass
+3H    Pass  3NT   Pass
+4C    Pass  Pass  Pass
+[Play "S"]
+S8 SJ SQ S5
+HQ H6 H3 HT
+S4 S2 S9 S6
+H8 S3 SA S7
+CT SK ST HK
+H5 H7 HA C4
+CQ CA C2 C3
+D3 C6 CK C5
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "19"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:.Q982.AKQT92.J92 AKQT.AT43.843.A5 98542.J.75.QT743 J763.K765.J6.K86"]
+{
+                   Nord
+                   98542
+                   V
+                   75
+                   DX743
+  Ouest                            Est
+  ARDX                             V763
+  AX43                             R765
+  843                              V6
+  A5                               R86
+                   Sud
+                   -
+                   D982
+                   ARDX92
+                   V92
+}
+[Declarer "E"]
+[Contract "4H"]
+[Result "9"]
+[Score "NS 100"]
+[Auction "S"]
+1D    X     Pass  1H
+2D    4H    Pass  Pass
+Pass
+[Play "S"]
+DA D3 D7 D6
+DK D4 D5 DJ
+DQ D8 S5 H6
+H2 H3 HJ HK
+H8 HA S2 H5
+-  SA -  -
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "19"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "S"]
+[Deal "S:.Q982.AKQT92.J92 AKQT.AT43.843.A5 98542.J.75.QT743 J763.K765.J6.K86"]
+{
+                   Nord
+                   98542
+                   V
+                   75
+                   DX743
+  Ouest                            Est
+  ARDX                             V763
+  AX43                             R765
+  843                              V6
+  A5                               R86
+                   Sud
+                   -
+                   D982
+                   ARDX92
+                   V92
+}
+[Declarer "E"]
+[Contract "4SX"]
+[Result "9"]
+[Score "NS 200"]
+[Auction "S"]
+1D    X     Pass  1S
+2D    3D    Pass  4H
+Pass  4S    X     Pass
+Pass  Pass
+[Play "S"]
+DQ D3 D5 D6
+DA D4 D7 DJ
+DK D8 C3 S3
+D9 SA S5 S6
+H2 HA HJ H5
+H8 H3 C7 HK
+HQ H4 C4 H7
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "20"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:J65.AK73.T865.95 4.964.3.AKJT7432 KQ872.JT5.Q92.Q6 AT93.Q82.AKJ74.8"]
+{
+                   Nord
+                   4
+                   964
+                   3
+                   ARVX7432
+  Ouest                            Est
+  V65                              RD872
+  AR73                             VX5
+  X865                             D92
+  95                               D6
+                   Sud
+                   AX93
+                   D82
+                   ARV74
+                   8
+}
+[Declarer "N"]
+[Contract "5C"]
+[Result "11"]
+[Score "NS 600"]
+[Auction "W"]
+Pass  5C    Pass  Pass
+Pass
+[Play "E"]
+SQ SA S6 S4
+C6 C8 C9 CA
+CQ H2 C5 CK
+S8 D4 S5 CJ
+S2 S3 SJ CT
+HJ S9 H7 C7
+S7 H8 HA C3
+H5 HQ HK C2
+SK ST H3 C4
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "20"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "W"]
+[Deal "W:J65.AK73.T865.95 4.964.3.AKJT7432 KQ872.JT5.Q92.Q6 AT93.Q82.AKJ74.8"]
+{
+                   Nord
+                   4
+                   964
+                   3
+                   ARVX7432
+  Ouest                            Est
+  V65                              RD872
+  AR73                             VX5
+  X865                             D92
+  95                               D6
+                   Sud
+                   AX93
+                   D82
+                   ARV74
+                   8
+}
+[Declarer "N"]
+[Contract "4C"]
+[Result "13"]
+[Score "NS 190"]
+[Auction "W"]
+Pass  4C    Pass  Pass
+Pass
+[Play "E"]
+SK SA S5 S4
+C6 C8 C5 CA
+CQ H2 C9 CK
+S8 S3 H7 CJ
+S2 H8 S6 CT
+H5 D4 H3 C7
+HJ S9 SJ C4
+S7 HQ HK C3
+HT ST HA C2
+SQ D7 -  H9
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "21"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:T82.Q984.6.AQ842 93.AK753.AT72.76 AQ754.J2.J943.K5 KJ6.T6.KQ85.JT93"]
+{
+                   Nord
+                   X82
+                   D984
+                   6
+                   AD842
+  Ouest                            Est
+  RV6                              93
+  X6                               AR753
+  RD85                             AX72
+  VX93                             76
+                   Sud
+                   AD754
+                   V2
+                   V943
+                   R5
+}
+[Declarer "S"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS 110"]
+[Auction "N"]
+Pass  1H    1S    1NT
+2S    Pass  Pass  Pass
+[Play "W"]
+CT CA C7 C5
+D8 D6 D2 D3
+S6 S2 S9 SQ
+D5 S8 D7 D4
+C3 C2 C6 CK
+DQ ST DT D9
+C9 CQ S3 S4
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "21"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "N"]
+[Deal "N:T82.Q984.6.AQ842 93.AK753.AT72.76 AQ754.J2.J943.K5 KJ6.T6.KQ85.JT93"]
+{
+                   Nord
+                   X82
+                   D984
+                   6
+                   AD842
+  Ouest                            Est
+  RV6                              93
+  X6                               AR753
+  RD85                             AX72
+  VX93                             76
+                   Sud
+                   AD754
+                   V2
+                   V943
+                   R5
+}
+[Declarer "S"]
+[Contract "2S"]
+[Result "8"]
+[Score "NS 110"]
+[Auction "N"]
+Pass  1H    1S    1NT
+2S    Pass  Pass  Pass
+[Play "W"]
+HT H4 HA HJ
+H6 H8 HK H2
+S6 H9 H7 D4
+D5 D6 DA D3
+SJ HQ H3 D9
+CJ C2 C6 CK
+SK S2 S3 SA
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "22"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:J6.52.743.KT9843 K7532.643.J85.J7 Q984.AKT9.KQ9.65 AT.QJ87.AT62.AQ2"]
+{
+                   Nord
+                   AX
+                   DV87
+                   AX62
+                   AD2
+  Ouest                            Est
+  D984                             V6
+  ARX9                             52
+  RD9                              743
+  65                               RX9843
+                   Sud
+                   R7532
+                   643
+                   V85
+                   V7
+}
+[Declarer "E"]
+[Contract "3C"]
+[Result "7"]
+[Score "NS 200"]
+[Auction "E"]
+Pass  Pass  1NT   Pass
+2S    Pass  2NT   Pass
+3C    Pass  Pass  Pass
+[Play "S"]
+H3 HA H8 H5
+CJ C5 C2 CT
+H6 HK H7 H2
+C7 C6 CA C9
+H4 H9 HQ C3
+S2 HT CQ CK
+S3 S9 ST S6
+DJ DK D6 D3
+S5 SQ SA SJ
+D5 S4 HJ C4
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "22"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "E"]
+[Deal "E:J6.52.743.KT9843 K7532.643.J85.J7 Q984.AKT9.KQ9.65 AT.QJ87.AT62.AQ2"]
+{
+                   Nord
+                   AX
+                   DV87
+                   AX62
+                   AD2
+  Ouest                            Est
+  D984                             V6
+  ARX9                             52
+  RD9                              743
+  65                               RX9843
+                   Sud
+                   R7532
+                   643
+                   V85
+                   V7
+}
+[Declarer "N"]
+[Contract "2S"]
+[Result "7"]
+[Score "NS -50"]
+[Auction "E"]
+Pass  Pass  1D    1NT
+Pass  2H    X     2S
+Pass  Pass  Pass
+[Play "E"]
+D3 D5 DQ DA
+S6 S2 S4 SA
+SJ SK S8 ST
+H5 H3 HK H7
+CK C7 C6 CQ
+C4 CJ C5 C2
+D4 S3 S9 H8
+H2 S5 SQ D2
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "23"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:A76.Q54.AJ.KQ864 Q95.KT32.83.AT73 KT82.AJ98.K9.J52 J43.76.QT76542.9"]
+{
+                   Nord
+                   RX82
+                   AV98
+                   R9
+                   V52
+  Ouest                            Est
+  D95                              V43
+  RX32                             76
+  83                               DX76542
+  AX73                             9
+                   Sud
+                   A76
+                   D54
+                   AV
+                   RD864
+}
+[Declarer "S"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 600"]
+[Auction "S"]
+1NT   Pass  2C    Pass
+2D    Pass  3NT   Pass
+Pass  Pass
+[Play "W"]
+C3 C2 C9 CK
+CT CJ D2 C8
+H2 HA H6 H4
+HK H8 H7 HQ
+D3 D9 DQ DA
+S5 S2 SJ S7
+D8 DK D7 DJ
+S9 S8 S3 SA
+SQ SK S4 S6
+C7 ST D6 C4
+H3 HJ D4 H5
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "23"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "S"]
+[Deal "S:A76.Q54.AJ.KQ864 Q95.KT32.83.AT73 KT82.AJ98.K9.J52 J43.76.QT76542.9"]
+{
+                   Nord
+                   RX82
+                   AV98
+                   R9
+                   V52
+  Ouest                            Est
+  D95                              V43
+  RX32                             76
+  83                               DX76542
+  AX73                             9
+                   Sud
+                   A76
+                   D54
+                   AV
+                   RD864
+}
+[Declarer "S"]
+[Contract "3NT"]
+[Result "11"]
+[Score "NS 660"]
+[Auction "S"]
+1NT   Pass  2C    Pass
+2D    Pass  3NT   Pass
+Pass  Pass
+[Play "W"]
+H2 H8 H7 H5
+CA C2 C9 CK
+H3 H9 H6 H4
+C3 CJ D2 C4
+C7 C5 D4 CQ
+CT S2 D7 C8
+S5 S8 SJ SA
+-  -  -  C6
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "24"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:T.A2.QJT872.AJ93 AQJ62.K98.A93.T8 98543.Q3.64.Q542 K7.JT7654.K5.K76"]
+{
+                   Nord
+                   ADV62
+                   R98
+                   A93
+                   X8
+  Ouest                            Est
+  X                                98543
+  A2                               D3
+  DVX872                           64
+  AV93                             D542
+                   Sud
+                   R7
+                   VX7654
+                   R5
+                   R76
+}
+[Declarer "S"]
+[Contract "4H"]
+[Result "10"]
+[Score "NS 420"]
+[Auction "W"]
+1D    1S    Pass  2H
+Pass  4H    Pass  Pass
+Pass
+[Play "W"]
+ST S2 S4 SK
+HA H8 H3 H4
+CA C8 C2 C7
+C3 CT CQ CK
+H2 H9 HQ H5
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "24"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "W"]
+[Deal "W:T.A2.QJT872.AJ93 AQJ62.K98.A93.T8 98543.Q3.64.Q542 K7.JT7654.K5.K76"]
+{
+                   Nord
+                   ADV62
+                   R98
+                   A93
+                   X8
+  Ouest                            Est
+  X                                98543
+  A2                               D3
+  DVX872                           64
+  AV93                             D542
+                   Sud
+                   R7
+                   VX7654
+                   R5
+                   R76
+}
+[Declarer "S"]
+[Contract "4H"]
+[Result "11"]
+[Score "NS 450"]
+[Auction "W"]
+1D    1S    Pass  2H
+Pass  4H    Pass  Pass
+Pass
+[Play "W"]
+ST S2 S5 SK
+HA H8 H3 H6
+CA C8 C2 C6
+CJ CT C4 CK
+H2 HK HQ H4
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "25"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:K72.K832.KJ96.T7 T63.Q965.Q7.AKQ8 A984.JT4.84.J965 QJ5.A7.AT532.432"]
+{
+                   Nord
+                   R72
+                   R832
+                   RV96
+                   X7
+  Ouest                            Est
+  DV5                              X63
+  A7                               D965
+  AX532                            D7
+  432                              ARD8
+                   Sud
+                   A984
+                   VX4
+                   84
+                   V965
+}
+[Declarer "E"]
+[Contract "3NT"]
+[Result "7"]
+[Score "NS 200"]
+[Auction "N"]
+Pass  1C    Pass  1D
+Pass  1NT   Pass  2NT
+Pass  3NT   Pass  Pass
+Pass
+[Play "S"]
+S4 SQ SK S6
+S8 SJ S7 S3
+D4 D2 DK D7
+SA S5 S2 ST
+S9 C2 H8 H5
+HJ H7 HK H6
+H4 HA H2 H9
+C5 C3 C7 CA
+C6 C4 CT CK
+C9 D3 H3 CQ
+HT D5 D6 HQ
+D8 DA D9 DQ
+CJ DT DJ C8
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "25"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "N"]
+[Deal "N:K72.K832.KJ96.T7 T63.Q965.Q7.AKQ8 A984.JT4.84.J965 QJ5.A7.AT532.432"]
+{
+                   Nord
+                   R72
+                   R832
+                   RV96
+                   X7
+  Ouest                            Est
+  DV5                              X63
+  A7                               D965
+  AX532                            D7
+  432                              ARD8
+                   Sud
+                   A984
+                   VX4
+                   84
+                   V965
+}
+[Declarer "E"]
+[Contract "2NT"]
+[Result "7"]
+[Score "NS 100"]
+[Auction "N"]
+Pass  1C    Pass  1D
+Pass  1H    Pass  1S
+Pass  1NT   Pass  2NT
+Pass  Pass  Pass
+[Play "S"]
+C5 C2 CT CK
+D4 DT DJ D7
+C6 C3 C7 CA
+D8 D2 DK DQ
+HT HA H3 H6
+S4 DA D6 C8
+H4 H7 HK H5
+HJ D3 D9 S6
+SA S5 S2 S3
+S9 SJ SK ST
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "26"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:A62.AQ8.KQ92.A75 8543.J76.74.KQ42 QJT.KT9.A853.JT9 K97.5432.JT6.863"]
+{
+                   Nord
+                   R97
+                   5432
+                   VX6
+                   863
+  Ouest                            Est
+  DVX                              A62
+  RX9                              AD8
+  A853                             RD92
+  VX9                              A75
+                   Sud
+                   8543
+                   V76
+                   74
+                   RD42
+}
+[Declarer "W"]
+[Contract "4NT"]
+[Result "11"]
+[Score "NS -660"]
+[Auction "E"]
+1D    Pass  2NT   Pass
+4NT   Pass  Pass  Pass
+[Play "N"]
+S7 S2 S5 SJ
+C6 C5 CQ CJ
+SK SA S8 SQ
+DT DK D4 D3
+D6 DQ D7 D5
+DJ D9 S3 DA
+C3 C7 CK CT
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "26"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "E"]
+[Deal "E:A62.AQ8.KQ92.A75 8543.J76.74.KQ42 QJT.KT9.A853.JT9 K97.5432.JT6.863"]
+{
+                   Nord
+                   R97
+                   5432
+                   VX6
+                   863
+  Ouest                            Est
+  DVX                              A62
+  RX9                              AD8
+  A853                             RD92
+  VX9                              A75
+                   Sud
+                   8543
+                   V76
+                   74
+                   RD42
+}
+[Declarer "W"]
+[Contract "3NT"]
+[Result "10"]
+[Score "NS -630"]
+[Auction "E"]
+1D    Pass  2NT   Pass
+3NT   Pass  Pass  Pass
+[Play "N"]
+S7 S2 S3 ST
+SK SA S5 SQ
+DJ DK D4 D3
+D6 DQ D7 D5
+DT D2 C2 DA
+C6 C5 CK CJ
+S9 S6 S4 SJ
+C3 C7 CQ C9
+-  -  S8 -
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "27"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:AKQ.T85.AQ74.654 87.AJ974.963.Q93 T6543.Q63.T82.T8 J92.K2.KJ5.AKJ72"]
+{
+                   Nord
+                   X6543
+                   D63
+                   X82
+                   X8
+  Ouest                            Est
+  87                               V92
+  AV974                            R2
+  963                              RV5
+  D93                              ARV72
+                   Sud
+                   ARD
+                   X85
+                   AD74
+                   654
+}
+[Declarer "S"]
+[Contract "2S"]
+[Result "7"]
+[Score "NS -50"]
+[Auction "S"]
+1NT   Pass  2H    Pass
+2S    Pass  Pass  Pass
+[Play "W"]
+D3 D2 DJ DQ
+S7 S3 S2 SA
+S8 S4 S9 SK
+H4 S5 SJ SQ
+CQ C8 C7 C4
+HJ HQ HK H5
+C3 CT CK C5
+H9 H3 H2 H8
+HA H6 -  -
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "27"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "S"]
+[Deal "S:AKQ.T85.AQ74.654 87.AJ974.963.Q93 T6543.Q63.T82.T8 J92.K2.KJ5.AKJ72"]
+{
+                   Nord
+                   X6543
+                   D63
+                   X82
+                   X8
+  Ouest                            Est
+  87                               V92
+  AV974                            R2
+  963                              RV5
+  D93                              ARV72
+                   Sud
+                   ARD
+                   X85
+                   AD74
+                   654
+}
+[Declarer "S"]
+[Contract "3S"]
+[Result "8"]
+[Score "NS -50"]
+[Auction "S"]
+1NT   Pass  2H    Pass
+2S    Pass  Pass  3C
+3S    Pass  Pass  Pass
+[Play "W"]
+C3 C8 CK C5
+S7 S3 S2 SA
+S8 S4 S9 SK
+H4 S5 SJ SQ
+D3 DT DJ D4
+C9 CT CA C4
+CQ S6 CJ C6
+D6 D8 D5 DQ
+D9 D2 DK DA
+H7 H3 -  D7
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "28"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:KT9..KQT643.Q853 .KT65.J752.KJ962 Q853.AQ8432.A98. AJ7642.J97..AT74"]
+{
+                   Nord
+                   -
+                   RX65
+                   V752
+                   RV962
+  Ouest                            Est
+  RX9                              D853
+  -                                 AD8432
+  RDX643                           A98
+  D853                             -
+                   Sud
+                   AV7642
+                   V97
+                   -
+                   AX74
+}
+[Declarer "W"]
+[Contract "3NT"]
+[Result "5"]
+[Score "NS 200"]
+[Auction "W"]
+1D    Pass  1H    1S
+2D    Pass  2S    Pass
+3C    Pass  3D    Pass
+3NT   Pass  Pass  Pass
+[Play "N"]
+C2 H2 CA C3
+C9 S3 C7 C8
+H6 HA H7 D3
+D2 D8 S7 DK
+D5 D9 S2 D4
+D7 DA S6 D6
+DJ S5 SA ST
+CK H3 CT CQ
+CJ S8 C4 C5
+C6 SQ S4 S9
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "28"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "W"]
+[Deal "W:KT9..KQT643.Q853 .KT65.J752.KJ962 Q853.AQ8432.A98. AJ7642.J97..AT74"]
+{
+                   Nord
+                   -
+                   RX65
+                   V752
+                   RV962
+  Ouest                            Est
+  RX9                              D853
+  -                                 AD8432
+  RDX643                           A98
+  D853                             -
+                   Sud
+                   AV7642
+                   V97
+                   -
+                   AX74
+}
+[Declarer "W"]
+[Contract "3NT"]
+[Result "5"]
+[Score "NS 200"]
+[Auction "W"]
+1D    Pass  1H    1S
+2C    Pass  2S    Pass
+3D    Pass  3H    Pass
+3NT   Pass  Pass  Pass
+[Play "N"]
+C6 H2 CA C3
+CK H3 CT CQ
+CJ S3 C7 C5
+C9 S5 C4 C8
+C2 S8 S2 S9
+HT HA HJ ST
+D2 D8 S4 DK
+D5 D9 S6 D3
+D7 DA S7 D4
+DJ SQ SA SK
+H5 H4 SJ D6
+HK H8 H9 DT
+H6 HQ H7 DQ
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "29"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:JT8.KQJ4.KJ74.A9 K9.A72.Q53.QT632 Q732.986.AT6.K85 A654.T53.982.J74"]
+{
+                   Nord
+                   VX8
+                   RDV4
+                   RV74
+                   A9
+  Ouest                            Est
+  A654                             R9
+  X53                              A72
+  982                              D53
+  V74                              DX632
+                   Sud
+                   D732
+                   986
+                   AX6
+                   R85
+}
+[Declarer "N"]
+[Contract "3NT"]
+[Result "6"]
+[Score "NS -300"]
+[Auction "N"]
+1NT   Pass  3C    Pass
+3D    Pass  3NT   Pass
+Pass  Pass
+[Play "E"]
+C3 C5 CJ C9
+C2 C8 C7 CA
+HA H6 H5 HK
+CQ CK C4 S8
+DQ DT D2 D4
+CT S2 S4 H4
+C6 H8 D9 ST
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "29"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "All"]
+[Dealer "N"]
+[Deal "N:JT8.KQJ4.KJ74.A9 K9.A72.Q53.QT632 Q732.986.AT6.K85 A654.T53.982.J74"]
+{
+                   Nord
+                   VX8
+                   RDV4
+                   RV74
+                   A9
+  Ouest                            Est
+  A654                             R9
+  X53                              A72
+  982                              D53
+  V74                              DX632
+                   Sud
+                   D732
+                   986
+                   AX6
+                   R85
+}
+[Declarer "N"]
+[Contract "3NT"]
+[Result "9"]
+[Score "NS 600"]
+[Auction "N"]
+1NT   Pass  3NT   Pass
+Pass  Pass
+[Play "E"]
+C2 CK C4 C9
+HA H6 H3 HK
+C6 C5 CJ CA
+H2 H8 H5 HQ
+H7 H9 HT HJ
+D5 C8 S6 H4
+D3 DT D2 D4
+DQ DA D8 D7
+-  D6 D9 -
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "30"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:75.KQ763.63.J764 AT86432..982.Q98 J9.AT98542.QT7.2 KQ.J.AKJ54.AKT53"]
+{
+                   Nord
+                   RD
+                   V
+                   ARV54
+                   ARX53
+  Ouest                            Est
+  V9                               75
+  AX98542                          RD763
+  DX7                              63
+  2                                V764
+                   Sud
+                   AX86432
+                   -
+                   982
+                   D98
+}
+[Declarer "S"]
+[Contract "6S"]
+[Result "13"]
+[Score "NS 1010"]
+[Auction "E"]
+Pass  3S    Pass  4NT
+Pass  5D    Pass  6S
+Pass  Pass  Pass
+[Play "W"]
+HA HJ H3 S2
+S9 SQ S5 S3
+SJ SK S7 S4
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "30"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "None"]
+[Dealer "E"]
+[Deal "E:75.KQ763.63.J764 AT86432..982.Q98 J9.AT98542.QT7.2 KQ.J.AKJ54.AKT53"]
+{
+                   Nord
+                   RD
+                   V
+                   ARV54
+                   ARX53
+  Ouest                            Est
+  V9                               75
+  AX98542                          RD763
+  DX7                              63
+  2                                V764
+                   Sud
+                   AX86432
+                   -
+                   982
+                   D98
+}
+[Declarer "S"]
+[Contract "6S"]
+[Result "13"]
+[Score "NS 1010"]
+[Auction "E"]
+Pass  3S    Pass  4C  =1=
+Pass  4S    Pass  6S
+Pass  Pass  Pass
+[Note "1:."]
+[Play "W"]
+HA HJ HK S2
+S9 SQ S5 S4
+SJ SK S7 S6
+C2 CA C4 C8
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "31"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "S"]
+[Deal "S:AKJ32.J764.62.J6 Q9.AK.J983.T9532 75.QT8532.T4.A87 T864.9.AKQ75.KQ4"]
+{
+                   Nord
+                   75
+                   DX8532
+                   X4
+                   A87
+  Ouest                            Est
+  D9                               X864
+  AR                               9
+  V983                             ARD75
+  X9532                            RD4
+                   Sud
+                   ARV32
+                   V764
+                   62
+                   V6
+}
+[Declarer "W"]
+[Contract "3NTX"]
+[Result "9"]
+[Score "NS -550"]
+[Auction "S"]
+Pass  1D    1H    X
+2S    Pass  3H    X
+Pass  3NT   Pass  Pass
+X     Pass  Pass  Pass
+[Play "N"]
+S7 S8 SK S9
+HQ H9 HJ HK
+C8 CK C6 C5
+D4 DA D6 D8
+DT D5 D2 DJ
+CA C4 CJ C3
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "31"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "NS"]
+[Dealer "S"]
+[Deal "S:AKJ32.J764.62.J6 Q9.AK.J983.T9532 75.QT8532.T4.A87 T864.9.AKQ75.KQ4"]
+{
+                   Nord
+                   75
+                   DX8532
+                   X4
+                   A87
+  Ouest                            Est
+  D9                               X864
+  AR                               9
+  V983                             ARD75
+  X9532                            RD4
+                   Sud
+                   ARV32
+                   V764
+                   62
+                   V6
+}
+[Declarer "W"]
+[Contract "2NT"]
+[Result "9"]
+[Score "NS -150"]
+[Auction "S"]
+Pass  1NT   Pass  2C
+Pass  2D    Pass  2NT
+Pass  Pass  Pass
+[Play "N"]
+H5 H9 HJ HA
+C8 CK C6 C5
+D4 DA D2 D9
+DT D5 D6 DJ
+C7 CQ CJ CT
+CA C4 H4 C3
+S7 S4 SK S9
+S5 S6 SA SQ
+H2 S8 SJ C2
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "32"]
+[West "B MOSS"]
+[North "BESSIS"]
+[East "GRUE"]
+[South "VOLCKER"]
+[Room "Open"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:975.A9864.84.Q92 Q6.KJ53.AKT52.A4 JT4.T2.973.KJ865 AK832.Q7.QJ6.T73"]
+{
+                   Nord
+                   D6
+                   RV53
+                   ARX52
+                   A4
+  Ouest                            Est
+  975                              VX4
+  A9864                            X2
+  84                               973
+  D92                              RV865
+                   Sud
+                   AR832
+                   D7
+                   DV6
+                   X73
+}
+[Declarer "N"]
+[Contract "6D"]
+[Result "12"]
+[Score "NS 920"]
+[Auction "W"]
+Pass  1D    Pass  1S
+Pass  2H    Pass  3D
+Pass  3NT   Pass  4D
+Pass  4H    Pass  4S
+Pass  5C    Pass  6D
+Pass  Pass  Pass
+[Play "E"]
+C5 C3 CQ CA
+D3 DQ D4 D2
+D7 D6 D8 DA
+S4 S2 S5 SQ
+ST SA S7 S6
+*
+
+[Event "VG1-2017WBTC"]
+[Site "BB-F2"]
+[Board "32"]
+[West "F COMBESCU"]
+[North "FLEISHER"]
+[East "ROMBAUT|"]
+[South "C MARTEL"]
+[Room "Closed"]
+[Scoring "IMP"]
+[Vulnerable "EW"]
+[Dealer "W"]
+[Deal "W:975.A9864.84.Q92 Q6.KJ53.AKT52.A4 JT4.T2.973.KJ865 AK832.Q7.QJ6.T73"]
+{
+                   Nord
+                   D6
+                   RV53
+                   ARX52
+                   A4
+  Ouest                            Est
+  975                              VX4
+  A9864                            X2
+  84                               973
+  D92                              RV865
+                   Sud
+                   AR832
+                   D7
+                   DV6
+                   X73
+}
+[Declarer "N"]
+[Contract "3NT"]
+[Result "11"]
+[Score "NS 460"]
+[Auction "W"]
+Pass  1C    Pass  1H  =1=
+Pass  1NT   Pass  2H
+Pass  2S    Pass  3NT
+Pass  Pass  Pass
+[Note "1:!s"]
+[Play "E"]
+C6 C3 CQ CA
+D3 DQ D4 D2
+D9 DJ D8 D5
+D7 D6 H9 DA
+HT C7 H6 DK
+H2 CT H4 DT
+S4 S2 -  SQ
+*
