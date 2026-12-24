@@ -176,7 +176,7 @@ export function SiteFooter() {
           <ul className="mt-3.5 space-y-2 text-[13px] text-ink-2">
             <li><a href="https://www.oozora.top/" className="hover:text-primary">个人主页</a></li>
             <li><a href="https://www.oozora.top/md/" className="hover:text-primary">桥牌笔记</a></li>
-            <li><a href="https://github.com/Oozora-me/bridge-deck" className="hover:text-primary">GitHub 仓库</a></li>
+            <li><a href="https://github.com/Oozora-me/hayato" className="hover:text-primary">GitHub 仓库</a></li>
             <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>
           </ul>
         </div>

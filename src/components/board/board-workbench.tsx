@@ -647,6 +647,8 @@ export function BoardWorkbench({
         onPickCard={pickCard}
         recordedNextCard={explore ? null : (recordedLine[effectiveStep] ?? null)}
         exploring={Boolean(explore)}
+        declarerTricks={position.declarerTricksSoFar}
+        completedTricks={position.completedTricks}
         title={title}
         variantLabel={currentVariantLabel}
         positionLabel={`${groupIndex + 1} / ${allGroups.length}`}
@@ -775,7 +777,7 @@ export function BoardWorkbench({
                     className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[12px] font-medium transition-colors sm:px-2.5 ${
                       active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
                     }`}
-                    title={m === 'analysis' ? '分析模式：显示每张候选牌的双明手结果，可推演不同打法' : '实战模式：按记录逐张出牌；可另开「双明手提示」看每张牌的结果'}
+                    title={m === 'analysis' ? '分析模式：标出每张可出牌的双明手结果，点击手牌即可推演不同打法' : '实战模式：按记录逐张出牌；可另开「双明手提示」看每张牌的结果'}
                   >
                     {m === 'analysis' ? <Calculator size={12.5} /> : <Play size={12.5} />}
                     {m === 'analysis' ? '分析模式' : '实战模式'}
@@ -873,6 +875,8 @@ export function BoardWorkbench({
               candidates={showDdHints ? candidateState.results : null}
               candidatesPending={showDdHints && candidateState.status === 'solving'}
               candidateCards={showDdHints ? position.legal : null}
+              declarerTricks={position.declarerTricksSoFar}
+              completedTricks={position.completedTricks}
             />
             {analysisActive && (
               <AnalysisStatus

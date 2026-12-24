@@ -51,6 +51,10 @@ interface BridgeTableProps {
   candidatesPending?: boolean;
   /** 显示双明手徽标的牌（默认与 playableCards 相同；实战模式只看结果时传所有合法牌） */
   candidateCards?: string[] | null;
+  /** 已完成墩中庄家方赢得的墩数（右上角计分板） */
+  declarerTricks?: number | null;
+  /** 已完成的整墩数 */
+  completedTricks?: number | null;
 }
 
 function isVulnerableSeat(vul: Vulnerability, seat: Seat): boolean {
@@ -211,7 +215,7 @@ function HandPanel({
   );
 }
 
-function TrickOverlay({ trick, contractText }: { trick: TableTrick; contractText: string | null }) {
+function TrickOverlay({ trick }: { trick: TableTrick }) {
   return (
     <div className="bt-trick">
       {trick.cards.map(({ seat, card }) => {
@@ -227,10 +231,8 @@ function TrickOverlay({ trick, contractText }: { trick: TableTrick; contractText
       })}
       <div className="bt-trick-label">
         <strong>第 {trick.trickNo} 墩</strong>
-        {trick.cards.length}/4
-        {/* 只有第一墩才叫首攻；方位直接用 N/E/S/W 简写，避免小屏换行 */}
-        {trick.trickNo === 1 && <> · {trick.leader} 首攻</>}
-        {contractText && <span className="bt-trick-contract">定约 {contractText}</span>}
+        {/* 只有第一墩才叫首攻，方位用 N/E/S/W 单字母；定约等其它信息放到牌桌角落 */}
+        {trick.trickNo === 1 && <span className="bt-trick-lead">{trick.leader} 首攻</span>}
       </div>
     </div>
   );
@@ -246,6 +248,8 @@ export function BridgeTable({
   candidates = null,
   candidatesPending = false,
   candidateCards = null,
+  declarerTricks = null,
+  completedTricks = null,
 }: BridgeTableProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
@@ -283,6 +287,20 @@ export function BridgeTable({
           <span className="bt-corner-key">Dealer</span>
           <strong className="bt-dealer-seat">{dealer}</strong>
         </div>
+        {contractMain ? (
+          <div className="bt-corner-line" title={`定约 ${contractMain}${doubledMark}，庄家 ${declarer ?? '未知'}`}>
+            <span className="bt-corner-key">定约</span>
+            <strong>
+              {contractMain}
+              {doubledMark} · {declarer ?? '?'}
+            </strong>
+          </div>
+        ) : resolved.passedOut ? (
+          <div className="bt-corner-line">
+            <span className="bt-corner-key">定约</span>
+            <strong>Pass Out</strong>
+          </div>
+        ) : null}
       </div>
       <div className="bt-corner bt-corner-tr">
         <span className="bt-corner-group" title={`局况：${VULNERABILITY_TEXT_MAP[vul]}`}>
@@ -294,6 +312,18 @@ export function BridgeTable({
             <span className={`bt-vul-seat ${isVulnerableSeat(vul, 'W') ? 'is-vul' : ''}`}>W</span>
           </span>
         </span>
+        {contractMain && completedTricks !== null && declarerTricks !== null && (
+          <span
+            className="bt-trick-count"
+            title={`已完成 ${completedTricks} 墩：庄家 ${declarerTricks} 墩 · 防守 ${completedTricks - declarerTricks} 墩`}
+          >
+            <span className="bt-tc-label">庄家</span>
+            <strong className="bt-tc-num">{declarerTricks}</strong>
+            <span className="bt-tc-div" aria-hidden="true" />
+            <span className="bt-tc-label">防守</span>
+            <strong className="bt-tc-num">{completedTricks - declarerTricks}</strong>
+          </span>
+        )}
       </div>
 
       <div className="bt-grid">
@@ -348,7 +378,7 @@ export function BridgeTable({
 
         <div className="bt-pos-C">
           {trick ? (
-            <TrickOverlay trick={trick} contractText={contractText} />
+            <TrickOverlay trick={trick} />
           ) : (
             <div className="bt-center-card">
               {contractMain ? (

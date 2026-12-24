@@ -353,7 +353,7 @@ body::before {
 }
 .bt-corner-tl { top: 2.0cqw; left: 3.0cqw; flex-direction: column; align-items: flex-start; gap: 0.55cqw; }
 .bt-corner-tl .bt-corner-line { display: inline-flex; align-items: center; gap: 0.45cqw; }
-.bt-corner-tr { top: 1.9cqw; right: 2.8cqw; gap: 0.8cqw; }
+.bt-corner-tr { top: 1.9cqw; right: 2.8cqw; flex-direction: column; align-items: flex-end; gap: 0.55cqw; }
 .bt-corner-bl { bottom: 2.0cqw; left: 3.0cqw; }
 .bt-corner-br { bottom: 2.0cqw; right: 3.0cqw; }
 .bt-corner-group { display: inline-flex; align-items: center; gap: 0.45cqw; }
@@ -816,17 +816,42 @@ body::before {
   color: #fdf7e6;
   letter-spacing: 0.04em;
 }
-.bt-trick-contract {
-  display: inline-block;
-  margin-top: 0.45cqw;
-  padding: 0.12cqw 0.7cqw;
-  border: 1px solid rgba(232, 196, 120, 0.38);
+.bt-trick-lead {
+  display: block;
+  margin-top: 0.26cqw;
+  font-size: 0.95em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(240, 220, 170, 0.88);
+}
+
+/* 右上角：已完成墩数（庄家 / 防守） */
+.bt-trick-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4cqw;
+  padding: 0.28cqw 0.72cqw;
+  border: 1px solid rgba(247, 240, 222, 0.22);
   border-radius: 999px;
-  background: rgba(232, 196, 120, 0.16);
-  font-size: clamp(13px, 2.05cqw, 26px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #f7e4b8;
+  background: rgba(8, 36, 27, 0.42);
+}
+.bt-tc-label {
+  font-size: 0.82em;
+  letter-spacing: 0.08em;
+  color: rgba(247, 240, 222, 0.66);
+}
+.bt-tc-num {
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  line-height: 1;
+  color: #fdf8ea;
+  font-variant-numeric: tabular-nums;
+}
+.bt-tc-div {
+  width: 1px;
+  height: 1.1em;
+  margin: 0 0.15cqw;
+  background: rgba(247, 240, 222, 0.24);
 }
 .bt-trick-card {
   position: absolute;

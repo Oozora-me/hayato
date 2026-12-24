@@ -20,7 +20,7 @@ export function AnalysisStatus({ status, error = null, exploring = false, noCont
   else if (failed) text = `双明手分析失败：${error ?? '未知错误'}`;
   else if (noContract) text = '这副牌还没录入叫牌定约：点击手牌可直接推演出牌，录入定约后才会标注每张牌的双明手结果';
   else if (exploring) text = '正在按所选出牌推演双明手结果（切到实战模式可回到实战记录）';
-  else text = '分析模式：手牌上标出了每张可出牌的双明手结果，点击手牌即可推演';
+  else return null;
 
   return (
     <div className="flex items-center gap-1.5 px-1 text-[12px] text-muted">

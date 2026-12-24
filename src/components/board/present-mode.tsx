@@ -27,6 +27,10 @@ interface PresentModeProps {
   /** 当前局面下实战记录的下一张牌 */
   recordedNextCard: string | null;
   exploring: boolean;
+  /** 已完成墩中庄家方赢得的墩数 */
+  declarerTricks?: number;
+  /** 已完成的整墩数 */
+  completedTricks?: number;
   /** 赛事 · 轮次 等上下文标题 */
   title: string;
   variantLabel: string;
@@ -56,6 +60,8 @@ export function PresentMode({
   onPickCard,
   recordedNextCard,
   exploring,
+  declarerTricks,
+  completedTricks,
   title,
   variantLabel,
   positionLabel,
@@ -220,6 +226,8 @@ export function PresentMode({
               onPickCard={handleCardPick}
               candidates={analysisActive ? candidateState.results : null}
               candidatesPending={analysisActive && candidateState.status === 'solving'}
+              declarerTricks={declarerTricks ?? null}
+              completedTricks={completedTricks ?? null}
             />
           </div>
           <div className="w-full space-y-2.5" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>
