@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parsePbn } from '@/lib/core/pbn';
 import { serializeBoard, serializePbn } from '@/lib/core/serialize';
-import { contractLabelOf, resolveContract, resolveResult, resolveScore, tricksFromPlay, getTag, withTag } from '@/lib/core/board';
+import { contractLabelOf, defaultPlayStart, resolveContract, resolveResult, resolveScore, tricksFromPlay, getTag, withTag } from '@/lib/core/board';
 
 const DEAL = 'N:QJ853.A4.93.AQJ8 9.Q8532.72.T9763 KT72.JT96.AKJ86.- A64.K7.QT54.K542';
 
@@ -299,6 +299,59 @@ Pass Pass
 S9 SA`;
     const b = parsePbn(text).boards[0]!;
     expect(resolveResult(b)).toEqual({ tricks: null, source: 'none' });
+  });
+});
+
+describe('首攻方位：无 Play / Declarer 标签时由叫牌推导', () => {
+  // N 开叫梅花，最终 4♣ 由 W 叫出，但东西方最先叫梅花的是 E → 庄家 E，首攻应为 E 左手 S
+  const AUCTION_ONLY = `[Board "1"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "${DEAL}"]
+[Auction "N"]
+1C 2C 3C 4C
+Pass Pass Pass`;
+
+  it('由最终定约推导庄家 E，首攻取庄家左手 S', () => {
+    const { boards, diagnostics } = parsePbn(AUCTION_ONLY);
+    expect(diagnostics).toEqual([]);
+    const b = boards[0]!;
+    expect(b.auction.map((c) => c.call)).toEqual(['1C', '2C', '3C', '4C', 'Pass', 'Pass', 'Pass']);
+    const resolved = resolveContract(b);
+    expect(resolved.source).toBe('auction');
+    expect(resolved.declarer).toBe('E');
+    expect(b.playStart).toBe('S');
+    expect(defaultPlayStart(b)).toBe('S');
+  });
+
+  it('保存演示（序列化 → 重新解析）后首攻方位不丢失', () => {
+    const first = parsePbn(AUCTION_ONLY).boards[0]!;
+    expect(first.playStart).toBe('S');
+    const saved = parsePbn(serializeBoard(first)).boards[0]!;
+    expect(resolveContract(saved).declarer).toBe('E');
+    expect(saved.playStart).toBe('S');
+  });
+
+  it('有 Declarer 标签但无 Play 标签时优先按 Declarer 推导', () => {
+    const text = `[Board "2"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "${DEAL}"]
+[Declarer "W"]
+[Auction "N"]
+Pass 1S Pass 4S
+Pass Pass Pass`;
+    const b = parsePbn(text).boards[0]!;
+    expect(b.playStart).toBe('N');
+  });
+
+  it('显式 Play 标签优先于叫牌推导', () => {
+    const text = `${AUCTION_ONLY}
+[Play "W"]
+S2 SK SA S3
+*`;
+    const b = parsePbn(text).boards[0]!;
+    expect(b.playStart).toBe('W');
   });
 });
 

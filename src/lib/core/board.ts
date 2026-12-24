@@ -175,12 +175,10 @@ export function contractLabelOf(board: Board): string {
   return '—';
 }
 
-/** 默认出牌起始方位：无 Play 标签时按庄家左手 */
+/** 默认出牌起始方位：无 Play 标签时按庄家左手（尚未有定约时按叫牌起始方位/发牌方左手） */
 export function defaultPlayStart(board: Board): Seat {
-  const resolved = resolveContract(board);
-  const declarer = resolved.declarer ?? resolveContract(board).declarer;
-  if (declarer) return nextSeat(declarer);
-  return nextSeat(dealerOf(board));
+  const declarer = resolveContract(board).declarer;
+  return nextSeat(declarer ?? board.auctionStart);
 }
 
 export interface PlayTrick {

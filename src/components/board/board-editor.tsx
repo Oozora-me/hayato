@@ -26,7 +26,7 @@ import {
   formatContract,
   parseBidCall,
 } from '@/lib/core/auction';
-import { cloneBoard, resolveContract, withTag } from '@/lib/core/board';
+import { cloneBoard, defaultPlayStart, withTag } from '@/lib/core/board';
 import {
   RANKS,
   RANK_LABEL,
@@ -66,12 +66,6 @@ interface BoardEditorProps extends EditorProps {
   className?: string;
 }
 
-/** 由当前定约/庄家推导默认首攻方位（庄家左手）；尚无定约时按叫牌起始方位（发牌方）左手 */
-function derivedPlayStart(board: Board): Seat {
-  const declarer = resolveContract(board).declarer ?? deriveContract(board.auction, board.auctionStart)?.declarer ?? null;
-  return declarer ? nextSeat(declarer) : nextSeat(board.auctionStart);
-}
-
 /** 牌局编辑器：只编辑牌型与叫牌（本地演示）；原始标签与出牌记录保持不动，并自动消除与叫牌的冲突 */
 export function BoardEditor({ board, onChange, className = '' }: BoardEditorProps) {
   const [tab, setTab] = useState<EditorTab>('deal');
@@ -88,8 +82,8 @@ export function BoardEditor({ board, onChange, className = '' }: BoardEditorProp
     }
 
     // 庄家变化导致首攻方变化：无出牌记录时同步首攻方位；有出牌记录时原记录已不匹配，一并清掉
-    const prevLeader = derivedPlayStart(board);
-    const nextLeader = derivedPlayStart(adjusted);
+    const prevLeader = defaultPlayStart(board);
+    const nextLeader = defaultPlayStart(adjusted);
     if (nextLeader !== prevLeader) {
       if (adjusted.play.length > 0) {
         adjusted = withTag({ ...adjusted, play: [] }, 'Result', null);

@@ -1,6 +1,7 @@
 import { parseCardToken, SEAT_NAME } from './cards';
 import {
   dealerForBoardNo,
+  deriveContract,
   normalizeVulnerability,
   parseCallToken,
   parseSeatToken,
@@ -316,8 +317,9 @@ function finalizeBoard(b: Builder, boardIndex: number, diagnostics: Diagnostic[]
     });
   }
   if (!playStart) {
-    const declarer = parseSeatToken(tags.Declarer);
-    playStart = declarer ? nextSeat(declarer) : nextSeat(dealer);
+    // 没有 Play 标签时：优先用 Declarer 标签，其次由叫牌推导庄家，最后才回退发牌方左手
+    const declarer = parseSeatToken(tags.Declarer) ?? deriveContract(auction, auctionStart)?.declarer ?? null;
+    playStart = nextSeat(declarer ?? dealer);
   }
 
   const play: PlayCard[] = b.play.map((card, i) => {
