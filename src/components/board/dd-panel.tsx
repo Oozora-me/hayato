@@ -1,6 +1,6 @@
 'use client';
 
-import { Calculator, LoaderCircle, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { Calculator, EyeOff, LoaderCircle, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
 import {
   DD_ROWS,
   DD_SEATS,
@@ -19,6 +19,8 @@ import type { Board, DdResult, Denom, Seat } from '@/lib/core/types';
 interface DdPanelProps {
   board: Board;
   large?: boolean;
+  /** 有手牌被遮挡：隐藏全部双明手结果，直到取消遮挡 */
+  masked?: boolean;
 }
 
 function suitClass(denom: Denom): string {
@@ -91,10 +93,27 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
   );
 }
 
-export function DdPanel({ board, large = false }: DdPanelProps) {
-  const dd = useBoardDd(board);
+export function DdPanel({ board, large = false, masked = false }: DdPanelProps) {
+  // 遮挡手牌时暂停自动求解，避免后台计算/闪出结果；取消遮挡后自动恢复
+  const dd = useBoardDd(board, { auto: !masked });
   const resolved = resolveContract(board);
   const resultInfo = resolveResult(board);
+
+  if (masked) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-5 py-10 text-center">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-gold">
+          <EyeOff size={20} />
+        </span>
+        <div>
+          <div className="text-sm font-medium text-ink">手牌遮挡中，已隐藏双明手结果</div>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+            牌桌上仍有玩家手牌被遮挡时，不展示双明手墩数表、最佳定约与得分；在牌桌右下角取消遮挡后会自动恢复。
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (dd.status === 'unavailable') {
     return (

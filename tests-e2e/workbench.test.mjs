@@ -86,6 +86,19 @@ describe('牌局工作台', () => {
       await page.waitForTimeout(300);
       assert.equal(await page.locator('.bt-pos-W.is-masked').count(), 1);
 
+      // 遮挡后投屏右侧「双明手」面板也不展示结果
+      const presentDd = await page.evaluate(() => {
+        const aside = document.querySelector('aside');
+        return {
+          text: aside?.innerText.replace(/\s+/g, ' ') || '',
+          tables: aside?.querySelectorAll('table').length ?? 0,
+          badges: document.querySelectorAll('.bt-rank-delta').length,
+        };
+      });
+      assert.match(presentDd.text, /手牌遮挡中.*已隐藏双明手结果/);
+      assert.equal(presentDd.tables, 0, '遮挡时不应出现双明手墩数表');
+      assert.equal(presentDd.badges, 0, '遮挡时牌桌不应出现双明手徽标');
+
       await page.keyboard.press('Escape');
       await page.waitForTimeout(250);
       assert.equal(await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"]').count(), 0);
@@ -154,6 +167,54 @@ describe('牌局工作台', () => {
       assert.equal(result.declarerSeat, 'E');
       assert.equal(result.activeSeat, 'S', '首攻高亮应在 S（庄家 E 的左手）');
       assert.ok(result.sBadges > 0, 'S 的手牌应显示双明手候选徽标');
+
+      // 遮挡一家手牌后：即便仍处于分析模式，也要隐藏所有双明手结果
+      await page.locator('button[aria-label="遮挡玩家手牌"]').click();
+      await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"] button').filter({ hasText: '北家' }).click();
+      await page.waitForTimeout(400);
+      const maskedState = await page.evaluate(() => ({
+        badges: document.querySelectorAll('.bt-rank-delta').length,
+        pending: document.querySelectorAll('.bt-rank-delta.is-pending, .is-pending').length,
+        notice:
+          Array.from(document.querySelectorAll('span, div'))
+            .filter((el) => !el.closest('aside'))
+            .map((el) => el.textContent?.trim() || '')
+            .find((t) => t.includes('手牌遮挡中') && t.includes('已隐藏双明手结果')) || '',
+        hintsDisabled: document.querySelector('button[aria-label="双明手结果开关"]')?.getAttribute('aria-disabled'),
+      }));
+      assert.equal(maskedState.badges, 0, '遮挡时牌桌不应显示双明手徽标');
+      assert.equal(maskedState.pending, 0, '遮挡时不应显示双明手计算占位');
+      assert.ok(maskedState.notice.includes('手牌遮挡中'), '应显示已隐藏双明手结果的提示');
+      assert.equal(maskedState.hintsDisabled, 'true', '遮挡时双明手结果开关应禁用');
+
+      // 右侧「双明手」面板显示隐藏占位，不出现墩数表
+      await page.getByRole('tab', { name: /双明手/ }).first().click();
+      await page.waitForTimeout(300);
+      const ddMasked = await page.evaluate(() => {
+        const aside = document.querySelector('aside');
+        return {
+          text: aside?.innerText.replace(/\s+/g, ' ') || '',
+          tables: aside?.querySelectorAll('table').length ?? 0,
+        };
+      });
+      assert.match(ddMasked.text, /手牌遮挡中.*已隐藏双明手结果/);
+      assert.equal(ddMasked.tables, 0, '遮挡时双明手面板不应出现墩数表');
+
+      // 取消遮挡后：结果自动恢复
+      await page.locator('button[aria-label="遮挡玩家手牌"]').click();
+      await page.locator('[role="dialog"][aria-label="遮挡玩家手牌"] button').filter({ hasText: '全部显示' }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.bt-rank-delta').length > 0, null, { timeout: 15000 });
+      await page.waitForFunction(() => (document.querySelector('aside')?.querySelectorAll('table').length ?? 0) > 0, null, {
+        timeout: 15000,
+      });
+      const restored = await page.evaluate(() => ({
+        badges: document.querySelectorAll('.bt-rank-delta').length,
+        notice: document.querySelector('aside')?.innerText.includes('手牌遮挡中') ?? false,
+        hintsDisabled: document.querySelector('button[aria-label="双明手结果开关"]')?.getAttribute('aria-disabled'),
+      }));
+      assert.ok(restored.badges > 0, '取消遮挡后双明手徽标应恢复');
+      assert.equal(restored.notice, false, '取消遮挡后不应再显示遮挡提示');
+      assert.notEqual(restored.hintsDisabled, 'true', '取消遮挡后双明手结果开关应恢复可用');
     } finally {
       await context.close();
     }

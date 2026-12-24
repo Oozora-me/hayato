@@ -194,12 +194,15 @@ export function BoardWorkbench({
     [editing, presenting, viewMode, displayBoard, position],
   );
   const analysisActive = analysisMode.active;
+  /** 任意一家手牌被遮挡时：不论是否开启分析/双明手提示，一律不展示双明手结果 */
+  const anyMasked = maskedSeats.length > 0;
   const analysisHintsActive = analysisActive && analysisHintsVisible;
   // 实战模式开启「双明手提示」时：只读展示当前出牌者每张合法牌的 ±墩结果
   const playHintsActive =
     !editing && !presenting && viewMode === 'play' && playHints && displayBoard.hasDeal && !position.allPlayed && position.legal.length > 0;
-  const hintPosition = analysisHintsActive ? position : playHintsActive ? position : null;
-  const showDdHints = analysisHintsActive || playHintsActive;
+  const ddHintsRequested = analysisHintsActive || playHintsActive;
+  const showDdHints = ddHintsRequested && !anyMasked;
+  const hintPosition = showDdHints ? position : null;
   const hintsOn = viewMode === 'analysis' ? analysisHintsVisible : playHints;
   const candidateState = useCandidateResults(displayBoard, hintPosition, showDdHints);
 
@@ -443,6 +446,7 @@ export function BoardWorkbench({
   }, []);
 
   const toggleHints = () => {
+    if (maskedSeats.length > 0) return;
     if (viewMode === 'analysis') {
       setAnalysisHintsVisible((prev) => !prev);
       return;
@@ -892,22 +896,29 @@ export function BoardWorkbench({
             <button
               type="button"
               onClick={toggleHints}
-              aria-pressed={hintsOn}
+              aria-disabled={anyMasked}
+              aria-pressed={!anyMasked && hintsOn}
               className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                hintsOn ? 'border-gold/55 bg-gold-soft/60 text-gold' : 'border-line bg-surface text-ink-2 hover:text-ink'
+                anyMasked
+                  ? 'cursor-not-allowed border-line bg-surface text-muted/55'
+                  : hintsOn
+                    ? 'border-gold/55 bg-gold-soft/60 text-gold'
+                    : 'border-line bg-surface text-ink-2 hover:text-ink'
               }`}
               title={
-                viewMode === 'analysis'
-                  ? hintsOn
-                    ? '隐藏分析模式下的双明手结果'
-                    : '显示分析模式下的双明手结果（每张可出牌的 ±墩）'
-                  : hintsOn
-                    ? '隐藏实战模式下的双明手结果'
-                    : '实战模式下也显示每张合法牌的双明手结果（只看结果，仍按记录出牌）'
+                anyMasked
+                  ? '手牌遮挡中：已隐藏双明手结果，取消遮挡后恢复'
+                  : viewMode === 'analysis'
+                    ? hintsOn
+                      ? '隐藏分析模式下的双明手结果'
+                      : '显示分析模式下的双明手结果（每张可出牌的 ±墩）'
+                    : hintsOn
+                      ? '隐藏实战模式下的双明手结果'
+                      : '实战模式下也显示每张合法牌的双明手结果（只看结果，仍按记录出牌）'
               }
               aria-label="双明手结果开关"
             >
-              {hintsOn ? <Eye size={14} /> : <EyeOff size={14} />}
+              {anyMasked || !hintsOn ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           )}
           {!editing && edits[boardProp.id] && (
@@ -996,6 +1007,7 @@ export function BoardWorkbench({
             </div>
             {analysisActive && (
               <AnalysisStatus
+                masked={anyMasked}
                 status={candidateState.status}
                 error={candidateState.error}
                 exploring={Boolean(explore)}
@@ -1072,7 +1084,7 @@ export function BoardWorkbench({
               </div>
             </div>
             <div className={tab === 'ai' ? 'flex min-h-0 flex-1 flex-col overflow-hidden p-4' : 'min-h-0 flex-1 overflow-y-auto p-4'}>
-              {tab === 'dd' && <DdPanel board={displayBoard} />}
+              {tab === 'dd' && <DdPanel board={displayBoard} masked={anyMasked} />}
               {tab === 'auction' && <AuctionPanel board={displayBoard} />}
               {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
               {tab === 'ai' && <AiPanel board={displayBoard} line={activeLine} step={effectiveStep} />}

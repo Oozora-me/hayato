@@ -290,6 +290,11 @@ export function BridgeTable({
       ? new Set(candidateCards)
       : playable;
   const hiddenSet = new Set<Seat>(hiddenSeats ?? []);
+  // 任意一家手牌被遮挡时，整个牌桌都不展示双明手结果（徽标/占位/提示）
+  const ddSuppressed = hiddenSet.size > 0;
+  const effCandidates = ddSuppressed ? null : candidates;
+  const effCandidatesPending = ddSuppressed ? false : candidatesPending;
+  const effBadgeSet = ddSuppressed ? null : badgeSet;
 
   return (
     <div
@@ -366,9 +371,9 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
-          candidates={candidates}
-          candidatesPending={candidatesPending}
-          badgeCards={badgeSet}
+          candidates={effCandidates}
+          candidatesPending={effCandidatesPending}
+          badgeCards={effBadgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -379,9 +384,9 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
-          candidates={candidates}
-          candidatesPending={candidatesPending}
-          badgeCards={badgeSet}
+          candidates={effCandidates}
+          candidatesPending={effCandidatesPending}
+          badgeCards={effBadgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -392,9 +397,9 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
-          candidates={candidates}
-          candidatesPending={candidatesPending}
-          badgeCards={badgeSet}
+          candidates={effCandidates}
+          candidatesPending={effCandidatesPending}
+          badgeCards={effBadgeSet}
           onPickCard={onPickCard}
         />
         <HandPanel
@@ -405,9 +410,9 @@ export function BridgeTable({
           activeSeat={activeSeat}
           playable={playable}
           hintCard={hintCard}
-          candidates={candidates}
-          candidatesPending={candidatesPending}
-          badgeCards={badgeSet}
+          candidates={effCandidates}
+          candidatesPending={effCandidatesPending}
+          badgeCards={effBadgeSet}
           onPickCard={onPickCard}
         />
 

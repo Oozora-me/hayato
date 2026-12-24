@@ -1,6 +1,6 @@
 'use client';
 
-import { LoaderCircle, Sparkles, TriangleAlert } from 'lucide-react';
+import { EyeOff, LoaderCircle, Sparkles, TriangleAlert } from 'lucide-react';
 import type { NextCardsState } from '@/lib/client/use-next-cards';
 
 interface AnalysisStatusProps {
@@ -9,10 +9,20 @@ interface AnalysisStatusProps {
   exploring?: boolean;
   /** 尚未录入叫牌定约：可出牌推演但不标注结果 */
   noContract?: boolean;
+  /** 有手牌被遮挡：即使分析模式开启也隐藏双明手结果 */
+  masked?: boolean;
 }
 
 /** 分析模式：牌桌下方的一行状态提示（求解中 / 失败 / 说明） */
-export function AnalysisStatus({ status, error = null, exploring = false, noContract = false }: AnalysisStatusProps) {
+export function AnalysisStatus({ status, error = null, exploring = false, noContract = false, masked = false }: AnalysisStatusProps) {
+  if (masked) {
+    return (
+      <div className="flex items-center gap-1.5 px-1 text-[12px] text-muted">
+        <EyeOff size={13} className="shrink-0 text-gold" />
+        <span className="truncate">手牌遮挡中：已隐藏双明手结果，取消遮挡后自动恢复</span>
+      </div>
+    );
+  }
   const solving = status === 'solving';
   const failed = status === 'error';
   let text: string;

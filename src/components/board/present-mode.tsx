@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Calculator, ChevronLeft, ChevronRight, Maximize2, MessageSquareText, Minimize2, Play, X } from 'lucide-react';
+import { Calculator, ChevronLeft, ChevronRight, EyeOff, Maximize2, MessageSquareText, Minimize2, Play, X } from 'lucide-react';
 import { BridgeTable, type TableTrick } from './bridge-table';
 import { AuctionPanel } from './auction-panel';
 import { DdPanel } from './dd-panel';
@@ -98,7 +98,9 @@ export function PresentMode({
     legalCount: position.legal.length,
   });
   const analysisActive = analysisMode.active;
-  const candidateState = useCandidateResults(board, analysisActive ? position : null, analysisActive);
+  /** 任意一家手牌被遮挡时：即使分析模式开启也不展示/不计算双明手结果 */
+  const anyMasked = maskedSeats.length > 0;
+  const candidateState = useCandidateResults(board, analysisActive && !anyMasked ? position : null, analysisActive && !anyMasked);
 
   const tableBoard = useMemo<Board>(() => {
     if (!board.hasDeal || visibleLine.length === 0) return board;
@@ -235,8 +237,8 @@ export function PresentMode({
               playableCards={playableCards}
               hintCard={hintCard}
               onPickCard={handleCardPick}
-              candidates={analysisActive ? candidateState.results : null}
-              candidatesPending={analysisActive && candidateState.status === 'solving'}
+              candidates={analysisActive && !anyMasked ? candidateState.results : null}
+              candidatesPending={analysisActive && !anyMasked && candidateState.status === 'solving'}
               declarerTricks={declarerTricks ?? null}
               completedTricks={completedTricks ?? null}
               hiddenSeats={maskedSeats}
@@ -247,6 +249,7 @@ export function PresentMode({
           <div className="w-full space-y-2.5" style={{ maxWidth: 'min(100%, calc((100vh - 270px) * 1.15))' }}>
             {analysisActive && (
               <AnalysisStatus
+                masked={anyMasked}
                 status={candidateState.status}
                 error={candidateState.error}
                 exploring={exploring}
@@ -304,7 +307,7 @@ export function PresentMode({
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {tab === 'dd' && <DdPanel board={board} large />}
+            {tab === 'dd' && <DdPanel board={board} large masked={anyMasked} />}
             {tab === 'auction' && <AuctionPanel board={board} large />}
           </div>
         </aside>
