@@ -35,6 +35,8 @@ describe('spaces: 空间与牌集归属', () => {
     expect(spaces.map((s) => s.title)).toEqual(['专业赛事空间', 'Oozora空间', '合工之家空间']);
     expect(spaces.every((s) => s.isPublic)).toBe(true);
     expect(getSpaceBySlug('oozora')?.title).toBe('Oozora空间');
+    expect(getSpaceBySlug('hegong')?.subtitle).toBe('合肥工人文化宫桥牌活动');
+    expect(getSpaceBySlug('hegong')?.description).toContain('合肥工人文化宫');
     expect(getSpaceBySlug('nope')).toBeNull();
   });
 

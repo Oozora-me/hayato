@@ -198,12 +198,11 @@ export function SiteFooter() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('hayato:open-changelog'))}
-              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-gold"
+              className="inline-flex items-center gap-1 text-[11px] text-muted/65 transition-colors hover:text-muted"
               title="查看更新日志"
               aria-label="查看更新日志"
             >
-              更新日志
-              <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10px] font-semibold text-gold">{CURRENT_VERSION}</span>
+              更新日志 <span className="tabular-nums">{CURRENT_VERSION}</span>
             </button>
             <SupportLink subtle />
           </div>

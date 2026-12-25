@@ -142,12 +142,16 @@ export const DEFAULT_SPACES: SpaceSeed[] = [
   {
     slug: 'hegong',
     title: '合工之家空间',
-    subtitle: '合工桥牌社群与线下活动',
-    description: '合工大校友与桥牌社群的线下牌局、练习赛与教学牌例。',
+    subtitle: '合肥工人文化宫桥牌活动',
+    description: '合肥工人文化宫的桥牌活动、线下牌局与教学牌例。',
     sortOrder: 2,
     isPublic: true,
   },
 ];
+
+/** 合工之家 = 合肥工人文化宫：修正旧版默认文案（仅恢复仍为旧默认值的记录，不覆盖后台编辑） */
+const LEGACY_HEGONG_SUBTITLE = '合工桥牌社群与线下活动';
+const LEGACY_HEGONG_DESCRIPTION = '合工大校友与桥牌社群的线下牌局、练习赛与教学牌例。';
 
 /** 旧数据首次升级时的默认归属（之后后台可自由调整，不会被覆盖） */
 function backfillCollectionSpaces(db: DatabaseSync): void {
@@ -176,6 +180,12 @@ export function ensureDefaultSpaces(db: DatabaseSync = getDb()): void {
   );
   for (const s of DEFAULT_SPACES) {
     insert.run(s.slug, s.title, s.subtitle, s.description, s.isPublic ? 1 : 0, s.sortOrder);
+  }
+  const hegong = DEFAULT_SPACES.find((s) => s.slug === 'hegong');
+  if (hegong) {
+    db.prepare(
+      'UPDATE spaces SET subtitle = ?, description = ? WHERE slug = ? AND subtitle = ? AND description = ?',
+    ).run(hegong.subtitle, hegong.description, hegong.slug, LEGACY_HEGONG_SUBTITLE, LEGACY_HEGONG_DESCRIPTION);
   }
 }
 

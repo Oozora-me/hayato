@@ -56,8 +56,7 @@ function SpaceCard({ space }: { space: SpaceSummary }) {
       </div>
       <div className="flex flex-1 flex-col px-5 py-4">
         <p className="line-clamp-2 text-[13.5px] leading-relaxed text-ink-2">{space.description || '进入空间查看牌集。'}</p>
-        <div className="mt-4 flex items-center justify-between">
-          <span className="text-[11.5px] text-muted">按空间组织牌集，后续可精细授权</span>
+        <div className="mt-4 flex items-center justify-end">
           <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary transition-transform duration-300 group-hover:translate-x-0.5">
             进入空间 <ArrowRight size={14} />
           </span>
@@ -78,7 +77,7 @@ export default function SpacesPage() {
         <div>
           <h1 className="font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">按空间浏览牌集</h1>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-2">
-            每个空间像一个专题馆，下面管理各自的牌集。当前内置空间默认公开；后续开放注册后，可按空间分配成员与编辑权限。
+            每个空间像一个专题馆，下面管理各自的牌集。当前内置空间默认公开。
           </p>
         </div>
         <Link href="/events" className="btn btn-sm btn-surface shrink-0">
