@@ -3,8 +3,21 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS spaces (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  is_public INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS collections (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  space_id INTEGER,
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
   subtitle TEXT NOT NULL DEFAULT '',
@@ -98,6 +111,74 @@ function ensureColumn(db: DatabaseSync, table: string, column: string, ddl: stri
   if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
 }
 
+export interface SpaceSeed {
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  /** 默认归属规则说明（仅种子/迁移使用） */
+  sortOrder: number;
+  isPublic: boolean;
+}
+
+/** 内置默认空间（幂等）：后续账号体系可在此基础上做空间权限授权 */
+export const DEFAULT_SPACES: SpaceSeed[] = [
+  {
+    slug: 'pro-events',
+    title: '专业赛事空间',
+    subtitle: '国际与国内正式赛事牌谱',
+    description: 'USBC、百慕大杯、威尼斯杯、Vanderbilt、Spingold 等公开赛事档案，以及正式线下赛事牌局。',
+    sortOrder: 0,
+    isPublic: true,
+  },
+  {
+    slug: 'oozora',
+    title: 'Oozora空间',
+    subtitle: '个人整理、教学牌例与牌友上传',
+    description: 'Oozora 整理的复盘牌例、教学牌局，以及牌友通过本地牌库上传分享的牌局。',
+    sortOrder: 1,
+    isPublic: true,
+  },
+  {
+    slug: 'hegong',
+    title: '合工之家空间',
+    subtitle: '合工桥牌社群与线下活动',
+    description: '合工大校友与桥牌社群的线下牌局、练习赛与教学牌例。',
+    sortOrder: 2,
+    isPublic: true,
+  },
+];
+
+/** 旧数据首次升级时的默认归属（之后后台可自由调整，不会被覆盖） */
+function backfillCollectionSpaces(db: DatabaseSync): void {
+  const spaceId = (slug: string): number | null => {
+    const row = db.prepare('SELECT id FROM spaces WHERE slug = ?').get(slug) as { id: number } | undefined;
+    return row ? row.id : null;
+  };
+  const pro = spaceId('pro-events');
+  const oozora = spaceId('oozora');
+  const hegong = spaceId('hegong');
+  if (hegong !== null) {
+    db.prepare("UPDATE collections SET space_id = ? WHERE space_id IS NULL AND (slug = 'jingkai-261220' OR slug LIKE 'jingkai-%')").run(hegong);
+  }
+  if (oozora !== null) {
+    db.prepare("UPDATE collections SET space_id = ? WHERE space_id IS NULL AND (slug IN ('default', 'uploads') OR kind IN ('set', 'teaching'))").run(oozora);
+  }
+  if (pro !== null) {
+    db.prepare('UPDATE collections SET space_id = ? WHERE space_id IS NULL').run(pro);
+  }
+}
+
+/** 保证三个内置空间存在（幂等，不覆盖管理员后续改动） */
+export function ensureDefaultSpaces(db: DatabaseSync = getDb()): void {
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO spaces (slug, title, subtitle, description, is_public, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+  );
+  for (const s of DEFAULT_SPACES) {
+    insert.run(s.slug, s.title, s.subtitle, s.description, s.isPublic ? 1 : 0, s.sortOrder);
+  }
+}
+
 declare global {
   // eslint-disable-next-line no-var
   var __bridgeDeckDb: { db: DatabaseSync; path: string } | undefined;
@@ -119,6 +200,10 @@ export function getDb(): DatabaseSync {
   db.exec(SCHEMA);
   ensureColumn(db, 'collections', 'category', "category TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'collections', 'allow_upload', 'allow_upload INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'collections', 'space_id', 'space_id INTEGER');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_collections_space ON collections(space_id)');
+  ensureDefaultSpaces(db);
+  backfillCollectionSpaces(db);
   // 为老数据补齐分类（可被后台修改覆盖）
   db.exec(`
     UPDATE collections SET category = CASE

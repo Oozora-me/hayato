@@ -14,15 +14,17 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | 牌局工作台 | 牌桌 + 右侧面板（双明手 / 叫牌 / 打牌 / 概览）；上一副 / 下一副、同副开室·闭室版本切换、牌桌切换、复制 / 下载 PBN |
 | 逐张打牌演示 | 空格下一张、Shift+空格上一张、进度滑块；牌桌中央实时叠加当前墩 |
 | 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享；牌桌右下角可按座位遮挡手牌（工作台与投屏通用，演示时隐藏指定玩家的牌） |
-| 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage` |
+| 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage`；点任意墩数格子可按该定约（由墩数推导阶数，如 13 墩 → 7NT、庄家=列、首攻=庄家左手）直接开始出牌分析，无需先录叫牌 |
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）与叫牌（叫牌卡，自动校验合法性）；原始打牌记录与标签保持只读（在概览中查看），编辑叫牌会自动清理冲突的 Contract / Declarer 标签与失效首攻设置 |
 | AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；API Key 仅存服务端环境变量 |
 | 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录管理员后可选择目标牌集上传云端（默认归档到「牌友上传」牌集，每个牌集可在后台单独开启上传权限） |
-| 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
+| 空间与牌集 | 空间 → 牌集 两级组织；内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间。后台新建/编辑牌集时可选择所属空间；数据模型预留 `is_public`，后续账号体系可按空间授权 |
+| 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 空间 → 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
 | 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API；反馈查看；访问统计看板（PV / UV、日趋势、热门页面、来源） |
+| 更新日志 | 内置 `src/lib/changelog.ts`（当前版本 `v0`），新版本首次访问自动弹出更新弹窗；页脚可随时重新打开；已读版本记在 localStorage |
 | 访问统计 | 站点页面自动上报访问（`/admin`、`/api` 除外），按 IP+UA+日期哈希生成每日匿名访客 ID，不保存原始 IP/UA |
 | 导出 | `/api/export?board=<id>`、`?round=<id>`、`?collection=<slug>` 导出标准 PBN |
-| 主题与响应式 | 纸感浅色 + 墨绿深色双主题；桌面 / 移动端自适应 |
+| 主题与响应式 | 纸感浅色 + 墨绿深色双主题；桌面 / 移动端自适应；禁用文本自动缩放，并在手机/微信最小字号放大时自动切换牌桌自适应高度布局，保证 52 张牌完整可见 |
 
 ## 快速开始
 
@@ -50,6 +52,7 @@ npm run seed         # 从 seed/manifest.json 重建数据库（加 -- --force �
 npm run fetch:seed   # 重新抓取 USBF 公开 PBN 到 seed/
 npm run smoke        # 冒烟测试（默认为 http://127.0.0.1:3100，可用 SMOKE_BASE_URL 指向线上）
 npm run e2e          # 浏览器 E2E 回归（默认 http://127.0.0.1:3100，需本地 dev 在运行；E2E_BASE_URL 可指向线上；E2E_LIVE_AI=1 额外测真实 DeepSeek）
+npm run backup       # SQLite VACUUM INTO 一致性快照到 data/backups/bridge-YYYYMMDDHHMMSS.db
 npm run tour:record  # 重新录制首页「使用视频」（需本地 dev 正在运行）
 ```
 
@@ -57,8 +60,15 @@ npm run tour:record  # 重新录制首页「使用视频」（需本地 dev 正�
 
 ```bash
 npm run typecheck && npm test        # 本地静态检查与单元测试
+npm run backup                       # 变更数据结构前先备份（线上同样先执行）
 SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线上基准验证
 ```
+
+### 数据保留与存储升级约定
+
+- 所有数据库变更只做**增量迁移**（`CREATE TABLE IF NOT EXISTS` / `ensureColumn` / 回填 `WHERE ... IS NULL`），不删除、不重建既有表；升级前用 `npm run backup` 生成一致性快照。
+- 当前数据模型：`spaces → collections → stages → rounds → boards`（另含 `settings / feedback / page_views`）。`collections.space_id` 与 `spaces.is_public` 已为后续账号/权限体系预留；未来迁移到 PostgreSQL 等存储时保持主键与关系，只需迁移数据访问层。
+- 线上部署前会先备份 `data/bridge.db` 到 `data/backups/`，部署后核对牌集 / 轮次 / 牌局数量与升级前一致。
 
 `scripts/smoke.mjs` 会检查首页（含教程视频引用）、赛事列表 / 详情、逐级发现并访问轮次与牌局工作台、本地牌库、管理后台、私密牌集非 5xx、教程视频静态资源和埋点接口；任何一项失败会以退出码 1 结束。
 
@@ -107,7 +117,7 @@ tests-e2e/                 浏览器 E2E 测试（Playwright）
 data/                      SQLite 数据文件（已 gitignore）
 ```
 
-分层原则：`lib/core` 不依赖浏览器 / Node / 数据库，前端与服务端共用；数据模型为 `collections → stages → rounds → boards`，同轮次同 `table_no` 的开室 / 闭室记录归为同一副牌的多个变体。
+分层原则：`lib/core` 不依赖浏览器 / Node / 数据库，前端与服务端共用；数据模型为 `spaces → collections → stages → rounds → boards`，同轮次同 `table_no` 的开室 / 闭室记录归为同一副牌的多个变体。
 
 ## PBN 支持范围
 

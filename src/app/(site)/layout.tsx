@@ -1,4 +1,5 @@
 import { AnalyticsTracker } from '@/components/analytics-tracker';
+import { ChangelogDialog } from '@/components/changelog';
 import { FeedbackWidget } from '@/components/feedback-widget';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
@@ -9,6 +10,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main className="flex-1">{children}</main>
       <SiteFooter />
       <FeedbackWidget />
+      <ChangelogDialog />
       <AnalyticsTracker />
     </div>
   );

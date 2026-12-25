@@ -15,12 +15,16 @@ import { formatDelta } from '@/lib/core/play-line';
 import { RED_SUITS } from '@/lib/core/cards';
 import { useBoardDd } from '@/lib/client/use-board-dd';
 import type { Board, DdResult, Denom, Seat } from '@/lib/core/types';
+import { contractFromDdCell, type DdContractPick } from '@/lib/core/assumed-contract';
+import { nextSeat } from '@/lib/core/cards';
 
 interface DdPanelProps {
   board: Board;
   large?: boolean;
   /** 有手牌被遮挡：隐藏全部双明手结果，直到取消遮挡 */
   masked?: boolean;
+  /** 点击墩数格子：按该定约直接开始出牌分析 */
+  onPickContract?: (pick: DdContractPick) => void;
 }
 
 function suitClass(denom: Denom): string {
@@ -28,7 +32,7 @@ function suitClass(denom: Denom): string {
   return RED_SUITS.has(denom) ? 'text-suit-red' : 'text-suit-black';
 }
 
-function DdGrid({ board, result }: { board: Board; result: DdResult }) {
+function DdGrid({ board, result, onPickContract }: { board: Board; result: DdResult; onPickContract?: (pick: DdContractPick) => void }) {
   const resolved = resolveContract(board);
   const declarer = resolved.declarer;
   const contract = resolved.contract;
@@ -59,16 +63,36 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
                   const value = ddTricks(result.table, denom, seat);
                   const isBest = value === best.max;
                   const isContractCell = rowActive && declarer === seat;
+                  const cellCls = `tnum mx-auto flex h-8 w-9 items-center justify-center rounded-lg text-[15px] transition-colors ${
+                    isContractCell
+                      ? 'bg-primary text-primary-ink font-bold shadow-sm'
+                      : isBest
+                        ? 'bg-gold-soft text-ink font-semibold'
+                        : 'text-ink-2'
+                  }`;
+                  if (onPickContract) {
+                    const assumed = contractFromDdCell({ denom, declarer: seat, tricks: value });
+                    const lead = nextSeat(seat);
+                    return (
+                      <td key={seat} className="px-1.5 py-1.5">
+                        <button
+                          type="button"
+                          data-dd-denom={denom}
+                          data-dd-seat={seat}
+                          onClick={() => onPickContract({ denom, declarer: seat, tricks: value })}
+                          className={`${cellCls} cursor-pointer ring-0 hover:bg-gold hover:text-[#241a08] hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60`}
+                          title={`以 ${assumed.level}${DENOM_LABEL[denom]} 开始出牌分析（${seat} 主打，首攻 ${lead}）`}
+                          aria-label={`以 ${assumed.level}${DENOM_LABEL[denom]} 开始出牌分析，${seat} 主打，首攻 ${lead}`}
+                        >
+                          {value}
+                        </button>
+                      </td>
+                    );
+                  }
                   return (
                     <td key={seat} className="px-1.5 py-1.5">
                       <span
-                        className={`tnum mx-auto flex h-8 w-9 items-center justify-center rounded-lg text-[15px] transition-colors ${
-                          isContractCell
-                            ? 'bg-primary text-primary-ink font-bold shadow-sm'
-                            : isBest
-                              ? 'bg-gold-soft text-ink font-semibold'
-                              : 'text-ink-2'
-                        }`}
+                        className={cellCls}
                         title={isContractCell ? '当前定约与庄家' : undefined}
                       >
                         {value}
@@ -93,7 +117,7 @@ function DdGrid({ board, result }: { board: Board; result: DdResult }) {
   );
 }
 
-export function DdPanel({ board, large = false, masked = false }: DdPanelProps) {
+export function DdPanel({ board, large = false, masked = false, onPickContract }: DdPanelProps) {
   // 遮挡手牌时暂停自动求解，避免后台计算/闪出结果；取消遮挡后自动恢复
   const dd = useBoardDd(board, { auto: !masked });
   const resolved = resolveContract(board);
@@ -171,7 +195,12 @@ export function DdPanel({ board, large = false, masked = false }: DdPanelProps) 
 
       {dd.result ? (
         <>
-          <DdGrid board={board} result={dd.result} />
+          <DdGrid board={board} result={dd.result} onPickContract={onPickContract} />
+          {onPickContract && (
+            <p className="-mt-2 px-1 text-[11.5px] leading-relaxed text-muted">
+              点任意墩数格子即可按该定约直接开始出牌分析（行=将牌，列=庄家，首攻自动为庄家左手）。
+            </p>
+          )}
           <DdInsight board={board} result={dd.result} large={large} />
           <ParCard result={dd.result} large={large} />
           <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 pt-0.5 text-[11px] text-muted">

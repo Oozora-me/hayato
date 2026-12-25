@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { FolderOpen, Menu, Moon, Sun, Trophy, House, Settings2, X } from 'lucide-react';
+import { FolderOpen, Layers, Menu, Moon, Sun, Trophy, House, Settings2, X } from 'lucide-react';
 import { SupportLink } from './support-link';
+import { CURRENT_VERSION } from '@/lib/changelog';
 
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
@@ -42,6 +43,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 
 const NAV = [
   { href: '/', label: '首页', icon: House, match: (p: string) => p === '/' },
+  { href: '/spaces', label: '空间', icon: Layers, match: (p: string) => p.startsWith('/spaces') },
   { href: '/events', label: '赛事存档', icon: Trophy, match: (p: string) => p.startsWith('/events') || p.startsWith('/rounds') || p.startsWith('/boards') },
   { href: '/library', label: '本地牌库', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
   { href: '/admin', label: '管理后台', icon: Settings2, match: (p: string) => p.startsWith('/admin') },
@@ -171,6 +173,7 @@ export function SiteFooter() {
         <div>
           <div className="eyebrow">探索</div>
           <ul className="mt-3.5 space-y-2 text-[13px] text-ink-2">
+            <li><Link href="/spaces" className="hover:text-primary">空间</Link></li>
             <li><Link href="/events" className="hover:text-primary">赛事存档</Link></li>
             <li><Link href="/library" className="hover:text-primary">导入我的 PBN</Link></li>
             <li><Link href="/events/usbc-2026-open" className="hover:text-primary">2026 USBC 公开组</Link></li>
@@ -192,6 +195,16 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="text-muted/80">赛事牌谱来源：USBF / WBF / ACBL 公开档案</span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('hayato:open-changelog'))}
+              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-gold"
+              title="查看更新日志"
+              aria-label="查看更新日志"
+            >
+              更新日志
+              <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10px] font-semibold text-gold">{CURRENT_VERSION}</span>
+            </button>
             <SupportLink subtle />
           </div>
         </div>

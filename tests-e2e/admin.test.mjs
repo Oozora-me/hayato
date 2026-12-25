@@ -28,6 +28,18 @@ describe('管理后台', () => {
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(1200);
       }
+      // 新建牌集表单可看到三个内置空间
+      const newBtn = page.getByRole('button', { name: /新建牌集/ }).first();
+      await newBtn.waitFor({ state: 'visible', timeout: 10000 });
+      await newBtn.click();
+      await page.waitForTimeout(350);
+      const spaceSelect = page.locator('select[title="选择所属空间"]');
+      await spaceSelect.waitFor({ state: 'visible' });
+      const spaceOptions = await spaceSelect.locator('option').allTextContents();
+      assert.deepEqual(spaceOptions, ['专业赛事空间', 'Oozora空间', '合工之家空间']);
+      await page.getByRole('button', { name: '取消' }).first().click();
+      await page.waitForTimeout(300);
+
       const boardsTab = page.getByRole('button', { name: '牌局管理' }).first();
       await boardsTab.waitFor({ state: 'visible', timeout: 10000 });
       await boardsTab.click();

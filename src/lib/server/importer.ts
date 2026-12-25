@@ -23,6 +23,8 @@ export interface NewCollectionInput {
   isPublic?: boolean;
   /** 是否允许从本地牌库上传牌局到此牌集（默认不允许） */
   allowUpload?: boolean;
+  /** 所属空间 id（不传时按内置空间自动归属：默认/牌友上传归 Oozora空间，其余归第一个空间） */
+  spaceId?: number | null;
   sortOrder?: number;
 }
 
@@ -93,12 +95,26 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
     slug = `${baseSlug}-${n}`;
   }
   const maxOrder = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM collections').get() as { m: number };
+  let spaceId: number | null = input.spaceId ?? null;
+  if (spaceId !== null) {
+    const ok = db.prepare('SELECT id FROM spaces WHERE id = ?').get(spaceId) as { id: number } | undefined;
+    if (!ok) throw new Error('所属空间不存在');
+  }
+  if (spaceId === null) {
+    const preferred = slug === 'default' || slug === 'uploads' ? 'oozora' : null;
+    const row = preferred
+      ? (db.prepare('SELECT id FROM spaces WHERE slug = ?').get(preferred) as { id: number } | undefined)
+      : undefined;
+    const fallback = row ?? (db.prepare('SELECT id FROM spaces ORDER BY sort_order ASC, id ASC LIMIT 1').get() as { id: number } | undefined);
+    spaceId = fallback?.id ?? null;
+  }
   const result = db
     .prepare(`
-      INSERT INTO collections (slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, allow_upload, sort_order, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO collections (space_id, slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, allow_upload, sort_order, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
+      spaceId,
       slug,
       title,
       input.subtitle?.trim() ?? '',
@@ -181,10 +197,21 @@ export function updateCollection(id: number, patch: Partial<NewCollectionInput>)
   if (!current) throw new Error('牌集不存在');
   let slug = (patch.slug ?? String(current.slug ?? '')).trim() || String(current.slug);
   slug = uniqueSlug(slugify(slug), id);
+  let nextSpaceId = current.space_id === null || current.space_id === undefined ? null : Number(current.space_id);
+  if (patch.spaceId !== undefined) {
+    if (patch.spaceId === null) {
+      nextSpaceId = null;
+    } else {
+      const ok = db.prepare('SELECT id FROM spaces WHERE id = ?').get(patch.spaceId) as { id: number } | undefined;
+      if (!ok) throw new Error('所属空间不存在');
+      nextSpaceId = patch.spaceId;
+    }
+  }
   db.prepare(`
-    UPDATE collections SET slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, category = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, allow_upload = ?, sort_order = ?, updated_at = ?
+    UPDATE collections SET space_id = ?, slug = ?, title = ?, subtitle = ?, description = ?, kind = ?, category = ?, location = ?, start_date = ?, end_date = ?, source_url = ?, accent = ?, is_public = ?, allow_upload = ?, sort_order = ?, updated_at = ?
     WHERE id = ?
   `).run(
+    nextSpaceId,
     slug,
     (patch.title ?? String(current.title)).trim(),
     (patch.subtitle ?? String(current.subtitle ?? '')).trim(),

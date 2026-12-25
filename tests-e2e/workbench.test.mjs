@@ -220,6 +220,70 @@ describe('牌局工作台', () => {
     }
   });
 
+  test('双明手表格点击格子直接按假设定约开始出牌分析', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/boards/8461', 1000);
+      await page.getByRole('tab', { name: /双明手/ }).first().click().catch(() => undefined);
+      const cell = page.locator('[data-dd-denom="NT"][data-dd-seat="E"]');
+      await cell.waitFor({ state: 'visible', timeout: 30000 });
+      const title = (await cell.getAttribute('title')) || '';
+      const matched = /以 (\d+)NT 开始出牌分析（E 主打，首攻 S）/.exec(title);
+      assert.ok(matched, `格子 title 应说明假设定约与首攻，实际：${title}`);
+
+      await cell.click();
+      await page.waitForTimeout(1200);
+      const chip = await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll('span'))
+            .map((s) => s.textContent?.trim() || '')
+            .find((t) => t.startsWith('假设 ')) || '',
+      );
+      assert.match(chip, new RegExp(`假设 ${matched[1]}NT · E 主打`));
+
+      await page.waitForFunction(() => document.querySelectorAll('.bt-pos-S .bt-rank-delta').length > 0, null, {
+        timeout: 20000,
+      });
+      const state = await page.evaluate(() => ({
+        center: document.querySelector('.bt-center-card')?.innerText.replace(/\n+/g, ' ') || '',
+        declarer: document.querySelector('.bt-hand.is-declarer')?.className.match(/bt-pos-([NESW])/)?.[1],
+        active: document.querySelector('.bt-hand.is-active')?.className.match(/bt-pos-([NESW])/)?.[1],
+        badges: document.querySelectorAll('.bt-pos-S .bt-rank-delta').length,
+      }));
+      assert.match(state.center, new RegExp(`${matched[1]}NT`));
+      assert.match(state.center, /庄家 E/);
+      assert.equal(state.declarer, 'E');
+      assert.equal(state.active, 'S', '庄家 E 的左手 S 应为首攻并轮到出牌');
+      assert.ok(state.badges > 0, 'S 手牌应出现双明手候选结果');
+
+      // 点击候选牌可直接开始推演
+      await page.locator('.bt-pos-S .bt-rank-btn').first().click();
+      await page.waitForTimeout(700);
+      const play = await page.evaluate(() => ({
+        trick: document.querySelector('.bt-trick')?.innerText.replace(/\n+/g, ' ') || '',
+        active: document.querySelector('.bt-hand.is-active')?.className.match(/bt-pos-([NESW])/)?.[1] ?? null,
+        transport:
+          Array.from(document.querySelectorAll('div'))
+            .map((d) => d.textContent?.replace(/\s+/g, ' ') || '')
+            .find((t) => t.includes('推演中') && t.includes('张')) || '',
+      }));
+      assert.match(play.trick, /第 1 墩/, '出牌后牌桌中央应显示第 1 墩');
+      assert.equal(play.active, 'W', '首攻 S 之后轮到左手 W');
+      assert.match(play.transport, /1\s*\/\s*52\s*张/, '推演进度应为 1 张（52 张推演线）');
+      assert.match(play.transport, /推演中/);
+
+      // 恢复原定约
+      await page.getByRole('button', { name: '恢复原定约' }).first().click();
+      await page.waitForTimeout(500);
+      const chips = await page.evaluate(
+        () => Array.from(document.querySelectorAll('span')).filter((s) => s.textContent?.trim().startsWith('假设 ')).length,
+      );
+      assert.equal(chips, 0, '恢复后假设定约标记应消失');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('全局悬浮提示对普通与 aria-disabled 按钮均可显示', async () => {
     const { context, page } = await openPage(browser);
     try {

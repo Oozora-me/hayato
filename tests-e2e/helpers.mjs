@@ -8,6 +8,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const BASE_URL = (process.env.E2E_BASE_URL || 'http://127.0.0.1:3100').replace(/\/+$/, '');
 
+/** 从源码读取当前版本号，避免升级后 E2E 里写死的已读版本失效 */
+function currentChangelogVersion() {
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'src/lib/changelog.ts'), 'utf8');
+    return /CURRENT_VERSION\s*=\s*'([^']+)'/.exec(src)?.[1] || 'v0';
+  } catch {
+    return 'v0';
+  }
+}
+
 function firstExisting(paths) {
   for (const p of paths) {
     if (p && fs.existsSync(p)) return p;
@@ -67,21 +77,34 @@ export function findChromium() {
   throw new Error('找不到 Chromium/Chrome，可设置环境变量 PLAYWRIGHT_CHROME 指向浏览器可执行文件');
 }
 
-export async function launchBrowser() {
+export async function launchBrowser(extraArgs = []) {
   const executablePath = findChromium();
   return chromium.launch({
     executablePath,
     headless: true,
     // 本机可能配置了 HTTP(S)_PROXY，访问 127.0.0.1 时不能走代理
-    args: ['--no-proxy-server'],
+    args: ['--no-proxy-server', ...extraArgs],
   });
 }
 
 export async function openPage(browser, options = {}) {
   const context = await browser.newContext({
     viewport: options.viewport || { width: 1440, height: 900 },
+    isMobile: options.isMobile ?? false,
+    deviceScaleFactor: options.deviceScaleFactor ?? 1,
     ignoreHTTPSErrors: true,
   });
+  // 除更新日志专项用例外，默认把 v0 更新日志标为已读，避免首次访问弹窗干扰其他用例
+  if (!options.skipChangelogSeen) {
+    const version = currentChangelogVersion();
+    await context.addInitScript((v) => {
+      try {
+        localStorage.setItem('hayato:changelog-seen', v);
+      } catch {
+        /* ignore */
+      }
+    }, version);
+  }
   const page = await context.newPage();
   return { context, page };
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import {
   SEATS,
   SUITS,
@@ -271,6 +272,38 @@ export function BridgeTable({
   onToggleMaskedSeat,
   onClearMaskedSeats,
 }: BridgeTableProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  // 手机/微信放大字体（最小字号设置）会把牌桌内 cqw 小字强制放大，导致手牌被裁切。
+  // 检测到牌张字号被放大时切换到自适应高度布局，并按实际字号设置行高，保证 13 张全部可见。
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const apply = () => {
+      const rankEl = root.querySelector<HTMLElement>('.bt-ranks');
+      if (!rankEl) return;
+      const width = root.getBoundingClientRect().width;
+      if (!width) return;
+      const expected = Math.min(38, Math.max(14, 0.032 * width));
+      const actual = Number.parseFloat(window.getComputedStyle(rankEl).fontSize) || expected;
+      const needsFit = actual > expected * 1.08;
+      const state = needsFit ? `1:${actual.toFixed(2)}` : '0';
+      if (root.dataset.fontFit === state) return;
+      root.dataset.fontFit = state;
+      root.classList.toggle('is-font-fit', needsFit);
+      if (needsFit) root.style.setProperty('--bt-rank-font', `${actual}px`);
+      else root.style.removeProperty('--bt-rank-font');
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(root);
+    window.addEventListener('resize', apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', apply);
+    };
+  }, [board, hiddenSeats]);
+
   const resolved = resolveContract(board);
   const result = resolveResult(board);
   const score = resolveScore(board);
@@ -298,6 +331,7 @@ export function BridgeTable({
 
   return (
     <div
+      ref={rootRef}
       className="bt"
       role="img"
       aria-label={`第 ${boardNo || '?'} 副牌桌：发牌 ${SEAT_ENGLISH[dealer]}，局况 ${VULNERABILITY_TEXT_MAP[vul]}；${

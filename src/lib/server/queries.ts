@@ -10,6 +10,10 @@ import {
 
 export interface CollectionSummary {
   id: number;
+  /** 所属空间（后续账号/权限体系可按空间授权） */
+  spaceId: number | null;
+  spaceTitle: string;
+  spaceSlug: string;
   slug: string;
   title: string;
   subtitle: string;
@@ -29,6 +33,18 @@ export interface CollectionSummary {
   boardCount: number;
   roundCount: number;
   stageCount: number;
+}
+
+export interface SpaceSummary {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  isPublic: boolean;
+  sortOrder: number;
+  collectionCount: number;
+  boardCount: number;
 }
 
 export interface RoundSummary {
@@ -79,6 +95,9 @@ export interface BoardPageData {
 
 interface RawCollectionRow {
   id: number;
+  space_id: number | null;
+  space_title?: string | null;
+  space_slug?: string | null;
   slug: string;
   title: string;
   subtitle: string;
@@ -101,6 +120,8 @@ interface RawCollectionRow {
 
 const COLLECTION_SELECT = `
 SELECT c.*,
+  (SELECT title FROM spaces s WHERE s.id = c.space_id) AS space_title,
+  (SELECT slug FROM spaces s WHERE s.id = c.space_id) AS space_slug,
   (SELECT COUNT(*) FROM boards b WHERE b.collection_id = c.id) AS board_count,
   (SELECT COUNT(*) FROM rounds r WHERE r.collection_id = c.id) AS round_count,
   (SELECT COUNT(*) FROM stages s WHERE s.collection_id = c.id) AS stage_count
@@ -110,6 +131,9 @@ FROM collections c
 function mapCollection(row: RawCollectionRow): CollectionSummary {
   return {
     id: row.id,
+    spaceId: row.space_id === null || row.space_id === undefined ? null : Number(row.space_id),
+    spaceTitle: row.space_title ?? '',
+    spaceSlug: row.space_slug ?? '',
     slug: row.slug,
     title: row.title,
     subtitle: row.subtitle ?? '',
@@ -131,12 +155,67 @@ function mapCollection(row: RawCollectionRow): CollectionSummary {
   };
 }
 
-export function listCollections(options?: { includePrivate?: boolean }): CollectionSummary[] {
-  const where = options?.includePrivate ? '' : 'WHERE c.is_public = 1';
+export function listCollections(options?: { includePrivate?: boolean; spaceId?: number | null }): CollectionSummary[] {
+  const clauses: string[] = [];
+  const params: number[] = [];
+  if (!options?.includePrivate) clauses.push('c.is_public = 1');
+  if (options?.spaceId !== undefined && options.spaceId !== null) {
+    clauses.push('c.space_id = ?');
+    params.push(options.spaceId);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const rows = getDb()
     .prepare(`${COLLECTION_SELECT} ${where} ORDER BY c.sort_order ASC, c.id ASC`)
-    .all() as unknown as RawCollectionRow[];
+    .all(...params) as unknown as RawCollectionRow[];
   return rows.map(mapCollection);
+}
+
+interface RawSpaceRow {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  is_public: number;
+  sort_order: number;
+  collection_count?: number;
+  board_count?: number;
+}
+
+function mapSpace(row: RawSpaceRow): SpaceSummary {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle ?? '',
+    description: row.description ?? '',
+    isPublic: Boolean(row.is_public),
+    sortOrder: row.sort_order ?? 0,
+    collectionCount: Number(row.collection_count ?? 0),
+    boardCount: Number(row.board_count ?? 0),
+  };
+}
+
+const SPACE_SELECT = `
+SELECT s.*,
+  (SELECT COUNT(*) FROM collections c WHERE c.space_id = s.id AND c.is_public = 1) AS collection_count,
+  (SELECT COUNT(*) FROM boards b JOIN collections c ON c.id = b.collection_id WHERE c.space_id = s.id AND c.is_public = 1) AS board_count
+FROM spaces s
+`;
+
+export function listSpaces(options?: { includePrivate?: boolean }): SpaceSummary[] {
+  const where = options?.includePrivate ? '' : 'WHERE s.is_public = 1';
+  const rows = getDb()
+    .prepare(`${SPACE_SELECT} ${where} ORDER BY s.sort_order ASC, s.id ASC`)
+    .all() as unknown as RawSpaceRow[];
+  return rows.map(mapSpace);
+}
+
+export function getSpaceBySlug(slug: string): SpaceSummary | null {
+  const row = getDb()
+    .prepare(`${SPACE_SELECT} WHERE s.slug = ?`)
+    .get(slug) as RawSpaceRow | undefined;
+  return row ? mapSpace(row) : null;
 }
 
 export interface UploadTarget {

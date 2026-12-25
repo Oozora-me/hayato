@@ -81,6 +81,8 @@ async function main() {
   if (home) record('首页包含教程视频入口', true, '运行时读取 /tutorial/manifest.json');
 
   await checkPage('赛事列表 /events', '/events');
+  await checkPage('空间列表 /spaces', '/spaces', { contains: '专业赛事空间' });
+  await checkPage('空间详情 /spaces/pro-events', '/spaces/pro-events', { contains: 'USBC' });
   const eventHtml = await checkPage(`赛事详情 /events/${SLUG}`, `/events/${SLUG}`, { contains: 'USBC' });
   await checkPage('本地牌库 /library', '/library', { contains: '本地牌库' });
   await checkPage('管理后台 /admin', '/admin', { contains: '管理后台' });

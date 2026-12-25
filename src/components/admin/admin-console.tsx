@@ -25,10 +25,11 @@ import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
 import { SelectField } from '@/components/select-field';
 import { AdminFeedback } from './admin-feedback';
-import type { CollectionDetail, RoundSummary, StageSummary } from '@/lib/server/queries';
+import type { CollectionDetail, RoundSummary, SpaceSummary, StageSummary } from '@/lib/server/queries';
 
 interface AdminConsoleProps {
   collections: CollectionDetail[];
+  spaces: SpaceSummary[];
   seededAt: string | null;
 }
 
@@ -36,6 +37,7 @@ type AdminTab = 'collections' | 'import' | 'boards' | 'feedback' | 'analytics';
 
 interface CollectionFormState {
   id: number | null;
+  spaceId: number | null;
   title: string;
   slug: string;
   subtitle: string;
@@ -53,6 +55,7 @@ interface CollectionFormState {
 
 const EMPTY_FORM: CollectionFormState = {
   id: null,
+  spaceId: null,
   title: '',
   slug: '',
   subtitle: '',
@@ -86,6 +89,7 @@ const KINDS = [
 function formFromCollection(c: CollectionDetail): CollectionFormState {
   return {
     id: c.id,
+    spaceId: c.spaceId,
     title: c.title,
     slug: c.slug,
     subtitle: c.subtitle,
@@ -110,7 +114,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
 ];
 
-export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
+export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProps) {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>('collections');
   const [form, setForm] = useState<CollectionFormState | null>(null);
@@ -135,6 +139,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
     setBusy(true);
     setActionError(null);
     const payload = {
+      spaceId: form.spaceId,
       title: form.title.trim(),
       slug: form.slug.trim() || undefined,
       subtitle: form.subtitle.trim(),
@@ -324,6 +329,22 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                     />
                   </label>
                   <label className="block">
+                    <span className="label">所属空间</span>
+                    <SelectField
+                      value={form.spaceId === null ? '' : String(form.spaceId)}
+                      onChange={(e) => patchForm({ spaceId: e.target.value ? Number(e.target.value) : null })}
+                      wrapperClassName="block w-full"
+                      className="input pr-9"
+                      title="选择所属空间"
+                    >
+                      {spaces.map((sp) => (
+                        <option key={sp.id} value={sp.id}>
+                          {sp.title}
+                        </option>
+                      ))}
+                    </SelectField>
+                  </label>
+                  <label className="block">
                     <span className="label">类型</span>
                     <SelectField
                       value={form.kind}
@@ -445,7 +466,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                   type="button"
                   className="btn btn-sm btn-primary"
                   onClick={() => {
-                    setForm({ ...EMPTY_FORM });
+                    setForm({ ...EMPTY_FORM, spaceId: spaces[0]?.id ?? null });
                     setActionError(null);
                   }}
                 >
@@ -467,7 +488,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                   type="button"
                   className="btn btn-sm btn-primary mt-4"
                   onClick={() => {
-                    setForm({ ...EMPTY_FORM });
+                    setForm({ ...EMPTY_FORM, spaceId: spaces[0]?.id ?? null });
                     setActionError(null);
                   }}
                 >
@@ -501,6 +522,7 @@ export function AdminConsole({ collections, seededAt }: AdminConsoleProps) {
                             <span className="font-mono text-[11.5px] text-muted">/{c.slug}</span>
                           </div>
                           <div className="mt-1 text-[12px] text-muted">
+                            {c.spaceTitle ? `${c.spaceTitle} · ` : ''}
                             {c.kind} · {c.stageCount} 个阶段 · {c.roundCount} 个轮次 · {c.boardCount} 条牌局
                             {c.location ? ` · ${c.location}` : ''}
                           </div>

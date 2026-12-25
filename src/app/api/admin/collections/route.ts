@@ -19,6 +19,7 @@ const createSchema = z.object({
   accent: z.string().max(20).optional(),
   isPublic: z.boolean().optional(),
   allowUpload: z.boolean().optional(),
+  spaceId: z.number().int().positive().nullable().optional(),
 });
 
 export async function POST(request: Request) {

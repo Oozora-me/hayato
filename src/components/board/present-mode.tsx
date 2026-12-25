@@ -14,6 +14,7 @@ import { buildPlayLine, playSeats } from '@/lib/core/play-line';
 import { resolveAnalysisMode } from '@/lib/core/analysis-mode';
 import { useCandidateResults } from '@/lib/client/use-candidate-results';
 import type { Board, Seat } from '@/lib/core/types';
+import { assumedContractLabel, type AssumedContract, type DdContractPick } from '@/lib/core/assumed-contract';
 
 interface PresentModeProps {
   board: Board;
@@ -50,6 +51,10 @@ interface PresentModeProps {
   maskedSeats: Seat[];
   onToggleMaskedSeat: (seat: Seat) => void;
   onClearMaskedSeats: () => void;
+  /** 当前临时假设定约（从双明手表点击得到） */
+  assumedContract: AssumedContract | null;
+  onPickDdContract: (pick: DdContractPick) => void;
+  onClearAssumedContract: () => void;
 }
 
 type PresentTab = 'dd' | 'auction';
@@ -81,6 +86,9 @@ export function PresentMode({
   maskedSeats,
   onToggleMaskedSeat,
   onClearMaskedSeats,
+  assumedContract,
+  onPickDdContract,
+  onClearAssumedContract,
 }: PresentModeProps) {
   const [tab, setTab] = useState<PresentTab>('dd');
   const boardNo = boardNumberOf(board) || '—';
@@ -166,6 +174,25 @@ export function PresentMode({
             <div className="truncate text-[11.5px] text-muted">{title}</div>
           </div>
         </div>
+
+        {assumedContract && (
+          <span className="inline-flex items-center gap-1">
+            <span
+              className="whitespace-nowrap rounded-full border border-gold/45 bg-gold-soft/60 px-2 py-1 text-[11px] font-medium text-gold"
+              title="当前按双明手假设定约推演（仅本页临时生效，不修改牌局数据）"
+            >
+              假设 {assumedContractLabel(assumedContract)} · {assumedContract.declarer} 主打
+            </span>
+            <button
+              type="button"
+              onClick={onClearAssumedContract}
+              className="btn btn-sm btn-ghost whitespace-nowrap px-2 text-[12px]"
+              title="清除假设定约，恢复牌局原始叫牌与出牌记录"
+            >
+              恢复原定约
+            </button>
+          </span>
+        )}
 
         <div className="flex items-center gap-1">
           <button
@@ -307,7 +334,7 @@ export function PresentMode({
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {tab === 'dd' && <DdPanel board={board} large masked={anyMasked} />}
+            {tab === 'dd' && <DdPanel board={board} large masked={anyMasked} onPickContract={anyMasked ? undefined : onPickDdContract} />}
             {tab === 'auction' && <AuctionPanel board={board} large />}
           </div>
         </aside>

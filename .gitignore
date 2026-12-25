@@ -13,6 +13,7 @@ next-env.d.ts
 /data/*.db
 /data/*.db-*
 /data/*.sqlite*
+/data/backups/
 *.log
 
 # tmp & env

@@ -3,7 +3,7 @@ import { AdminLogin } from '@/components/admin/admin-login';
 import { isAdmin, isDefaultPassword } from '@/lib/server/auth';
 import { getSetting } from '@/lib/server/db';
 import { ensureSeeded } from '@/lib/server/importer';
-import { getCollectionDetail, listCollections, type CollectionDetail } from '@/lib/server/queries';
+import { getCollectionDetail, listCollections, listSpaces, type CollectionDetail } from '@/lib/server/queries';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +22,7 @@ export default async function AdminPage() {
   const collections = listCollections({ includePrivate: true })
     .map((c) => getCollectionDetail(c.id))
     .filter((c): c is CollectionDetail => Boolean(c));
+  const spaces = listSpaces({ includePrivate: true });
 
-  return <AdminConsole collections={collections} seededAt={getSetting('seeded_at')} />;
+  return <AdminConsole collections={collections} spaces={spaces} seededAt={getSetting('seeded_at')} />;
 }

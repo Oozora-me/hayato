@@ -31,7 +31,7 @@ import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { AnalysisStatus } from './analysis-status';
 import { AiPanel } from './ai-panel';
-import { SEATS, SUITS, cardLabel } from '@/lib/core/cards';
+import { SEATS, SUITS, cardLabel, nextSeat } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
 import { resolveAnalysisMode } from '@/lib/core/analysis-mode';
@@ -40,6 +40,13 @@ import { summarizeBoard, type BoardSummaryFields } from '@/lib/core/meta';
 import { useCandidateResults } from '@/lib/client/use-candidate-results';
 import { createEmptyBoard, parsePbn } from '@/lib/core/pbn';
 import { serializeBoard } from '@/lib/core/serialize';
+import {
+  applyAssumedContract,
+  assumedContractLabel,
+  contractFromDdCell,
+  type AssumedContract,
+  type DdContractPick,
+} from '@/lib/core/assumed-contract';
 import type { Board, Seat } from '@/lib/core/types';
 
 type Tab = 'dd' | 'auction' | 'info' | 'ai';
@@ -121,6 +128,8 @@ export function BoardWorkbench({
   const [explore, setExplore] = useState<string[] | null>(null);
   /** 演示时遮挡手牌的座位（保存在当前浏览器，跨牌局保持） */
   const [maskedSeats, setMaskedSeats] = useState<Seat[]>([]);
+  /** 从双明手表点击格子得到的临时假设定约（仅本页分析，不修改/导出牌局） */
+  const [assumedContract, setAssumedContract] = useState<AssumedContract | null>(null);
 
   const presentingRef = useRef(initialPresenting);
   /** 投屏中通过路由切换到下一副牌：旧实例卸载时不要清理投屏状态 */
@@ -164,7 +173,13 @@ export function BoardWorkbench({
   const currentVariantLabel = variantLabel(activeInGroup);
 
   const parsedBoard = useMemo(() => parseBoard(activeVariant.pbn, activeVariant.boardNo), [activeVariant.pbn, activeVariant.boardNo]);
-  const displayBoard = editing && draft ? draft : parsedBoard;
+  /** 牌局原始内容（编辑时为草稿，不含临时假设定约）：复制 / 导出 / 编辑使用 */
+  const editingBoard = editing && draft ? draft : parsedBoard;
+  /** 展示与推演使用的内容：非编辑状态下可临时套用双明手假设定约 */
+  const displayBoard = useMemo(
+    () => (!editing && assumedContract ? applyAssumedContract(editingBoard, assumedContract) : editingBoard),
+    [editing, editingBoard, assumedContract],
+  );
 
   /** 实战记录（或编辑草稿）里的出牌线：已按出牌先后顺序解析（兼容固定方位列 + `-` 占位） */
   const recordedLine = useMemo(() => resolvePlay(displayBoard).cards, [displayBoard]);
@@ -470,6 +485,7 @@ export function BoardWorkbench({
     setSaveError(null);
     setStep(0);
     setExplore(null);
+    setAssumedContract(null);
   };
 
   const cancelEditing = () => {
@@ -522,7 +538,7 @@ export function BoardWorkbench({
   // ---------- 导出 ----------
   const copyPbn = async () => {
     try {
-      await navigator.clipboard.writeText(serializeBoard(displayBoard));
+      await navigator.clipboard.writeText(serializeBoard(editingBoard));
       showToast('已复制当前牌局的 PBN 文本');
     } catch {
       showToast('复制失败，请检查浏览器剪贴板权限');
@@ -530,11 +546,11 @@ export function BoardWorkbench({
   };
 
   const downloadPbn = () => {
-    const text = serializeBoard(displayBoard);
+    const text = serializeBoard(editingBoard);
     const blob = new Blob([`${text}\n`], { type: 'application/x-pbn;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const no = displayBoard.tags.Board ?? String(activeVariant.boardNo || 'x');
+    const no = editingBoard.tags.Board ?? String(activeVariant.boardNo || 'x');
     const room = activeInGroup.room ? `-${activeInGroup.room.toLowerCase().replace(/\s+/g, '')}` : '';
     a.href = url;
     a.download = `board-${no}${room}.pbn`;
@@ -557,6 +573,26 @@ export function BoardWorkbench({
       /* ignore */
     }
   }, []);
+
+  /** 双明手表格点击：套用假设定约并从首攻开始分析出牌 */
+  const pickDdContract = useCallback(
+    (pick: DdContractPick) => {
+      if (editing) return;
+      setAssumedContract(contractFromDdCell(pick));
+      setExplore(null);
+      setStep(0);
+      setViewMode('analysis');
+      showToast(`已按 ${assumedContractLabel(contractFromDdCell(pick))}（${pick.declarer} 主打）开始出牌分析，首攻 ${nextSeat(pick.declarer)}`);
+    },
+    [editing, showToast],
+  );
+
+  const clearAssumedContract = useCallback(() => {
+    setAssumedContract(null);
+    setExplore(null);
+    setStep(0);
+    showToast('已恢复牌局原始定约');
+  }, [showToast]);
 
   const enterPresent = () => {
     if (editing) {
@@ -649,6 +685,7 @@ export function BoardWorkbench({
     setDraft(null);
     setSaveError(null);
     setExplore(null);
+    setAssumedContract(null);
   }, [boardProp.id]);
 
   // 监听全屏变化：用户通过 Esc 退出全屏时一并退出投屏
@@ -749,6 +786,9 @@ export function BoardWorkbench({
         maskedSeats={maskedSeats}
         onToggleMaskedSeat={toggleMaskedSeat}
         onClearMaskedSeats={clearMaskedSeats}
+        assumedContract={assumedContract}
+        onPickDdContract={pickDdContract}
+        onClearAssumedContract={clearAssumedContract}
       />
     );
   }
@@ -921,6 +961,24 @@ export function BoardWorkbench({
               {anyMasked || !hintsOn ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           )}
+          {!editing && assumedContract && (
+            <span className="inline-flex items-center gap-1">
+              <span
+                className="whitespace-nowrap rounded-full border border-gold/45 bg-gold-soft/60 px-2 py-1 text-[11px] font-medium text-gold"
+                title="当前按双明手假设定约推演（仅本页临时生效，不修改或导出牌局数据）"
+              >
+                假设 {assumedContractLabel(assumedContract)} · {assumedContract.declarer} 主打
+              </span>
+              <button
+                type="button"
+                onClick={clearAssumedContract}
+                className="btn btn-sm btn-ghost whitespace-nowrap px-2 text-[12px]"
+                title="清除假设定约，恢复牌局原始叫牌与出牌记录"
+              >
+                恢复原定约
+              </button>
+            </span>
+          )}
           {!editing && edits[boardProp.id] && (
             <span className="inline-flex items-center gap-1">
               <span
@@ -1084,7 +1142,7 @@ export function BoardWorkbench({
               </div>
             </div>
             <div className={tab === 'ai' ? 'flex min-h-0 flex-1 flex-col overflow-hidden p-4' : 'min-h-0 flex-1 overflow-y-auto p-4'}>
-              {tab === 'dd' && <DdPanel board={displayBoard} masked={anyMasked} />}
+              {tab === 'dd' && <DdPanel board={displayBoard} masked={anyMasked} onPickContract={pickDdContract} />}
               {tab === 'auction' && <AuctionPanel board={displayBoard} />}
               {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
               {tab === 'ai' && <AiPanel board={displayBoard} line={activeLine} step={effectiveStep} />}
