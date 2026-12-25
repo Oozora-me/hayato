@@ -111,6 +111,48 @@ describe('大字模式适配', () => {
     }
   });
 
+  test('系统/微信字体缩放（text-size-adjust 130%）不会触发字号反馈死循环，牌桌仍完整可见', async () => {
+    const { context, page } = await openPage(browser, {
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      deviceScaleFactor: 2,
+    });
+    try {
+      await goto(page, '/boards/8461', 1000);
+      await page.addStyleTag({
+        content: 'html { -webkit-text-size-adjust: 130% !important; text-size-adjust: 130% !important; }',
+      });
+      await page.waitForTimeout(900);
+      const m = await page.evaluate(() => {
+        const bt = document.querySelector('.bt');
+        const rank = document.querySelector('.bt-ranks');
+        const rect = bt ? bt.getBoundingClientRect() : null;
+        const hands = Array.from(document.querySelectorAll('.bt-hand')).map((h) => ({
+          sh: h.scrollHeight,
+          ch: h.clientHeight,
+        }));
+        return {
+          fit: Boolean(bt?.classList.contains('is-font-fit')),
+          rankFont: rank ? Number.parseFloat(getComputedStyle(rank).fontSize) : 0,
+          btH: rect ? rect.height : 0,
+          cards: document.querySelectorAll('.bt-rank').length,
+          hands,
+          state: bt?.dataset.fontFit || '',
+        };
+      });
+      assert.equal(m.fit, true, '字体被放大时应启用牌桌自适应布局');
+      assert.ok(m.rankFont >= 15 && m.rankFont < 32, `牌张字号应稳定在合理范围，实际 ${m.rankFont}px`);
+      assert.ok(m.btH < 1000, `牌桌不应被撑成巨幅空白，实际高度 ${m.btH}px`);
+      assert.ok(/^1:/.test(m.state), `fontFit 状态应稳定为放大模式：${m.state}`);
+      assert.equal(m.cards, 52, '应完整渲染 52 张牌');
+      for (const h of m.hands) {
+        assert.ok(h.sh <= h.ch + 1, `手牌纵向被裁切：${JSON.stringify(h)}`);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
   test('常规手机视口不触发大字降级布局', async () => {
     const { context, page } = await openPage(browser, {
       viewport: { width: 390, height: 844 },

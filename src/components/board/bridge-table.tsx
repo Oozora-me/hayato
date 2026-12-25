@@ -273,30 +273,44 @@ export function BridgeTable({
   onClearMaskedSeats,
 }: BridgeTableProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const probeRef = useRef<HTMLSpanElement | null>(null);
 
-  // 手机/微信放大字体（最小字号设置）会把牌桌内 cqw 小字强制放大，导致手牌被裁切。
-  // 检测到牌张字号被放大时切换到自适应高度布局，并按实际字号设置行高，保证 13 张全部可见。
+  // 手机/微信放大字体（最小字号设置 / textZoom / text-size-adjust）会把牌桌内 cqw 小字放大，
+  // 导致手牌被裁切。检测到牌张字号被放大时切换到自适应高度布局，并按实际字号设置行高。
+  // 注意：必须用独立探针（不受 --bt-rank-font 影响）来测缩放倍率；若直接读 .bt-ranks 的
+  // computed font-size 再写回 --bt-rank-font，会被字体缩放二次放大，在鸿蒙 WeChat 上形成
+  // 反馈死循环（字号一路涨到 10000px，牌桌被撑成几万像素的空白绿块）。
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const probe = probeRef.current;
+    if (!root || !probe) return;
     const apply = () => {
-      const rankEl = root.querySelector<HTMLElement>('.bt-ranks');
-      if (!rankEl) return;
       const width = root.getBoundingClientRect().width;
       if (!width) return;
-      const expected = Math.min(38, Math.max(14, 0.032 * width));
-      const actual = Number.parseFloat(window.getComputedStyle(rankEl).fontSize) || expected;
-      const needsFit = actual > expected * 1.08;
-      const state = needsFit ? `1:${actual.toFixed(2)}` : '0';
+      const base = Math.min(38, Math.max(14, 0.032 * width));
+      const measured = Number.parseFloat(window.getComputedStyle(probe).fontSize) || base;
+      const zoom = measured / base;
+      const needsFit = zoom > 1.08;
+      const visual = needsFit ? Math.min(56, measured) : base;
+      // 实际渲染字号 = 写入的 CSS 字号 × 字体缩放倍率；写入时反推回缩放前字号。
+      const cssFont = needsFit ? visual / zoom : base;
+      const state = needsFit ? `1:${visual.toFixed(2)}:${cssFont.toFixed(2)}` : '0';
       if (root.dataset.fontFit === state) return;
       root.dataset.fontFit = state;
       root.classList.toggle('is-font-fit', needsFit);
-      if (needsFit) root.style.setProperty('--bt-rank-font', `${actual}px`);
-      else root.style.removeProperty('--bt-rank-font');
+      if (needsFit) {
+        root.style.setProperty('--bt-rank-font', `${visual.toFixed(2)}px`);
+        root.style.setProperty('--bt-rank-font-css', `${cssFont.toFixed(2)}px`);
+      } else {
+        root.style.removeProperty('--bt-rank-font');
+        root.style.removeProperty('--bt-rank-font-css');
+      }
     };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(root);
+    // 探针尺寸会随字体缩放变化，用来捕获运行期字号变化（部分 WebView 注入缩放样式后不会触发 root 尺寸变化）
+    observer.observe(probe);
     window.addEventListener('resize', apply);
     return () => {
       observer.disconnect();
@@ -338,6 +352,9 @@ export function BridgeTable({
         contractMain ? `定约 ${contractMain}${doubledMark}，庄家 ${declarer ? SEAT_ENGLISH[declarer] : '未知'}` : resolved.passedOut ? '四家 Pass' : '尚未叫牌'
       }`}
     >
+      <span ref={probeRef} className="bt-font-probe" aria-hidden="true">
+        Ag
+      </span>
       <div className="bt-corner bt-corner-tl">
         <div className="bt-corner-line">
           <span className="bt-corner-key">Board</span>
