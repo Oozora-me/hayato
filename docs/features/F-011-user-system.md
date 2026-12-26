@@ -1,87 +1,86 @@
 ---
 id: F-011
-title: 用户体系与空间权限（设计中）
-status: accepted
-introduced: 待发布（v1 候选）
+title: 用户体系与空间权限
+status: released
+introduced: v1
 last_updated: 2026-12-26
-code: []
-tests: []
+code:
+  - src/lib/server/users.ts
+  - src/lib/server/access.ts
+  - src/lib/server/auth.ts
+  - src/lib/server/passwords.ts
+  - src/lib/server/captcha.ts
+  - src/app/api/auth/
+  - src/app/api/me/
+  - src/app/api/admin/users/
+  - src/app/api/admin/spaces/
+  - src/app/(site)/login/page.tsx
+  - src/app/(site)/register/page.tsx
+  - src/app/(site)/me/page.tsx
+  - src/components/admin/admin-users.tsx
+  - src/components/admin/admin-spaces.tsx
+tests:
+  - tests/auth.test.ts
+  - tests/users.test.ts
+  - tests/migrations.test.ts
+  - tests-e2e/auth.test.mjs
 related_decisions:
   - ADR-0002
+  - ADR-0004
 ---
 
 # F-011 用户体系与空间权限
 
 ## 背景与问题
-空间目前是公开内容容器，没有普通用户账号。后续开放注册后，需要让用户归属一个或多个主空间，并在空间内读取/上传自己的牌集，同时控制内容与成员权限。
+空间原本只是公开内容容器，没有普通用户账号。开放注册后需要让用户归属一个或多个主空间、在空间内只读浏览或管理内容，并能上传自己的牌局；同时要控制注册与上传带来的存储/内容风险，并让管理员可审核、禁用与分配权限。
 
-## 已确认的产品方向（2026-12-26）
-- 注册登录：**用户名 + 手机号 + 密码 + 图形验证码**（SVG 算式/字符，零外部依赖），开放注册；手机号首期仅做格式与唯一性校验，不做短信验证；需防刷（图形验证码 + 限流 + 封禁）。
-- 首期范围：**账号 + 空间权限（读）+ 用户上传**。
-- 主空间：用户可属于 1 个或多个主空间；**当前只开放合工之家空间**（`allow_register=1`），注册时选择开放注册的主空间。
-- 个人牌集：主空间允许成员上传时，注册/加入后在该空间自动创建一个属于该用户的个人牌集，默认 `is_public=1`（直接公开、立即列入公开列表），本人可改名/切换公开或私密。
-- 私密个人牌集：**仅本人 + 站点管理员**可见（空间 owner/editor 也不可见）；公开后任何可见用户可读。
-- 上传发布：**直接公开**（按默认公开设定），配合图形验证码、上传限流、管理员删除/封禁治理。
-- 权限三级：**owner / editor / viewer**（站点管理员另设）。
-- 空间分配：开放注册 + 管理员建空间/授权，暂不做用户自建空间。
+## 范围（v1 已实现）
+- 账号：用户名（唯一、忽略大小写）+ 手机号（唯一、11 位格式校验，不做短信验证）+ 密码（scrypt 哈希）+ 图形验证码（SVG 算式）；注册后进入**待审核（pending）**。
+- 审核：站点管理员在「管理后台 → 用户管理」审核通过（`approve`）或拒绝（`disable`）；审核通过前账号可登录只读浏览，但所有写操作被服务端拒绝（403）。
+- 审核通过：状态变为 `active`，并自动在用户的各允许上传空间创建个人牌集；管理员可禁用/启用、重置密码、调整角色。
+- 空间权限：`space_members` 三级角色 `owner / editor / viewer`；`spaces` 增加 `allow_register`、`allow_member_upload`、`is_public` 开关，在「空间管理」维护成员与开关。
+- 个人牌集：每人每空间最多一个（部分唯一索引），`slug = u-{userId}-{spaceId}`，标题默认 `{displayName}的牌集`，分类「个人牌集」，默认公开；本人可在 `/me` 改名、切换私密（仅本人 + 站点管理员可见）。
+- 上传：普通用户只能上传到自己的个人牌集（需仍是空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内开启 `allow_upload` 的非个人牌集；站点管理员沿用公开且开启 `allow_upload` 的非个人牌集；按用户+IP 限流 30 次 / 10 分钟。
+- 管理入口：顶栏与页脚「管理后台」仅管理员登录后显示；`/admin` 旧版管理员密码应急入口（`bd_admin`）保留。
 
-## 待确认
-- 无阻塞项。实现前若涉及短信找回、邀请码、用户自建空间等扩展，另立迭代。
+## 目标与非目标
+- 目标：注册/登录/退出、待审核只读、管理员审核、账号页、空间成员与开关、个人牌集与上传、用户/空间后台管理、权限回归。
+- 非目标（后续迭代）：短信/邮箱找回密码、邀请码注册、用户自建空间、评论社区、单牌集 ACL、第三方登录。
 
-## 拟定设计
+## 账号与会话
+- `users`：`id, username UNIQUE COLLATE NOCASE, phone UNIQUE, display_name, password_hash(scrypt), role('user'|'admin'), status('pending'|'active'|'disabled'), created_at, last_login_at`。
+- `sessions`：只存 token 的 SHA-256 与过期时间（30 天），Cookie `hayato_session`（httpOnly、SameSite=Lax、Path=/、`COOKIE_SECURE=1` 时 Secure）。禁用/重置密码立即删除会话；解析会话时也会校验用户状态（`disabled` 失效，`pending` 可只读）。
+- 内置管理员账号：首次启动自动创建用户名 `ADMIN_USERNAME`（默认 `admin`）、密码 `ADMIN_PASSWORD`（本地默认 `bridge-admin`）的 `role=admin, status=active` 账号；不覆盖已有管理员。管理员通过 `/login` 登录后可见「管理后台」；`/admin` 仍可用管理员密码应急登录。
+- 图形验证码：`src/lib/server/captcha.ts` 内存保存答案哈希 + 5 分钟 TTL，一次性消费；`GET /api/auth/captcha` 返回 SVG；注册必须校验，登录失败 3 次（账号）或 8 次（IP）后强制校验。
+- 限流：注册 20 次/小时/IP；登录 80 次/10 分钟/IP；改密 10 次/30 分钟/用户；验证码 120 次/10 分钟/IP；上传 30 次/10 分钟/用户+IP。
 
-### 1. 账号与会话
-- `users`：`id, username UNIQUE, phone UNIQUE, display_name, password_hash(scrypt), role('user'|'admin'), status('active'|'disabled'), created_at, last_login_at`。
-- `sessions`：`token_hash PK, user_id, expires_at, created_at, last_seen_at, ip, user_agent`；Cookie `hayato_session`（httpOnly、SameSite=Lax、Secure、30 天）；退出/禁用即失效。
-- 密码 `crypto.scrypt` + 随机盐，存储 `scrypt$N$r$p$salt$hash`；不存明文、不记录密码/token。
-- 注册：用户名/手机号唯一校验（手机号必填、格式校验，暂不做短信则视为未验证）、密码强度、图形验证码、IP 限流；后台可关闭空间注册开关（无空间可注册时注册页给出提示）。
-- 登录：用户名或手机号 + 密码，连续失败后强制图形验证码；统一错误文案；登录成功重新生成会话。
-- 兼容现有管理员：`ADMIN_PASSWORD` + `bd_admin` 继续作为应急入口；`users.role='admin'` 可进管理后台；以后可合并。
+## 写权限边界
+- `pending`：仅可读；`PATCH /api/me`（改名/改密）、`PATCH /api/me/collections/:id`、`POST /api/admin/publish` 返回 403，提示「账号待审核」。
+- 空间可见性：公开空间所有可见；私密空间仅空间成员与站点管理员可见。
+- 牌集可见性（`src/lib/server/access.ts`）：
+  - 普通牌集：公开空间下的公开牌集所有可见；空间成员可读空间内非公开牌集；私密空间仅成员可见。
+  - 个人牌集：公开时按普通公开内容处理（仍受空间可见性约束）；私密时仅本人 + 站点管理员。
+- 页面、API 与 `/api/export` 共用同一 `Viewer`/`canViewCollection` 校验；不允许只隐藏前端。
 
-### 2. 空间与个人牌集
-- 空间新增：`allow_register`（是否出现在注册主空间选项；首期仅合工之家空间=1，其余=0）、`allow_member_upload`（注册/加入后是否自动建个人牌集并允许其上传）；后台空间表单可切换。
-- `space_members(space_id, user_id, role('owner'|'editor'|'viewer'), is_primary, created_at, PRIMARY KEY(space_id,user_id))`。
-- 集合新增：`owner_user_id`、`is_personal`（默认 0）；个人牌集 `slug` 唯一（如 `u-<userId>-<spaceId>`），默认 `is_public=1`，标题默认「{display_name}的牌集」，owner 可改名/切公开状态。
-- 个人牌集每个用户在每个空间最多一个（部分唯一索引）；注册时按所选主空间事务创建成员关系（默认 `viewer`）与个人牌集；管理员后续把用户加入其它空间且该空间允许成员上传时，同样自动补建个人牌集。
-- 现有「牌友上传」及 `collections.allow_upload` 保留给管理员/编辑者上传；普通用户上传只写入自己的个人牌集，后续可开放向共享牌集投稿（需审核）。
-- 个人牌集由本人 + 站点管理员管理；空间 owner/editor 不编辑成员个人牌集内容，可查看公开的成员个人牌集（与普通公开内容一致），私密个人牌集不可见。
+## 数据迁移（v1）
+- 迁移文件：`db/migrations/v1_01_users_permissions.sql`（新增 `users / sessions / space_members`、`collections.owner_user_id / is_personal`、`spaces.allow_register / allow_member_upload`、索引；首期仅合工之家空间 `allow_register=1`）。
+- 旧库升级只做增量列/表，不重建数据；管理员账号由应用启动时补建（依赖运行时 `ADMIN_PASSWORD`）。
+- 上线前对 stg/prod 先 `npm run backup`，部署后核对 collections/boards/rounds/stages 数量不变。
 
-### 3. 权限
-| 角色 | 公开浏览 | 私密空间 | 空间牌集内容 | 成员/设置 | 个人牌集 |
-| --- | --- | --- | --- | --- | --- |
-| 匿名 | 公开内容 | 不可 | 只读公开 | 不可 | 不可 |
-| viewer | 是 | 是（成员） | 只读 | 不可 | 自己的可管理 |
-| editor | 是 | 是 | 非个人牌集可增删改/导入；成员个人牌集只读（公开时可见） | 不可 | 自己的可管理 |
-| owner | 是 | 是 | 可增删改/导入 | 可管理成员/设置 | 自己的可管理 |
-| 站点管理员 | 是 | 是 | 全部 | 全部 | 全部（可治理） |
+## 验收标准
+- 注册 → `pending`，只读可用，写接口全部 403，不创建个人牌集；管理员审核通过后 `active` 并自动创建 `u-{userId}-{spaceId}` 个人牌集。
+- 私密空间对匿名/非成员不可见；私密个人牌集仅本人+管理员；匿名公开浏览与 v0 一致。
+- 禁用用户/重置密码后旧会话失效；最后一个管理员不可被禁用或降级。
+- 管理员后台可完成用户审核、禁用启用、重置密码、空间开关与成员角色维护；顶栏管理入口仅管理员可见。
+- 单元测试 + 本地/预发布 E2E（含注册审核上传）通过。
 
-- 服务端统一 `getCurrentUser()` / `requireUser()` / `requireSpaceRole(spaceId, minRole)` / `canEditCollection`；页面与 API 共用，禁止只靠前端隐藏按钮。
-- 可见性：匿名 `space.is_public && collection.is_public`；空间成员可读空间内非公开的普通牌集；个人牌集 `is_public=1` 时同公开内容，`is_public=0` 时仅本人+站点管理员；站点管理员全部。
-- 现有 `isAdmin()` 与 `includePrivate` 逐步改为基于 viewer 的访问控制，保持匿名行为不变。
-
-### 4. 页面与接口
-- 页面：`/login`、`/register`（若多个开放空间则显示主空间选择）、`/me`（账号信息、所属空间、个人牌集入口、退出）。
-- 顶栏：未登录「登录」；登录后头像首字母菜单（我的空间/个人牌集/账号/退出）；不强制登录浏览。
-- 接口：`POST /api/auth/register|login|logout`；`PATCH /api/me`（改名/改密码）；`PATCH /api/me/collections/:id`（个人牌集公开状态/标题）；上传复用牌局导入接口并校验归属与权限；后台新增用户管理与空间成员管理（后台入口保持 `/admin`）。
-- 防刷：复用 `src/lib/server/rate-limit.ts`（内存窗口）；注册/登录按 IP 与账号限流；图形验证码服务端生成（`src/lib/server/captcha.ts`，SVG 干扰线/算式，回答哈希+短 TTL 一次性校验）；上传限制大小/牌局数/频率；禁用用户即时阻止会话。
-- 手机号仅用于唯一标识与联系，不公开展示（后台/个人页脱敏）；日志不记录原始手机号/密码/token。首期不做自助短信找回密码，可由管理员重置密码。
-
-### 5. 数据迁移与上线
-- 只新增表/可空列，不重建现有表；个人牌集 slug 与现有不冲突；旧数据 owner 为空视为公共内容。
-- 上线前 `npm run backup`，核对牌集/牌局数量；匿名页面与现有管理员登录回归。
-- 文档：本文件发布时更新状态为 `released`，补 `releases/v1.md` 与 `src/lib/changelog.ts`。
-
-## 目标与非目标（首期）
-- 目标：注册/登录/退出、账号页、空间成员角色、默认个人牌集与上传、后台用户/成员管理。
-- 非目标：用户自建空间、评论/社区、邮箱短信找回、精细到单个牌集的 ACL、第三方登录；后续按需求扩展。
-
-## 验收标准（草案）
-- 新用户注册选择主空间后自动获得成员关系与个人牌集（默认公开），可改私密；重复手机号/用户名被拒绝；验证码与限流生效。
-- 私密空间对匿名和其他空间用户不可见；owner/editor 可维护内容，viewer 只读；被禁用用户无法登录/操作。
-- 匿名浏览与 v0 行为一致；线上冒烟/E2E 兼容。
+## 测试与验证
+- 单测：`tests/auth.test.ts`（scrypt/验证码）、`tests/users.test.ts`（审核流程、个人牌集命名、会话、可见性、上传目标）、`tests/migrations.test.ts`（新库、重复执行、旧库升级）。
+- E2E：`tests-e2e/auth.test.mjs`（匿名无管理入口、管理员登录/用户与空间/服务器状态、注册→待审核→审核→自动建个人牌集→上传→切私密/公开）；注册写流程仅在 `E2E_ALLOW_REGISTER=1` 时执行。
 
 ## 迭代记录
 | 日期 | 版本 | 提交 | 变更 | 验证 |
 | --- | --- | --- | --- | --- |
 | 2026-12-26 | 设计稿 | 3c0a5b1 | 确认产品方向，形成设计草案 | 已补齐文档体系 |
-| 2026-12-26 | 定稿 | - | 确认图形验证码、首个主空间=合工之家、私密仅本人+管理员、上传直接公开；状态 accepted | 待实现 |
+| 2026-12-26 | 定稿 | f027024 | 确认图形验证码、首个主空间=合工之家、私密仅本人+管理员、上传直接公开 | 待实现 |
+| 2026-12-26 | v1 | 见 releases/v1.md | 实现账号、待审核与管理员审核、个人牌集、空间角色、用户/空间后台；Schema 改为 `db/migrations` 版本化 SQL | 单测 115 通过；本地与 stg E2E、prod 冒烟通过 |

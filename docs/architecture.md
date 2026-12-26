@@ -1,6 +1,6 @@
 # Hayato 系统架构说明
 
-> 最后更新：2026-12-26（v0 基线）
+> 最后更新：2026-12-26（v1：用户体系与空间权限）
 
 ## 1. 系统定位与边界
 
@@ -26,14 +26,17 @@ src/
   app/(site)/...          页面：首页、空间、赛事、轮次、牌局、本地牌库、管理后台
   app/api/...             admin 管理接口、export、analytics、feedback、ai/vision
   components/board/       牌桌、工作台、投屏、编辑器、双明手/叫牌/打牌面板
-  components/admin/       登录、控制台、牌局/导入/反馈/统计管理
+  components/admin/       登录、控制台、牌局/导入/反馈/统计/用户/空间/服务器状态管理
+  components/auth/        登录注册表单、个人中心面板
   components/library/     本地牌库、本地牌集、截图识别
   components/             站点框架、通用 Select / Tooltip、更新日志、反馈、支持
   lib/core/               纯函数领域层：pbn/serialize/cards/auction/board/scoring/
                           play-line/assumed-contract/analysis-mode/dd/...
   lib/client/             Worker 客户端、IndexedDB 本地库、DD 缓存、候选结果 Hook
-  lib/server/             db、queries、importer、boards、auth、api、analytics、
-                          ai、vision、rate-limit
+  lib/server/             db、migrations、queries、importer、boards、auth、access、
+                          users、passwords、captcha、api、analytics、ai、vision、
+                          rate-limit、system-status
+db/migrations/            版本化 SQL 迁移（唯一 Schema 来源）
   workers/dd.worker.ts    DDS WASM 求解 Worker（串行队列）
 scripts/                  备份、冒烟、种子/抓取、引导视频录制
 tests/                    单元测试
@@ -45,36 +48,47 @@ docs/                     本体系（功能、架构、版本、ADR、运维、
 
 ## 4. 数据模型
 
-SQLite 文件默认 `data/bridge.db`（`DATABASE_PATH` 可覆盖）。所有数据库变更只做增量：`CREATE TABLE IF NOT EXISTS`、`ensureColumn`、幂等回填；升级前必须 `npm run backup`（`VACUUM INTO`）。
+SQLite 文件默认 `data/bridge.db`（`DATABASE_PATH` 可覆盖）。所有数据库变更只通过 `db/migrations/v<major>_<seq>_<name>.sql` 增量迁移（`src/lib/server/migrations.ts` 按文件名顺序执行并记录在 `schema_migrations`）；禁止修改已发布迁移文件，禁止在 TS 代码里写 DDL/一次性数据迁移。升级前必须 `npm run backup`（`VACUUM INTO`）。
 
 ```text
-spaces (id, slug UNIQUE, title, subtitle, description, is_public, sort_order, ...)
-  └─ collections (id, space_id, slug UNIQUE, title, subtitle, description,
-                  kind, category, location, start_date, end_date, source_url,
-                  accent, is_public, allow_upload, sort_order, ...)
+spaces (id, slug UNIQUE, title, subtitle, description, is_public,
+        allow_register, allow_member_upload, sort_order, ...)
+  └─ collections (id, space_id, owner_user_id, is_personal, slug UNIQUE, title,
+                  subtitle, description, kind, category, location, start_date,
+                  end_date, source_url, accent, is_public, allow_upload, sort_order, ...)
        └─ stages (id, collection_id, title, description, sort_order)
             └─ rounds (id, stage_id, collection_id, title, subtitle, sort_order, source_file)
        └─ boards (id, collection_id, round_id, board_no, room, table_no,
                   contract, declarer, result, ns_score, scoring, dealer,
                   vulnerable, ns_names, ew_names, has_play, pbn, tags_json, ...)
 
+users (id, username UNIQUE COLLATE NOCASE, phone UNIQUE NULL, display_name,
+       password_hash, role('user'|'admin'), status('pending'|'active'|'disabled'),
+       created_at, last_login_at)
+sessions (token_hash PK, user_id, expires_at, created_at, last_seen_at, ip, user_agent)
+space_members (space_id, user_id, role('owner'|'editor'|'viewer'), is_primary, created_at, PK(space_id,user_id))
+
 settings (key PK, value)
 feedback (id, message, contact, page, created_at)
 page_views (id, path, referrer, visitor, created_at)
+schema_migrations (version PK, applied_at)
 ```
 
 关键业务约定：
 
-- `spaces` 当前内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）。数据迁移只按 `space_id IS NULL` 回填，不覆盖后台改动。
-- 牌集是内容组织单元，可属于某个空间；`kind` 区分赛事 / 教学 / 个人牌集等。
+- `spaces` 内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）；`allow_register` 首期仅合工之家=1；`allow_member_upload` 默认 1。迁移只做增量，不覆盖后台修改。
+- 牌集：`owner_user_id` + `is_personal=1` 为个人牌集，每人每空间最多一个（部分唯一索引），`slug = u-{userId}-{spaceId}`，标题 `{displayName}的牌集`，审核通过时自动创建；普通牌集可属于空间，`kind` 区分赛事 / 教学 / 个人牌集。
 - 同一轮次同一牌号可有多张牌桌（开室/闭室）的多个牌局变体，由 `table_no` 区分。
-- `pbn` 保存原始 PBN 文本，其他摘要字段为解析/导入时生成，便于列表查询；编辑器的本地演示改动不写库，可通过导出 PBN 保存。
+- `pbn` 保存原始 PBN 文本，其他摘要字段为解析/导入时生成；编辑器的本地演示改动不写库，可通过导出 PBN 保存。
+- 内置管理员账号 `ADMIN_USERNAME`（默认 admin）+ `ADMIN_PASSWORD` 在启动时幂等补建（`role=admin`）。
 
-## 5. 认证与权限（v0 基线 + 规划中用户体系）
+## 5. 认证与权限
 
-- 当前只有**站点管理员**：`/admin` 输入 `ADMIN_PASSWORD`，签发 HMAC 签名 Cookie `bd_admin`（默认 7 天），`isAdmin()` 用于页面与 API `requireAdminApi()`；默认密码 `bridge-admin` 仅用于本地，线上必须通过环境变量修改。
-- 公开内容：仅 `is_public` 的空间/牌集对匿名用户可见。私密牌集仅管理员可通过 `includePrivate` 读取。
-- 规划中的普通用户体系见 `features/F-011-user-system.md`（已定稿 accepted）：用户名/手机号/密码/图形验证码、主空间（首期仅合工之家空间开放注册）、自动个人牌集与上传、空间成员角色（owner/editor/viewer）；尚未实现。新增表与权限校验必须保持匿名浏览行为不变、保留现有管理员应急入口。
+- **账号体系**：用户名 + 手机号 + 密码（scrypt 哈希）+ SVG 算式图形验证码；注册默认 `status=pending`（待审核，只读浏览），管理员在后台「用户管理」审核通过后变为 `active` 并自动创建个人牌集；禁用/重置密码立即失效所有会话。会话存 `sessions`（只存 token SHA-256，30 天），Cookie `hayato_session`（httpOnly、SameSite=Lax，HTTPS 下 Secure）。首期不做短信验证与自助找回。
+- **站点管理员**：`users.role=admin` 登录后可见管理后台；`/admin` 旧版管理员密码应急入口（HMAC Cookie `bd_admin`）保留；`requireAdminApi()` 同时接受两种管理员会话。
+- **空间角色**：`space_members.role` 为 `owner / editor / viewer`；空间开关 `is_public / allow_register / allow_member_upload` 在后台「空间管理」维护。
+- **可见性**（`src/lib/server/access.ts`，页面/API/导出共用 `getViewer()`）：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；管理员全量。
+- **写权限**：`pending` 用户所有写接口返回 403；普通用户只能上传到自己的个人牌集（仍需空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内开启 `allow_upload` 的非个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
 
 ## 6. 核心流程
 
@@ -88,13 +102,13 @@ page_views (id, path, referrer, visitor, created_at)
 
 ## 7. 部署与运行
 
-- 生产：`https://hayato.oozora.top`，服务器 `root@47.100.51.219`，目录 `/www/wwwroot/hayato`，systemd 服务 `hayato`，Node `/www/server/nodejs/v22.20.0/bin`。
-- 流程：本地备份 → 上传源码（排除 node_modules/.next/data/tmp/.git/.env*/tests-e2e）→ 线上 `npm run build` → `chown -R www:www .next public data` → `systemctl restart hayato` → 冒烟 + E2E。详见 `operations/deployment.md`。
-- 运行约束：单实例 SQLite + 内存限流；服务端不做 DDS 计算，2C2G 可支撑日常/教学规模访问。后续多实例或高写入再迁移 PostgreSQL/Redis。
+- 环境：本地 `127.0.0.1:3100`；stg `https://hayato-stg.oozora.top`（`/www/wwwroot/hayato-stg`，systemd `hayato-stg`，3101，独立 DB）；prod `https://hayato.oozora.top`（`/www/wwwroot/hayato`，systemd `hayato`，3100）。
+- 流程：功能分支开发 → 本地测试 → 部署 stg → stg smoke + 完整 E2E（含注册审核上传）→ 合并 main → 备份 prod → 部署 prod → prod smoke + E2E。详见 `operations/deployment.md` 与根目录 `AGENTS.md`。
+- 运行约束：单实例 SQLite + 内存限流/验证码；服务端不做 DDS 计算，2C2G 可支撑日常/教学规模访问；后台「服务器状态」可实时查看 CPU/内存/磁盘/负载与进程/数据库大小。
 
 ## 8. 已知风险与演进方向
 
 - 部署重建会删除旧 `_next/static/chunks`，微信缓存旧 HTML 时会请求旧 chunk 404（日志已观察到）；可在部署时保留上一版静态 chunks 降低影响。
 - 数据库备份为整库 `VACUUM INTO`，未做异地/定时；后续可加 cron + 对象存储保留。
-- 用户体系上线后需补齐：会话清理、注册/上传限流、隐私与内容审核、个人牌集权限边界。
+- 账号体系后续可补：会话定期清理策略、定时备份、管理员对个人牌集/上传内容的后台治理入口、短信/邮箱找回密码。
 - 当前没有 `docs` 自动化校验；依靠提交规范与发布流程人工核对（后续可在 CI 增加文档存在性检查）。

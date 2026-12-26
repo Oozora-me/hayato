@@ -1,0 +1,597 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { getDb, nowIso, withTransaction } from './db';
+import { hashPassword, passwordProblem, verifyPassword, verifyPasswordDummy } from './passwords';
+import { createCollection } from './importer';
+import { isSpaceRole, type SpaceRole, SPACE_ROLES } from './access';
+
+export const SESSION_TTL_SECONDS = 30 * 24 * 3600;
+const USERNAME_RE = /^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/;
+const PHONE_RE = /^1[3-9]\d{9}$/;
+
+export type UserRole = 'user' | 'admin';
+export type UserStatus = 'pending' | 'active' | 'disabled';
+
+export interface SessionUser {
+  id: number;
+  username: string;
+  phone: string | null;
+  displayName: string;
+  role: UserRole;
+  status: UserStatus;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export interface UserMembership {
+  spaceId: number;
+  spaceSlug: string;
+  spaceTitle: string;
+  role: SpaceRole;
+  isPrimary: boolean;
+  joinedAt: string;
+  personalCollectionId: number | null;
+  personalCollectionSlug: string | null;
+}
+
+interface RawUserRow {
+  id: number;
+  username: string;
+  phone: string | null;
+  display_name: string;
+  role: string;
+  status: string;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+function mapUser(row: RawUserRow): SessionUser {
+  return {
+    id: row.id,
+    username: row.username,
+    phone: row.phone ?? null,
+    displayName: row.display_name || row.username,
+    role: row.role === 'admin' ? 'admin' : 'user',
+    status: row.status === 'disabled' ? 'disabled' : row.status === 'pending' ? 'pending' : 'active',
+    createdAt: row.created_at,
+    lastLoginAt: row.last_login_at ?? null,
+  };
+}
+
+export function normalizeUsername(input: string): string {
+  return String(input ?? '').trim().toLowerCase();
+}
+
+export function normalizePhone(input: string): string {
+  return String(input ?? '').trim().replace(/[\s-]/g, '');
+}
+
+export function maskPhone(phone: string | null | undefined): string {
+  const p = phone ?? '';
+  if (!p) return '';
+  if (p.length < 7) return `${p.slice(0, 1)}***`;
+  return `${p.slice(0, 3)}****${p.slice(-4)}`;
+}
+
+export function getUserById(id: number): SessionUser | null {
+  const row = getDb()
+    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users WHERE id = ?')
+    .get(id) as RawUserRow | undefined;
+  return row ? mapUser(row) : null;
+}
+
+export function getUserByUsername(username: string): SessionUser | null {
+  const row = getDb()
+    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users WHERE username = ? COLLATE NOCASE')
+    .get(normalizeUsername(username)) as RawUserRow | undefined;
+  return row ? mapUser(row) : null;
+}
+
+export interface RegisterInput {
+  username: string;
+  phone: string;
+  password: string;
+  displayName?: string;
+  spaceId?: number | null;
+}
+
+interface RegisterableSpace {
+  id: number;
+  slug: string;
+  title: string;
+  allow_member_upload: number;
+}
+
+function resolveRegisterSpace(db: ReturnType<typeof getDb>, requestedId?: number | null): RegisterableSpace {
+  const spaces = db
+    .prepare('SELECT id, slug, title, allow_member_upload FROM spaces WHERE allow_register = 1 ORDER BY sort_order ASC, id ASC')
+    .all() as unknown as RegisterableSpace[];
+  if (spaces.length === 0) throw new Error('暂未开放注册，请联系管理员');
+  if (requestedId !== null && requestedId !== undefined) {
+    const hit = spaces.find((s) => s.id === Number(requestedId));
+    if (!hit) throw new Error('所选主空间当前不开放注册');
+    return hit;
+  }
+  if (spaces.length === 1) return spaces[0]!;
+  throw new Error('请选择要加入的主空间');
+}
+
+/** 为用户在指定空间创建个人牌集（幂等；按 owner + space 查重） */
+export function createPersonalCollection(
+  db: ReturnType<typeof getDb>,
+  user: { id: number; displayName?: string; username?: string },
+  space: { id: number; title: string },
+): number {
+  const existing = db
+    .prepare('SELECT id FROM collections WHERE owner_user_id = ? AND space_id = ? AND is_personal = 1')
+    .get(user.id, space.id) as { id: number } | undefined;
+  if (existing) return existing.id;
+  const name = user.displayName || user.username || `用户${user.id}`;
+  return createCollection(
+    {
+      title: `${name}的牌集`,
+      slug: `u-${user.id}-${space.id}`,
+      subtitle: `${space.title} · 个人牌集`,
+      description: '通过本地牌库上传的个人牌局，可在「我的」页面修改名称或切换公开 / 私密。',
+      kind: 'set',
+      category: '个人牌集',
+      isPublic: true,
+      allowUpload: true,
+      spaceId: space.id,
+      ownerUserId: user.id,
+      isPersonal: true,
+    },
+    db,
+  );
+}
+
+/** 若用户在该空间为成员且空间允许成员上传，确保其个人牌集存在 */
+export function ensurePersonalCollectionForSpace(userId: number, spaceId: number): number | null {
+  const db = getDb();
+  const space = db
+    .prepare('SELECT id, title, allow_member_upload FROM spaces WHERE id = ?')
+    .get(spaceId) as { id: number; title: string; allow_member_upload: number } | undefined;
+  if (!space || !space.allow_member_upload) return null;
+  const member = db.prepare('SELECT 1 AS ok FROM space_members WHERE space_id = ? AND user_id = ?').get(spaceId, userId);
+  if (!member) return null;
+  const user = getUserById(userId);
+  if (!user) return null;
+  return createPersonalCollection(db, { id: user.id, displayName: user.displayName, username: user.username }, space);
+}
+
+/** 审核通过 / 启用后，为用户的每个允许上传空间补齐个人牌集 */
+export function ensurePersonalCollectionsForUser(userId: number): void {
+  const rows = getDb()
+    .prepare(
+      `SELECT m.space_id FROM space_members m JOIN spaces s ON s.id = m.space_id
+       WHERE m.user_id = ? AND s.allow_member_upload = 1`,
+    )
+    .all(userId) as unknown as { space_id: number }[];
+  for (const row of rows) ensurePersonalCollectionForSpace(userId, Number(row.space_id));
+}
+
+/**
+ * 注册新用户：校验、创建待审核用户（status='pending'）、加入主空间（viewer）。
+ * 审核通过前只能读取；个人牌集在管理员审核通过后才自动创建。
+ */
+export function registerUser(input: RegisterInput): SessionUser {
+  const username = normalizeUsername(input.username);
+  const phone = normalizePhone(input.phone);
+  const password = String(input.password ?? '');
+  const displayName = String(input.displayName ?? '').trim().slice(0, 30) || username;
+
+  if (!USERNAME_RE.test(username)) throw new Error('用户名需为 2-20 位字母、数字、下划线或中文');
+  if (!PHONE_RE.test(phone)) throw new Error('请输入正确的 11 位手机号');
+  const pwProblem = passwordProblem(password);
+  if (pwProblem) throw new Error(pwProblem);
+
+  const db = getDb();
+  const space = resolveRegisterSpace(db, input.spaceId);
+
+  return withTransaction((tx) => {
+    const dupUser = tx.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get(username) as { id: number } | undefined;
+    if (dupUser) throw new Error('该用户名已被使用');
+    const dupPhone = tx.prepare('SELECT id FROM users WHERE phone = ?').get(phone) as { id: number } | undefined;
+    if (dupPhone) throw new Error('该手机号已被注册');
+    const now = nowIso();
+    const hash = hashPassword(password);
+    const res = tx
+      .prepare(
+        "INSERT INTO users (username, phone, display_name, password_hash, role, status, created_at) VALUES (?, ?, ?, ?, 'user', 'pending', ?)",
+      )
+      .run(username, phone, displayName, hash, now);
+    const userId = Number(res.lastInsertRowid);
+    tx.prepare("INSERT INTO space_members (space_id, user_id, role, is_primary, created_at) VALUES (?, ?, 'viewer', 1, ?)").run(
+      space.id,
+      userId,
+      now,
+    );
+    const created = getUserById(userId);
+    if (!created) throw new Error('创建账号失败');
+    return created;
+  });
+}
+
+/** 用户名或手机号 + 密码登录；统一错误文案，禁用账号单独提示 */
+export function authenticateUser(identifier: string, password: string): SessionUser {
+  const raw = String(identifier ?? '').trim();
+  const pwd = String(password ?? '');
+  if (!raw || !pwd) throw new Error('请输入账号和密码');
+  const db = getDb();
+  const row = db
+    .prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE OR phone = ? ORDER BY id ASC LIMIT 1')
+    .get(normalizeUsername(raw), normalizePhone(raw)) as (RawUserRow & { password_hash: string }) | undefined;
+  if (!row) {
+    verifyPasswordDummy(pwd);
+    throw new Error('用户名/手机号或密码不正确');
+  }
+  if (!verifyPassword(pwd, row.password_hash)) throw new Error('用户名/手机号或密码不正确');
+  if (row.status === 'disabled') throw new Error('账号已被禁用，请联系管理员');
+  const now = nowIso();
+  db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(now, row.id);
+  return mapUser({ ...row, last_login_at: now });
+}
+
+export function hashSessionToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+export interface SessionMeta {
+  ip?: string;
+  userAgent?: string;
+}
+
+/** 创建登录会话：仅存 token 的 sha256，30 天有效 */
+export function createSession(userId: number, meta: SessionMeta = {}, nowSeconds = Math.floor(Date.now() / 1000)): { token: string; expiresAt: number } {
+  const db = getDb();
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(nowSeconds);
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = nowSeconds + SESSION_TTL_SECONDS;
+  db.prepare(
+    'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, last_seen_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).run(
+    hashSessionToken(token),
+    userId,
+    expiresAt,
+    nowIso(),
+    nowIso(),
+    (meta.ip ?? '').slice(0, 80),
+    (meta.userAgent ?? '').slice(0, 300),
+  );
+  return { token, expiresAt };
+}
+
+/** 解析会话 token：过期 / 用户被禁用时自动失效 */
+export function resolveSession(token: string | undefined | null, nowSeconds = Math.floor(Date.now() / 1000)): SessionUser | null {
+  if (!token) return null;
+  const db = getDb();
+  const tokenHash = hashSessionToken(token);
+  const row = db
+    .prepare(
+      `SELECT u.id, u.username, u.phone, u.display_name, u.role, u.status, u.created_at, u.last_login_at,
+              s.expires_at, s.last_seen_at
+       FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ?`,
+    )
+    .get(tokenHash) as (RawUserRow & { expires_at: number; last_seen_at: string | null }) | undefined;
+  if (!row) return null;
+  if (Number(row.expires_at) <= nowSeconds) {
+    db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+    return null;
+  }
+  if (row.status === 'disabled') {
+    db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+    return null;
+  }
+  // 降低写库频率：最多每 5 分钟更新一次 last_seen_at
+  const seen = row.last_seen_at ? Date.parse(row.last_seen_at.replace(' ', 'T') + 'Z') : 0;
+  if (!seen || Date.now() - seen > 5 * 60 * 1000) {
+    db.prepare('UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?').run(nowIso(), tokenHash);
+  }
+  return mapUser(row);
+}
+
+export function revokeSession(token: string | undefined | null): void {
+  if (!token) return;
+  getDb().prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashSessionToken(token));
+}
+
+export function revokeAllUserSessions(userId: number, exceptToken?: string | null): void {
+  const db = getDb();
+  if (exceptToken) {
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').run(userId, hashSessionToken(exceptToken));
+  } else {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+  }
+}
+
+export function updateDisplayName(userId: number, displayName: string): SessionUser {
+  const name = String(displayName ?? '').trim();
+  if (name.length < 1 || name.length > 30) throw new Error('显示名称需为 1-30 个字符');
+  getDb().prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, userId);
+  const user = getUserById(userId);
+  if (!user) throw new Error('用户不存在');
+  return user;
+}
+
+export function changeUserPassword(userId: number, currentPassword: string, newPassword: string, keepToken?: string | null): void {
+  const db = getDb();
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(userId) as { password_hash: string } | undefined;
+  if (!row) throw new Error('用户不存在');
+  if (!verifyPassword(String(currentPassword ?? ''), row.password_hash)) throw new Error('当前密码不正确');
+  const problem = passwordProblem(String(newPassword ?? ''));
+  if (problem) throw new Error(problem);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(String(newPassword)), userId);
+  revokeAllUserSessions(userId, keepToken ?? null);
+}
+
+export function listUserMemberships(userId: number): UserMembership[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT m.space_id, m.role, m.is_primary, m.created_at, s.slug AS space_slug, s.title AS space_title,
+              c.id AS personal_id, c.slug AS personal_slug
+       FROM space_members m
+       JOIN spaces s ON s.id = m.space_id
+       LEFT JOIN collections c ON c.is_personal = 1 AND c.owner_user_id = m.user_id AND c.space_id = m.space_id
+       WHERE m.user_id = ?
+       ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC`,
+    )
+    .all(userId) as unknown as {
+      space_id: number;
+      role: string;
+      is_primary: number;
+      created_at: string;
+      space_slug: string;
+      space_title: string;
+      personal_id: number | null;
+      personal_slug: string | null;
+    }[];
+  return rows.map((r) => ({
+    spaceId: r.space_id,
+    spaceSlug: r.space_slug,
+    spaceTitle: r.space_title,
+    role: isSpaceRole(r.role) ? r.role : 'viewer',
+    isPrimary: Boolean(r.is_primary),
+    joinedAt: r.created_at,
+    personalCollectionId: r.personal_id ?? null,
+    personalCollectionSlug: r.personal_slug ?? null,
+  }));
+}
+
+/* --------------------------- 后台管理：用户 --------------------------- */
+
+export interface AdminUserRow {
+  id: number;
+  username: string;
+  phoneMasked: string;
+  displayName: string;
+  role: UserRole;
+  status: UserStatus;
+  createdAt: string;
+  lastLoginAt: string | null;
+  memberships: { spaceId: number; spaceTitle: string; role: SpaceRole; isPrimary: boolean }[];
+}
+
+export function listAdminUsers(): AdminUserRow[] {
+  const db = getDb();
+  const users = db
+    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users ORDER BY id DESC')
+    .all() as unknown as RawUserRow[];
+  const members = db
+    .prepare(
+      `SELECT m.user_id, m.space_id, m.role, m.is_primary, s.title AS space_title
+       FROM space_members m JOIN spaces s ON s.id = m.space_id
+       ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC`,
+    )
+    .all() as unknown as {
+    user_id: number;
+    space_id: number;
+    role: string;
+    is_primary: number;
+    space_title: string;
+  }[];
+  const byUser = new Map<number, AdminUserRow['memberships']>();
+  for (const m of members) {
+    const list = byUser.get(m.user_id) ?? [];
+    list.push({
+      spaceId: m.space_id,
+      spaceTitle: m.space_title,
+      role: isSpaceRole(m.role) ? m.role : 'viewer',
+      isPrimary: Boolean(m.is_primary),
+    });
+    byUser.set(m.user_id, list);
+  }
+  return users.map((u) => ({
+    id: u.id,
+    username: u.username,
+    phoneMasked: maskPhone(u.phone),
+    displayName: u.display_name || u.username,
+    role: u.role === 'admin' ? 'admin' : 'user',
+    status: u.status === 'disabled' ? 'disabled' : u.status === 'pending' ? 'pending' : 'active',
+    createdAt: u.created_at,
+    lastLoginAt: u.last_login_at ?? null,
+    memberships: byUser.get(u.id) ?? [],
+  }));
+}
+
+function activeAdminCount(): number {
+  const row = getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND status = 'active'").get() as { n: number };
+  return Number(row.n);
+}
+
+export type AdminUserAction = 'approve' | 'enable' | 'disable' | 'reset_password' | 'set_role';
+
+export function adminUpdateUser(
+  targetId: number,
+  action: AdminUserAction,
+  payload: { password?: string; role?: UserRole } = {},
+): SessionUser {
+  const db = getDb();
+  const target = getUserById(targetId);
+  if (!target) throw new Error('用户不存在');
+
+  if (action === 'approve' || action === 'enable') {
+    db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(targetId);
+    ensurePersonalCollectionsForUser(targetId);
+  } else if (action === 'disable') {
+    if (target.role === 'admin' && target.status === 'active' && activeAdminCount() <= 1) {
+      throw new Error('至少保留一个可用的管理员账号');
+    }
+    db.prepare("UPDATE users SET status = 'disabled' WHERE id = ?").run(targetId);
+    revokeAllUserSessions(targetId);
+  } else if (action === 'reset_password') {
+    const pwd = String(payload.password ?? '');
+    const problem = passwordProblem(pwd);
+    if (problem) throw new Error(problem);
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(pwd), targetId);
+    revokeAllUserSessions(targetId);
+  } else if (action === 'set_role') {
+    const role = payload.role;
+    if (role !== 'user' && role !== 'admin') throw new Error('角色参数不正确');
+    if (role === 'user' && target.role === 'admin' && target.status === 'active' && activeAdminCount() <= 1) {
+      throw new Error('至少保留一个可用的管理员账号');
+    }
+    db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, targetId);
+  } else {
+    throw new Error('不支持的操作');
+  }
+  const updated = getUserById(targetId);
+  if (!updated) throw new Error('用户不存在');
+  return updated;
+}
+
+/* --------------------------- 后台管理：空间与成员 --------------------------- */
+
+export interface AdminSpaceMember {
+  userId: number;
+  username: string;
+  displayName: string;
+  role: SpaceRole;
+  isPrimary: boolean;
+  joinedAt: string;
+}
+
+export interface AdminSpaceRow {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  isPublic: boolean;
+  allowRegister: boolean;
+  allowMemberUpload: boolean;
+  sortOrder: number;
+  members: AdminSpaceMember[];
+}
+
+export function listAdminSpaces(): AdminSpaceRow[] {
+  const db = getDb();
+  const spaces = db.prepare('SELECT * FROM spaces ORDER BY sort_order ASC, id ASC').all() as unknown as {
+    id: number;
+    slug: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    is_public: number;
+    allow_register: number;
+    allow_member_upload: number;
+    sort_order: number;
+  }[];
+  const members = db
+    .prepare(
+      `SELECT m.space_id, m.user_id, m.role, m.is_primary, m.created_at, u.username, u.display_name
+       FROM space_members m JOIN users u ON u.id = m.user_id
+       ORDER BY m.is_primary DESC, m.created_at ASC`,
+    )
+    .all() as unknown as {
+    space_id: number;
+    user_id: number;
+    role: string;
+    is_primary: number;
+    created_at: string;
+    username: string;
+    display_name: string;
+  }[];
+  const bySpace = new Map<number, AdminSpaceMember[]>();
+  for (const m of members) {
+    const list = bySpace.get(m.space_id) ?? [];
+    list.push({
+      userId: m.user_id,
+      username: m.username,
+      displayName: m.display_name || m.username,
+      role: isSpaceRole(m.role) ? m.role : 'viewer',
+      isPrimary: Boolean(m.is_primary),
+      joinedAt: m.created_at,
+    });
+    bySpace.set(m.space_id, list);
+  }
+  return spaces.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    title: s.title,
+    subtitle: s.subtitle ?? '',
+    description: s.description ?? '',
+    isPublic: Boolean(s.is_public),
+    allowRegister: Boolean(s.allow_register),
+    allowMemberUpload: Boolean(s.allow_member_upload),
+    sortOrder: Number(s.sort_order ?? 0),
+    members: bySpace.get(s.id) ?? [],
+  }));
+}
+
+export function getAdminSpace(id: number): AdminSpaceRow | null {
+  return listAdminSpaces().find((s) => s.id === id) ?? null;
+}
+
+export function updateSpaceSettings(
+  spaceId: number,
+  patch: { isPublic?: boolean; allowRegister?: boolean; allowMemberUpload?: boolean },
+): AdminSpaceRow {
+  const db = getDb();
+  const current = db.prepare('SELECT * FROM spaces WHERE id = ?').get(spaceId) as Record<string, unknown> | undefined;
+  if (!current) throw new Error('空间不存在');
+  const isPublic = patch.isPublic === undefined ? Number(current.is_public) : patch.isPublic ? 1 : 0;
+  const allowRegister = patch.allowRegister === undefined ? Number(current.allow_register ?? 0) : patch.allowRegister ? 1 : 0;
+  const allowMemberUpload = patch.allowMemberUpload === undefined ? Number(current.allow_member_upload ?? 1) : patch.allowMemberUpload ? 1 : 0;
+  db.prepare(
+    'UPDATE spaces SET is_public = ?, allow_register = ?, allow_member_upload = ?, updated_at = ? WHERE id = ?',
+  ).run(isPublic, allowRegister, allowMemberUpload, nowIso(), spaceId);
+  // 开启“成员可建个人牌集并上传”后，为已有成员补齐个人牌集
+  if (allowMemberUpload) {
+    const members = db.prepare('SELECT user_id FROM space_members WHERE space_id = ?').all(spaceId) as unknown as { user_id: number }[];
+    for (const m of members) ensurePersonalCollectionForSpace(m.user_id, spaceId);
+  }
+  const updated = getAdminSpace(spaceId);
+  if (!updated) throw new Error('空间不存在');
+  return updated;
+}
+
+export function addOrUpdateSpaceMember(spaceId: number, userId: number, role: SpaceRole): void {
+  if (!isSpaceRole(role) || !SPACE_ROLES.includes(role)) throw new Error('成员角色不正确');
+  const db = getDb();
+  const space = db.prepare('SELECT id FROM spaces WHERE id = ?').get(spaceId) as { id: number } | undefined;
+  if (!space) throw new Error('空间不存在');
+  const user = getUserById(userId);
+  if (!user) throw new Error('用户不存在');
+  withTransaction((tx) => {
+    const existing = tx.prepare('SELECT is_primary FROM space_members WHERE space_id = ? AND user_id = ?').get(spaceId, userId) as
+      | { is_primary: number }
+      | undefined;
+    if (existing) {
+      tx.prepare('UPDATE space_members SET role = ? WHERE space_id = ? AND user_id = ?').run(role, spaceId, userId);
+    } else {
+      const hasPrimary = tx.prepare('SELECT 1 AS ok FROM space_members WHERE user_id = ? AND is_primary = 1').get(userId);
+      tx.prepare('INSERT INTO space_members (space_id, user_id, role, is_primary, created_at) VALUES (?, ?, ?, ?, ?)').run(
+        spaceId,
+        userId,
+        role,
+        hasPrimary ? 0 : 1,
+        nowIso(),
+      );
+    }
+    ensurePersonalCollectionForSpace(userId, spaceId);
+  });
+}
+
+export function removeSpaceMember(spaceId: number, userId: number): void {
+  getDb().prepare('DELETE FROM space_members WHERE space_id = ? AND user_id = ?').run(spaceId, userId);
+}

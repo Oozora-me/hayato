@@ -10,21 +10,27 @@ import {
   ExternalLink,
   FolderPlus,
   Globe,
+  Layers,
   ListChecks,
   LoaderCircle,
   LogOut,
   MessageSquareText,
   Pencil,
   Plus,
+  Server,
   Trash2,
   TriangleAlert,
   Upload,
+  Users,
 } from 'lucide-react';
 import { AdminAnalytics } from './admin-analytics';
 import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
 import { SelectField } from '@/components/select-field';
 import { AdminFeedback } from './admin-feedback';
+import { AdminSpaces } from './admin-spaces';
+import { AdminSystem } from './admin-system';
+import { AdminUsers } from './admin-users';
 import type { CollectionDetail, RoundSummary, SpaceSummary, StageSummary } from '@/lib/server/queries';
 
 interface AdminConsoleProps {
@@ -33,7 +39,7 @@ interface AdminConsoleProps {
   seededAt: string | null;
 }
 
-type AdminTab = 'collections' | 'import' | 'boards' | 'feedback' | 'analytics';
+type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'system' | 'feedback' | 'analytics';
 
 interface CollectionFormState {
   id: number | null;
@@ -110,6 +116,9 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'collections', label: '牌集管理', icon: FolderPlus },
   { key: 'import', label: '导入 PBN', icon: Upload },
   { key: 'boards', label: '牌局管理', icon: ListChecks },
+  { key: 'users', label: '用户管理', icon: Users },
+  { key: 'spaces', label: '空间管理', icon: Layers },
+  { key: 'system', label: '服务器状态', icon: Server },
   { key: 'feedback', label: '反馈', icon: MessageSquareText },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
 ];
@@ -231,9 +240,9 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
 
   const logout = async () => {
     try {
-      await fetch('/api/admin/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { method: 'POST' });
     } finally {
-      router.refresh();
+      window.location.assign('/admin');
     }
   };
 
@@ -647,6 +656,12 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
         )}
 
         {tab === 'boards' && <AdminBoards collections={collections} initialCollectionId={boardsPreset} />}
+
+        {tab === 'users' && <AdminUsers />}
+
+        {tab === 'spaces' && <AdminSpaces />}
+
+        {tab === 'system' && <AdminSystem />}
 
         {tab === 'feedback' && <AdminFeedback />}
 

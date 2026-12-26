@@ -1,8 +1,15 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
+import { cache } from 'react';
+import { resolveSession, type SessionUser } from './users';
+import type { Viewer } from './access';
 
+/** 旧版管理员密码会话 Cookie（保留作为应急入口） */
 export const SESSION_COOKIE = 'bd_admin';
-const SESSION_TTL_SECONDS = 7 * 24 * 3600;
+/** 普通用户登录会话 Cookie */
+export const USER_SESSION_COOKIE = 'hayato_session';
+const LEGACY_SESSION_TTL_SECONDS = 7 * 24 * 3600;
+const USER_COOKIE_MAX_AGE = 30 * 24 * 3600;
 export const DEFAULT_ADMIN_PASSWORD = 'bridge-admin';
 
 export function adminPassword(): string {
@@ -30,7 +37,7 @@ export function checkAdminPassword(input: string): boolean {
 }
 
 export function createSessionToken(nowSeconds = Math.floor(Date.now() / 1000)): string {
-  const exp = nowSeconds + SESSION_TTL_SECONDS;
+  const exp = nowSeconds + LEGACY_SESSION_TTL_SECONDS;
   const payload = `admin.${exp}`;
   return `${payload}.${sign(payload)}`;
 }
@@ -50,10 +57,42 @@ export function verifySessionToken(token: string | undefined | null, nowSeconds 
   return timingSafeEqual(a, b);
 }
 
-/** 服务端组件 / 路由处理器中判断当前请求是否是管理员 */
-export async function isAdmin(): Promise<boolean> {
+/** 旧版管理员密码会话是否有效（/admin 密码应急登录） */
+export async function isLegacyAdmin(): Promise<boolean> {
   const store = await cookies();
   return verifySessionToken(store.get(SESSION_COOKIE)?.value);
+}
+
+const loadSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const store = await cookies();
+  const token = store.get(USER_SESSION_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    return resolveSession(token);
+  } catch {
+    return null;
+  }
+});
+
+/** 当前登录用户（未登录 / 会话过期 / 被禁用均返回 null） */
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  return loadSessionUser();
+}
+
+/** 当前访问者视角（供可见性判断与页面渲染使用） */
+export async function getViewer(): Promise<Viewer> {
+  const user = await getCurrentUser();
+  const legacy = await isLegacyAdmin();
+  return {
+    userId: user?.id ?? null,
+    isAdmin: legacy || user?.role === 'admin',
+  };
+}
+
+export async function isAdmin(): Promise<boolean> {
+  const user = await getCurrentUser();
+  if (user?.role === 'admin') return true;
+  return isLegacyAdmin();
 }
 
 export function sessionCookieOptions() {
@@ -61,7 +100,27 @@ export function sessionCookieOptions() {
     httpOnly: true,
     sameSite: 'lax' as const,
     path: '/',
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: LEGACY_SESSION_TTL_SECONDS,
+    secure: process.env.COOKIE_SECURE === '1',
+  };
+}
+
+export function userSessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: USER_COOKIE_MAX_AGE,
+    secure: process.env.COOKIE_SECURE === '1',
+  };
+}
+
+export function clearCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: 0,
     secure: process.env.COOKIE_SECURE === '1',
   };
 }

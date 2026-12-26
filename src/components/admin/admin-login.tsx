@@ -1,10 +1,23 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { KeyRound, LoaderCircle, Lock, TriangleAlert } from 'lucide-react';
 
-export function AdminLogin({ defaultPasswordInUse }: { defaultPasswordInUse: boolean }) {
+interface SignedInHint {
+  username: string;
+  displayName: string;
+  role: 'user' | 'admin';
+}
+
+export function AdminLogin({
+  defaultPasswordInUse,
+  signedIn = null,
+}: {
+  defaultPasswordInUse: boolean;
+  signedIn?: SignedInHint | null;
+}) {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,6 +82,23 @@ export function AdminLogin({ defaultPasswordInUse }: { defaultPasswordInUse: boo
             {busy ? '正在登录…' : '登录'}
           </button>
         </form>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
+          <span>推荐使用管理员账号登录（内置账号默认 admin）</span>
+          <Link href="/login?next=/admin" className="link-quiet font-medium">
+            使用账号登录
+          </Link>
+        </div>
+
+        {signedIn && signedIn.role !== 'admin' && (
+          <div className="mt-4 rounded-xl border border-gold/35 bg-gold-soft/50 px-3.5 py-3 text-[12px] leading-relaxed text-ink-2">
+            当前登录账号 <strong>{signedIn.displayName}</strong>（@{signedIn.username}）不是站点管理员，无法进入管理后台。
+            <div className="mt-1.5 flex flex-wrap gap-3">
+              <Link href="/me" className="link-quiet font-medium">前往个人中心</Link>
+              <Link href="/login?next=/admin" className="link-quiet font-medium">换管理员账号登录</Link>
+            </div>
+          </div>
+        )}
 
         {defaultPasswordInUse && (
           <div className="mt-5 rounded-xl border border-gold/35 bg-gold-soft/50 px-3.5 py-3 text-[12px] leading-relaxed text-ink-2">

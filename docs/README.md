@@ -10,7 +10,8 @@
 | `features/F-xxx-*.md` | 功能介绍与验收口径；每项能力一份，长期维护 |
 | `releases/vX.md` | 每个版本的变更范围、数据库变化、验证记录、提交区间 |
 | `adr/ADR-xxxx-*.md` | 架构与产品关键取舍（为什么这样做） |
-| `operations/deployment.md` | 部署、备份、冒烟 / E2E、回滚、线上环境信息 |
+| `operations/deployment.md` | 部署（stg→prod）、分支流程、SQL 迁移、备份、冒烟 / E2E、回滚、线上环境信息 |
+| `../db/migrations/` | 版本化 SQL 迁移文件（唯一 Schema 来源，见 AGENTS.md） |
 | `postmortems/YYYY-MM-DD-*.md` | 线上问题复盘与防回归措施 |
 | `templates/` | 新增文档使用的模板 |
 
@@ -28,10 +29,11 @@
 | F-008 | 管理后台、访问统计与反馈 | released | `features/F-008-admin-analytics-feedback.md` |
 | F-009 | 发布体验、主题与移动端大字适配 | released | `features/F-009-release-ux-accessibility.md` |
 | F-010 | 数据存储、备份与部署运维 | released | `features/F-010-ops-backup.md` |
-| F-011 | 用户体系与空间权限 | accepted | `features/F-011-user-system.md` |
+| F-011 | 用户体系与空间权限 | released | `features/F-011-user-system.md` |
+| F-012 | 管理后台服务器资源状态 | released | `features/F-012-system-monitor.md` |
 
-架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`。
-发布记录：`releases/v0.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
+架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`、`adr/ADR-0004-staging-branch-sql-migrations.md`。
+发布记录：`releases/v0.md`、`releases/v1.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
 
 ## 标准文档格式
 
@@ -64,5 +66,5 @@ related_decisions: []   # 关联 ADR
 
 ## 版本命名
 
-- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v0`）。
+- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v1`）。
 - 文档中的版本与发布记录保持一致；尚未发布的设计稿在 `features/` 中标记 `draft`，不写进发布记录。

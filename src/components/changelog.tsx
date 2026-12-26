@@ -95,7 +95,7 @@ export function ChangelogDialog() {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/55 p-4 py-8 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/55 p-4 py-8 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="更新日志"
@@ -103,7 +103,7 @@ export function ChangelogDialog() {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="animate-pop relative w-full max-w-xl rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-7">
+      <div className="animate-pop relative my-auto w-full max-w-xl rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 text-[12.5px] font-semibold text-gold">
             <Sparkles size={15} />

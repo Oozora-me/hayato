@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, resetDbCache } from '@/lib/server/db';
+import { runMigrations } from '@/lib/server/migrations';
 import { createCollection, ensureUploadCollection } from '@/lib/server/importer';
 import { getSpaceBySlug, listCollections, listSpaces } from '@/lib/server/queries';
 
@@ -57,21 +59,29 @@ describe('spaces: 空间与牌集归属', () => {
     expect(listCollections({ spaceId: oozora.id }).map((c) => c.slug)).toEqual(['uploads']);
   });
 
-  it('旧数据（space_id 为空）重新打开数据库时自动补齐归属且幂等', () => {
-    const db = getDb();
-    // 模拟升级前的旧牌集：没有空间归属
-    db.exec(`INSERT INTO collections (slug, title, kind, category, is_public) VALUES
-      ('jingkai-old','经开旧牌局','event','线下牌局',1),
-      ('uploads-old','牌友旧上传','set','个人牌集',1),
-      ('legacy-event','旧赛事','event','经典赛事',1)`);
-    db.exec("UPDATE collections SET space_id = NULL");
-    resetDbCache();
-    const fresh = getDb();
-    const rows = fresh.prepare('SELECT c.slug, s.slug AS space FROM collections c LEFT JOIN spaces s ON s.id = c.space_id ORDER BY c.slug').all() as { slug: string; space: string | null }[];
-    const map = Object.fromEntries(rows.map((r) => [r.slug, r.space]));
-    expect(map['jingkai-old']).toBe('hegong');
-    expect(map['uploads-old']).toBe('oozora');
-    expect(map['legacy-event']).toBe('pro-events');
+  it('旧库（仅应用 v0 初始表结构）升级时自动补齐内置空间与牌集归属', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hayato-v0-schema-'));
+    try {
+      fs.copyFileSync(path.join(process.cwd(), 'db', 'migrations', 'v0_01_schema.sql'), path.join(tmpDir, 'v0_01_schema.sql'));
+      const raw = new DatabaseSync(dbFile);
+      raw.exec('PRAGMA foreign_keys = ON;');
+      runMigrations(raw, tmpDir);
+      // 模拟升级前的旧牌集：没有空间归属
+      raw.exec(`INSERT INTO collections (slug, title, kind, category, is_public) VALUES
+        ('jingkai-old','经开旧牌局','event','线下牌局',1),
+        ('uploads-old','牌友旧上传','set','个人牌集',1),
+        ('legacy-event','旧赛事','event','经典赛事',1)`);
+      raw.close();
+      resetDbCache();
+      const fresh = getDb(); // 应用剩余迁移：v0_02 补空间/归属，v1_01 用户体系
+      const rows = fresh.prepare('SELECT c.slug, s.slug AS space FROM collections c LEFT JOIN spaces s ON s.id = c.space_id ORDER BY c.slug').all() as { slug: string; space: string | null }[];
+      const map = Object.fromEntries(rows.map((r) => [r.slug, r.space]));
+      expect(map['jingkai-old']).toBe('hegong');
+      expect(map['uploads-old']).toBe('oozora');
+      expect(map['legacy-event']).toBe('pro-events');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it('listSpaces 只统计公开牌集/牌局；公开空间列表可过滤私密', () => {

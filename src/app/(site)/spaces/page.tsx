@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, FolderOpen, Layers, Sparkles, Trophy, Users } from 'lucide-react';
+import { getViewer } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
 import { listSpaces, type SpaceSummary } from '@/lib/server/queries';
 
@@ -66,9 +67,10 @@ function SpaceCard({ space }: { space: SpaceSummary }) {
   );
 }
 
-export default function SpacesPage() {
+export default async function SpacesPage() {
   ensureSeeded();
-  const spaces = listSpaces();
+  const viewer = await getViewer();
+  const spaces = listSpaces({ viewer });
 
   return (
     <div className="container-page py-8 lg:py-10">

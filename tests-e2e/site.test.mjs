@@ -13,17 +13,17 @@ after(async () => {
 });
 
 describe('更新日志与空间', () => {
-  test('首次访问自动弹出 v0 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
+  test('首次访问自动弹出 v1 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
     const { context, page } = await openPage(browser, { skipChangelogSeen: true });
     try {
       await goto(page, '/', 1100);
       const dialog = page.locator('[role="dialog"][aria-label="更新日志"]');
       await dialog.waitFor({ state: 'visible', timeout: 6000 });
       const text = await dialog.innerText();
-      assert.match(text, /v0/);
-      assert.match(text, /首个正式版本/);
-      assert.match(text, /双明手/);
-      assert.match(text, /专业赛事空间/);
+      assert.match(text, /v1/);
+      assert.match(text, /账号与空间权限/);
+      assert.match(text, /审核/);
+      assert.match(text, /个人牌集/);
 
       await dialog.getByRole('button', { name: '知道了' }).click();
       await page.waitForTimeout(250);

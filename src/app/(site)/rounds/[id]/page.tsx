@@ -6,6 +6,7 @@ import { formatNsScore, resultDeltaLabel, scoreDiffToImps } from '@/lib/core/sco
 import type { Denom } from '@/lib/core/types';
 import { displayStageTitle, roomLabel } from '@/components/board/types';
 import type { BoardSummary } from '@/lib/server/boards';
+import { getViewer } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getRoundDetail, groupBoards, naturalTableCompare } from '@/lib/server/queries';
 
@@ -71,7 +72,8 @@ export default async function RoundPage({ params, searchParams }: RoundPageProps
   if (!Number.isFinite(roundId) || roundId <= 0) notFound();
 
   ensureSeeded();
-  const detail = getRoundDetail(roundId);
+  const viewer = await getViewer();
+  const detail = getRoundDetail(roundId, { viewer });
   if (!detail) notFound();
 
   const { round, collection, boards } = detail;

@@ -1,6 +1,6 @@
 import { AdminConsole } from '@/components/admin/admin-console';
 import { AdminLogin } from '@/components/admin/admin-login';
-import { isAdmin, isDefaultPassword } from '@/lib/server/auth';
+import { getCurrentUser, isAdmin, isDefaultPassword } from '@/lib/server/auth';
 import { getSetting } from '@/lib/server/db';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getCollectionDetail, listCollections, listSpaces, type CollectionDetail } from '@/lib/server/queries';
@@ -14,9 +14,15 @@ export const metadata = {
 
 export default async function AdminPage() {
   ensureSeeded();
+  const user = await getCurrentUser();
   const authed = await isAdmin();
   if (!authed) {
-    return <AdminLogin defaultPasswordInUse={isDefaultPassword()} />;
+    return (
+      <AdminLogin
+        defaultPasswordInUse={isDefaultPassword()}
+        signedIn={user ? { username: user.username, displayName: user.displayName, role: user.role } : null}
+      />
+    );
   }
 
   const collections = listCollections({ includePrivate: true })
