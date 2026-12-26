@@ -85,7 +85,16 @@ async function main() {
   await checkPage('空间详情 /spaces/pro-events', '/spaces/pro-events', { contains: 'USBC' });
   const eventHtml = await checkPage(`赛事详情 /events/${SLUG}`, `/events/${SLUG}`, { contains: 'USBC' });
   await checkPage('本地牌库 /library', '/library', { contains: '本地牌库' });
+  await checkPage('登录页 /login', '/login', { contains: '登录' });
+  await checkPage('注册页 /register', '/register', { contains: '注册' });
   await checkPage('管理后台 /admin', '/admin', { contains: '管理后台' });
+  try {
+    const r = await get('/api/auth/captcha');
+    const ok = r.status === 200;
+    record('图形验证码接口 /api/auth/captcha', ok, `HTTP ${r.status}`, r.ms);
+  } catch (error) {
+    record('图形验证码接口 /api/auth/captcha', false, error instanceof Error ? error.message : String(error), 0);
+  }
   // 默认牌集：空牌集应显示空状态页（200）；任何情况下都不能 5xx
   try {
     const r = await get('/events/default', { readText: true });

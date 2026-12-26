@@ -1,8 +1,14 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { SESSION_COOKIE } from '@/lib/server/auth';
+import { clearCookieOptions, SESSION_COOKIE, USER_SESSION_COOKIE } from '@/lib/server/auth';
+import { revokeSession } from '@/lib/server/users';
 
 export async function POST() {
+  const store = await cookies();
+  const token = store.get(USER_SESSION_COOKIE)?.value;
+  if (token) revokeSession(token);
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
+  response.cookies.set(SESSION_COOKIE, '', clearCookieOptions());
+  response.cookies.set(USER_SESSION_COOKIE, '', clearCookieOptions());
   return response;
 }

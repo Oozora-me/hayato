@@ -18,7 +18,9 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）与叫牌（叫牌卡，自动校验合法性）；原始打牌记录与标签保持只读（在概览中查看），编辑叫牌会自动清理冲突的 Contract / Declarer 标签与失效首攻设置 |
 | AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；API Key 仅存服务端环境变量 |
 | 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录管理员后可选择目标牌集上传云端（默认归档到「牌友上传」牌集，每个牌集可在后台单独开启上传权限） |
-| 空间与牌集 | 空间 → 牌集 两级组织；内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）。后台新建/编辑牌集时可选择所属空间 |
+| 空间与牌集 | 空间 → 牌集 两级组织；内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）。后台「空间管理」可配置公开/开放注册/成员可上传开关与成员角色（owner/editor/viewer） |
+| 用户与审核 | 用户名 + 手机号 + 密码 + 图形验证码注册；新账号默认待审核（只读），管理员审核通过后自动创建个人牌集并可上传；个人中心可改名/改密/切换牌集公开或私密；后台「用户管理」可审核、禁用、重置密码与调整角色；顶栏管理入口仅管理员登录后显示 |
+| 服务器状态 | 管理后台「服务器状态」实时查看 CPU/内存/磁盘/负载、Node 进程内存、SQLite 与备份文件大小及资源阈值提醒 |
 | 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 空间 → 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
 | 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API；反馈查看；访问统计看板（PV / UV、日趋势、热门页面、来源） |
 | 更新日志 | 内置 `src/lib/changelog.ts`（当前版本 `v0`），新版本首次访问自动弹出更新弹窗；页脚可随时重新打开；已读版本记在 localStorage |
@@ -54,7 +56,9 @@ npm test             # 单元测试（vitest，PBN / 计分 / DDS / 导入等）
 npm run typecheck    # TypeScript 类型检查
 npm run seed         # 从 seed/manifest.json 重建数据库（加 -- --force 清空后重建）
 npm run fetch:seed   # 重新抓取 USBF 公开 PBN 到 seed/
-npm run smoke        # 冒烟测试（默认为 http://127.0.0.1:3100，可用 SMOKE_BASE_URL 指向线上）
+npm run smoke        # 冒烟测试（默认为 http://127.0.0.1:3100，可用 SMOKE_BASE_URL 指向 stg/线上）
+npm run e2e          # 浏览器 E2E（需本地 dev 运行；E2E_BASE_URL 可指向 stg；E2E_ALLOW_REGISTER=1 才创建账号测试注册审核）
+npm run backup       # VACUUM INTO 备份数据库到 data/backups/
 npm run e2e          # 浏览器 E2E 回归（默认 http://127.0.0.1:3100，需本地 dev 在运行；E2E_BASE_URL 可指向线上；E2E_LIVE_AI=1 额外测真实 DeepSeek）
 npm run backup       # SQLite VACUUM INTO 一致性快照到 data/backups/bridge-YYYYMMDDHHMMSS.db
 npm run tour:record  # 重新录制首页「使用视频」（需本地 dev 正在运行）
@@ -71,8 +75,8 @@ SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线
 ### 数据保留与存储升级约定
 
 - 所有数据库变更只做**增量迁移**（`CREATE TABLE IF NOT EXISTS` / `ensureColumn` / 回填 `WHERE ... IS NULL`），不删除、不重建既有表；升级前用 `npm run backup` 生成一致性快照。
-- 当前数据模型：`spaces → collections → stages → rounds → boards`（另含 `settings / feedback / page_views`）。`collections.space_id` 与 `spaces.is_public` 已为后续账号/权限体系预留；未来迁移到 PostgreSQL 等存储时保持主键与关系，只需迁移数据访问层。
-- 线上部署前会先备份 `data/bridge.db` 到 `data/backups/`，部署后核对牌集 / 轮次 / 牌局数量与升级前一致。
+- 当前数据模型：`spaces → collections → stages → rounds → boards` + `users / sessions / space_members`（另含 `settings / feedback / page_views / schema_migrations`）。数据库变更只通过 `db/migrations/*.sql` 版本化迁移；未来迁移到 PostgreSQL 等存储时保持主键与关系，只需迁移数据访问层。
+- 预发布环境 `https://hayato-stg.oozora.top` 使用独立目录与独立数据库；发布流程为功能分支 → stg 验证（smoke + 完整 E2E）→ 合并 main → 备份生产后部署 prod。部署前备份 `data/bridge.db` 到 `data/backups/`，部署后核对牌集 / 轮次 / 牌局数量与升级前一致。详细约定见 `AGENTS.md` 与 `docs/operations/deployment.md`。
 
 `scripts/smoke.mjs` 会检查首页（含教程视频引用）、赛事列表 / 详情、逐级发现并访问轮次与牌局工作台、本地牌库、管理后台、私密牌集非 5xx、教程视频静态资源和埋点接口；任何一项失败会以退出码 1 结束。
 

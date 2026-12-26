@@ -25,6 +25,10 @@ export interface NewCollectionInput {
   allowUpload?: boolean;
   /** 所属空间 id（不传时按内置空间自动归属：默认/牌友上传归 Oozora空间，其余归第一个空间） */
   spaceId?: number | null;
+  /** 个人牌集归属用户 id（仅个人牌集使用） */
+  ownerUserId?: number | null;
+  /** 是否为用户个人牌集 */
+  isPersonal?: boolean;
   sortOrder?: number;
 }
 
@@ -110,11 +114,13 @@ export function createCollection(input: NewCollectionInput, db: DatabaseSync = g
   }
   const result = db
     .prepare(`
-      INSERT INTO collections (space_id, slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, allow_upload, sort_order, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO collections (space_id, owner_user_id, is_personal, slug, title, subtitle, description, kind, category, location, start_date, end_date, source_url, accent, is_public, allow_upload, sort_order, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       spaceId,
+      input.ownerUserId ?? null,
+      input.isPersonal ? 1 : 0,
       slug,
       title,
       input.subtitle?.trim() ?? '',

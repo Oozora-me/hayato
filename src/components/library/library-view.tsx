@@ -52,7 +52,22 @@ function downloadCollection(collection: LocalCollection) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: string; title: string; subtitle: string }[] }) {
+interface LibraryUploadTarget {
+  slug: string;
+  title: string;
+  subtitle: string;
+  isPersonal?: boolean;
+}
+
+export function LibraryView({
+  uploadTargets = [],
+  loggedIn = false,
+  isAdmin = false,
+}: {
+  uploadTargets?: LibraryUploadTarget[];
+  loggedIn?: boolean;
+  isAdmin?: boolean;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [targetSlug, setTargetSlug] = useState(uploadTargets[0]?.slug ?? '');
@@ -163,7 +178,10 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
   const publishCollection = async (collection: LocalCollection) => {
     if (uploadingId) return;
     if (!targetSlug) {
-      setPublishMsg({ kind: 'err', text: '当前没有开放上传的牌集，请管理员在后台为牌集开启「允许上传」' });
+      setPublishMsg({
+        kind: 'err',
+        text: loggedIn ? '当前账号还没有可上传的牌集，请联系管理员分配空间 / 开通上传' : '上传到云端需要先登录账号',
+      });
       return;
     }
     const content = `${collection.boards.map((b) => b.pbn.trim()).join('\n\n')}\n`;
@@ -194,7 +212,7 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
       if (res.status === 401) {
         setPublishMsg({
           kind: 'err',
-          text: '上传到云端需要先登录管理后台：打开 /admin 输入管理员密码后，回到这里重试即可。',
+          text: '上传到云端需要先登录账号：登录后回到本地牌库重试即可。',
         });
         return;
       }
@@ -225,7 +243,7 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
         <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">我的本地牌谱</h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
           把任意 PBN 文件拖进来，就能在浏览器里解析、编辑、做双明手分析和投屏演示。本地牌库保存在当前浏览器的 IndexedDB 中，
-          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择下面的目标牌集，再点牌集右上角的「上传云端」按钮（需先登录管理后台，且目标牌集已开启上传权限）。
+          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择下面的目标牌集，再点牌集右上角的「上传云端」按钮（登录后即可上传到自己的个人牌集；管理员或空间编辑者可上传到开启上传权限的云端牌集）。
         </p>
       </div>
 
@@ -408,18 +426,34 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
               >
                 {uploadTargets.map((t) => (
                   <option key={t.slug} value={t.slug}>
-                    {t.title}
+                    {t.isPersonal ? `${t.title}（我的个人牌集）` : t.title}
                   </option>
                 ))}
               </SelectField>
             </div>
-          ) : (
+          ) : !loggedIn ? (
             <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
-              当前没有开放上传的云端牌集。管理员可在
+              登录后即可上传到自己的个人牌集（由注册 / 加入的空间自动创建）。
+              <Link href="/login?next=/library" className="link-quiet mx-1">
+                去登录
+              </Link>
+              或
+              <Link href="/register?next=/library" className="link-quiet mx-1">
+                注册账号
+              </Link>
+              。
+            </div>
+          ) : isAdmin ? (
+            <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
+              当前没有开放上传的公开牌集。管理员可在
               <Link href="/admin" target="_blank" className="link-quiet mx-1">
                 管理后台
               </Link>
               为某个牌集打开「允许本地牌库上传」。
+            </div>
+          ) : (
+            <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
+              当前账号还没有可上传的个人牌集，请联系管理员将你加入开放成员上传的空间。
             </div>
           )}
 
@@ -444,6 +478,11 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
                 {publishMsg.kind === 'err' && publishMsg.text.includes('/admin') && (
                   <Link href="/admin" target="_blank" className="link-quiet ml-2 inline-flex items-center gap-0.5 font-medium">
                     打开管理后台 <ArrowRight size={12} />
+                  </Link>
+                )}
+                {publishMsg.kind === 'err' && !loggedIn && publishMsg.text.includes('登录') && (
+                  <Link href="/login?next=/library" className="link-quiet ml-2 inline-flex items-center gap-0.5 font-medium">
+                    去登录 <ArrowRight size={12} />
                   </Link>
                 )}
               </div>
@@ -495,8 +534,10 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
                         disabled={uploadingId !== null || uploadTargets.length === 0}
                         title={
                           uploadTargets.length === 0
-                            ? '当前没有开放上传的云端牌集'
-                            : `上传到「${uploadTargets.find((t) => t.slug === targetSlug)?.title ?? '云端牌集'}」（需先登录管理后台）`
+                            ? loggedIn
+                              ? '当前账号没有可上传的牌集'
+                              : '登录后可上传到自己的个人牌集'
+                            : `上传到「${uploadTargets.find((t) => t.slug === targetSlug)?.title ?? '云端牌集'}」`
                         }
                         aria-label="上传到云端牌库"
                       >
@@ -547,11 +588,7 @@ export function LibraryView({ uploadTargets = [] }: { uploadTargets?: { slug: st
             <p className="mt-1.5">
               本地牌库只存在当前浏览器里。点牌集上的
               <CloudUpload size={12} className="mx-1 inline align-[-1px]" />
-              「上传云端」按钮上传到上面选中的云端牌集（每次上传生成一个新轮次）；只有开启了「允许上传」的牌集才能接收上传，默认是「牌友上传」牌集。上传前需要先登录
-              <Link href="/admin" className="link-quiet mx-1">
-                管理后台
-              </Link>
-              ，管理员可在后台为其他牌集开关上传权限。
+              「上传云端」按钮上传到上面选中的云端牌集（每次上传生成一个新轮次）。普通用户登录后上传到自己的个人牌集；管理员可在后台管理牌集与空间上传权限。
             </p>
           </div>
         </section>

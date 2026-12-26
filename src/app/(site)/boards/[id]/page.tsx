@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { BoardWorkbench } from '@/components/board/board-workbench';
 import { displayStageTitle, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from '@/components/board/types';
 import type { BoardSummary } from '@/lib/server/boards';
-import { isAdmin } from '@/lib/server/auth';
+import { getViewer } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
 import { findBoardIdInTable, getBoardPageData, getBoardPbnMap } from '@/lib/server/queries';
 
@@ -53,8 +53,8 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
   if (!Number.isFinite(boardId) || boardId <= 0) notFound();
 
   ensureSeeded();
-  const admin = await isAdmin();
-  const data = getBoardPageData(boardId, { includePrivate: admin });
+  const viewer = await getViewer();
+  const data = getBoardPageData(boardId, { viewer });
   if (!data) notFound();
 
   // 牌桌切换：?table= 指向另一张牌桌时，跳到同一轮次同牌号在该桌的牌局

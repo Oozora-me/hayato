@@ -27,3 +27,8 @@ export function clientIp(request: Request): string {
   const first = forwarded.split(',')[0]?.trim();
   return first || request.headers.get('x-real-ip')?.trim() || 'local';
 }
+
+/** 仅测试用：清空限流计数 */
+export function resetRateLimitsForTest(): void {
+  buckets.clear();
+}

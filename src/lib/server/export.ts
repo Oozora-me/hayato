@@ -1,4 +1,6 @@
 import { getDb } from './db';
+import { canViewCollection, normalizeViewer, type Viewer } from './access';
+import { getCollectionById, getCollectionBySlug } from './queries';
 
 export interface ExportBoardRow {
   id: number;
@@ -24,28 +26,35 @@ function pbnResponse(text: string, fileName: string, fallbackName = 'bridgedeck-
   });
 }
 
-export function exportResponse(searchParams: URLSearchParams): Response {
+export function exportResponse(searchParams: URLSearchParams, viewer?: Viewer | null): Response {
   const db = getDb();
+  const v = normalizeViewer(viewer);
 
   const boardId = Number(searchParams.get('board'));
   if (Number.isFinite(boardId) && boardId > 0) {
-    const row = db.prepare('SELECT id, pbn, board_no FROM boards WHERE id = ?').get(boardId) as { id: number; pbn: string; board_no: number } | undefined;
-    if (!row) return Response.json({ error: '牌局不存在' }, { status: 404 });
+    const row = db.prepare('SELECT id, pbn, board_no, collection_id FROM boards WHERE id = ?').get(boardId) as
+      | { id: number; pbn: string; board_no: number; collection_id: number }
+      | undefined;
+    const collection = row ? getCollectionById(row.collection_id) : null;
+    if (!row || !collection || !canViewCollection(collection, v)) return Response.json({ error: '牌局不存在' }, { status: 404 });
     return pbnResponse(row.pbn.endsWith('\n') ? row.pbn : `${row.pbn}\n`, `board-${row.board_no || row.id}`);
   }
 
   const roundId = Number(searchParams.get('round'));
   if (Number.isFinite(roundId) && roundId > 0) {
-    const round = db.prepare('SELECT id, title FROM rounds WHERE id = ?').get(roundId) as { id: number; title: string } | undefined;
-    if (!round) return Response.json({ error: '轮次不存在' }, { status: 404 });
+    const round = db.prepare('SELECT id, title, collection_id FROM rounds WHERE id = ?').get(roundId) as
+      | { id: number; title: string; collection_id: number }
+      | undefined;
+    const collection = round ? getCollectionById(round.collection_id) : null;
+    if (!round || !collection || !canViewCollection(collection, v)) return Response.json({ error: '轮次不存在' }, { status: 404 });
     const rows = db.prepare('SELECT id, pbn FROM boards WHERE round_id = ? ORDER BY board_no, id').all(roundId) as unknown as ExportBoardRow[];
     return pbnResponse(rows.map((r) => r.pbn.trimEnd()).join('\n\n') + '\n', round.title, `round-${round.id}`);
   }
 
   const slug = searchParams.get('collection');
   if (slug) {
-    const collection = db.prepare('SELECT id, title FROM collections WHERE slug = ?').get(slug) as { id: number; title: string } | undefined;
-    if (!collection) return Response.json({ error: '牌集不存在' }, { status: 404 });
+    const collection = getCollectionBySlug(slug);
+    if (!collection || !canViewCollection(collection, v)) return Response.json({ error: '牌集不存在' }, { status: 404 });
     const rows = db
       .prepare(`
         SELECT b.id, b.pbn FROM boards b

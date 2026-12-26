@@ -1,40 +1,44 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, ExternalLink, Inbox, MapPin, Play, Trophy } from 'lucide-react';
 import { accentStyle } from '@/components/collection-card';
+import { canViewCollection } from '@/lib/server/access';
+import { getViewer } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
-import { getCollectionDetail, listCollections } from '@/lib/server/queries';
+import { getCollectionDetail } from '@/lib/server/queries';
 
-// 赛事详情：ISR 缓存 5 分钟；构建时预渲染所有公开牌集，便于客户端预取
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  ensureSeeded();
-  return listCollections().map((c) => ({ slug: c.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** 私密牌集不对外展示；但没有任何牌局的空牌集（如默认牌集）允许打开空状态页，而不是 404 */
-function canViewCollection(detail: { isPublic: boolean; boardCount: number }): boolean {
-  return detail.isPublic || detail.boardCount === 0;
+/** 判断牌集是否可访问：权限规则 + 兼容“公开空间里的空牌集（如默认牌集）显示空状态页” */
+async function loadVisibleCollection(slug: string) {
+  ensureSeeded();
+  const viewer = await getViewer();
+  const detail = getCollectionDetail(slug, { includePrivate: true });
+  if (!detail) return null;
+  const allowed =
+    canViewCollection(detail, viewer) ||
+    (!detail.isPersonal && detail.boardCount === 0 && detail.spacePublic);
+  return allowed ? { detail, viewer } : null;
 }
 
-export async function generateMetadata({ params }: EventPageProps) {
+export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { slug } = await params;
-  ensureSeeded();
-  const detail = getCollectionDetail(slug);
-  if (!detail || !canViewCollection(detail)) return { title: '赛事不存在' };
+  const loaded = await loadVisibleCollection(slug);
+  if (!loaded) return { title: '赛事不存在' };
+  const { detail } = loaded;
   return { title: detail.title, description: detail.isPublic ? detail.description || detail.subtitle : undefined };
 }
 
 export default async function EventDetailPage({ params }: EventPageProps) {
   const { slug } = await params;
-  ensureSeeded();
-  const detail = getCollectionDetail(slug);
-  if (!detail || !canViewCollection(detail)) notFound();
+  const loaded = await loadVisibleCollection(slug);
+  if (!loaded) notFound();
+  const { detail, viewer } = loaded;
 
   const accent = accentStyle(detail.accent);
   const firstRound = detail.stages.flatMap((s) => s.rounds)[0] ?? null;
@@ -140,7 +144,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             <Link href="/events" className="btn btn-sm btn-surface">
               <ArrowLeft size={14} /> 返回赛事存档
             </Link>
-            {!detail.isPublic && (
+            {!detail.isPublic && viewer.isAdmin && (
               <Link href="/admin" className="btn btn-sm btn-primary">
                 去管理后台导入 <ArrowRight size={14} />
               </Link>

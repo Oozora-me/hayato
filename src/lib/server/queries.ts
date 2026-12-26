@@ -1,5 +1,13 @@
 import { getDb } from './db';
 import {
+  ADMIN_VIEWER,
+  canViewCollection,
+  canViewSpace,
+  memberSpaceIds,
+  normalizeViewer,
+  type Viewer,
+} from './access';
+import {
   mapBoardRecord,
   mapBoardSummary,
   type BoardGroup,
@@ -26,8 +34,14 @@ export interface CollectionSummary {
   sourceUrl: string;
   accent: string;
   isPublic: boolean;
+  /** 所属空间是否公开 */
+  spacePublic: boolean;
   /** 是否允许从本地牌库上传牌局到此牌集 */
   allowUpload: boolean;
+  /** 个人牌集：归属用户 id（普通牌集为 null） */
+  ownerUserId: number | null;
+  isPersonal: boolean;
+  ownerName: string;
   sortOrder: number;
   createdAt: string;
   boardCount: number;
@@ -42,6 +56,8 @@ export interface SpaceSummary {
   subtitle: string;
   description: string;
   isPublic: boolean;
+  allowRegister: boolean;
+  allowMemberUpload: boolean;
   sortOrder: number;
   collectionCount: number;
   boardCount: number;
@@ -98,6 +114,10 @@ interface RawCollectionRow {
   space_id: number | null;
   space_title?: string | null;
   space_slug?: string | null;
+  space_is_public?: number | null;
+  owner_user_id?: number | null;
+  is_personal?: number | null;
+  owner_name?: string | null;
   slug: string;
   title: string;
   subtitle: string;
@@ -122,6 +142,8 @@ const COLLECTION_SELECT = `
 SELECT c.*,
   (SELECT title FROM spaces s WHERE s.id = c.space_id) AS space_title,
   (SELECT slug FROM spaces s WHERE s.id = c.space_id) AS space_slug,
+  (SELECT is_public FROM spaces s WHERE s.id = c.space_id) AS space_is_public,
+  (SELECT display_name FROM users u WHERE u.id = c.owner_user_id) AS owner_name,
   (SELECT COUNT(*) FROM boards b WHERE b.collection_id = c.id) AS board_count,
   (SELECT COUNT(*) FROM rounds r WHERE r.collection_id = c.id) AS round_count,
   (SELECT COUNT(*) FROM stages s WHERE s.collection_id = c.id) AS stage_count
@@ -146,7 +168,11 @@ function mapCollection(row: RawCollectionRow): CollectionSummary {
     sourceUrl: row.source_url ?? '',
     accent: row.accent ?? 'emerald',
     isPublic: Boolean(row.is_public),
+    spacePublic: row.space_is_public === null || row.space_is_public === undefined ? true : Boolean(row.space_is_public),
     allowUpload: Boolean(row.allow_upload),
+    ownerUserId: row.owner_user_id === null || row.owner_user_id === undefined ? null : Number(row.owner_user_id),
+    isPersonal: Boolean(row.is_personal),
+    ownerName: row.owner_name ?? '',
     sortOrder: row.sort_order ?? 0,
     createdAt: row.created_at,
     boardCount: Number(row.board_count ?? 0),
@@ -155,10 +181,13 @@ function mapCollection(row: RawCollectionRow): CollectionSummary {
   };
 }
 
-export function listCollections(options?: { includePrivate?: boolean; spaceId?: number | null }): CollectionSummary[] {
+export function listCollections(options?: {
+  includePrivate?: boolean;
+  spaceId?: number | null;
+  viewer?: Viewer | null;
+}): CollectionSummary[] {
   const clauses: string[] = [];
   const params: number[] = [];
-  if (!options?.includePrivate) clauses.push('c.is_public = 1');
   if (options?.spaceId !== undefined && options.spaceId !== null) {
     clauses.push('c.space_id = ?');
     params.push(options.spaceId);
@@ -167,7 +196,10 @@ export function listCollections(options?: { includePrivate?: boolean; spaceId?: 
   const rows = getDb()
     .prepare(`${COLLECTION_SELECT} ${where} ORDER BY c.sort_order ASC, c.id ASC`)
     .all(...params) as unknown as RawCollectionRow[];
-  return rows.map(mapCollection);
+  const list = rows.map(mapCollection);
+  if (options?.includePrivate || options?.viewer?.isAdmin) return list;
+  const viewer = normalizeViewer(options?.viewer);
+  return list.filter((c) => canViewCollection(c, viewer));
 }
 
 interface RawSpaceRow {
@@ -177,6 +209,8 @@ interface RawSpaceRow {
   subtitle: string;
   description: string;
   is_public: number;
+  allow_register?: number;
+  allow_member_upload?: number;
   sort_order: number;
   collection_count?: number;
   board_count?: number;
@@ -190,6 +224,8 @@ function mapSpace(row: RawSpaceRow): SpaceSummary {
     subtitle: row.subtitle ?? '',
     description: row.description ?? '',
     isPublic: Boolean(row.is_public),
+    allowRegister: Boolean(row.allow_register),
+    allowMemberUpload: row.allow_member_upload === undefined ? true : Boolean(row.allow_member_upload),
     sortOrder: row.sort_order ?? 0,
     collectionCount: Number(row.collection_count ?? 0),
     boardCount: Number(row.board_count ?? 0),
@@ -203,12 +239,15 @@ SELECT s.*,
 FROM spaces s
 `;
 
-export function listSpaces(options?: { includePrivate?: boolean }): SpaceSummary[] {
-  const where = options?.includePrivate ? '' : 'WHERE s.is_public = 1';
+export function listSpaces(options?: { includePrivate?: boolean; viewer?: Viewer | null }): SpaceSummary[] {
   const rows = getDb()
-    .prepare(`${SPACE_SELECT} ${where} ORDER BY s.sort_order ASC, s.id ASC`)
+    .prepare(`${SPACE_SELECT} ORDER BY s.sort_order ASC, s.id ASC`)
     .all() as unknown as RawSpaceRow[];
-  return rows.map(mapSpace);
+  const spaces = rows.map(mapSpace);
+  if (options?.includePrivate || options?.viewer?.isAdmin) return spaces;
+  const viewer = normalizeViewer(options?.viewer);
+  const memberIds = memberSpaceIds(viewer.userId);
+  return spaces.filter((s) => canViewSpace(s, viewer) || (viewer.userId !== null && memberIds.has(s.id)));
 }
 
 export function getSpaceBySlug(slug: string): SpaceSummary | null {
@@ -223,14 +262,61 @@ export interface UploadTarget {
   slug: string;
   title: string;
   subtitle: string;
+  isPersonal: boolean;
 }
 
-/** 允许本地牌库上传牌局的公开牌集（后台可为任意牌集开启 allow_upload） */
+/** 管理员可上传的公开牌集（非个人牌集；后台可为任意牌集开启 allow_upload） */
 export function listUploadableCollections(): UploadTarget[] {
   const rows = getDb()
-    .prepare('SELECT id, slug, title, subtitle FROM collections WHERE allow_upload = 1 AND is_public = 1 ORDER BY sort_order ASC, id ASC')
+    .prepare(
+      'SELECT id, slug, title, subtitle FROM collections WHERE allow_upload = 1 AND is_public = 1 AND is_personal = 0 ORDER BY sort_order ASC, id ASC',
+    )
     .all() as unknown as { id: number; slug: string; title: string; subtitle: string }[];
-  return rows.map((r) => ({ id: r.id, slug: r.slug, title: r.title, subtitle: r.subtitle ?? '' }));
+  return rows.map((r) => ({ id: r.id, slug: r.slug, title: r.title, subtitle: r.subtitle ?? '', isPersonal: false }));
+}
+
+/** 按当前登录身份列出可上传目标：管理员→开启上传的公开牌集；空间 owner/editor→空间内开启上传的非个人牌集；普通用户→自己的个人牌集 */
+export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget[] {
+  const v = normalizeViewer(viewer);
+  if (v.isAdmin) return listUploadableCollections();
+  if (v.userId === null) return [];
+  const rows = getDb()
+    .prepare(
+      `SELECT c.id, c.slug, c.title, c.subtitle, c.is_personal
+       FROM collections c JOIN spaces s ON s.id = c.space_id
+       WHERE (
+         (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1
+           AND EXISTS (SELECT 1 FROM space_members m WHERE m.space_id = c.space_id AND m.user_id = ?))
+         OR
+         (c.is_personal = 0 AND c.allow_upload = 1
+           AND EXISTS (SELECT 1 FROM space_members m WHERE m.space_id = c.space_id AND m.user_id = ? AND m.role IN ('owner', 'editor')))
+       )
+       ORDER BY c.is_personal DESC, c.sort_order ASC, c.id ASC`,
+    )
+    .all(v.userId, v.userId, v.userId) as unknown as { id: number; slug: string; title: string; subtitle: string; is_personal: number }[];
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    subtitle: r.subtitle ?? '',
+    isPersonal: Boolean(r.is_personal),
+  }));
+}
+
+/** 注册页可选主空间（开放注册且公开的空间） */
+export function listRegisterableSpaces(): { id: number; slug: string; title: string; subtitle: string }[] {
+  const rows = getDb()
+    .prepare('SELECT id, slug, title, subtitle FROM spaces WHERE allow_register = 1 ORDER BY sort_order ASC, id ASC')
+    .all() as unknown as { id: number; slug: string; title: string; subtitle: string }[];
+  return rows.map((r) => ({ id: Number(r.id), slug: String(r.slug), title: String(r.title), subtitle: String(r.subtitle ?? '') }));
+}
+
+/** 某用户的个人牌集列表（「我的」页面使用） */
+export function listPersonalCollectionsForUser(userId: number): CollectionSummary[] {
+  const rows = getDb()
+    .prepare(`${COLLECTION_SELECT} WHERE c.is_personal = 1 AND c.owner_user_id = ? ORDER BY c.id ASC`)
+    .all(userId) as unknown as RawCollectionRow[];
+  return rows.map(mapCollection);
 }
 
 function getCollectionRow(slugOrId: string | number): RawCollectionRow | undefined {
@@ -251,10 +337,14 @@ export function getCollectionById(id: number): CollectionSummary | null {
   return row ? mapCollection(row) : null;
 }
 
-export function getCollectionDetail(slugOrId: string | number): CollectionDetail | null {
+export function getCollectionDetail(
+  slugOrId: string | number,
+  options?: { includePrivate?: boolean; viewer?: Viewer | null },
+): CollectionDetail | null {
   const row = getCollectionRow(slugOrId);
   if (!row) return null;
   const collection = mapCollection(row);
+  if (options?.viewer && !options.includePrivate && !canViewCollection(collection, options.viewer)) return null;
   const db = getDb();
 
   const stageRows = db
@@ -331,7 +421,7 @@ export function groupBoards(boards: BoardSummary[]): BoardGroup[] {
   return groups;
 }
 
-export function getRoundDetail(roundId: number, options?: { includePrivate?: boolean }): RoundDetail | null {
+export function getRoundDetail(roundId: number, options?: { includePrivate?: boolean; viewer?: Viewer | null }): RoundDetail | null {
   const db = getDb();
   const roundRow = db.prepare('SELECT id, stage_id, collection_id, title, subtitle, sort_order, source_file FROM rounds WHERE id = ?').get(roundId) as
     | { id: number; stage_id: number; collection_id: number; title: string; subtitle: string; sort_order: number; source_file: string }
@@ -339,7 +429,8 @@ export function getRoundDetail(roundId: number, options?: { includePrivate?: boo
   if (!roundRow) return null;
   const collection = getCollectionById(roundRow.collection_id);
   if (!collection) return null;
-  if (!collection.isPublic && !options?.includePrivate) return null;
+  const viewer = options?.includePrivate ? ADMIN_VIEWER : normalizeViewer(options?.viewer);
+  if (!canViewCollection(collection, viewer)) return null;
 
   const boardRows = db
     .prepare(`SELECT ${SUMMARY_COLS} FROM boards b WHERE b.round_id = ? ORDER BY b.board_no ASC, b.id ASC`)
@@ -384,13 +475,17 @@ export function findBoardIdInTable(roundId: number, boardNo: number, tableNo: st
   return row?.id ?? null;
 }
 
-export function getBoardPageData(boardId: number, options?: { includePrivate?: boolean; table?: string }): BoardPageData | null {
+export function getBoardPageData(
+  boardId: number,
+  options?: { includePrivate?: boolean; table?: string; viewer?: Viewer | null },
+): BoardPageData | null {
   const db = getDb();
   const row = db.prepare('SELECT * FROM boards WHERE id = ?').get(boardId) as unknown as RawBoardRow | undefined;
   if (!row) return null;
   const collection = getCollectionById(row.collection_id);
   if (!collection) return null;
-  if (!collection.isPublic && !options?.includePrivate) return null;
+  const viewer = options?.includePrivate ? ADMIN_VIEWER : normalizeViewer(options?.viewer);
+  if (!canViewCollection(collection, viewer)) return null;
 
   const board = mapBoardRecord(row);
   let round: RoundSummary | null = null;

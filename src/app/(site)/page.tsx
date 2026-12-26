@@ -32,7 +32,13 @@ interface HeroPick {
 function pickHeroBoard(): HeroPick | null {
   const db = getDb();
   const rows = db
-    .prepare('SELECT id, pbn FROM boards WHERE has_play = 1 ORDER BY id LIMIT 12')
+    .prepare(
+      `SELECT b.id, b.pbn FROM boards b
+       JOIN collections c ON c.id = b.collection_id
+       LEFT JOIN spaces s ON s.id = c.space_id
+       WHERE b.has_play = 1 AND c.is_public = 1 AND (c.space_id IS NULL OR s.is_public = 1)
+       ORDER BY b.id LIMIT 12`,
+    )
     .all() as unknown as { id: number; pbn: string }[];
   for (const row of rows) {
     const { boards } = parsePbn(row.pbn);

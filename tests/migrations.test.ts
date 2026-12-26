@@ -1,0 +1,91 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { appliedMigrations, runMigrations } from '@/lib/server/migrations';
+import { getDb, resetDbCache } from '@/lib/server/db';
+
+let dbFile = '';
+const originalPath = process.env.DATABASE_PATH;
+const realMigrations = path.join(process.cwd(), 'db', 'migrations');
+
+function cleanup(file: string): void {
+  for (const suffix of ['', '-wal', '-shm']) {
+    try {
+      fs.rmSync(`${file}${suffix}`, { force: true });
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+beforeEach(() => {
+  dbFile = path.join(os.tmpdir(), `bridge-deck-mig-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
+  process.env.DATABASE_PATH = dbFile;
+  resetDbCache();
+});
+
+afterEach(() => {
+  resetDbCache();
+  if (originalPath === undefined) delete process.env.DATABASE_PATH;
+  else process.env.DATABASE_PATH = originalPath;
+  cleanup(dbFile);
+});
+
+describe('migrations: 版本化 SQL 迁移', () => {
+  it('新库按顺序应用 v0_01、v0_02、v1_01 并记录 schema_migrations', () => {
+    const db = getDb();
+    expect(appliedMigrations(db)).toEqual(['v0_01_schema', 'v0_02_seed_spaces', 'v1_01_users_permissions']);
+    const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
+    for (const t of ['spaces', 'collections', 'users', 'sessions', 'space_members', 'schema_migrations']) {
+      expect(tables).toContain(t);
+    }
+    const spaces = db.prepare('SELECT slug, allow_register, allow_member_upload FROM spaces ORDER BY sort_order').all() as unknown as {
+      slug: string;
+      allow_register: number;
+      allow_member_upload: number;
+    }[];
+    expect(spaces.map((s) => s.slug)).toEqual(['pro-events', 'oozora', 'hegong']);
+    expect(spaces.find((s) => s.slug === 'hegong')?.allow_register).toBe(1);
+    expect(spaces.find((s) => s.slug === 'pro-events')?.allow_register).toBe(0);
+  });
+
+  it('已应用的迁移不会重复执行（后台修改的开关不会被后续启动覆盖）', () => {
+    const db = getDb();
+    db.prepare("UPDATE spaces SET allow_register = 0 WHERE slug = 'hegong'").run();
+    resetDbCache();
+    const again = getDb();
+    const row = again.prepare("SELECT allow_register FROM spaces WHERE slug = 'hegong'").get() as { allow_register: number };
+    expect(Number(row.allow_register)).toBe(0);
+  });
+
+  it('旧 v0 数据库升级到 v1：保留既有数据并补齐用户体系列/表', () => {
+    // 只应用 v0 迁移模拟线上旧库
+    const v0Dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hayato-v0-'));
+    try {
+      for (const name of ['v0_01_schema.sql', 'v0_02_seed_spaces.sql']) {
+        fs.copyFileSync(path.join(realMigrations, name), path.join(v0Dir, name));
+      }
+      const db = new DatabaseSync(dbFile);
+      db.exec('PRAGMA foreign_keys = ON');
+      runMigrations(db, v0Dir);
+      db.prepare("INSERT INTO collections (space_id, slug, title, kind, category, is_public) VALUES ((SELECT id FROM spaces WHERE slug='hegong'), 'old-set', '旧牌集', 'event', '经典赛事', 1)").run();
+      const before = (db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }).n;
+      const applied = runMigrations(db, realMigrations);
+      expect(applied).toContain('v1_01_users_permissions');
+      const after = (db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }).n;
+      expect(after).toBe(before);
+      const row = db.prepare("SELECT owner_user_id, is_personal FROM collections WHERE slug = 'old-set'").get() as { owner_user_id: unknown; is_personal: number };
+      expect(row.owner_user_id).toBeNull();
+      expect(Number(row.is_personal)).toBe(0);
+      const cols = (db.prepare('PRAGMA table_info(spaces)').all() as unknown as { name: string }[]).map((c) => c.name);
+      expect(cols).toContain('allow_register');
+      expect(cols).toContain('allow_member_upload');
+      expect((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n).toBe(0); // 管理员账号由应用启动时补建
+      db.close();
+    } finally {
+      fs.rmSync(v0Dir, { recursive: true, force: true });
+    }
+  });
+});

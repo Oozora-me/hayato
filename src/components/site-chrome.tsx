@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { FolderOpen, Layers, Menu, Moon, Sun, Trophy, House, Settings2, X } from 'lucide-react';
+import { FolderOpen, Layers, LogIn, Menu, Moon, Sun, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
 import { SupportLink } from './support-link';
 import { CURRENT_VERSION } from '@/lib/changelog';
 
@@ -82,9 +82,19 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   );
 }
 
-export function SiteHeader() {
+export interface HeaderUser {
+  id: number;
+  username: string;
+  displayName: string;
+  role: 'user' | 'admin';
+  status?: 'pending' | 'active' | 'disabled';
+}
+
+export function SiteHeader({ user = null, isAdmin = false }: { user?: HeaderUser | null; isAdmin?: boolean }) {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  const items = NAV.filter((item) => item.href !== '/admin' || isAdmin);
+  const initial = (user?.displayName || user?.username || '?').slice(0, 1).toUpperCase();
 
   useEffect(() => {
     setOpen(false);
@@ -96,7 +106,7 @@ export function SiteHeader() {
         <Brand />
 
         <nav className="hidden items-center gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-[0_1px_0_rgba(255,255,255,0.04)] md:flex">
-          {NAV.map((item) => {
+          {items.map((item) => {
             const active = item.match(pathname);
             return (
               <Link
@@ -114,6 +124,34 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {user ? (
+            <Link
+              href="/me"
+              className="hidden items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pl-1 pr-3 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold/50 hover:text-ink sm:inline-flex"
+              title={`个人中心（${user.displayName}${user.status === 'pending' ? ' · 待审核' : ''}）`}
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-primary-ink">{initial}</span>
+              <span className="max-w-24 truncate">{user.displayName}</span>
+              {user.status === 'pending' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">待审核</span>}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink sm:inline-flex"
+                title="登录账号"
+              >
+                <LogIn size={14} /> 登录
+              </Link>
+              <Link
+                href="/register"
+                className="hidden items-center gap-1 rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 transition-colors hover:border-gold hover:text-gold sm:inline-flex"
+                title="注册新账号"
+              >
+                <UserRound size={14} /> 注册
+              </Link>
+            </>
+          )}
           <ThemeToggle />
           <button
             type="button"
@@ -130,7 +168,7 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-line bg-bg md:hidden">
           <nav className="container-page grid gap-1 py-3">
-            {NAV.map((item) => {
+            {items.map((item) => {
               const active = item.match(pathname);
               return (
                 <Link
@@ -145,6 +183,23 @@ export function SiteHeader() {
                 </Link>
               );
             })}
+            <div className="mt-2 flex items-center gap-2 border-t border-line pt-3">
+              {user ? (
+                <Link href="/me" className="flex flex-1 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-2 hover:bg-surface-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-primary-ink">{initial}</span>
+                  个人中心 · {user.displayName}
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className="btn btn-sm btn-surface flex-1 justify-center">
+                    <LogIn size={14} /> 登录
+                  </Link>
+                  <Link href="/register" className="btn btn-sm btn-primary flex-1 justify-center">
+                    <UserRound size={14} /> 注册
+                  </Link>
+                </>
+              )}
+            </div>
           </nav>
         </div>
       )}
@@ -152,7 +207,7 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <footer className="mt-16 border-t border-line bg-surface-2/40">
       <div className="container-page grid gap-8 py-10 md:grid-cols-[1.5fr_1fr_1fr]">
@@ -186,7 +241,7 @@ export function SiteFooter() {
             <li><a href="https://www.oozora.top/" className="hover:text-primary">个人主页</a></li>
             <li><a href="https://www.oozora.top/md/" className="hover:text-primary">桥牌笔记</a></li>
             <li><a href="https://github.com/Oozora-me/hayato" className="hover:text-primary">GitHub 仓库</a></li>
-            <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>
+            {isAdmin && <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>}
           </ul>
         </div>
       </div>
