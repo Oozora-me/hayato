@@ -28,7 +28,7 @@
 | F-008 | 管理后台、访问统计与反馈 | released | `features/F-008-admin-analytics-feedback.md` |
 | F-009 | 发布体验、主题与移动端大字适配 | released | `features/F-009-release-ux-accessibility.md` |
 | F-010 | 数据存储、备份与部署运维 | released | `features/F-010-ops-backup.md` |
-| F-011 | 用户体系与空间权限 | draft | `features/F-011-user-system.md` |
+| F-011 | 用户体系与空间权限 | accepted | `features/F-011-user-system.md` |
 
 架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`。
 发布记录：`releases/v0.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。

@@ -74,7 +74,7 @@ page_views (id, path, referrer, visitor, created_at)
 
 - 当前只有**站点管理员**：`/admin` 输入 `ADMIN_PASSWORD`，签发 HMAC 签名 Cookie `bd_admin`（默认 7 天），`isAdmin()` 用于页面与 API `requireAdminApi()`；默认密码 `bridge-admin` 仅用于本地，线上必须通过环境变量修改。
 - 公开内容：仅 `is_public` 的空间/牌集对匿名用户可见。私密牌集仅管理员可通过 `includePrivate` 读取。
-- 规划中的普通用户体系见 `features/F-011-user-system.md`：用户名/Space 主空间/个人牌集/空间成员角色（owner/editor/viewer），尚未实现。新增表与权限校验必须保持匿名浏览行为不变、保留现有管理员应急入口。
+- 规划中的普通用户体系见 `features/F-011-user-system.md`（已定稿 accepted）：用户名/手机号/密码/图形验证码、主空间（首期仅合工之家空间开放注册）、自动个人牌集与上传、空间成员角色（owner/editor/viewer）；尚未实现。新增表与权限校验必须保持匿名浏览行为不变、保留现有管理员应急入口。
 
 ## 6. 核心流程
 
