@@ -19,8 +19,8 @@ export interface LocalCollection {
   boards: LocalBoard[];
 }
 
-// 历史 IndexedDB 名称保持兼容，避免已有用户本地牌库数据丢失（不要直接改名）
-const DB_NAME = 'bridgedeck-local';
+// 仅浏览器本地牌库；只影响未上传的本机旧数据，不与服务端/云端牌集相关
+const DB_NAME = 'hayato-local';
 const STORE = 'collections';
 const DB_VERSION = 1;
 

@@ -54,8 +54,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         title: '命名与兼容',
         items: [
-          '清理文档、Docker 示例与导出默认文件名中的旧名称 BridgeDeck，统一为 Hayato。',
-          '双明手缓存改用新键并自动迁移旧缓存；本地牌库 IndexedDB 名称保持兼容，避免丢失已有数据。',
+          '清理文档、Docker 示例、缓存键与导出默认文件名中的旧品牌名，统一为 Hayato。',
+          '双明手缓存与本地牌库 IndexedDB 均改用 Hayato 命名（仅本机数据，云端牌集与账号不受影响）。',
         ],
       },
     ],

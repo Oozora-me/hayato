@@ -3,8 +3,6 @@
 import type { DdResult } from '@/lib/core/types';
 
 const STORAGE_KEY = 'hayato.dd.cache.v2';
-/** 旧版 key 保留读取兼容，首次成功迁移到新 key 后移除 */
-const LEGACY_STORAGE_KEY = 'bridgedeck.dd.cache.v2';
 const MAX_ENTRIES = 4000;
 
 type CacheMap = Record<string, DdResult>;
@@ -31,12 +29,7 @@ function ensureLoaded(): void {
   if (loaded || typeof window === 'undefined') return;
   loaded = true;
   try {
-    let raw = window.localStorage.getItem(STORAGE_KEY);
-    let fromLegacy = false;
-    if (!raw) {
-      raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-      fromLegacy = Boolean(raw);
-    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const valid: CacheMap = {};
@@ -50,14 +43,6 @@ function ensureLoaded(): void {
     if (count > 0) {
       map = valid;
       snapshot = { map, version: snapshot.version + 1 };
-      if (fromLegacy) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
-          window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-        } catch {
-          // 新 key 写入失败时保留旧 key，下次再试
-        }
-      }
     }
   } catch {
     // 本地缓存损坏时忽略，重新开始累积
