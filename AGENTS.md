@@ -60,8 +60,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 用户状态：`pending`（待审核，注册默认）/ `active`（正常）/ `disabled`（禁用）。`pending` 可登录与只读浏览，但所有写接口（上传、修改资料/密码、改个人牌集）必须返回 403 并提示待审核；管理员在「管理后台 → 用户管理」审核通过（`approve`）后变为 `active`，同时自动为其各允许上传空间创建个人牌集。禁用用户/重置密码立即使其所有会话失效。
 - 个人牌集：每个用户在每个空间最多一个，`owner_user_id` + `is_personal=1`，slug 规则 `u-{userId}-{spaceId}`，默认标题 `{displayName}的牌集`，分类「个人牌集」，所在空间为主空间（或管理员加入的空间），审核通过时创建；默认公开，本人可在 `/me` 改名/切换私密。
 - 权限与可见性统一放 `src/lib/server/access.ts`：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；站点管理员全量。页面/API/导出（`/api/export`）都必须走同一套 viewer 校验，禁止只在前端隐藏。
-- 上传（`/api/admin/publish`）：普通用户仅能上传到自己的个人牌集且要求仍是该空间成员、空间 `allow_member_upload=1`；空间 owner/editor 可上传到空间内有编辑权限、同时公开且 `allow_upload=1` 的非个人牌集；站点管理员可上传公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集。非个人牌集关闭 `allow_upload` 时前端不得列出、接口必须拒绝。上传按用户+IP 限流。
-- 空间管理开关：`is_public`、`allow_register`、`allow_member_upload` 在后台「空间管理」维护；首期仅合工之家空间 `allow_register=1`。导航「管理后台」仅管理员登录后显示。管理员可在「用户管理」直接更改任一用户的主空间；选择未加入的空间会自动加入为只读成员并设为主空间（唯一主空间）。
+- 上传（`/api/admin/publish`）：空间 `allow_member_upload=1` 是所有上传的总开关，关闭时空间内任何牌集都不可上传（站点管理员也不例外），前端不得列出、接口必须拒绝；开启后普通用户仅能上传到自己的个人牌集且要求仍是该空间成员；空间 owner/editor 可上传到空间内有编辑权限、同时公开且 `allow_upload=1` 的非个人牌集；站点管理员可上传允许上传空间内公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集。非个人牌集关闭 `allow_upload` 时接口同样拒绝。上传按用户+IP 限流。
+- 空间管理开关：`is_public`、`allow_register`、`allow_member_upload` 在后台「空间管理」维护，且空间卡片展示关联牌集（公开/私密、个人牌集所有者、上传开关是否生效）；首期仅合工之家空间 `allow_register=1`。导航「管理后台」仅管理员登录后显示。管理员可在「用户管理」直接更改任一用户的主空间；选择未加入的空间会自动加入为只读成员并设为主空间（唯一主空间）。
 
 ## 测试与质量
 

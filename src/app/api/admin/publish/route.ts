@@ -20,10 +20,10 @@ const schema = z.object({
 });
 
 /**
- * 把本地牌库里的牌集上传到云端指定牌集：
- * - 普通登录用户：只能上传到自己的个人牌集（需所属空间允许成员上传）；
+ * 把本地牌库里的牌集上传到云端指定牌集（空间「允许上传」为总开关，关闭时该空间内任何牌集都不能上传）：
+ * - 普通登录用户：只能上传到自己的个人牌集（需所属空间允许上传）；
  * - 空间 owner/editor：可上传到所在空间内有编辑权限、且公开并开启 allow_upload 的非个人牌集；
- * - 站点管理员：可上传到公开且开启 allow_upload 的非个人牌集，或自己的个人牌集。
+ * - 站点管理员：可上传到允许上传空间内公开且开启 allow_upload 的非个人牌集，或自己的个人牌集。
  * 每次上传在目标牌集下新建一个轮次归档，不再新建牌集。
  */
 export async function POST(request: Request) {
@@ -43,24 +43,33 @@ export async function POST(request: Request) {
     const target = getCollectionBySlug(body.collectionSlug);
     if (!target) return apiError('目标牌集不存在');
 
+    const spaceRow = target.spaceId
+      ? (getDb().prepare('SELECT allow_member_upload FROM spaces WHERE id = ?').get(target.spaceId) as
+          | { allow_member_upload: number }
+          | undefined)
+      : undefined;
+    const spaceAllowsUpload = Boolean(spaceRow?.allow_member_upload);
+
     if (target.isPersonal && target.ownerUserId === viewer.userId) {
-      const space = target.spaceId
-        ? (getDb().prepare('SELECT allow_member_upload FROM spaces WHERE id = ?').get(target.spaceId) as { allow_member_upload: number } | undefined)
-        : undefined;
-      if (!space || !space.allow_member_upload) return apiError('当前空间已关闭成员上传，请联系管理员');
+      if (!spaceAllowsUpload) return apiError('当前空间已关闭上传，请联系管理员', 403);
       if (viewer.userId !== null && !isSpaceMember(target.spaceId, viewer.userId) && !viewer.isAdmin) {
         return apiError('你已不是该空间成员，无法上传', 403);
       }
     } else if (!target.isPersonal && viewer.isAdmin) {
+      if (!spaceAllowsUpload) {
+        return apiError('该空间已关闭上传，如需上传请先在「空间管理」开启该空间的允许上传开关', 403);
+      }
       if (!target.allowUpload || !target.isPublic) {
         const allowed = listUploadableCollections();
         return apiError(
           allowed.length > 0
             ? `牌集「${target.title}」未开启上传权限，请选择：${allowed.map((c) => c.title).join('、')}`
-            : '没有开启上传权限的牌集，请先在管理后台为某个牌集开启「允许上传」',
+            : '没有开启上传权限的牌集，请先在「空间管理」开启空间上传，并在牌集上开启「允许本地牌库上传」',
+          403,
         );
       }
     } else if (!target.isPersonal && hasSpaceRole(target.spaceId, viewer, 'editor')) {
+      if (!spaceAllowsUpload) return apiError('该空间已关闭上传，无法向空间内牌集上传', 403);
       if (!target.allowUpload || !target.isPublic) {
         return apiError('该牌集未开启本地牌库上传（需在管理后台勾选「允许本地牌库上传到此牌集」并设为公开）', 403);
       }
