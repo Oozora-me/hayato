@@ -138,7 +138,7 @@ data/                      SQLite 数据文件（已 gitignore）
 ## 双明手说明
 
 - 使用 [`bridge-dds`](https://www.npmjs.com/package/bridge-dds)（Emscripten 编译的 DDS）在 Web Worker 中求解，每副牌首次约 1–3 秒，之后命中缓存
-- 缓存键包含定约/四手牌，保存在 `localStorage`（`hayato.dd.cache.v2`（自动迁移旧版 `bridgedeck.dd.cache.v2` 缓存），最多 4000 条，LRU 淘汰）
+- 缓存键包含定约/四手牌，保存在 `localStorage`（`hayato.dd.cache.v2`，最多 4000 条，LRU 淘汰）
 - 结果包含：4×5 定约表（NS 视角可赢墩数）、Par 定约与分数、当前定约双明手结果 vs 实战结果对比
 
 ## 部署到阿里云（ECS 单机）

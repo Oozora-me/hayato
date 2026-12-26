@@ -33,7 +33,7 @@ related_decisions: []
 - 非目标：不做服务端批量预计算/数据库级 DD 分析。
 
 ## 实现说明
-- **求解**：`bridge-dds` WASM 在 Web Worker 串行队列运行；每副首次约 1–3 秒；缓存键含定约与四手牌，存 localStorage（`hayato.dd.cache.v2`（旧键 `bridgedeck.dd.cache.v2` 首次读取时自动迁移），上限 4000 条 LRU）。
+- **求解**：`bridge-dds` WASM 在 Web Worker 串行队列运行；每副首次约 1–3 秒；缓存键含定约与四手牌，存 localStorage（`hayato.dd.cache.v2`，上限 4000 条 LRU）。
 - **4×5 表**：列=庄家座位（N/E/S/W），行=阶数，值=NS 可赢墩；Par 以表格信息展示。点击任意格子生成 `AssumedContract`（阶数由墩数推导 `level = clamp(tricks-6, 1, 7)`，庄家为列，首攻=庄家左手），通过 `applyAssumedContract` 清空旧出牌/结果/得分并在本页临时推演，顶部 chip 与「恢复原定约」可还原，不修改/导出原牌局。
 - **候选牌**：分析模式下调用 `useCandidateResults` 对当前出牌者每张合法牌求解，显示 ±墩徽标与标题说明；实战模式可开提示但不可点。
 - **遮挡**：按座位 N/E/S/W 遮挡手牌（牌背占位、隐藏 HCP/候选徽标）；任意一家遮挡时 `DdPanel` 隐藏并暂停求解、工作台/投屏结果开关禁用、`AnalysisStatus` 提示取消后恢复；全局 `localStorage('bd-masked-seats')` 跨牌局保留。
@@ -58,4 +58,4 @@ related_decisions: []
 | 2026-12-24 | v0 | a89e04f | 按座位遮挡手牌 | E2E |
 | 2026-12-24 | v0 | 85422f4 | 任意遮挡时隐藏全部双明手结果 | E2E |
 | 2026-12-25 | v0 | c1feca4 | 4×5 表格点击假设定约开始出牌分析 | 单测/E2E |
-| 2026-12-26 | v1.1 | 见 releases/v1.1.md | 双明手缓存键改为 `hayato.dd.cache.v2`，自动迁移旧 `bridgedeck.dd.cache.v2` | 单测 `tests/dd-cache.test.ts` |
+| 2026-12-26 | v1.1 | 见 releases/v1.1.md | 双明手缓存键改为 `hayato.dd.cache.v2` | 单测/E2E |
