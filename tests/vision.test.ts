@@ -83,6 +83,38 @@ describe('vision.parseScreenshot', () => {
     expect(board.pbn).toContain('[Auction "S"]');
   });
 
+  it('视觉模型接口瞬时网络失败时自动重试并成功', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const payload = { boards: [{ boardNo: 1, hands: fullDeal(), confidence: 'high' }] };
+    let attempts = 0;
+    calls = [];
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string, init?: RequestInit) => {
+          attempts += 1;
+          calls.push({ url, init });
+          if (attempts < 3) throw new TypeError('fetch failed');
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }),
+          };
+        }),
+      );
+      const result = await parseScreenshot({
+        image: 'data:image/png;base64,AAAA',
+        apiKey: 'test-key',
+        baseUrl: 'http://127.0.0.1:1',
+      });
+      expect(attempts).toBe(3);
+      expect(result.boards[0]!.pbn).not.toBeNull();
+      expect(warn).toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('请求体的 max_tokens 不超过 1024（避免 glm-4v-flash HTTP 400）', async () => {
     const payload = {
       boards: [{ boardNo: 1, hands: fullDeal(), confidence: 'high' }],
