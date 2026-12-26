@@ -28,7 +28,11 @@ describe('管理后台', () => {
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(1200);
       }
-      // 新建牌集表单可看到三个内置空间
+      // 默认进入空间管理；切到牌集管理后新建牌集表单可看到三个内置空间
+      const collectionsTab = page.getByRole('button', { name: '牌集管理' }).first();
+      await collectionsTab.waitFor({ state: 'visible', timeout: 10000 });
+      await collectionsTab.click();
+      await page.waitForTimeout(600);
       const newBtn = page.getByRole('button', { name: /新建牌集/ }).first();
       await newBtn.waitFor({ state: 'visible', timeout: 10000 });
       await newBtn.click();

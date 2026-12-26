@@ -468,52 +468,50 @@ export function LibraryView({
           </div>
 
           {uploadTargets.length > 0 ? (
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface-2/40 px-3.5 py-2.5">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <label htmlFor="library-upload-space" className="shrink-0 text-[12px] text-muted">
-                  上传到空间
-                </label>
-                <SelectField
-                  id="library-upload-space"
-                  value={currentGroup?.spaceSlug ?? ''}
-                  onChange={(e) => handleSpaceChange(e.target.value)}
-                  wrapperClassName="min-w-0 flex-1 basis-40"
-                  className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
-                  title="选择要上传到的空间（主空间优先）"
-                >
-                  {targetGroups.map((group) => (
-                    <option key={group.spaceSlug} value={group.spaceSlug}>
-                      {group.spaceTitle}
-                      {group.isPrimarySpace ? '（主空间）' : ''}
-                    </option>
-                  ))}
-                </SelectField>
-              </div>
-              {currentGroup && (
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <label htmlFor="library-upload-target" className="shrink-0 text-[12px] text-muted">
-                    目标牌集
-                  </label>
+            <div className="mt-3 rounded-2xl border border-line bg-surface-2/40 px-3.5 py-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block min-w-0" htmlFor="library-upload-space">
+                  <span className="label">上传到空间</span>
                   <SelectField
-                    id="library-upload-target"
-                    value={targetSlug}
-                    onChange={(e) => {
-                      setTargetSlug(e.target.value);
-                      setPublishMsg(null);
-                    }}
-                    wrapperClassName="min-w-0 flex-1 basis-40"
-                    className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
-                    title="选择该空间内有权限编辑的牌集"
+                    id="library-upload-space"
+                    value={currentGroup?.spaceSlug ?? ''}
+                    onChange={(e) => handleSpaceChange(e.target.value)}
+                    wrapperClassName="block w-full"
+                    className="input h-10 w-full py-0 pr-9 text-[13px]"
+                    title="选择要上传到的空间（主空间优先）"
                   >
-                    {currentGroup.targets.map((t) => (
-                      <option key={t.slug} value={t.slug}>
-                        {t.title}
-                        {t.isPersonal ? '（个人牌集）' : ''}
+                    {targetGroups.map((group) => (
+                      <option key={group.spaceSlug} value={group.spaceSlug}>
+                        {group.spaceTitle}
+                        {group.isPrimarySpace ? '（主空间）' : ''}
                       </option>
                     ))}
                   </SelectField>
-                </div>
-              )}
+                </label>
+                {currentGroup && (
+                  <label className="block min-w-0" htmlFor="library-upload-target">
+                    <span className="label">目标牌集</span>
+                    <SelectField
+                      id="library-upload-target"
+                      value={targetSlug}
+                      onChange={(e) => {
+                        setTargetSlug(e.target.value);
+                        setPublishMsg(null);
+                      }}
+                      wrapperClassName="block w-full"
+                      className="input h-10 w-full py-0 pr-9 text-[13px]"
+                      title="选择该空间内有权限编辑的牌集"
+                    >
+                      {currentGroup.targets.map((t) => (
+                        <option key={t.slug} value={t.slug}>
+                          {t.title}
+                          {t.isPersonal ? '（个人牌集）' : ''}
+                        </option>
+                      ))}
+                    </SelectField>
+                  </label>
+                )}
+              </div>
             </div>
           ) : !loggedIn ? (
             <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">

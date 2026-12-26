@@ -114,11 +114,11 @@ function formFromCollection(c: CollectionDetail): CollectionFormState {
 }
 
 const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
-  { key: 'collections', label: '牌集管理', icon: FolderPlus },
-  { key: 'import', label: '导入 PBN', icon: Upload },
-  { key: 'boards', label: '牌局管理', icon: ListChecks },
-  { key: 'users', label: '用户管理', icon: Users },
   { key: 'spaces', label: '空间管理', icon: Layers },
+  { key: 'collections', label: '牌集管理', icon: FolderPlus },
+  { key: 'boards', label: '牌局管理', icon: ListChecks },
+  { key: 'import', label: '导入 PBN', icon: Upload },
+  { key: 'users', label: '用户管理', icon: Users },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
   { key: 'feedback', label: '反馈', icon: MessageSquareText },
   { key: 'system', label: '服务器状态', icon: Server },
@@ -126,7 +126,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
 
 export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }: AdminConsoleProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<AdminTab>('collections');
+  const [tab, setTab] = useState<AdminTab>('spaces');
   const [pendingCount, setPendingCount] = useState(pendingUserCount);
   const [form, setForm] = useState<CollectionFormState | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -261,7 +261,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
           <div className="eyebrow">管理后台</div>
           <h1 className="mt-2 font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">站点管理</h1>
           <p className="mt-2 text-[13.5px] text-muted">
-            管理牌集与牌局、批量导入 PBN，维护用户、空间与成员权限，查看访问统计、反馈及服务器状态。
+            管理空间、牌集与牌局，批量导入 PBN，维护用户与成员权限，查看访问统计、反馈及服务器状态。
             {seededText && <span className="ml-1.5">数据初始化时间：{seededText}</span>}
           </p>
         </div>

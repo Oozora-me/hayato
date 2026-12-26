@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: '管理后台',
-  description: '管理牌集与牌局、用户与空间、访问统计、反馈及服务器状态。',
+  description: '管理空间、牌集与牌局、导入 PBN、用户与成员权限，查看访问统计、反馈及服务器状态。',
 };
 
 export default async function AdminPage() {

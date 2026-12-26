@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, Plus, RefreshCw, ShieldCheck, Trash2, TriangleAlert, UserPlus } from 'lucide-react';
+import { LoaderCircle, RefreshCw, Trash2, TriangleAlert, UserPlus } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
+import { Switch } from '@/components/switch';
+import { ToastViewport, useToast } from '@/components/toast';
 
 interface AdminSpaceMember {
   userId: number;
@@ -35,6 +37,36 @@ interface SimpleUser {
 }
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', editor: '编辑者', viewer: '只读成员' };
+
+function SettingSwitch({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled,
+  title,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: () => void;
+  disabled?: boolean;
+  title: string;
+}) {
+  return (
+    <div
+      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+        checked ? 'border-primary/35 bg-primary-soft/40' : 'border-line bg-surface-2/40'
+      }`}
+    >
+      <span className="min-w-0">
+        <span className="block text-[13px] font-medium text-ink">{label}</span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-muted">{hint}</span>
+      </span>
+      <Switch checked={checked} onChange={onChange} label={label} disabled={disabled} title={title} />
+    </div>
+  );
+}
 
 function AddMemberRow({
   space,
@@ -83,12 +115,12 @@ function AddMemberRow({
 
   return (
     <div className="mt-3 border-t border-line/70 pt-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="min-w-44 flex-1">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8.5rem_auto] sm:items-end">
+        <label className="block min-w-0">
           <span className="label">添加已有用户</span>
           <SelectField
             wrapperClassName="block w-full"
-            className="input w-full pr-9"
+            className="input h-10 w-full py-0 pr-9 text-[13px]"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
             title="选择要加入空间的用户"
@@ -100,11 +132,11 @@ function AddMemberRow({
             ))}
           </SelectField>
         </label>
-        <label className="w-32">
+        <label className="block min-w-0">
           <span className="label">角色</span>
           <SelectField
             wrapperClassName="block w-full"
-            className="input w-full pr-9"
+            className="input h-10 w-full py-0 pr-9 text-[13px]"
             value={role}
             onChange={(e) => setRole(e.target.value as 'owner' | 'editor' | 'viewer')}
             title="选择空间角色"
@@ -114,7 +146,7 @@ function AddMemberRow({
             <option value="owner">所有者</option>
           </SelectField>
         </label>
-        <button type="button" onClick={() => void add()} disabled={busy || !userId} className="btn btn-sm btn-primary">
+        <button type="button" onClick={() => void add()} disabled={busy || !userId} className="btn btn-primary h-10 shrink-0 px-5">
           {busy ? <LoaderCircle size={13} className="animate-spin-slow" /> : <UserPlus size={13} />} 添加
         </button>
       </div>
@@ -126,9 +158,9 @@ function AddMemberRow({
 export function AdminSpaces() {
   const [spaces, setSpaces] = useState<AdminSpaceRow[]>([]);
   const [users, setUsers] = useState<SimpleUser[]>([]);
+  const { toast, show: showToast, dismiss: dismissToast } = useToast(3200);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -160,7 +192,6 @@ export function AdminSpaces() {
     if (busyKey) return;
     setBusyKey(`${space.id}:settings`);
     setError(null);
-    setNotice(null);
     try {
       const res = await fetch(`/api/admin/spaces/${space.id}`, {
         method: 'PATCH',
@@ -169,7 +200,7 @@ export function AdminSpaces() {
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? '保存失败');
-      setNotice(okText);
+      showToast(okText);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : '保存失败');
@@ -182,7 +213,6 @@ export function AdminSpaces() {
     if (busyKey) return;
     setBusyKey(`${space.id}:member:${member.userId}`);
     setError(null);
-    setNotice(null);
     try {
       const res = await fetch(`/api/admin/spaces/${space.id}/members`, {
         method: 'POST',
@@ -191,7 +221,7 @@ export function AdminSpaces() {
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? '更新失败');
-      setNotice(`已更新 ${member.displayName} 在「${space.title}」的角色`);
+      showToast(`已更新 ${member.displayName} 在「${space.title}」的角色`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : '更新失败');
@@ -205,12 +235,11 @@ export function AdminSpaces() {
     if (busyKey) return;
     setBusyKey(`${space.id}:member:${member.userId}`);
     setError(null);
-    setNotice(null);
     try {
       const res = await fetch(`/api/admin/spaces/${space.id}/members?userId=${member.userId}`, { method: 'DELETE' });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? '移除失败');
-      setNotice(`已将 ${member.displayName} 移出「${space.title}」`);
+      showToast(`已将 ${member.displayName} 移出「${space.title}」`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : '移除失败');
@@ -218,11 +247,6 @@ export function AdminSpaces() {
       setBusyKey(null);
     }
   };
-
-  const toggleClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
-      active ? 'border-primary bg-primary text-primary-ink shadow-sm' : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink'
-    }`;
 
   return (
     <div className="space-y-4">
@@ -241,8 +265,6 @@ export function AdminSpaces() {
           <span>{error}</span>
         </div>
       )}
-      {notice && <div className="rounded-xl border border-success/30 bg-success-soft/50 px-3.5 py-2.5 text-[12.5px] text-ink">{notice}</div>}
-
       {loading && spaces.length === 0 ? (
         <div className="card flex items-center justify-center gap-2 px-5 py-12 text-[13px] text-muted">
           <LoaderCircle size={15} className="animate-spin-slow" /> 正在加载空间…
@@ -252,7 +274,7 @@ export function AdminSpaces() {
           {spaces.map((s) => {
             const settingBusy = busyKey === `${s.id}:settings`;
             return (
-              <li key={s.id} className="card p-4 sm:p-5">
+              <li key={s.id} className="card p-4 sm:p-5" data-admin-space-card>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -262,33 +284,36 @@ export function AdminSpaces() {
                     {s.subtitle && <p className="mt-0.5 text-[12.5px] text-ink-2">{s.subtitle}</p>}
                     {s.description && <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-muted">{s.description}</p>}
                   </div>
-                  <span className="chip shrink-0">{s.members.length} 位成员</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {settingBusy && <LoaderCircle size={14} className="animate-spin-slow text-muted" aria-label="正在保存空间设置" />}
+                    <span className="chip shrink-0">{s.members.length} 位成员</span>
+                  </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => void patchSpace(s, { isPublic: !s.isPublic }, `空间「${s.title}」已设为${s.isPublic ? '私密' : '公开'}（仅成员与管理员可见）`)}
+                <div className="mt-3 grid gap-2 border-t border-line/70 pt-3 sm:grid-cols-3">
+                  <SettingSwitch
+                    label="公开空间"
+                    hint={s.isPublic ? '所有人可浏览空间与公开牌集' : '仅空间成员与站点管理员可见'}
+                    checked={s.isPublic}
+                    onChange={() =>
+                      void patchSpace(s, { isPublic: !s.isPublic }, `空间「${s.title}」已设为${s.isPublic ? '私密' : '公开'}（仅成员与管理员可见）`)
+                    }
                     disabled={settingBusy}
-                    className={toggleClass(s.isPublic)}
-                    aria-pressed={s.isPublic}
                     title="公开空间所有人可浏览；私密空间仅空间成员与站点管理员可见"
-                  >
-                    {s.isPublic ? <ShieldCheck size={13} /> : null} {s.isPublic ? '公开空间' : '私密空间'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void patchSpace(s, { allowRegister: !s.allowRegister }, `空间「${s.title}」已${s.allowRegister ? '关闭' : '开放'}注册`)}
+                  />
+                  <SettingSwitch
+                    label="开放注册"
+                    hint={s.allowRegister ? '新用户注册时可选择该空间' : '不开放新用户注册'}
+                    checked={s.allowRegister}
+                    onChange={() => void patchSpace(s, { allowRegister: !s.allowRegister }, `空间「${s.title}」已${s.allowRegister ? '关闭' : '开放'}注册`)}
                     disabled={settingBusy}
-                    className={toggleClass(s.allowRegister)}
-                    aria-pressed={s.allowRegister}
                     title="开放注册后，新用户注册时可选择该空间作为主空间并自动加入"
-                  >
-                    <Plus size={13} /> {s.allowRegister ? '开放注册' : '注册未开放'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
+                  />
+                  <SettingSwitch
+                    label="成员可上传"
+                    hint={s.allowMemberUpload ? '成员自动拥有个人牌集并可上传' : '成员不能上传牌局'}
+                    checked={s.allowMemberUpload}
+                    onChange={() =>
                       void patchSpace(
                         s,
                         { allowMemberUpload: !s.allowMemberUpload },
@@ -296,13 +321,8 @@ export function AdminSpaces() {
                       )
                     }
                     disabled={settingBusy}
-                    className={toggleClass(s.allowMemberUpload)}
-                    aria-pressed={s.allowMemberUpload}
                     title="开启后，空间成员自动拥有个人牌集并可在本地牌库上传；关闭后成员无法上传"
-                  >
-                    <UserPlus size={13} /> {s.allowMemberUpload ? '成员可上传' : '成员上传已关闭'}
-                  </button>
-                  {settingBusy && <LoaderCircle size={14} className="animate-spin-slow text-muted" />}
+                  />
                 </div>
 
                 <div className="mt-4">
@@ -356,7 +376,7 @@ export function AdminSpaces() {
                     space={s}
                     users={users}
                     onAdded={async () => {
-                      setNotice(`已更新「${s.title}」的成员`);
+                      showToast(`已更新「${s.title}」的成员`);
                       await load();
                     }}
                   />
@@ -366,6 +386,8 @@ export function AdminSpaces() {
           })}
         </ul>
       )}
+
+      <ToastViewport toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

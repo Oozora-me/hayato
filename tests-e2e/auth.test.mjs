@@ -71,13 +71,14 @@ describe('用户体系与权限', () => {
       const tabLabels = (await page.locator('[data-admin-tabs] button').allInnerTexts()).map((t) => t.trim());
       assert.deepEqual(
         tabLabels,
-        ['牌集管理', '导入 PBN', '牌局管理', '用户管理', '空间管理', '访问统计', '反馈', '服务器状态'],
-        '后台标签应按内容 → 用户与空间 → 统计与反馈 → 服务器状态排序',
+        ['空间管理', '牌集管理', '牌局管理', '导入 PBN', '用户管理', '访问统计', '反馈', '服务器状态'],
+        '后台标签应按空间 → 牌集 → 牌局 → 导入 → 用户 → 统计/反馈 → 服务器状态排序',
       );
       const adminText = await page.locator('body').innerText();
       assert.ok(adminText.includes('站点管理'), '后台主标题应为更通用的「站点管理」');
       assert.ok(!adminText.includes('牌谱与牌集管理'), '后台主标题不应再局限于牌谱与牌集管理');
-      assert.ok(adminText.includes('维护用户、空间与成员权限'), '后台说明应覆盖用户与空间管理');
+      assert.ok(adminText.includes('管理空间、牌集与牌局'), '后台说明应覆盖空间、牌集与牌局管理');
+      assert.ok(adminText.includes('维护用户与成员权限'), '后台说明应覆盖用户与成员权限');
       assert.ok(adminText.includes('访问统计、反馈及服务器状态'), '后台说明应覆盖统计、反馈与服务器状态');
       await page.getByRole('button', { name: '用户管理' }).click();
       await page.waitForTimeout(900);
@@ -128,15 +129,21 @@ describe('用户体系与权限', () => {
       for (const word of ['合工之家空间', '开放注册', '成员可上传', '空间成员']) {
         assert.ok(spacesText.includes(word), `空间管理应包含「${word}」`);
       }
+      const switchState = async (title) => {
+        const card = page.locator('[data-admin-space-card]', { hasText: title }).first();
+        await card.waitFor({ state: 'visible', timeout: 8000 });
+        return {
+          isPublic: await card.getByRole('switch', { name: '公开空间' }).getAttribute('aria-checked'),
+          allowRegister: await card.getByRole('switch', { name: '开放注册' }).getAttribute('aria-checked'),
+          allowMemberUpload: await card.getByRole('switch', { name: '成员可上传' }).getAttribute('aria-checked'),
+        };
+      };
       for (const title of ['专业赛事空间', 'Oozora空间']) {
-        const card = page.locator('li', { hasText: title }).first();
-        const cardText = await card.innerText();
-        assert.ok(cardText.includes('注册未开放'), `「${title}」默认不应开放注册：${cardText}`);
-        assert.ok(cardText.includes('成员上传已关闭'), `「${title}」默认不应允许成员上传：${cardText}`);
+        const state = await switchState(title);
+        assert.deepEqual(state, { isPublic: 'true', allowRegister: 'false', allowMemberUpload: 'false' }, `「${title}」默认开关状态不正确`);
       }
-      const hegongCard = page.locator('li', { hasText: '合工之家空间' }).first();
-      const hegongText = await hegongCard.innerText();
-      assert.ok(hegongText.includes('开放注册') && hegongText.includes('成员可上传'), `合工之家空间应默认开放注册与上传：${hegongText}`);
+      const hegongState = await switchState('合工之家空间');
+      assert.deepEqual(hegongState, { isPublic: 'true', allowRegister: 'true', allowMemberUpload: 'true' }, '合工之家空间应默认公开、开放注册与成员可上传');
       await page.getByRole('button', { name: '服务器状态' }).click();
       await page.waitForTimeout(1200);
       const systemText = await page.locator('body').innerText();
