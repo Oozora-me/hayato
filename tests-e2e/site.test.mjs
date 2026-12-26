@@ -91,6 +91,33 @@ describe('更新日志与空间', () => {
     }
   });
 
+  test('截图识别弹窗取消后再打开不残留上一张图片', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/library', 800);
+      await page.getByRole('button', { name: '截图识别导入' }).click();
+      const dialog = page.locator('[role="dialog"][aria-labelledby="shot-title"]');
+      await dialog.waitFor({ state: 'visible', timeout: 5000 });
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      await dialog.locator('input[type="file"]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: png });
+      await dialog.locator('img[alt="待识别的牌局截图预览"]').waitFor({ state: 'visible', timeout: 8000 });
+      await dialog.getByRole('button', { name: '取消' }).click();
+      await page.waitForTimeout(250);
+      assert.equal(await page.locator('[role="dialog"][aria-labelledby="shot-title"]').count(), 0, '取消后弹窗应关闭');
+
+      await page.getByRole('button', { name: '截图识别导入' }).click();
+      await dialog.waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForTimeout(300);
+      assert.equal(await dialog.locator('img[alt="待识别的牌局截图预览"]').count(), 0, '重新打开不应残留上一张图片');
+      assert.equal(await dialog.getByRole('button', { name: '开始识别' }).isDisabled(), true, '未选择图片时开始识别应禁用');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('空间页展示三个内置空间，并可进入查看各自牌集', async () => {
     const { context, page } = await openPage(browser);
     try {

@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { createLocalCollectionFromFiles } from '@/lib/client/local-store';
+import { ToastViewport, useToast } from '@/components/toast';
 import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 export interface VisionBoardResult {
@@ -117,7 +118,9 @@ interface ScreenshotImportProps {
 
 export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImportProps) {
   useBodyScrollLock(open);
+  const { toast, show: showToast, dismiss: dismissToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
   const [settings, setSettings] = useState<VisionSettings>({ baseUrl: DEFAULT_BASE_URL, model: '', apiKey: '' });
   const [image, setImage] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -132,7 +135,20 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   const [serverVision, setServerVision] = useState<{ builtin: boolean; model: string } | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // 关闭后清空本次会话的图片、识别结果与导入状态，避免下次打开残留上一张图
+      setImage(null);
+      setPreviewOpen(false);
+      setDragActive(false);
+      setBusy(false);
+      setError(null);
+      setResult(null);
+      setPbnDraft('');
+      setImporting(false);
+      setImportError(null);
+      setImported(null);
+      return;
+    }
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) {
@@ -157,6 +173,15 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       cancelled = true;
     };
   }, [open]);
+
+  // 识别结果出现后自动滚到结果区，避免用户还要手动往下滑
+  useEffect(() => {
+    if (!result) return;
+    const raf = window.requestAnimationFrame(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [result]);
 
   const loadImageFile = useCallback(async (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -288,6 +313,15 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       const info = { collectionId: res.collection.id, title: res.collection.title, boards: res.boardsImported };
       setImported(info);
       onImported(info);
+      showToast(
+        <>
+          已导入本地牌库「{info.title}」· {info.boards} 副牌
+          <Link href={`/local/${info.collectionId}`} className="ml-2" onClick={onClose}>
+            打开牌局 <ArrowRight size={12} />
+          </Link>
+        </>,
+        { kind: 'success', duration: 6000 },
+      );
     } catch (err) {
       setImportError(err instanceof Error ? err.message : '导入本地牌库失败');
     } finally {
@@ -532,7 +566,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           </div>
 
           {result && (
-            <div className="mt-5 space-y-3 border-t border-line pt-5">
+            <div ref={resultRef} className="mt-5 scroll-mt-2 space-y-3 border-t border-line pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-[17px] font-bold text-ink">识别结果</h3>
                 <span className="text-[11.5px] text-muted">
@@ -608,23 +642,17 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
                   )}
 
                   {imported ? (
-                    <div className="animate-pop rounded-2xl border border-success/30 bg-success-soft/50 px-4 py-3.5">
-                      <div className="flex items-start gap-2.5">
-                        <CircleCheck size={17} className="mt-0.5 shrink-0 text-success" />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[13.5px] font-semibold text-ink">
-                            已导入本地牌库「{imported.title}」· {imported.boards} 副牌
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            <Link href={`/local/${imported.collectionId}`} className="btn btn-sm btn-primary" onClick={onClose}>
-                              打开牌局 <ArrowRight size={14} />
-                            </Link>
-                            <button type="button" className="btn btn-sm btn-surface" onClick={onClose}>
-                              继续导入其他牌局
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-success/25 bg-success-soft/40 px-3.5 py-2.5 text-[12.5px] text-ink">
+                      <CircleCheck size={14} className="shrink-0 text-success" />
+                      <span className="min-w-0">
+                        已导入「{imported.title}」· {imported.boards} 副牌
+                      </span>
+                      <Link href={`/local/${imported.collectionId}`} className="link-quiet ml-auto inline-flex items-center gap-0.5 font-medium" onClick={onClose}>
+                        打开牌局 <ArrowRight size={12} />
+                      </Link>
+                      <button type="button" className="btn btn-sm btn-ghost" onClick={onClose}>
+                        继续导入其他牌局
+                      </button>
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -669,6 +697,8 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           />
         </div>
       )}
+
+      <ToastViewport toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }
