@@ -1,0 +1,58 @@
+---
+id: F-009
+title: 发布体验、主题与移动端大字适配
+status: released
+introduced: v0
+last_updated: 2026-12-26
+code:
+  - src/lib/changelog.ts
+  - src/components/changelog.tsx
+  - src/components/global-tooltip.tsx
+  - src/components/select-field.tsx
+  - src/components/site-chrome.tsx
+  - src/app/layout.tsx
+  - src/app/globals.css
+  - src/components/board/bridge-table.tsx
+tests:
+  - tests/changelog.test.ts
+  - tests-e2e/site.test.mjs
+related_decisions: []
+---
+
+# F-009 发布体验、主题与移动端大字适配
+
+## 背景与问题
+版本更新需要让用户知道改了什么；大量纯图标按钮需要统一提示；手机/微信字体放大时必须保证 52 张牌完整可见且不破坏常规视口。
+
+## 目标与非目标
+- 目标：版本更新弹窗与可随时查看的弱化入口；全局统一悬浮提示；下拉选择器统一；浅/深主题；大字号/微信字体缩放下的牌桌自适应布局；更新日志与发布流程同步。
+- 非目标：不追求适配所有老旧 WebView 的高级 CSS；不引入第三方 UI/提示库。
+
+## 实现说明
+- **更新日志**：`src/lib/changelog.ts` 维护 `CURRENT_VERSION`（当前 `v0`）与 `CHANGELOG`；`ChangelogDialog` 首次访问新版本 650ms 后自动弹（管理后台除外），已读写 `localStorage('hayato:changelog-seen')`；页脚「更新日志 v0」弱化为小号浅灰入口可重新打开；支持 Esc/遮罩关闭。
+- **全局提示**：`GlobalTooltip` 挂根布局，监听带 `title` 元素悬浮，接管原生 title 避免延迟/不显示；支持 `aria-disabled` 与 `data-no-tooltip` 跳过。
+- **下拉**：`SelectField` 统一原生下拉三角位置与外观。
+- **主题**：`ThemeToggle` 持久化 `localStorage('bd-theme')`，根布局 `beforeInteractive` 主题脚本避免闪烁；`html` 设置 `text-size-adjust: 100%` 防系统自动放大；投屏 `data-present` 控制页面滚动。
+- **大字适配**：`BridgeTable` 用独立探针 `.bt-font-probe` 测量字体缩放倍率（不受 `--bt-rank-font` 影响）；字号被放大 >1.08 倍时开 `.is-font-fit`，牌桌高度自适应、按视觉字号算行高/间距、隐藏 HCP，保证手牌完整；观测 probe 尺寸变化与窗口 resize。**注意**：不能用 `.bt-ranks` 自身计算字号写回 `--bt-rank-font`，会与 WebView 字体缩放形成正反馈（见复盘）。
+- 常规手机视口不触发 `.is-font-fit`。
+
+## 边界与错误处理
+- 读 `localStorage` 异常（隐私模式）被吞掉不阻塞页面；未读版本只弹一次；管理后台不自动弹。
+- 无 `title`/自定义浮层元素不显示提示；滚动/点击/离开时隐藏。
+- 极端的微信字体缩放：探针测量倍率、视觉字号封顶 56px，字号/布局保持稳定。
+
+## 验收标准
+- 新版本首次访问自动弹一次，关闭后不重复，页脚可打开；管理后台不自动弹。
+- 最小字号 20px 与 `text-size-adjust: 130%` 场景：`.is-font-fit` 启用、52 张牌完整无裁切无横向溢出、牌桌高度不异常；常规 390×844 不启用。
+- 纯图标按钮悬浮提示可见。
+
+## 测试与验证
+`tests/changelog.test.ts`；`tests-e2e/site.test.mjs`（弹窗、页脚入口、最小字号 20px、text-size-adjust 130% 回归、常规视口不触发）；线上站点 E2E 通过。
+
+## 迭代记录
+| 日期 | 版本 | 提交 | 变更 | 验证 |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 | v0 | ee8c852 / c894db8 | 全局提示、统一下拉 | E2E |
+| 2026-12-25 | v0 | c1feca4 | 更新日志 v0、大字适配初版 | 单测/E2E |
+| 2026-12-25 | v0 | 1b3af1c | 页脚更新日志入口弱化 | E2E |
+| 2026-12-25 | v0 | bc337aa | 修复字体缩放反馈循环（独立探针 + 反推字号） | 复盘/E2E/线上 |

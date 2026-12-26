@@ -1,0 +1,54 @@
+---
+id: F-005
+title: 本地牌库与截图识别导入
+status: released
+introduced: v0
+last_updated: 2026-12-26
+code:
+  - src/components/library/library-view.tsx
+  - src/components/library/local-collection-view.tsx
+  - src/components/library/screenshot-import.tsx
+  - src/lib/client/local-store.ts
+  - src/lib/server/vision.ts
+  - src/lib/server/vision-config.ts
+  - src/lib/server/vision-hands.ts
+tests:
+  - tests/vision.test.ts
+  - tests/vision-config.test.ts
+related_decisions: []
+---
+
+# F-005 本地牌库与截图识别导入
+
+## 背景与问题
+个人练习牌不想上传也能快速解析/推演；手上有 PBN 文件或只有截图牌型时，需要低门槛导入。后续登录用户可在空间内上传共享。
+
+## 目标与非目标
+- 目标：`/library` 本地牌库（IndexedDB，无需登录）；粘贴/拖入 PBN 或上传文件；读取后四家 Reveal（Show）并可进入工作台；截图识别发牌并生成 PBN；管理员可将本地牌集上传到允许上传的云端牌集（默认「牌友上传」）。
+- 非目标：本地牌库不做云同步；截图识别不保证数学意义上的 100% 识别（需人工校对）。
+
+## 实现说明
+- **本地牌库**：`local-store.ts` 使用 IndexedDB 存本地牌集与牌局；编辑保存只写本地；不请求服务器。
+- **录入**：支持粘贴多副 PBN、选择文件、导入现有牌集；解析复用 `F-001`。
+- **上传云端**：仅登录管理员可上传，目标牌集需 `allow_upload=1`（默认内置 `uploads` 牌集）；上传后进入目标空间/牌集，可在后台调整开关。
+- **截图识别**：图片选择后可放大预览；前端发送到服务端 `/api/vision`，服务端调用配置的视觉模型（`src/lib/server/vision.ts` / `vision-config.ts`）识别四家手牌、发牌人、叫牌等；边界手牌修复逻辑在 `vision-hands.ts`；返回 PBN 供确认导入。
+- 模型/接口配置由服务端环境变量控制，前端不接触 Key。
+
+## 边界与错误处理
+- 图片过大/格式不符/无手牌/识别不完整时给出问题列表，不直接生成残缺 PBN。
+- 本地存储清空/隐私模式不可用时提示；上传失败保留本地数据。
+
+## 验收标准
+- 无需登录即可在本地库解析、查看、演示、编辑 PBN。
+- 截图识别可识别标准牌桌发牌并回填可编辑 PBN；上传权限仅管理员且只进 `allow_upload` 牌集。
+
+## 测试与验证
+`tests/vision.test.ts`（含边界手牌不完整校验）、`tests/vision-config.test.ts`；本地/线上 E2E 覆盖本地库基础流程。
+
+## 迭代记录
+| 日期 | 版本 | 提交 | 变更 | 验证 |
+| --- | --- | --- | --- | --- |
+| 2026-12-23 | v0 | 86a1642 | 截图识别/本地牌库初版 | 单测 |
+| 2026-12-24 | v0 | c894db8 | 本地牌库上传指定牌集、上传开关 | 单测/手测 |
+| 2026-12-24 | v0 | 6fdfafc / 7d32442 | 识别边界手牌救援与叫牌解析 | 单测 |
+| 2026-12-25 | v0 | c1feca4 | 上传目标权限说明、识别选图放大预览 | 冒烟/E2E |

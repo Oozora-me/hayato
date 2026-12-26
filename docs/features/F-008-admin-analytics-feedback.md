@@ -1,0 +1,60 @@
+---
+id: F-008
+title: 管理后台、访问统计与反馈
+status: released
+introduced: v0
+last_updated: 2026-12-26
+code:
+  - src/components/admin/admin-console.tsx
+  - src/components/admin/admin-login.tsx
+  - src/components/admin/admin-boards.tsx
+  - src/components/admin/admin-import.tsx
+  - src/components/admin/admin-analytics.tsx
+  - src/components/admin/admin-feedback.tsx
+  - src/components/analytics-tracker.tsx
+  - src/components/feedback-widget.tsx
+  - src/lib/server/auth.ts
+  - src/lib/server/api.ts
+  - src/lib/server/analytics.ts
+  - src/app/api/admin/...
+tests:
+  - tests-e2e/admin.test.mjs
+related_decisions:
+  - ADR-0002
+---
+
+# F-008 管理后台、访问统计与反馈
+
+## 背景与问题
+牌集/轮次/牌局需要在线维护与批量导入；站长需要反馈入口、访问趋势与错误可观察性。
+
+## 目标与非目标
+- 目标：单管理员登录；牌集/阶段/轮次/牌局 CRUD、分页筛选；PBN 批量导入（文件/粘贴，自动建阶段轮次）；反馈查看；访问统计看板；私密牌集在公开页不可见。
+- 非目标（v0）：无多管理员/角色体系（规划在 F-011）；不做完整审计日志。
+
+## 实现说明
+- **认证**：`auth.ts` 用 `ADMIN_PASSWORD` + HMAC-SHA256 签名 Cookie `bd_admin`（默认 7 天），比较用 `timingSafeEqual`；默认密码 `bridge-admin` 仅本地；`requireAdminApi()` 保护管理 API；页面 `/admin` 登录态决定加载控制台。
+- **内容管理**：`/api/admin/collections|boards|stages|rounds|import|publish`；列表支持搜索/筛选/分页，分页器在表格顶部；导入支持多副牌 PBN、自动建阶段/轮次、重复提示。
+- **访问统计**：前端 `AnalyticsTracker` 对非 `/admin`、非 `/api` 页面 `POST /api/analytics/view`；`page_views` 按路径、来源、匿名 visitor（IP+UA+日期哈希）记录；后台按上海时区日聚合 PV/UV、日趋势、热门页、来源。
+- **反馈**：右下「反馈」弹窗 + 咖啡/打赏支持入口；`feedback` 表记录留言/联系方式/页面；后台查看；提交接口有限流。
+- **安全**：管理 API 全部服务端鉴权；默认密码弱提示；`COOKIE_SECURE=1` 线上 HTTPS。
+
+## 边界与错误处理
+- 未登录访问 `/admin` 显示登录页；API 未授权返回 401/403。
+- 空表/无数据展示空状态；导入格式错误逐文件/逐段提示；分页/筛选响应式可用。
+- 埋点失败静默，不影响页面；统计看板排除管理/接口请求。
+
+## 验收标准
+- 管理员可登录、切换主题、管理牌集与牌局、导入 PBN、查看反馈与统计；退出/失效 Cookie 后拒绝访问。
+- 公开页面不泄露私密牌集/牌局；`/events/default` 空态正常。
+
+## 测试与验证
+`tests-e2e/admin.test.mjs`（登录、空间下拉、牌集/导入/分页筛选箭头位置等）；线上冒烟验证 `/admin` 与埋点接口；本地 E2E 通过。
+
+## 迭代记录
+| 日期 | 版本 | 提交 | 变更 | 验证 |
+| --- | --- | --- | --- | --- |
+| 2026-12-23 | v0 | 86a1642 / c74d57d | 后台初版、反馈、分类 | 手测 |
+| 2026-12-24 | v0 | c894db8 | 访问统计看板、统一 Select/提示、文案精简 | E2E |
+| 2026-12-25 | v0 | c1feca4 | 后台牌集空间选择、分页置顶 | E2E |
+| 2026-12-25 | v0 | 1b3af1c | 更新日志入口弱化等 | E2E |
