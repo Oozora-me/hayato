@@ -162,8 +162,15 @@ export async function chatComplete(input: {
       } catch {
         /* ignore */
       }
+      console.warn(`[ai] ${input.provider} HTTP ${res.status}: ${detail.slice(0, 240)}`);
       const status = res.status === 401 || res.status === 403 ? 401 : res.status === 429 ? 429 : 502;
-      const code = res.status === 429 ? 'MODEL_RATE_LIMITED' : res.status === 401 || res.status === 403 ? 'MODEL_AUTH' : 'MODEL_ERROR';
+      if (res.status === 402) {
+        throw new AiError('MODEL_BILLING', '模型账户余额或额度不足（HTTP 402），请切换其他模型或联系站点管理员充值。', status);
+      }
+      if (res.status === 401 || res.status === 403) {
+        throw new AiError('MODEL_AUTH', `模型接口鉴权失败（HTTP ${res.status}）。`, status);
+      }
+      const code = res.status === 429 ? 'MODEL_RATE_LIMITED' : 'MODEL_ERROR';
       throw new AiError(code, `模型调用失败（HTTP ${res.status}）：${detail.slice(0, 240)}`, status);
     }
     let json: {
@@ -202,4 +209,43 @@ export async function chatComplete(input: {
     throw new AiError('MODEL_NO_CONTENT', '模型只返回了思考过程、没有输出正文，请重试。', 502);
   }
   throw new AiError('BAD_MODEL_OUTPUT', '模型没有返回文本内容（可能触发了内容策略或额度限制），请重试。', 502);
+}
+
+
+const AI_FALLBACK_CODES = new Set(['MODEL_BILLING', 'MODEL_AUTH', 'MODEL_RATE_LIMITED', 'MODEL_UNREACHABLE']);
+
+export interface ChatFallbackInfo {
+  provider: AiProviderId;
+  label: string;
+  code: string;
+}
+
+/** 首选模型因余额/鉴权/限流/网络不可用时，自动切换到另一个已配置模型 */
+export async function chatCompleteWithFallback(input: {
+  provider: AiProviderId;
+  messages: ChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  timeoutMs?: number;
+}): Promise<{ content: string; model: string; provider: AiProviderId; label: string; fallbackFrom?: ChatFallbackInfo }> {
+  try {
+    return await chatComplete(input);
+  } catch (error) {
+    if (!(error instanceof AiError) || !AI_FALLBACK_CODES.has(error.code)) throw error;
+    const preferredLabel = providerRuntime(input.provider)?.label ?? (input.provider === 'zhipu' ? '智谱 GLM' : 'DeepSeek');
+    const candidates: AiProviderId[] = [];
+    const preferredDefault = defaultProvider();
+    if (preferredDefault !== input.provider) candidates.push(preferredDefault);
+    for (const id of ['zhipu', 'deepseek'] as const) {
+      if (id !== input.provider && !candidates.includes(id)) candidates.push(id);
+    }
+    const fallbackId = candidates.find((id) => providerRuntime(id));
+    if (!fallbackId) throw error;
+    console.warn(`[ai] ${input.provider} failed (${error.code}), falling back to ${fallbackId}`);
+    const result = await chatComplete({ ...input, provider: fallbackId });
+    return {
+      ...result,
+      fallbackFrom: { provider: input.provider, label: preferredLabel, code: error.code },
+    };
+  }
 }

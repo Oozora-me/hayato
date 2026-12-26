@@ -336,4 +336,64 @@ describe('AI 接口', () => {
     assert.equal(json.ok, true);
     assert.ok(typeof json.content === 'string' && json.content.trim().length > 0, '应返回非空正文');
   });
+
+  test('AI 点评聊天记录切换标签后保留，请求进行中切走再切回也能收到回复', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      let postCount = 0;
+      await page.route('**/api/ai/chat', async (route) => {
+        const req = route.request();
+        if (req.method() === 'GET') {
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              ok: true,
+              providers: [
+                { id: 'zhipu', label: '智谱 GLM', model: 'GLM-4-Flash', configured: true },
+                { id: 'deepseek', label: 'DeepSeek', model: 'deepseek-flash', configured: true },
+              ],
+              defaultProvider: 'zhipu',
+            }),
+          });
+        }
+        postCount += 1;
+        await new Promise((resolve) => setTimeout(resolve, postCount === 1 ? 900 : 0));
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            ok: true,
+            content: postCount === 1 ? '这是切换标签也不会丢失的点评' : '第二轮点评回复',
+            provider: 'zhipu',
+            providerLabel: '智谱 GLM',
+            model: 'GLM-4-Flash',
+            fallbackFrom: null,
+          }),
+        });
+      });
+
+      await goto(page, '/boards/8461', 1000);
+      await page.getByRole('tab', { name: /AI 点评/ }).first().click();
+      await page.getByRole('button', { name: '点评这副牌' }).first().click();
+      // 发送后立即切到「叫牌」，模拟请求还没返回就离开
+      await page.getByRole('tab', { name: /叫牌/ }).first().click();
+      await page.waitForTimeout(1200);
+      await page.getByRole('tab', { name: /AI 点评/ }).first().click();
+      await page.waitForTimeout(300);
+      const firstText = await page.locator('aside').innerText();
+      assert.match(firstText, /点评这副牌：叫牌过程是否合理/, '用户提问应保留');
+      assert.match(firstText, /这是切换标签也不会丢失的点评/, '切换期间返回的 AI 回复应保留');
+
+      // 回复完成后再切一次标签，记录仍应保留
+      await page.getByRole('tab', { name: /叫牌/ }).first().click();
+      await page.getByRole('tab', { name: /AI 点评/ }).first().click();
+      await page.waitForTimeout(250);
+      const secondText = await page.locator('aside').innerText();
+      assert.match(secondText, /这是切换标签也不会丢失的点评/, '再次切换后历史回复应保留');
+      assert.equal(postCount, 1, '切换标签不应重复发送请求');
+    } finally {
+      await context.close();
+    }
+  });
 });

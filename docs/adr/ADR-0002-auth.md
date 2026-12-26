@@ -1,6 +1,6 @@
 # ADR-0002 自建认证与轻量会话（无第三方认证依赖）
 
-- 状态：accepted（v0 管理员）；用户体系规划见 F-011
+- 状态：superseded（v1.1 起管理员统一使用真实账号会话；旧 `bd_admin` 无用户 Cookie 已废弃）；原记录保留供追溯，现行设计见 F-011 与 F-008
 - 日期：2026-12-23（回溯记录于 2026-12-26）
 - 关联功能：F-008、F-011
 
@@ -14,6 +14,7 @@ v0 只有站点管理员需要登录；后续普通用户只需简单注册登�
 - 用户体系规划：用户名/手机号 + 密码（`crypto.scrypt`） + 数据库会话（token 哈希存储、httpOnly Cookie）；
 - 不引入 JWT/NextAuth/Auth.js 等认证框架，不依赖 Redis；限流复用 `src/lib/server/rate-limit.ts` 内存实现；
 - 保留 `ADMIN_PASSWORD` 作为应急超级管理员入口。
+- **v1.1 更新**：用户体系上线后，`/admin` 密码应急校验通过改为签发内置管理员账号的真实 `hayato_session` 会话；`bd_admin` 仅用于清理旧 Cookie，不再作为登录凭据；`ADMIN_SECRET` 不再使用。
 
 ## 理由
 

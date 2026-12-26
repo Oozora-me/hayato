@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
 import {
   ArrowLeft,
   Calculator,
@@ -30,7 +30,7 @@ import { BoardEditor } from './board-editor';
 import { BoardInfoPanel } from './board-info-panel';
 import { PresentMode } from './present-mode';
 import { AnalysisStatus } from './analysis-status';
-import { AiPanel } from './ai-panel';
+import { AiPanel, type ChatItem } from './ai-panel';
 import { SEATS, SUITS, cardLabel, nextSeat } from '@/lib/core/cards';
 import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
@@ -57,6 +57,8 @@ interface EditOverlay {
   pbn: string;
   summary: BoardSummaryFields;
 }
+
+const EMPTY_AI_MESSAGES: ChatItem[] = [];
 
 export interface BoardWorkbenchProps {
   context: WorkbenchContext;
@@ -130,6 +132,19 @@ export function BoardWorkbench({
   const [maskedSeats, setMaskedSeats] = useState<Seat[]>([]);
   /** 从双明手表点击格子得到的临时假设定约（仅本页分析，不修改/导出牌局） */
   const [assumedContract, setAssumedContract] = useState<AssumedContract | null>(null);
+  /** AI 点评聊天记录：按牌局 id 保存在工作台层，切换标签不会丢失 */
+  const [aiChats, setAiChats] = useState<Record<string, ChatItem[]>>({});
+  const aiMessages = aiChats[boardProp.id] ?? EMPTY_AI_MESSAGES;
+  const setAiMessages = useCallback(
+    (action: SetStateAction<ChatItem[]>) => {
+      setAiChats((prev) => {
+        const current = prev[boardProp.id] ?? EMPTY_AI_MESSAGES;
+        const next = typeof action === 'function' ? action(current) : action;
+        return { ...prev, [boardProp.id]: next };
+      });
+    },
+    [boardProp.id],
+  );
 
   const presentingRef = useRef(initialPresenting);
   /** 投屏中通过路由切换到下一副牌：旧实例卸载时不要清理投屏状态 */
@@ -1145,7 +1160,15 @@ export function BoardWorkbench({
               {tab === 'dd' && <DdPanel board={displayBoard} masked={anyMasked} onPickContract={pickDdContract} />}
               {tab === 'auction' && <AuctionPanel board={displayBoard} />}
               {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
-              {tab === 'ai' && <AiPanel board={displayBoard} line={activeLine} step={effectiveStep} />}
+              {tab === 'ai' && (
+                <AiPanel
+                  board={displayBoard}
+                  line={activeLine}
+                  step={effectiveStep}
+                  messages={aiMessages}
+                  setMessages={setAiMessages}
+                />
+              )}
             </div>
           </aside>
         )}

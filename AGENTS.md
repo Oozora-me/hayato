@@ -52,16 +52,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 部署上传时排除 `node_modules/.next/data/tmp/.git/.env*/.workbuddy/tests-e2e`，但**必须包含 `db/`（SQL 迁移）与 `scripts/`**；上传后用 `find . -name '._*' -delete` 清理扩展属性文件。
 - 备份：`npm run backup`（`scripts/backup-db.mjs`，使用 `VACUUM INTO` 生成 `data/backups/bridge-YYYYMMDDHHMMSS.db`）；改动数据库前在对应环境先执行备份并记录数据量。**不要用代码生成二进制备份文件提交仓库**；SQL 结构变更只以 `db/migrations/*.sql` 形式入库。
 - 写数据库变更：必须追加 `db/migrations/v<major>_<seq>_<name>.sql`，**禁止修改已发布的迁移文件**，禁止在 TS 代码里写 `CREATE TABLE`/`ALTER TABLE`/一次性数据回填等 DDL/DML 迁移。`getDb()` 会自动按文件顺序执行未应用迁移并记录到 `schema_migrations`；迁移失败会整体回滚事务并阻止启动。部署前在本地与 stg 验证新库 + 旧库副本升级两条路径，并检查数据量不变。
-- 环境变量（在服务器 `.env` / 本地 `.env.local`）：`ADMIN_PASSWORD`、`ADMIN_SECRET`、`COOKIE_SECURE`、`DATABASE_PATH`、`SEED_DIR`、AI/视觉模型 Key 等；不提交、不在日志/文档写明文。
+- 环境变量（在服务器 `.env` / 本地 `.env.local`）：`ADMIN_PASSWORD`、`ADMIN_USERNAME`、`COOKIE_SECURE`、`DATABASE_PATH`、`SEED_DIR`、AI/视觉模型 Key 等；不提交、不在日志/文档写明文。
 
 ## 账号与权限约定
 
-- 内置站点管理员账号：用户名 `ADMIN_USERNAME`（默认 `admin`），密码沿用 `ADMIN_PASSWORD`（本地默认 `bridge-admin`）；首次启动自动创建（role=admin, status=active）。`/admin` 旧版管理员密码登录（`bd_admin` Cookie）保留为应急入口。
+- 内置站点管理员账号：用户名 `ADMIN_USERNAME`（默认 `admin`），密码沿用 `ADMIN_PASSWORD`（本地默认 `bridge-admin`）；首次启动自动创建（role=admin, status=active）。`/admin` 管理员密码应急登录校验通过后签发内置管理员账号的真实会话（`hayato_session`）；旧 `bd_admin` Cookie 不再作为凭据，仅清理历史残留。禁止恢复“无用户身份的幽灵管理员”路径。
 - 用户状态：`pending`（待审核，注册默认）/ `active`（正常）/ `disabled`（禁用）。`pending` 可登录与只读浏览，但所有写接口（上传、修改资料/密码、改个人牌集）必须返回 403 并提示待审核；管理员在「管理后台 → 用户管理」审核通过（`approve`）后变为 `active`，同时自动为其各允许上传空间创建个人牌集。禁用用户/重置密码立即使其所有会话失效。
 - 个人牌集：每个用户在每个空间最多一个，`owner_user_id` + `is_personal=1`，slug 规则 `u-{userId}-{spaceId}`，默认标题 `{displayName}的牌集`，分类「个人牌集」，所在空间为主空间（或管理员加入的空间），审核通过时创建；默认公开，本人可在 `/me` 改名/切换私密。
 - 权限与可见性统一放 `src/lib/server/access.ts`：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；站点管理员全量。页面/API/导出（`/api/export`）都必须走同一套 viewer 校验，禁止只在前端隐藏。
-- 上传（`/api/admin/publish`）：普通用户仅能上传到自己的个人牌集且要求仍是该空间成员、空间 `allow_member_upload=1`；空间 owner/editor 可上传到空间内开启 `allow_upload` 的非个人牌集；站点管理员沿用公开且 `allow_upload` 牌集。上传按用户+IP 限流。
-- 空间管理开关：`is_public`、`allow_register`、`allow_member_upload` 在后台「空间管理」维护；首期仅合工之家空间 `allow_register=1`。导航「管理后台」仅管理员登录后显示。
+- 上传（`/api/admin/publish`）：普通用户仅能上传到自己的个人牌集且要求仍是该空间成员、空间 `allow_member_upload=1`；空间 owner/editor 可上传到空间内有编辑权限、同时公开且 `allow_upload=1` 的非个人牌集；站点管理员可上传公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集。非个人牌集关闭 `allow_upload` 时前端不得列出、接口必须拒绝。上传按用户+IP 限流。
+- 空间管理开关：`is_public`、`allow_register`、`allow_member_upload` 在后台「空间管理」维护；首期仅合工之家空间 `allow_register=1`。导航「管理后台」仅管理员登录后显示。管理员可在「用户管理」直接更改任一用户的主空间；选择未加入的空间会自动加入为只读成员并设为主空间（唯一主空间）。
 
 ## 测试与质量
 

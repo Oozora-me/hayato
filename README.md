@@ -16,13 +16,13 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享；牌桌右下角可按座位遮挡手牌（工作台与投屏通用，演示时隐藏指定玩家的牌） |
 | 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage`；点任意墩数格子可按该定约（由墩数推导阶数，如 13 墩 → 7NT、庄家=列、首攻=庄家左手）直接开始出牌分析，无需先录叫牌 |
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）与叫牌（叫牌卡，自动校验合法性）；原始打牌记录与标签保持只读（在概览中查看），编辑叫牌会自动清理冲突的 Contract / Declarer 标签与失效首攻设置 |
-| AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；API Key 仅存服务端环境变量 |
-| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录后先选有上传权限的空间（主空间优先），再选自己有权限编辑的牌集上传云端（普通用户为各空间个人牌集，空间编辑者可选空间内可编辑牌集） |
+| AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；聊天记录按牌局保留在工作台层，切换标签不丢；主模型余额不足/鉴权失败/限流时自动切换另一个已配置模型；API Key 仅存服务端环境变量 |
+| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录后先选有上传权限的空间（主空间优先），再选目标牌集上传云端（普通用户为各空间个人牌集；空间编辑者/管理员仅可选公开且开启「允许本地牌库上传到此牌集」的非个人牌集） |
 | 空间与牌集 | 空间 → 牌集 两级组织；内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）；默认仅合工之家开放注册与成员上传。后台「空间管理」可配置公开/开放注册/成员可上传开关与成员角色（owner/editor/viewer） |
 | 用户与审核 | 用户名 + 手机号 + 密码 + 图形验证码注册；新账号默认待审核（只读），管理员审核通过后自动创建个人牌集并可上传；个人中心可改名/改密/切换牌集公开或私密；后台「用户管理」可审核、禁用、重置密码与调整角色；顶栏管理入口仅管理员登录后显示 |
 | 服务器状态 | 管理后台「服务器状态」实时查看 CPU/内存/磁盘/负载、Node 进程内存、SQLite 与备份文件大小及资源阈值提醒 |
 | 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 空间 → 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
-| 管理后台 | 单管理员密码登录；牌集 / 阶段 / 轮次 / 牌局的增删改查；批量导入 PBN（文件或粘贴，自动建阶段与轮次）；导出 API；反馈查看；访问统计看板（PV / UV、日趋势、热门页面、来源） |
+| 管理后台 | 管理员账号登录（`/admin` 管理员密码应急入口会以内置管理员身份登录）；空间 / 用户 / 牌集 / 阶段 / 轮次 / 牌局管理；牌集弹窗编辑；批量导入 PBN；导出 API；反馈查看；访问统计看板；服务器状态 |
 | 更新日志 | 内置 `src/lib/changelog.ts`（当前版本 `v1.1`），新版本首次访问自动弹出更新弹窗；页脚可随时重新打开；已读版本记在 localStorage |
 | 访问统计 | 站点页面自动上报访问（`/admin`、`/api` 除外），按 IP+UA+日期哈希生成每日匿名访客 ID，不保存原始 IP/UA |
 | 导出 | `/api/export?board=<id>`、`?round=<id>`、`?collection=<slug>` 导出标准 PBN |
@@ -43,7 +43,7 @@ npm run dev          # http://127.0.0.1:3100
 
 首次访问会自动从 `seed/` 导入内置赛事存档（若 `data/bridge.db` 不存在或为空），无需手动初始化。
 
-- 管理后台：`/admin`，默认密码 `bridge-admin`（请通过 `ADMIN_PASSWORD` 修改）
+- 管理后台：`/admin`，内置管理员账号 `admin` 或管理员密码应急登录（默认密码 `bridge-admin`，请通过 `ADMIN_PASSWORD` 修改）
 - 本地牌库：`/library`，不需要登录
 
 常用脚本：
@@ -97,7 +97,6 @@ SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | `bridge-admin` | 管理后台密码，**上线前必须修改** |
-| `ADMIN_SECRET` | 由密码派生 | 会话 Cookie 签名密钥，建议 `openssl rand -hex 32` 生成随机值 |
 | `DATABASE_PATH` | `./data/bridge.db` | SQLite 数据文件位置 |
 | `COOKIE_SECURE` | `0` | HTTPS 部署时设为 `1`，登录 Cookie 仅走 HTTPS |
 | `SEED_DIR` | `./seed` | 内置种子数据目录 |
@@ -151,7 +150,6 @@ data/                      SQLite 数据文件（已 gitignore）
    ```bash
    NODE_ENV=production
    ADMIN_PASSWORD=<强密码>
-   ADMIN_SECRET=<openssl rand -hex 32>
    COOKIE_SECURE=1
    DATABASE_PATH=/var/lib/hayato/bridge.db
    ```
@@ -165,7 +163,7 @@ data/                      SQLite 数据文件（已 gitignore）
 docker build -t hayato .
 docker run -d --name hayato -p 3100:3100 \
   -v hayato-data:/app/data \
-  -e ADMIN_PASSWORD=your-password -e ADMIN_SECRET=random-hex -e COOKIE_SECURE=1 \
+  -e ADMIN_PASSWORD=your-password -e COOKIE_SECURE=1 \
   hayato
 ```
 

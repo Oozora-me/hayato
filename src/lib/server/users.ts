@@ -494,9 +494,19 @@ export function adminUpdateUser(
   } else if (action === 'set_primary_space') {
     const spaceId = Number(payload.spaceId);
     if (!Number.isFinite(spaceId) || spaceId <= 0) throw new Error('请选择要设为主空间的空间');
-    const member = db.prepare('SELECT 1 AS ok FROM space_members WHERE user_id = ? AND space_id = ?').get(targetId, spaceId);
-    if (!member) throw new Error('该用户尚未加入所选空间，请先在「空间管理」中添加为成员');
+    const space = db.prepare('SELECT id FROM spaces WHERE id = ?').get(spaceId) as { id: number } | undefined;
+    if (!space) throw new Error('空间不存在');
     withTransaction((tx) => {
+      const member = tx.prepare('SELECT 1 AS ok FROM space_members WHERE user_id = ? AND space_id = ?').get(targetId, spaceId);
+      if (!member) {
+        // 管理员直接指定主空间时视为将用户加入该空间（默认只读成员），再切换唯一主空间
+        tx.prepare('INSERT INTO space_members (space_id, user_id, role, is_primary, created_at) VALUES (?, ?, ?, 0, ?)').run(
+          spaceId,
+          targetId,
+          'viewer',
+          nowIso(),
+        );
+      }
       tx.prepare('UPDATE space_members SET is_primary = CASE WHEN space_id = ? THEN 1 ELSE 0 END WHERE user_id = ?').run(spaceId, targetId);
     });
     // 仅已审核通过的成员在允许上传的空间中补建个人牌集；待审核用户不提前创建

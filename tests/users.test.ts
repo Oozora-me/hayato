@@ -194,19 +194,19 @@ describe('users: 用户与审核流程', () => {
     expect(listAdminSpaces().length).toBe(3);
   });
 
-  it('管理员可更改用户主空间：仅限已加入空间，且始终只有唯一主空间', () => {
+  it('管理员可更改用户主空间：选择未加入空间时自动加入只读成员，且始终只有唯一主空间', () => {
     const oozora = getSpaceBySlug('oozora')!;
     const user = registerDefault('primarytest', '13900000071');
-    expect(() => adminUpdateUser(user.id, 'set_primary_space', { spaceId: 99999 })).toThrow('尚未加入');
+    expect(() => adminUpdateUser(user.id, 'set_primary_space', { spaceId: 99999 })).toThrow('空间不存在');
     adminUpdateUser(user.id, 'approve');
     updateSpaceSettings(oozora.id, { allowMemberUpload: true });
-    addOrUpdateSpaceMember(oozora.id, user.id, 'viewer');
-    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(2);
+    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(1);
 
     adminUpdateUser(user.id, 'set_primary_space', { spaceId: oozora.id });
     const memberships = listUserMemberships(user.id);
     expect(memberships.filter((m) => m.isPrimary)).toHaveLength(1);
-    expect(memberships.find((m) => m.isPrimary)?.spaceId).toBe(oozora.id);
+    expect(memberships.find((m) => m.isPrimary)).toMatchObject({ spaceId: oozora.id, role: 'viewer' });
+    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(2);
     const adminRow = listAdminUsers().find((u) => u.id === user.id)!;
     expect(adminRow.memberships.filter((m) => m.isPrimary)).toHaveLength(1);
     expect(adminRow.memberships.find((m) => m.isPrimary)?.spaceId).toBe(oozora.id);

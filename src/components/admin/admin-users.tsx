@@ -279,32 +279,40 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
                           ))
                         )}
                       </div>
-                      {u.memberships.length > 1 && (
+                      {spaces.length > 0 && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
                           <span>主空间</span>
                           <SelectField
                             wrapperClassName="inline-flex items-center"
-                            className="h-7 rounded-lg border border-line bg-surface pl-2 pr-7 text-[11.5px] text-ink focus:border-gold focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
+                            className="h-7 max-w-64 rounded-lg border border-line bg-surface pl-2 pr-7 text-[11.5px] text-ink focus:border-gold focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
                             value={primarySpaceId === null ? '' : String(primarySpaceId)}
                             onChange={(e) => {
                               const nextId = Number(e.target.value);
                               if (!nextId || nextId === primarySpaceId) return;
-                              const nextSpace = u.memberships.find((m) => m.spaceId === nextId);
+                              const nextSpace = spaces.find((sp) => sp.id === nextId);
+                              const joined = u.memberships.some((m) => m.spaceId === nextId);
                               void action(
                                 u,
                                 { action: 'set_primary_space', spaceId: nextId },
-                                `已将 ${u.displayName} 的主空间改为「${nextSpace?.spaceTitle ?? ''}」`,
+                                joined
+                                  ? `已将 ${u.displayName} 的主空间改为「${nextSpace?.title ?? ''}」`
+                                  : `已将 ${u.displayName} 加入「${nextSpace?.title ?? ''}」并设为主空间`,
                               );
                             }}
                             disabled={busy}
                             aria-label={`更改 ${u.displayName} 的主空间`}
-                            title="更改该用户的主空间（仅可在已加入的空间中选择）"
+                            title="更改该用户的主空间；选择尚未加入的空间时会自动加入为只读成员"
                           >
-                            {u.memberships.map((m) => (
-                              <option key={m.spaceId} value={m.spaceId}>
-                                {m.spaceTitle}
-                              </option>
-                            ))}
+                            {primarySpaceId === null && <option value="">请选择主空间</option>}
+                            {spaces.map((sp) => {
+                              const joined = u.memberships.some((m) => m.spaceId === sp.id);
+                              return (
+                                <option key={sp.id} value={sp.id}>
+                                  {sp.title}
+                                  {joined ? '' : '（未加入，选择后加入）'}
+                                </option>
+                              );
+                            })}
                           </SelectField>
                         </div>
                       )}

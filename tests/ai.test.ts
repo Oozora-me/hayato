@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AiError, chatComplete } from '@/lib/server/ai';
+import { AiError, chatComplete, chatCompleteWithFallback } from '@/lib/server/ai';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -75,6 +75,34 @@ describe('chatComplete: DeepSeek 思考预算处理', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+
+  it('HTTP 402 归类为 MODEL_BILLING；备用模型可用时自动切换并返回 fallbackFrom', async () => {
+    vi.stubEnv('ZHIPU_API_KEY', 'zhipu-test-key');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const failFetch = vi.fn(async () => jsonResponse({ error: { message: 'Insufficient Balance' } }, 402));
+      vi.stubGlobal('fetch', failFetch);
+      await expect(
+        chatComplete({ provider: 'deepseek', messages: [{ role: 'user', content: '点评' }] }),
+      ).rejects.toMatchObject({ code: 'MODEL_BILLING' });
+
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({ error: { message: 'Insufficient Balance' } }, 402))
+        .mockResolvedValueOnce(jsonResponse(okBody('智谱备用回复')));
+      vi.stubGlobal('fetch', fetchMock);
+      const result = await chatCompleteWithFallback({
+        provider: 'deepseek',
+        messages: [{ role: 'user', content: '点评' }],
+      });
+      expect(result.content).toBe('智谱备用回复');
+      expect(result.provider).toBe('zhipu');
+      expect(result.fallbackFrom).toEqual({ provider: 'deepseek', label: 'DeepSeek', code: 'MODEL_BILLING' });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
   it('DEEPSEEK_THINKING=on 时保留思考模式', async () => {
     vi.stubEnv('DEEPSEEK_THINKING', 'on');
     const fetchMock = vi.fn(async () =>

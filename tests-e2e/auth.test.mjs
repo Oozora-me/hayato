@@ -316,6 +316,7 @@ describe('用户体系与权限', () => {
       await primarySelect.waitFor({ state: 'visible', timeout: 8000 });
       const primaryOptions = (await primarySelect.locator('option').allTextContents()).map((t) => t.trim());
       assert.ok(primaryOptions.includes('合工之家空间') && primaryOptions.includes('Oozora空间'), `主空间切换应包含已加入空间：${primaryOptions.join(' / ')}`);
+      assert.ok(primaryOptions.some((t) => t.startsWith('专业赛事空间') && t.includes('未加入')), `主空间选择应列出未加入空间并注明选择后加入：${primaryOptions.join(' / ')}`);
       await primarySelect.selectOption({ label: 'Oozora空间' });
       await admin.page.waitForFunction(
         ({ name, spaceId }) => {

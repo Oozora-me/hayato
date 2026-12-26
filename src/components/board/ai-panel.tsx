@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
 import { Bot, LoaderCircle, Send, Sparkles, TriangleAlert, UserRound } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
 import { DENOM_LABEL } from '@/lib/core/auction';
@@ -17,9 +17,12 @@ interface AiPanelProps {
   board: Board;
   line: string[];
   step: number;
+  /** 聊天记录由工作台按牌局持有，切换标签或返回后保留 */
+  messages: ChatItem[];
+  setMessages: (action: SetStateAction<ChatItem[]>) => void;
 }
 
-interface ChatItem {
+export interface ChatItem {
   role: 'user' | 'assistant';
   content: string;
 }
@@ -45,7 +48,7 @@ function fmtContract(board: Board): string {
   return `${r.contract.level}${denom}${dbl} 由 ${r.declarer ?? '—'} 主打`;
 }
 
-export function AiPanel({ board, line, step }: AiPanelProps) {
+export function AiPanel({ board, line, step, messages, setMessages }: AiPanelProps) {
   const dd = useBoardDd(board);
   const position = useMemo(() => buildPlayLine(board, line.slice(0, step)), [board, line, step]);
   const resolved = resolveContract(board);
@@ -56,10 +59,10 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
   const [defaultProvider, setDefaultProvider] = useState<'zhipu' | 'deepseek'>('zhipu');
   const [provider, setProvider] = useState<'zhipu' | 'deepseek'>('zhipu');
   const [prefsLoaded, setPrefsLoaded] = useState(false);
-  const [messages, setMessages] = useState<ChatItem[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -86,9 +89,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
       .catch(() => undefined);
   }, []);
 
-  // 换了一副牌：清空对话
   useEffect(() => {
-    setMessages([]);
     setError(null);
   }, [board]);
 
@@ -170,10 +171,33 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
           messages: nextMessages.slice(-12),
         }),
       });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; content?: string; message?: string; error?: string };
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        content?: string;
+        message?: string;
+        error?: string;
+        provider?: string;
+        providerLabel?: string;
+        fallbackFrom?: { provider: string; label: string; code: string } | null;
+      };
       if (!res.ok || !json.ok || !json.content) throw new Error(json.message ?? json.error ?? `调用失败（HTTP ${res.status}）`);
+      if (json.fallbackFrom) {
+        const reason =
+          json.fallbackFrom.code === 'MODEL_BILLING'
+            ? '账户余额或额度不足'
+            : json.fallbackFrom.code === 'MODEL_AUTH'
+              ? '接口鉴权失败'
+              : json.fallbackFrom.code === 'MODEL_RATE_LIMITED'
+                ? '请求过于频繁'
+                : '暂时不可用';
+        const toLabel = json.providerLabel ?? (json.provider === 'zhipu' ? '智谱 GLM' : 'DeepSeek');
+        setFallbackNotice(`${json.fallbackFrom.label} ${reason}，已自动改用 ${toLabel} 回复。`);
+      } else {
+        setFallbackNotice(null);
+      }
       setMessages((prev) => [...prev, { role: 'assistant', content: json.content! }]);
     } catch (err) {
+      setFallbackNotice(null);
       setError(err instanceof Error ? err.message : 'AI 调用失败');
       // 请求失败时保留用户发言，允许直接重试
     } finally {
@@ -198,6 +222,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
           onChange={(e) => {
             const id = e.target.value === 'deepseek' ? 'deepseek' : 'zhipu';
             setProvider(id);
+            setFallbackNotice(null);
             try {
               localStorage.setItem('bd-ai-provider', id);
             } catch {
@@ -227,6 +252,13 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
         <div className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3 py-2 text-[12px] leading-relaxed text-ink-2">
           <TriangleAlert size={14} className="mt-0.5 shrink-0 text-gold" />
           服务端尚未配置 {activeProvider?.label}（{activeProvider?.model}）的 API Key，可在服务器 .env 中补充 ZHIPU_API_KEY / DEEPSEEK_API_KEY。
+        </div>
+      )}
+
+      {fallbackNotice && (
+        <div className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3 py-2 text-[12px] leading-relaxed text-ink-2" data-ai-fallback-notice>
+          <TriangleAlert size={14} className="mt-0.5 shrink-0 text-gold" />
+          {fallbackNotice}
         </div>
       )}
 
@@ -308,6 +340,7 @@ export function AiPanel({ board, line, step }: AiPanelProps) {
             onClick={() => {
               setMessages([]);
               setError(null);
+              setFallbackNotice(null);
             }}
             className="rounded-full px-2.5 py-1 text-[11.5px] text-muted transition-colors hover:text-ink disabled:opacity-50"
           >
