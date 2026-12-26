@@ -68,23 +68,74 @@ describe('用户体系与权限', () => {
       await page.waitForURL(/\/admin/, { timeout: 15000 });
       await page.getByRole('button', { name: '用户管理' }).waitFor({ state: 'visible', timeout: 10000 });
       assert.ok((await page.locator('header nav a[href="/admin"]').count()) > 0, '管理员登录后顶栏应显示管理后台');
+      const tabLabels = (await page.locator('[data-admin-tabs] button').allInnerTexts()).map((t) => t.trim());
+      assert.deepEqual(
+        tabLabels,
+        ['牌集管理', '导入 PBN', '牌局管理', '用户管理', '空间管理', '访问统计', '反馈', '服务器状态'],
+        '后台标签应按内容 → 用户与空间 → 统计与反馈 → 服务器状态排序',
+      );
+      const adminText = await page.locator('body').innerText();
+      assert.ok(adminText.includes('站点管理'), '后台主标题应为更通用的「站点管理」');
+      assert.ok(!adminText.includes('牌谱与牌集管理'), '后台主标题不应再局限于牌谱与牌集管理');
+      assert.ok(adminText.includes('维护用户、空间与成员权限'), '后台说明应覆盖用户与空间管理');
+      assert.ok(adminText.includes('访问统计、反馈及服务器状态'), '后台说明应覆盖统计、反馈与服务器状态');
       await page.getByRole('button', { name: '用户管理' }).click();
       await page.waitForTimeout(900);
       const usersText = await page.locator('body').innerText();
       assert.ok(usersText.includes('待审核'), '用户管理应有待审核筛选');
       assert.ok(usersText.includes('admin'), '用户管理应列出内置管理员');
+      const builtinRow = page.locator('li', { hasText: '@admin' }).first();
+      await builtinRow.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await builtinRow.getByRole('button', { name: '禁用' }).isDisabled(), true, '内置管理员账号不可禁用');
+      assert.equal(await builtinRow.getByRole('button', { name: '设为普通用户' }).isDisabled(), true, '内置管理员账号不可降级');
+      const spaceSelect = page.locator('select[aria-label="按空间筛选用户"]');
+      await spaceSelect.waitFor({ state: 'visible', timeout: 8000 });
+      const spaceOptions = (await spaceSelect.locator('option').allTextContents()).map((t) => t.trim());
+      for (const expected of ['全部空间', '专业赛事空间', 'Oozora空间', '合工之家空间', '未加入空间']) {
+        assert.ok(spaceOptions.includes(expected), `用户管理空间筛选应包含「${expected}」，实际：${spaceOptions.join(' / ')}`);
+      }
+      await spaceSelect.selectOption('none');
+      await page.waitForTimeout(400);
+      let userCards = await page.locator('ul li').allInnerTexts();
+      assert.ok(userCards.some((t) => t.includes('@admin')), '筛选「未加入空间」应仍显示未加入空间的 admin');
+      await spaceSelect.selectOption({ label: '合工之家空间' });
+      await page.waitForTimeout(400);
+      userCards = await page.locator('ul li').allInnerTexts();
+      assert.ok(!userCards.some((t) => t.includes('@admin')), '按合工之家空间筛选不应显示未加入该空间的 admin');
+      await spaceSelect.selectOption('all');
+      await page.waitForTimeout(300);
       await page.getByRole('button', { name: '空间管理' }).click();
       await page.waitForTimeout(900);
       const spacesText = await page.locator('body').innerText();
       for (const word of ['合工之家空间', '开放注册', '成员可上传', '空间成员']) {
         assert.ok(spacesText.includes(word), `空间管理应包含「${word}」`);
       }
+      for (const title of ['专业赛事空间', 'Oozora空间']) {
+        const card = page.locator('li', { hasText: title }).first();
+        const cardText = await card.innerText();
+        assert.ok(cardText.includes('注册未开放'), `「${title}」默认不应开放注册：${cardText}`);
+        assert.ok(cardText.includes('成员上传已关闭'), `「${title}」默认不应允许成员上传：${cardText}`);
+      }
+      const hegongCard = page.locator('li', { hasText: '合工之家空间' }).first();
+      const hegongText = await hegongCard.innerText();
+      assert.ok(hegongText.includes('开放注册') && hegongText.includes('成员可上传'), `合工之家空间应默认开放注册与上传：${hegongText}`);
       await page.getByRole('button', { name: '服务器状态' }).click();
       await page.waitForTimeout(1200);
       const systemText = await page.locator('body').innerText();
       for (const word of ['CPU', '内存', '磁盘', 'Node 进程', '数据库与备份']) {
         assert.ok(systemText.includes(word), `服务器状态应包含「${word}」`);
       }
+      const layout = await page.evaluate(() => {
+        const sections = Array.from(document.querySelectorAll('section.card'));
+        return {
+          docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          overflowing: sections
+            .map((el) => ({ sw: el.scrollWidth, cw: el.clientWidth, text: (el.textContent || '').slice(0, 16) }))
+            .filter((c) => c.sw > c.cw + 1),
+        };
+      });
+      assert.ok(layout.docOverflow <= 1, `服务器状态页面不应横向溢出：${layout.docOverflow}`);
+      assert.equal(layout.overflowing.length, 0, `状态卡片内容不应超出卡片：${JSON.stringify(layout.overflowing)}`);
       await page.getByRole('button', { name: '退出登录' }).click();
       await page.waitForTimeout(1500);
       assert.equal(await page.locator('header nav a[href="/admin"]').count(), 0, '退出后管理后台入口应隐藏');
@@ -112,6 +163,8 @@ describe('用户体系与权限', () => {
     try {
       // 1. 注册（图形验证码从 SVG 算式解析）
       await goto(user.page, '/register', 700);
+      const registerBody = await user.page.locator('body').innerText();
+      assert.ok(registerBody.includes('没有找到所需空间'), '注册页应提示未找到所需空间可联系管理员');
       await user.page.locator('input[autocomplete="username"]').fill(username);
       await user.page.locator('input[autocomplete="tel"]').fill(phone);
       await user.page.locator('input[autocomplete="new-password"]').nth(0).fill('Bridge1234');
@@ -145,6 +198,12 @@ describe('用户体系与权限', () => {
       // 2. 管理员在用户管理中审核通过
       await loginByAccount(admin.page, process.env.E2E_ADMIN_USERNAME || 'admin', password, '/admin');
       await admin.page.waitForURL(/\/admin/, { timeout: 15000 });
+      const headerBadge = admin.page.locator('header nav a[href="/admin"] [data-pending-badge]');
+      await headerBadge.waitFor({ state: 'visible', timeout: 8000 });
+      assert.ok(Number(await headerBadge.innerText()) >= 1, '顶栏管理后台入口应显示待审核角标');
+      const pendingAdminText = await admin.page.locator('body').innerText();
+      assert.match(pendingAdminText, /位新注册用户待审核/, '后台顶部应显示待审核提醒横幅');
+      assert.ok((await admin.page.locator('[data-admin-tabs] [data-pending-badge]').count()) > 0, '用户管理标签应显示待审核角标');
       await admin.page.getByRole('button', { name: '用户管理' }).click();
       const row = admin.page.locator('li', { hasText: username }).first();
       await row.waitFor({ state: 'visible', timeout: 10000 });
@@ -157,6 +216,43 @@ describe('用户体系与权限', () => {
           return Boolean(li && li.textContent?.includes('正常'));
         },
         username,
+        { timeout: 12000 },
+      );
+
+      // 2.1 将用户加入 Oozora空间后，在用户管理中更改其主空间
+      const join = await admin.page.evaluate(async (name) => {
+        const usersRes = await fetch('/api/admin/users');
+        const data = await usersRes.json();
+        const target = data.users.find((u) => u.username === name);
+        const oozora = data.spaces.find((s) => s.slug === 'oozora');
+        if (!target || !oozora) return { status: 0 };
+        const res = await fetch(`/api/admin/spaces/${oozora.id}/members`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: target.id, role: 'viewer' }),
+        });
+        return { status: res.status, spaceId: oozora.id };
+      }, username);
+      assert.equal(join.status, 200, '管理员应能把用户加入 Oozora空间');
+      await admin.page.getByRole('button', { name: '刷新' }).click();
+      await admin.page.waitForTimeout(700);
+      const userRow = admin.page.locator('li', { hasText: username }).first();
+      const primarySelect = userRow.locator('select[aria-label^="更改"]');
+      await primarySelect.waitFor({ state: 'visible', timeout: 8000 });
+      const primaryOptions = (await primarySelect.locator('option').allTextContents()).map((t) => t.trim());
+      assert.ok(primaryOptions.includes('合工之家空间') && primaryOptions.includes('Oozora空间'), `主空间切换应包含已加入空间：${primaryOptions.join(' / ')}`);
+      await primarySelect.selectOption({ label: 'Oozora空间' });
+      await admin.page.waitForFunction(
+        ({ name, spaceId }) => {
+          const li = Array.from(document.querySelectorAll('li')).find((el) => el.textContent?.includes(name));
+          if (!li) return false;
+          const select = li.querySelector('select[aria-label^="更改"]');
+          const primaryChip = Array.from(li.querySelectorAll('span')).some(
+            (el) => el.textContent?.includes('Oozora空间') && el.textContent?.includes('（主）'),
+          );
+          return Boolean(select && select.value === String(spaceId) && primaryChip);
+        },
+        { name: username, spaceId: join.spaceId },
         { timeout: 12000 },
       );
 

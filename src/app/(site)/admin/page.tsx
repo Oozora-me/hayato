@@ -1,6 +1,7 @@
 import { AdminConsole } from '@/components/admin/admin-console';
 import { AdminLogin } from '@/components/admin/admin-login';
 import { getCurrentUser, isAdmin, isDefaultPassword } from '@/lib/server/auth';
+import { countPendingUsers } from '@/lib/server/users';
 import { getSetting } from '@/lib/server/db';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getCollectionDetail, listCollections, listSpaces, type CollectionDetail } from '@/lib/server/queries';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: '管理后台',
-  description: '维护牌集、导入 PBN 文件并编辑牌局。',
+  description: '管理牌集与牌局、用户与空间、访问统计、反馈及服务器状态。',
 };
 
 export default async function AdminPage() {
@@ -30,5 +31,5 @@ export default async function AdminPage() {
     .filter((c): c is CollectionDetail => Boolean(c));
   const spaces = listSpaces({ includePrivate: true });
 
-  return <AdminConsole collections={collections} spaces={spaces} seededAt={getSetting('seeded_at')} />;
+  return <AdminConsole collections={collections} spaces={spaces} seededAt={getSetting('seeded_at')} pendingUserCount={countPendingUsers()} />;
 }

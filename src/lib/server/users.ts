@@ -368,6 +368,8 @@ export interface AdminUserRow {
   status: UserStatus;
   createdAt: string;
   lastLoginAt: string | null;
+  /** 首次启动自动创建的内置管理员账号（不可禁用/降级） */
+  isBuiltinAdmin: boolean;
   memberships: { spaceId: number; spaceTitle: string; role: SpaceRole; isPrimary: boolean }[];
 }
 
@@ -389,6 +391,9 @@ export function listAdminUsers(): AdminUserRow[] {
     is_primary: number;
     space_title: string;
   }[];
+  const builtinAdmin = db
+    .prepare("SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1")
+    .get() as { id: number } | undefined;
   const byUser = new Map<number, AdminUserRow['memberships']>();
   for (const m of members) {
     const list = byUser.get(m.user_id) ?? [];
@@ -409,8 +414,14 @@ export function listAdminUsers(): AdminUserRow[] {
     status: u.status === 'disabled' ? 'disabled' : u.status === 'pending' ? 'pending' : 'active',
     createdAt: u.created_at,
     lastLoginAt: u.last_login_at ?? null,
+    isBuiltinAdmin: Boolean(builtinAdmin && builtinAdmin.id === u.id && u.role === 'admin'),
     memberships: byUser.get(u.id) ?? [],
   }));
+}
+
+export function countPendingUsers(): number {
+  const row = getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE status = 'pending'").get() as { n: number };
+  return Number(row.n);
 }
 
 function activeAdminCount(): number {
@@ -418,12 +429,23 @@ function activeAdminCount(): number {
   return Number(row.n);
 }
 
-export type AdminUserAction = 'approve' | 'enable' | 'disable' | 'reset_password' | 'set_role';
+/** 内置管理员 = 首次启动时自动创建的第一个管理员账号（最小 id） */
+function isBuiltinAdminId(db: ReturnType<typeof getDb>, userId: number): boolean {
+  const row = db.prepare("SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1").get() as { id: number } | undefined;
+  return Boolean(row && row.id === userId);
+}
+
+/** 供页面 / API 判断某用户是否为内置管理员账号 */
+export function isBuiltinAdminUser(userId: number): boolean {
+  return isBuiltinAdminId(getDb(), userId);
+}
+
+export type AdminUserAction = 'approve' | 'enable' | 'disable' | 'reset_password' | 'set_role' | 'set_primary_space';
 
 export function adminUpdateUser(
   targetId: number,
   action: AdminUserAction,
-  payload: { password?: string; role?: UserRole } = {},
+  payload: { password?: string; role?: UserRole; spaceId?: number } = {},
 ): SessionUser {
   const db = getDb();
   const target = getUserById(targetId);
@@ -433,6 +455,9 @@ export function adminUpdateUser(
     db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(targetId);
     ensurePersonalCollectionsForUser(targetId);
   } else if (action === 'disable') {
+    if (isBuiltinAdminId(db, targetId)) {
+      throw new Error('内置管理员账号不能禁用');
+    }
     if (target.role === 'admin' && target.status === 'active' && activeAdminCount() <= 1) {
       throw new Error('至少保留一个可用的管理员账号');
     }
@@ -447,10 +472,23 @@ export function adminUpdateUser(
   } else if (action === 'set_role') {
     const role = payload.role;
     if (role !== 'user' && role !== 'admin') throw new Error('角色参数不正确');
+    if (role === 'user' && isBuiltinAdminId(db, targetId)) {
+      throw new Error('内置管理员账号不能降级为普通用户');
+    }
     if (role === 'user' && target.role === 'admin' && target.status === 'active' && activeAdminCount() <= 1) {
       throw new Error('至少保留一个可用的管理员账号');
     }
     db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, targetId);
+  } else if (action === 'set_primary_space') {
+    const spaceId = Number(payload.spaceId);
+    if (!Number.isFinite(spaceId) || spaceId <= 0) throw new Error('请选择要设为主空间的空间');
+    const member = db.prepare('SELECT 1 AS ok FROM space_members WHERE user_id = ? AND space_id = ?').get(targetId, spaceId);
+    if (!member) throw new Error('该用户尚未加入所选空间，请先在「空间管理」中添加为成员');
+    withTransaction((tx) => {
+      tx.prepare('UPDATE space_members SET is_primary = CASE WHEN space_id = ? THEN 1 ELSE 0 END WHERE user_id = ?').run(spaceId, targetId);
+    });
+    // 仅已审核通过的成员在允许上传的空间中补建个人牌集；待审核用户不提前创建
+    if (target.status === 'active') ensurePersonalCollectionForSpace(targetId, spaceId);
   } else {
     throw new Error('不支持的操作');
   }

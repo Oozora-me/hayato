@@ -76,7 +76,7 @@ schema_migrations (version PK, applied_at)
 
 关键业务约定：
 
-- `spaces` 内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）；`allow_register` 首期仅合工之家=1；`allow_member_upload` 默认 1。迁移只做增量，不覆盖后台修改。
+- `spaces` 内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）；`allow_register` 与 `allow_member_upload` 默认仅合工之家=1（专业赛事空间、Oozora空间不开放注册且不允许成员上传）。迁移只做增量，不覆盖后台后续修改。
 - 牌集：`owner_user_id` + `is_personal=1` 为个人牌集，每人每空间最多一个（部分唯一索引），`slug = u-{userId}-{spaceId}`，标题 `{displayName}的牌集`，审核通过时自动创建；普通牌集可属于空间，`kind` 区分赛事 / 教学 / 个人牌集。
 - 同一轮次同一牌号可有多张牌桌（开室/闭室）的多个牌局变体，由 `table_no` 区分。
 - `pbn` 保存原始 PBN 文本，其他摘要字段为解析/导入时生成；编辑器的本地演示改动不写库，可通过导出 PBN 保存。
@@ -85,7 +85,7 @@ schema_migrations (version PK, applied_at)
 ## 5. 认证与权限
 
 - **账号体系**：用户名 + 手机号 + 密码（scrypt 哈希）+ SVG 算式图形验证码；注册默认 `status=pending`（待审核，只读浏览），管理员在后台「用户管理」审核通过后变为 `active` 并自动创建个人牌集；禁用/重置密码立即失效所有会话。会话存 `sessions`（只存 token SHA-256，30 天），Cookie `hayato_session`（httpOnly、SameSite=Lax，HTTPS 下 Secure）。首期不做短信验证与自助找回。
-- **站点管理员**：`users.role=admin` 登录后可见管理后台；`/admin` 旧版管理员密码应急入口（HMAC Cookie `bd_admin`）保留；`requireAdminApi()` 同时接受两种管理员会话。
+- **站点管理员**：`users.role=admin` 登录后可见「站点管理」后台；首个内置管理员（最小 id，默认 `admin`）不可禁用或降级，其他管理员可禁用/降级但至少保留一个可用管理员；`/admin` 旧版管理员密码应急入口（HMAC Cookie `bd_admin`）保留；`requireAdminApi()` 同时接受两种管理员会话。
 - **空间角色**：`space_members.role` 为 `owner / editor / viewer`；空间开关 `is_public / allow_register / allow_member_upload` 在后台「空间管理」维护。
 - **可见性**（`src/lib/server/access.ts`，页面/API/导出共用 `getViewer()`）：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；管理员全量。
 - **写权限**：`pending` 用户所有写接口返回 403；普通用户只能上传到自己的个人牌集（仍需空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内开启 `allow_upload` 的非个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
@@ -104,7 +104,7 @@ schema_migrations (version PK, applied_at)
 
 - 环境：本地 `127.0.0.1:3100`；stg `https://hayato-stg.oozora.top`（`/www/wwwroot/hayato-stg`，systemd `hayato-stg`，3101，独立 DB）；prod `https://hayato.oozora.top`（`/www/wwwroot/hayato`，systemd `hayato`，3100）。
 - 流程：功能分支开发 → 本地测试 → 部署 stg → stg smoke + 完整 E2E（含注册审核上传）→ 合并 main → 备份 prod → 部署 prod → prod smoke + E2E。详见 `operations/deployment.md` 与根目录 `AGENTS.md`。
-- 运行约束：单实例 SQLite + 内存限流/验证码；服务端不做 DDS 计算，2C2G 可支撑日常/教学规模访问；后台「服务器状态」可实时查看 CPU/内存/磁盘/负载与进程/数据库大小。
+- 运行约束：单实例 SQLite + 内存限流/验证码；服务端不做 DDS 计算，2C2G 可支撑日常/教学规模访问；后台「服务器状态」可实时查看 CPU/内存/磁盘/负载与进程/数据库大小（CPU 跨平台短采样、macOS 内存按 vm_stat 可回收页口径）。
 
 ## 8. 已知风险与演进方向
 

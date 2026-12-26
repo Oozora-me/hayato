@@ -176,30 +176,33 @@ export function AuthForm({ mode, next, spaces = [] }: AuthFormProps) {
                 />
               </label>
               {spaces.length > 0 && (
-                <label className="block">
-                  <span className="label">加入主空间</span>
-                  {spaces.length === 1 ? (
-                    <div className="input flex items-center justify-between gap-2 text-ink-2">
-                      <span>{spaces[0]!.title}</span>
-                      <span className="text-[11.5px] text-muted">{spaces[0]!.subtitle}</span>
-                    </div>
-                  ) : (
-                    <SelectField
-                      wrapperClassName="block w-full"
-                      className="input w-full pr-9"
-                      value={spaceId}
-                      onChange={(e) => setSpaceId(e.target.value)}
-                      title="选择要加入的主空间"
-                    >
-                      <option value="">请选择主空间</option>
-                      {spaces.map((sp) => (
-                        <option key={sp.id} value={sp.id}>
-                          {sp.title}
-                        </option>
-                      ))}
-                    </SelectField>
-                  )}
-                </label>
+                <div>
+                  <label className="block">
+                    <span className="label">加入主空间</span>
+                    {spaces.length === 1 ? (
+                      <div className="input flex items-center justify-between gap-2 text-ink-2">
+                        <span>{spaces[0]!.title}</span>
+                        <span className="text-[11.5px] text-muted">{spaces[0]!.subtitle}</span>
+                      </div>
+                    ) : (
+                      <SelectField
+                        wrapperClassName="block w-full"
+                        className="input w-full pr-9"
+                        value={spaceId}
+                        onChange={(e) => setSpaceId(e.target.value)}
+                        title="选择要加入的主空间"
+                      >
+                        <option value="">请选择主空间</option>
+                        {spaces.map((sp) => (
+                          <option key={sp.id} value={sp.id}>
+                            {sp.title}
+                          </option>
+                        ))}
+                      </SelectField>
+                    )}
+                  </label>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted">没有找到所需空间？请联系系统管理员开放或邀请加入。</p>
+                </div>
               )}
             </>
           ) : (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CirclePlay, X } from 'lucide-react';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 const DEFAULT_VIDEO_SRC = '/tutorial/hayato-tour.mp4';
 const DEFAULT_POSTER_SRC = '/tutorial/hayato-tour-poster.jpg';
@@ -20,6 +21,7 @@ export function TutorialVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const close = useCallback(() => setOpen(false), []);
+  useBodyScrollLock(open);
 
   // 重新录制视频后 manifest.json 会带上内容哈希版本号，自动绕过浏览器缓存
   useEffect(() => {
@@ -45,11 +47,8 @@ export function TutorialVideo() {
       if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
       const video = videoRef.current;
       if (video) video.pause();
     };
@@ -77,8 +76,8 @@ export function TutorialVideo() {
               if (e.target === e.currentTarget) close();
             }}
           >
-            <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
-              <div className="flex items-center justify-between gap-3 border-b border-line/80 px-4 py-2.5">
+            <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:max-h-[calc(100dvh-3rem)]">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line/80 px-4 py-2.5">
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-ink">Hayato 使用视频</div>
                   <div className="truncate text-[11.5px] text-muted">赛事存档 · 双明手分析 · 实战复盘 · 投屏讲解 · 本地牌库</div>
@@ -87,7 +86,7 @@ export function TutorialVideo() {
                   <X size={16} />
                 </button>
               </div>
-              <div className="bg-black">
+              <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
                 <video
                   ref={videoRef}
                   src={assets.src}
@@ -96,7 +95,7 @@ export function TutorialVideo() {
                   autoPlay
                   playsInline
                   preload="metadata"
-                  className="block aspect-video h-auto w-full"
+                  className="block aspect-video max-h-[calc(100dvh-5.5rem)] w-full object-contain sm:max-h-[calc(100dvh-7rem)]"
                 />
               </div>
             </div>

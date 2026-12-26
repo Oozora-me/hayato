@@ -33,7 +33,7 @@
 | F-012 | 管理后台服务器资源状态 | released | `features/F-012-system-monitor.md` |
 
 架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`、`adr/ADR-0004-staging-branch-sql-migrations.md`。
-发布记录：`releases/v0.md`、`releases/v1.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
+发布记录：`releases/v0.md`、`releases/v1.md`、`releases/v1.1.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
 
 ## 标准文档格式
 
@@ -66,5 +66,5 @@ related_decisions: []   # 关联 ADR
 
 ## 版本命名
 
-- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v1`）。
+- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v1.1`）。
 - 文档中的版本与发布记录保持一致；尚未发布的设计稿在 `features/` 中标记 `draft`，不写进发布记录。

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Coffee, Heart, X } from 'lucide-react';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 const SUPPORT_URL = 'https://afdian.com/a/oozora';
 
@@ -19,6 +20,7 @@ export function SupportLink({
   floating?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -59,8 +61,8 @@ export function SupportLink({
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="animate-pop w-[min(92vw,420px)] overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-float)]">
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <div className="animate-pop flex max-h-[calc(100dvh-2rem)] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-float)]">
+            <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3.5">
               <span className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-ink">
                 <Coffee size={17} className="text-gold" />
                 Buy Oozora a coffee
@@ -69,7 +71,7 @@ export function SupportLink({
                 <X size={15} />
               </button>
             </div>
-            <div className="px-5 py-5">
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-5">
               <p className="font-display text-[19px] font-bold leading-snug text-ink">谢谢你啊，这杯咖啡我记下了。</p>
               <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">
                 Hayato 和桥牌笔记都是免费开放的。如果它们帮到了你，可以到爱发电请我喝杯咖啡——服务器和域名都靠它续命。

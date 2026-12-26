@@ -55,7 +55,7 @@ export function AdminLogin({
           </span>
           <div>
             <h1 className="font-display text-[24px] font-bold tracking-tight text-ink">管理后台</h1>
-            <p className="text-[12.5px] text-muted">登录后可管理牌集、导入 PBN 并编辑牌局</p>
+            <p className="text-[12.5px] text-muted">登录后可管理内容、用户、空间与站点状态</p>
           </div>
         </div>
 

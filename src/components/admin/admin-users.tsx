@@ -1,13 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { KeyRound, LoaderCircle, RefreshCw, Search, ShieldCheck, TriangleAlert, UserCheck, UserX, Users } from 'lucide-react';
+import { SelectField } from '@/components/select-field';
 
 interface AdminMembership {
   spaceId: number;
   spaceTitle: string;
   role: 'owner' | 'editor' | 'viewer';
   isPrimary: boolean;
+}
+
+interface AdminSpaceOption {
+  id: number;
+  slug: string;
+  title: string;
 }
 
 interface AdminUserRow {
@@ -19,6 +27,7 @@ interface AdminUserRow {
   status: 'pending' | 'active' | 'disabled';
   createdAt: string;
   lastLoginAt: string | null;
+  isBuiltinAdmin: boolean;
   memberships: AdminMembership[];
 }
 
@@ -32,13 +41,16 @@ function fmtTime(raw: string | null): string {
   return new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
 }
 
-export function AdminUsers() {
+export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: number) => void }) {
+  const router = useRouter();
   const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [spaces, setSpaces] = useState<AdminSpaceOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'active' | 'disabled'>('all');
+  const [spaceFilter, setSpaceFilter] = useState<'all' | 'none' | string>('all');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [resetId, setResetId] = useState<number | null>(null);
   const [resetPassword, setResetPassword] = useState('');
@@ -48,23 +60,32 @@ export function AdminUsers() {
     setError(null);
     try {
       const res = await fetch('/api/admin/users', { cache: 'no-store' });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; users?: AdminUserRow[]; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; users?: AdminUserRow[]; spaces?: AdminSpaceOption[]; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? `加载失败（HTTP ${res.status}）`);
-      setUsers(json.users ?? []);
+      const list = json.users ?? [];
+      setUsers(list);
+      setSpaces(json.spaces ?? []);
+      onPendingChange?.(list.filter((u) => u.status === 'pending').length);
     } catch (err) {
       setError(err instanceof Error ? err.message : '加载失败');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onPendingChange]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  const bySpace = useMemo(() => {
+    if (spaceFilter === 'all') return users;
+    if (spaceFilter === 'none') return users.filter((u) => u.memberships.length === 0);
+    return users.filter((u) => u.memberships.some((m) => String(m.spaceId) === spaceFilter));
+  }, [users, spaceFilter]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return users.filter((u) => {
+    return bySpace.filter((u) => {
       if (statusFilter !== 'all' && u.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -74,19 +95,19 @@ export function AdminUsers() {
         u.memberships.some((m) => m.spaceTitle.toLowerCase().includes(q))
       );
     });
-  }, [users, query, statusFilter]);
+  }, [bySpace, query, statusFilter]);
 
   const counts = useMemo(
     () => ({
-      all: users.length,
-      pending: users.filter((u) => u.status === 'pending').length,
-      active: users.filter((u) => u.status === 'active').length,
-      disabled: users.filter((u) => u.status === 'disabled').length,
+      all: bySpace.length,
+      pending: bySpace.filter((u) => u.status === 'pending').length,
+      active: bySpace.filter((u) => u.status === 'active').length,
+      disabled: bySpace.filter((u) => u.status === 'disabled').length,
     }),
-    [users],
+    [bySpace],
   );
 
-  const action = async (user: AdminUserRow, payload: { action: string; password?: string; role?: 'user' | 'admin' }, okText: string) => {
+  const action = async (user: AdminUserRow, payload: { action: string; password?: string; role?: 'user' | 'admin'; spaceId?: number }, okText: string) => {
     if (busyId !== null) return;
     setBusyId(user.id);
     setError(null);
@@ -103,6 +124,7 @@ export function AdminUsers() {
       setResetId(null);
       setResetPassword('');
       await load();
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : '操作失败');
     } finally {
@@ -131,25 +153,46 @@ export function AdminUsers() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {([
-          ['all', `全部 ${counts.all}`],
-          ['pending', `待审核 ${counts.pending}`],
-          ['active', `正常 ${counts.active}`],
-          ['disabled', `已禁用 ${counts.disabled}`],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setStatusFilter(key)}
-            className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
-              statusFilter === key ? 'border-primary bg-primary text-primary-ink shadow-sm' : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink'
-            }`}
-            aria-pressed={statusFilter === key}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {([
+            ['all', `全部 ${counts.all}`],
+            ['pending', `待审核 ${counts.pending}`],
+            ['active', `正常 ${counts.active}`],
+            ['disabled', `已禁用 ${counts.disabled}`],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setStatusFilter(key)}
+              className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
+                statusFilter === key ? 'border-primary bg-primary text-primary-ink shadow-sm' : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink'
+              }`}
+              aria-pressed={statusFilter === key}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="inline-flex items-center gap-1.5 text-[12px] text-muted">
+          所属空间
+          <SelectField
+            wrapperClassName="inline-flex items-center"
+            className="h-8 rounded-lg border border-line bg-surface pl-2.5 pr-7 text-[12px] text-ink focus:border-gold focus:outline-none"
+            value={spaceFilter}
+            onChange={(e) => setSpaceFilter(e.target.value)}
+            aria-label="按空间筛选用户"
+            title="按所属空间筛选用户"
           >
-            {label}
-          </button>
-        ))}
+            <option value="all">全部空间</option>
+            {spaces.map((sp) => (
+              <option key={sp.id} value={String(sp.id)}>
+                {sp.title}
+              </option>
+            ))}
+            <option value="none">未加入空间</option>
+          </SelectField>
+        </label>
       </div>
 
       <p className="text-[12px] leading-relaxed text-muted">
@@ -179,7 +222,7 @@ export function AdminUsers() {
           </span>
           <div className="text-[14px] font-semibold text-ink">{users.length === 0 ? '还没有用户' : '没有匹配的用户'}</div>
           <p className="max-w-sm text-[12.5px] leading-relaxed text-muted">
-            {users.length === 0 ? '用户注册后会出现在这里；内置管理员账号会在首次启动时自动创建。' : '试试更换搜索关键词。'}
+            {users.length === 0 ? '用户注册后会出现在这里；内置管理员账号会在首次启动时自动创建。' : '试试更换关键词或所属空间筛选。'}
           </p>
         </div>
       ) : (
@@ -187,6 +230,7 @@ export function AdminUsers() {
           {filtered.map((u) => {
             const busy = busyId === u.id;
             const initial = (u.displayName || u.username).slice(0, 1).toUpperCase();
+            const primarySpaceId = u.memberships.find((m) => m.isPrimary)?.spaceId ?? u.memberships[0]?.spaceId ?? null;
             return (
               <li key={u.id} className={`card p-4 ${u.status === 'pending' ? 'border-gold/45' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -201,6 +245,11 @@ export function AdminUsers() {
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${u.role === 'admin' ? 'bg-gold-soft text-gold' : 'bg-surface-2 text-ink-2'}`}>
                           {u.role === 'admin' ? '站点管理员' : '普通用户'}
                         </span>
+                        {u.isBuiltinAdmin && (
+                          <span className="rounded-full bg-gold-soft/70 px-2 py-0.5 text-[11px] font-medium text-gold" title="首次启动自动创建的内置管理员，不可禁用或降级">
+                            内置
+                          </span>
+                        )}
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             u.status === 'active'
@@ -230,6 +279,35 @@ export function AdminUsers() {
                           ))
                         )}
                       </div>
+                      {u.memberships.length > 1 && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+                          <span>主空间</span>
+                          <SelectField
+                            wrapperClassName="inline-flex items-center"
+                            className="h-7 rounded-lg border border-line bg-surface pl-2 pr-7 text-[11.5px] text-ink focus:border-gold focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
+                            value={primarySpaceId === null ? '' : String(primarySpaceId)}
+                            onChange={(e) => {
+                              const nextId = Number(e.target.value);
+                              if (!nextId || nextId === primarySpaceId) return;
+                              const nextSpace = u.memberships.find((m) => m.spaceId === nextId);
+                              void action(
+                                u,
+                                { action: 'set_primary_space', spaceId: nextId },
+                                `已将 ${u.displayName} 的主空间改为「${nextSpace?.spaceTitle ?? ''}」`,
+                              );
+                            }}
+                            disabled={busy}
+                            aria-label={`更改 ${u.displayName} 的主空间`}
+                            title="更改该用户的主空间（仅可在已加入的空间中选择）"
+                          >
+                            {u.memberships.map((m) => (
+                              <option key={m.spaceId} value={m.spaceId}>
+                                {m.spaceTitle}
+                              </option>
+                            ))}
+                          </SelectField>
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -250,9 +328,9 @@ export function AdminUsers() {
                         if (!window.confirm(`确定将「${u.displayName}」设为${u.role === 'admin' ? '普通用户' : '站点管理员'}吗？`)) return;
                         void action(u, { action: 'set_role', role: u.role === 'admin' ? 'user' : 'admin' }, `已更新 ${u.username} 的角色`);
                       }}
-                      disabled={busy}
+                      disabled={busy || u.isBuiltinAdmin}
                       className="btn btn-sm btn-surface"
-                      title={u.role === 'admin' ? '取消站点管理员身份' : '授予站点管理员身份（可进入管理后台）'}
+                      title={u.isBuiltinAdmin ? '内置管理员账号不可降级为普通用户' : u.role === 'admin' ? '取消站点管理员身份' : '授予站点管理员身份（可进入管理后台）'}
                     >
                       {busy ? <LoaderCircle size={13} className="animate-spin-slow" /> : <ShieldCheck size={13} />}
                       {u.role === 'admin' ? '设为普通用户' : '设为管理员'}
@@ -285,9 +363,9 @@ export function AdminUsers() {
                         )) return;
                         void action(u, { action: enabling ? 'enable' : 'disable' }, enabling ? `已启用 ${u.username}` : `已禁用 ${u.username}`);
                       }}
-                      disabled={busy}
+                      disabled={busy || u.isBuiltinAdmin}
                       className={`btn btn-sm ${u.status === 'disabled' ? 'btn-primary' : 'btn-surface text-danger'}`}
-                      title={u.status === 'disabled' ? '恢复账号登录与操作权限' : '禁用账号并立即使其登录会话失效'}
+                      title={u.isBuiltinAdmin ? '内置管理员账号不可禁用' : u.status === 'disabled' ? '恢复账号登录与操作权限' : '禁用账号并立即使其登录会话失效'}
                     >
                       {busy ? <LoaderCircle size={13} className="animate-spin-slow" /> : u.status === 'disabled' ? <UserCheck size={13} /> : <UserX size={13} />}
                       {u.status === 'disabled' ? '启用' : u.status === 'pending' ? '拒绝' : '禁用'}

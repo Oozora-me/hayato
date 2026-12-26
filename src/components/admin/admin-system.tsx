@@ -164,7 +164,7 @@ export function AdminSystem() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-[12.5px] text-muted">
           数据采集于 <span className="tnum">{fmtTime(status.generatedAt)}</span>
-          {status.cpu.usagePercent === null && '（当前平台不支持 /proc/stat，CPU 按负载估算）'}
+          {status.cpu.usagePercent === null && '（CPU 瞬时采样不可用，暂按负载估算）'}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-muted">
@@ -194,14 +194,14 @@ export function AdminSystem() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Cpu size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">CPU</h3>
-              <p className="text-[11.5px] text-muted">{status.cpu.cores} 核 · {status.cpu.model}</p>
+              <p className="truncate text-[11.5px] text-muted" title={`${status.cpu.cores} 核 · ${status.cpu.model}`}>{status.cpu.cores} 核 · {status.cpu.model}</p>
             </div>
           </div>
           <Meter percent={cpuPercent} label={status.cpu.usagePercent === null ? '使用率（按负载估算）' : `瞬时使用率（${status.cpu.sampleMs}ms 采样）`} />
@@ -215,12 +215,12 @@ export function AdminSystem() {
           </dl>
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <MemoryStick size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">内存</h3>
               <p className="text-[11.5px] text-muted">物理内存与 Swap</p>
             </div>
@@ -246,14 +246,14 @@ export function AdminSystem() {
           </div>
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <HardDrive size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">磁盘</h3>
-              <p className="text-[11.5px] text-muted truncate">挂载目录 {disk?.path ?? '运行时目录'}</p>
+              <p className="truncate text-[11.5px] text-muted" title={disk?.path ?? '运行时目录'}>挂载目录 {disk?.path ?? '运行时目录'}</p>
             </div>
           </div>
           {disk ? (
@@ -279,12 +279,12 @@ export function AdminSystem() {
           )}
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Server size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">Node 进程</h3>
               <p className="text-[11.5px] text-muted">PID {status.host.pid} · Node {status.host.nodeVersion}</p>
             </div>
@@ -305,12 +305,12 @@ export function AdminSystem() {
           </dl>
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Database size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">数据库与备份</h3>
               <p className="text-[11.5px] text-muted truncate">{status.database.fileName}（SQLite）</p>
             </div>
@@ -333,12 +333,12 @@ export function AdminSystem() {
           </dl>
         </section>
 
-        <section className="card p-4">
+        <section className="card min-w-0 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Timer size={17} />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h3 className="text-[14px] font-semibold text-ink">系统信息</h3>
               <p className="text-[11.5px] text-muted">{status.host.hostname}</p>
             </div>
