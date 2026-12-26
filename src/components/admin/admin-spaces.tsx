@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, RefreshCw, Trash2, TriangleAlert, UserPlus } from 'lucide-react';
+import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, TriangleAlert, Upload, UserPlus } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
 import { Switch } from '@/components/switch';
 import { ToastViewport, useToast } from '@/components/toast';
@@ -15,6 +16,17 @@ interface AdminSpaceMember {
   joinedAt: string;
 }
 
+interface AdminSpaceCollection {
+  id: number;
+  slug: string;
+  title: string;
+  isPersonal: boolean;
+  isPublic: boolean;
+  allowUpload: boolean;
+  ownerUserId: number | null;
+  ownerName: string;
+}
+
 interface AdminSpaceRow {
   id: number;
   slug: string;
@@ -26,6 +38,7 @@ interface AdminSpaceRow {
   allowMemberUpload: boolean;
   sortOrder: number;
   members: AdminSpaceMember[];
+  collections: AdminSpaceCollection[];
 }
 
 interface SimpleUser {
@@ -155,7 +168,7 @@ function AddMemberRow({
   );
 }
 
-export function AdminSpaces() {
+export function AdminSpaces({ onEditCollection }: { onEditCollection?: (collectionId: number) => void }) {
   const [spaces, setSpaces] = useState<AdminSpaceRow[]>([]);
   const [users, setUsers] = useState<SimpleUser[]>([]);
   const { toast, show: showToast, dismiss: dismissToast } = useToast(3200);
@@ -252,7 +265,7 @@ export function AdminSpaces() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12.5px] leading-relaxed text-muted">
-          配置空间的公开 / 注册 / 成员上传开关，并维护成员角色（owner / editor / viewer）。个人牌集始终仅由本人与站点管理员编辑；空间 owner / editor 可见公开的成员个人牌集。
+          配置空间的公开 / 注册 / 允许上传开关，并维护成员角色（owner / editor / viewer）。「允许上传」是空间总开关：关闭后空间内所有牌集（含个人牌集与已开启上传的普通牌集）都不会出现在上传目标中。个人牌集始终仅由本人与站点管理员编辑；空间 owner / editor 可见公开的成员个人牌集。
         </p>
         <button type="button" onClick={() => void load()} disabled={loading} className="btn btn-sm btn-surface">
           {loading ? <LoaderCircle size={13} className="animate-spin-slow" /> : <RefreshCw size={13} />} 刷新
@@ -310,19 +323,96 @@ export function AdminSpaces() {
                     title="开放注册后，新用户注册时可选择该空间作为主空间并自动加入"
                   />
                   <SettingSwitch
-                    label="成员可上传"
-                    hint={s.allowMemberUpload ? '成员自动拥有个人牌集并可上传' : '成员不能上传牌局'}
+                    label="允许上传"
+                    hint={s.allowMemberUpload ? '成员可建个人牌集，空间内开启上传的牌集可接收上传' : '空间内所有牌集均不可作为上传目标'}
                     checked={s.allowMemberUpload}
                     onChange={() =>
                       void patchSpace(
                         s,
                         { allowMemberUpload: !s.allowMemberUpload },
-                        `空间「${s.title}」已${s.allowMemberUpload ? '关闭' : '开启'}成员个人牌集与上传`,
+                        `空间「${s.title}」已${s.allowMemberUpload ? '关闭' : '开启'}上传`,
                       )
                     }
                     disabled={settingBusy}
-                    title="开启后，空间成员自动拥有个人牌集并可在本地牌库上传；关闭后成员无法上传"
+                    title="空间上传总开关：关闭后空间内所有牌集（含个人牌集与开启上传的普通牌集）都无法接收上传"
                   />
+                </div>
+
+                <div className="mt-4" data-admin-space-collections>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">关联牌集</div>
+                    <span className="text-[11.5px] text-muted">{s.collections.length} 个</span>
+                  </div>
+                  {s.collections.length === 0 ? (
+                    <div className="mt-2 rounded-xl border border-dashed border-line px-3 py-3 text-[12.5px] text-muted">还没有关联牌集。</div>
+                  ) : (
+                    <ul className="mt-2 grid gap-2 lg:grid-cols-2">
+                      {s.collections.map((c) => {
+                        const uploadActive = c.allowUpload && s.allowMemberUpload;
+                        return (
+                          <li
+                            key={c.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2.5"
+                            data-admin-space-collection
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[13px] font-medium text-ink">{c.title}</span>
+                                <span
+                                  className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-medium ${
+                                    c.isPublic ? 'bg-primary-soft text-primary' : 'bg-surface-2 text-muted'
+                                  }`}
+                                >
+                                  {c.isPublic ? '公开' : '私密'}
+                                </span>
+                                {c.isPersonal && (
+                                  <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10.5px] font-medium text-gold">
+                                    个人牌集{c.ownerName ? ` · ${c.ownerName}` : ''}
+                                  </span>
+                                )}
+                                {uploadActive && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-1.5 py-0.5 text-[10.5px] font-medium text-primary">
+                                    <Upload size={10} /> 允许上传
+                                  </span>
+                                )}
+                                {c.allowUpload && !s.allowMemberUpload && (
+                                  <span
+                                    className="rounded-full bg-danger-soft px-1.5 py-0.5 text-[10.5px] font-medium text-danger"
+                                    title="牌集已开启「允许本地牌库上传」，但所在空间未开启「允许上传」，当前不会生效"
+                                  >
+                                    上传开关未生效（空间已关闭）
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-0.5 font-mono text-[11px] text-muted">/{c.slug}</div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {onEditCollection && (
+                                <button
+                                  type="button"
+                                  onClick={() => onEditCollection(c.id)}
+                                  className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
+                                  title={`编辑牌集「${c.title}」`}
+                                  aria-label={`编辑牌集 ${c.title}`}
+                                >
+                                  <Pencil size={12} />
+                                </button>
+                              )}
+                              <Link
+                                href={`/events/${c.slug}`}
+                                target="_blank"
+                                className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
+                                title={`查看牌集「${c.title}」`}
+                                aria-label={`查看牌集 ${c.title}`}
+                              >
+                                <ExternalLink size={12} />
+                              </Link>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="mt-4">

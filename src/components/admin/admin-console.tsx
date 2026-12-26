@@ -399,6 +399,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
               <div className="space-y-3">
                 {collections.map((c) => {
                   const expanded = expandedId === c.id;
+                  const spaceAllowsUpload = spaces.find((sp) => sp.id === c.spaceId)?.allowMemberUpload ?? true;
                   return (
                     <div key={c.id} className="card p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -414,9 +415,18 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
                               {c.isPublic ? '公开' : '私密'}
                             </span>
                             {c.allowUpload && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft/70 px-2 py-0.5 text-[11px] font-medium text-gold">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                  spaceAllowsUpload ? 'bg-gold-soft/70 text-gold' : 'bg-surface-3 text-muted'
+                                }`}
+                                title={
+                                  spaceAllowsUpload
+                                    ? '牌集与所在空间均已开启上传'
+                                    : '牌集已开启上传，但所在空间未开启「允许上传」，暂不生效'
+                                }
+                              >
                                 <Upload size={10} />
-                                允许上传
+                                {spaceAllowsUpload ? '允许上传' : '允许上传（空间未开启）'}
                               </span>
                             )}
                             <span className="font-mono text-[11.5px] text-muted">/{c.slug}</span>
@@ -551,7 +561,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
                     {form.id ? `编辑牌集：${form.title || '未命名'}` : '新建牌集'}
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted">
-                    {form.id ? '修改后立即生效；上传开关同时要求牌集公开。' : '创建后可在牌集管理中继续编辑与导入 PBN。'}
+                    {form.id ? '修改后立即生效；上传开关需要空间与牌集同时开启且牌集公开。' : '创建后可在牌集管理中继续编辑与导入 PBN。'}
                   </p>
                 </div>
                 <button
@@ -719,9 +729,18 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
               className="h-4 w-4 accent-[var(--primary)]"
             />
             <span className="text-[13px] text-ink">允许本地牌库上传到此牌集</span>
-            <span className="text-[11.5px] text-muted">默认关闭；上传会按新轮次归档，需同时公开</span>
+            <span className="text-[11.5px] text-muted">默认关闭；需同时公开并开启所在空间的「允许上传」</span>
           </label>
         </div>
+        {form.allowUpload && form.spaceId !== null && spaces.find((s) => s.id === form.spaceId)?.allowMemberUpload === false && (
+          <div
+            className="mt-2 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12px] leading-relaxed text-danger"
+            data-collection-space-upload-hint
+          >
+            <TriangleAlert size={14} className="mt-0.5 shrink-0" />
+            <span>当前所属空间未开启「允许上传」，此牌集的上传开关暂不生效；请先到「空间管理」开启该空间的允许上传。</span>
+          </div>
+        )}
               </div>
 
               <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3.5 sm:px-6">
@@ -753,7 +772,17 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
 
         {tab === 'users' && <AdminUsers onPendingChange={setPendingCount} />}
 
-        {tab === 'spaces' && <AdminSpaces />}
+        {tab === 'spaces' && (
+          <AdminSpaces
+            onEditCollection={(id) => {
+              const target = collections.find((c) => c.id === id);
+              if (!target) return;
+              setForm(formFromCollection(target));
+              setActionError(null);
+              setTab('collections');
+            }}
+          />
+        )}
 
         {tab === 'system' && <AdminSystem />}
 

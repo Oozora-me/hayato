@@ -176,7 +176,7 @@ describe('用户体系与权限', () => {
       await page.getByRole('button', { name: '空间管理' }).click();
       await page.waitForTimeout(900);
       const spacesText = await page.locator('body').innerText();
-      for (const word of ['合工之家空间', '开放注册', '成员可上传', '空间成员']) {
+      for (const word of ['合工之家空间', '开放注册', '允许上传', '关联牌集', '空间成员']) {
         assert.ok(spacesText.includes(word), `空间管理应包含「${word}」`);
       }
       const switchState = async (title) => {
@@ -185,7 +185,7 @@ describe('用户体系与权限', () => {
         return {
           isPublic: await card.getByRole('switch', { name: '公开空间' }).getAttribute('aria-checked'),
           allowRegister: await card.getByRole('switch', { name: '开放注册' }).getAttribute('aria-checked'),
-          allowMemberUpload: await card.getByRole('switch', { name: '成员可上传' }).getAttribute('aria-checked'),
+          allowMemberUpload: await card.getByRole('switch', { name: '允许上传' }).getAttribute('aria-checked'),
         };
       };
       for (const title of ['专业赛事空间', 'Oozora空间']) {
@@ -193,7 +193,52 @@ describe('用户体系与权限', () => {
         assert.deepEqual(state, { isPublic: 'true', allowRegister: 'false', allowMemberUpload: 'false' }, `「${title}」默认开关状态不正确`);
       }
       const hegongState = await switchState('合工之家空间');
-      assert.deepEqual(hegongState, { isPublic: 'true', allowRegister: 'true', allowMemberUpload: 'true' }, '合工之家空间应默认公开、开放注册与成员可上传');
+      assert.deepEqual(hegongState, { isPublic: 'true', allowRegister: 'true', allowMemberUpload: 'true' }, '合工之家空间应默认公开、开放注册与允许上传');
+
+      // 空间管理应展示每个空间的关联牌集，并标出「开启上传但空间未开启上传」的牌集
+      const adminSpaceData = await page.evaluate(async () => {
+        const res = await fetch('/api/admin/spaces', { cache: 'no-store' });
+        return (await res.json()).spaces ?? [];
+      });
+      for (const sp of adminSpaceData) {
+        const card = page.locator('[data-admin-space-card]', { hasText: sp.title }).first();
+        const collectionBox = card.locator('[data-admin-space-collections]');
+        await collectionBox.waitFor({ state: 'visible', timeout: 8000 });
+        const boxText = await collectionBox.innerText();
+        for (const c of sp.collections ?? []) {
+          assert.ok(boxText.includes(c.title), `空间管理「${sp.title}」应展示关联牌集「${c.title}」`);
+        }
+        if (!sp.allowMemberUpload && (sp.collections ?? []).some((c) => c.allowUpload && c.isPublic && !c.isPersonal)) {
+          assert.ok(boxText.includes('上传开关未生效'), `空间关闭上传时应标注「${sp.title}」中未生效的上传牌集`);
+        }
+      }
+
+      // 即使站点管理员登录，空间关闭上传时也不能向该空间内牌集上传
+      const blockedTarget = adminSpaceData
+        .flatMap((sp) =>
+          (sp.collections ?? [])
+            .filter((c) => !sp.allowMemberUpload && c.allowUpload && c.isPublic && !c.isPersonal)
+            .map((c) => ({ slug: c.slug, title: c.title, spaceTitle: sp.title })),
+        )[0];
+      if (blockedTarget) {
+        const blockedRes = await page.evaluate(async (slug) => {
+          const res = await fetch('/api/admin/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              collectionSlug: slug,
+              title: 'E2E 空间关闭上传校验',
+              files: [{ name: 'e2e.pbn', content: '% PBN 1.0\n[Event "x"]\n' }],
+            }),
+          });
+          return { status: res.status, json: await res.json() };
+        }, blockedTarget.slug);
+        assert.equal(
+          blockedRes.status,
+          403,
+          `管理员也不应能上传到关闭上传的空间牌集「${blockedTarget.spaceTitle} / ${blockedTarget.title}」：${JSON.stringify(blockedRes.json)}`,
+        );
+      }
       await page.getByRole('button', { name: '服务器状态' }).click();
       await page.waitForTimeout(1200);
       const systemText = await page.locator('body').innerText();

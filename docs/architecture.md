@@ -86,9 +86,9 @@ schema_migrations (version PK, applied_at)
 
 - **账号体系**：用户名 + 手机号 + 密码（scrypt 哈希）+ SVG 算式图形验证码；注册默认 `status=pending`（待审核，只读浏览），管理员在后台「用户管理」审核通过后变为 `active` 并自动创建个人牌集；禁用/重置密码立即失效所有会话。会话存 `sessions`（只存 token SHA-256，30 天），Cookie `hayato_session`（httpOnly、SameSite=Lax，HTTPS 下 Secure）。首期不做短信验证与自助找回。
 - **站点管理员**：`users.role=admin` 登录后可见「站点管理」后台；首个内置管理员（最小 id，默认 `admin`）不可禁用或降级，其他管理员可禁用/降级但至少保留一个可用管理员；`/admin` 管理员密码应急入口校验 `ADMIN_PASSWORD` 后签发内置管理员账号的真实 `hayato_session` 会话；旧 `bd_admin` Cookie 仅清理、不再作为登录凭据；`requireAdminApi()` 只认真实管理员账号会话。
-- **空间角色**：`space_members.role` 为 `owner / editor / viewer`；空间开关 `is_public / allow_register / allow_member_upload` 在后台「空间管理」维护。
+- **空间角色**：`space_members.role` 为 `owner / editor / viewer`；空间开关 `is_public / allow_register / allow_member_upload` 在后台「空间管理」维护；空间管理同时展示每个空间的关联牌集（公开/私密、个人牌集所有者、上传开关是否生效）。
 - **可见性**（`src/lib/server/access.ts`，页面/API/导出共用 `getViewer()`）：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；管理员全量。
-- **写权限**：`pending` 用户所有写接口返回 403；普通用户只能上传到自己的个人牌集（仍需空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内有编辑权限、同时 `is_public=1` 且 `allow_upload=1` 的非个人牌集；站点管理员可上传公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
+- **写权限**：`pending` 用户所有写接口返回 403；空间 `allow_member_upload=1` 是空间上传总开关，关闭时空间内任何牌集都不可上传（站点管理员也不例外）。开启后普通用户只能上传到自己的个人牌集（仍需空间成员）；空间 owner/editor 可上传到空间内有编辑权限、同时 `is_public=1` 且 `allow_upload=1` 的非个人牌集；站点管理员可上传允许上传空间内公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
 
 ## 6. 核心流程
 

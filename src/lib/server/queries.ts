@@ -270,14 +270,14 @@ export interface UploadTarget {
   isPrimarySpace: boolean;
 }
 
-/** 管理员可上传的公开牌集（非个人牌集；后台可为任意牌集开启 allow_upload），按空间顺序排列 */
+/** 空间允许上传时，可被站点管理员上传的公开牌集（非个人牌集；后台可为任意牌集开启 allow_upload），按空间顺序排列 */
 export function listUploadableCollections(): UploadTarget[] {
   const rows = getDb()
     .prepare(
       `SELECT c.id, c.slug, c.title, c.subtitle, c.space_id,
               s.slug AS space_slug, s.title AS space_title
        FROM collections c JOIN spaces s ON s.id = c.space_id
-       WHERE c.allow_upload = 1 AND c.is_public = 1 AND c.is_personal = 0
+       WHERE c.allow_upload = 1 AND c.is_public = 1 AND c.is_personal = 0 AND s.allow_member_upload = 1
        ORDER BY s.sort_order ASC, s.id ASC, c.sort_order ASC, c.id ASC`,
     )
     .all() as unknown as {
@@ -304,10 +304,10 @@ export function listUploadableCollections(): UploadTarget[] {
 
 /**
  * 按当前登录身份列出可上传目标：
- * - 管理员：公开且开启 `allow_upload` 的非个人牌集 + 自己的个人牌集；
- * - 空间 owner/editor：空间内公开且开启 `allow_upload` 的非个人牌集（同时需有编辑权限）+ 自己在允许上传空间的个人牌集；
+ * - 管理员：空间允许上传时公开且开启 `allow_upload` 的非个人牌集 + 自己在允许上传空间的个人牌集；
+ * - 空间 owner/editor：空间允许上传时公开且开启 `allow_upload` 的非个人牌集（同时需有编辑权限）+ 自己在允许上传空间的个人牌集；
  * - 普通用户：自己在允许上传空间的个人牌集。
- * 非个人牌集必须同时满足：`is_public=1` 且 `allow_upload=1`，否则不可作为上传目标（或直接挂到该牌集）。
+ * 空间级 `allow_member_upload=1` 是所有上传的总开关；非个人牌集还必须同时满足 `is_public=1` 且 `allow_upload=1`。
  * 排序：当前用户的主空间在最前，其次按空间顺序；同空间内个人牌集优先，再按牌集顺序。
  */
 type UploadTargetRow = {
@@ -351,7 +351,7 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
          WHERE (
            (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
            OR
-           (c.is_personal = 0 AND c.is_public = 1 AND c.allow_upload = 1)
+           (c.is_personal = 0 AND c.is_public = 1 AND c.allow_upload = 1 AND s.allow_member_upload = 1)
          )
          ORDER BY COALESCE(m.is_primary, 0) DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
       )
@@ -370,7 +370,7 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
        WHERE (
          (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
          OR
-         (c.is_personal = 0 AND c.allow_upload = 1 AND c.is_public = 1 AND m.role IN ('owner', 'editor'))
+         (c.is_personal = 0 AND c.allow_upload = 1 AND c.is_public = 1 AND s.allow_member_upload = 1 AND m.role IN ('owner', 'editor'))
        )
        ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
     )

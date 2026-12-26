@@ -335,4 +335,48 @@ describe('permissions: 可见性与上传目标', () => {
     });
     expect(ensurePersonalCollectionsForUser(pending.id)).toBeUndefined();
   });
+
+  it('空间关闭上传时公开且开启 allow_upload 的牌集也不可上传（含站点管理员）；空间管理返回关联牌集与所有者', () => {
+    const oozora = getSpaceBySlug('oozora')!;
+    const hegong = getSpaceBySlug('hegong')!;
+    const uploadId = createCollection({ title: '牌友上传', slug: 'uploads', isPublic: true, allowUpload: true, spaceId: oozora.id });
+    expect(uploadId).toBeGreaterThan(0);
+    expect(getCollectionDetail('uploads')?.allowUpload).toBe(true);
+    const builtinAdmin = listAdminUsers().find((u) => u.isBuiltinAdmin)!;
+    const adminViewer = { userId: builtinAdmin.id, isAdmin: true };
+
+    // 空间默认 allow_member_upload=0：即使牌集公开且开启 allow_upload，也不出现在管理员上传目标
+    expect(listUploadTargetsForViewer(adminViewer).map((t) => t.slug)).not.toContain('uploads');
+
+    // 空间管理返回关联牌集与上传开关状态
+    const oozoraRow = listAdminSpaces().find((s) => s.id === oozora.id)!;
+    expect(oozoraRow.collections).toEqual([
+      expect.objectContaining({
+        slug: 'uploads',
+        title: '牌友上传',
+        isPersonal: false,
+        isPublic: true,
+        allowUpload: true,
+        ownerUserId: null,
+      }),
+    ]);
+
+    // 开启空间上传后才成为可选目标
+    updateSpaceSettings(oozora.id, { allowMemberUpload: true });
+    expect(listUploadTargetsForViewer(adminViewer).map((t) => t.slug)).toContain('uploads');
+
+    // 合工之家空间管理中能看到个人牌集及其所有者
+    const owner = registerDefault('owner', '13900000061');
+    adminUpdateUser(owner.id, 'approve');
+    const hegongRow = listAdminSpaces().find((s) => s.id === hegong.id)!;
+    const personal = hegongRow.collections.find((c) => c.ownerUserId === owner.id)!;
+    expect(personal).toMatchObject({
+      slug: `u-${owner.id}-${hegong.id}`,
+      isPersonal: true,
+      isPublic: true,
+      allowUpload: true,
+      ownerName: 'owner',
+    });
+    expect(hegongRow.collections.find((c) => c.slug === 'uploads')).toBeUndefined();
+  });
 });

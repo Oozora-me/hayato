@@ -530,6 +530,17 @@ export interface AdminSpaceMember {
   joinedAt: string;
 }
 
+export interface AdminSpaceCollection {
+  id: number;
+  slug: string;
+  title: string;
+  isPersonal: boolean;
+  isPublic: boolean;
+  allowUpload: boolean;
+  ownerUserId: number | null;
+  ownerName: string;
+}
+
 export interface AdminSpaceRow {
   id: number;
   slug: string;
@@ -541,6 +552,7 @@ export interface AdminSpaceRow {
   allowMemberUpload: boolean;
   sortOrder: number;
   members: AdminSpaceMember[];
+  collections: AdminSpaceCollection[];
 }
 
 export function listAdminSpaces(): AdminSpaceRow[] {
@@ -584,6 +596,41 @@ export function listAdminSpaces(): AdminSpaceRow[] {
     });
     bySpace.set(m.space_id, list);
   }
+  const collections = db
+    .prepare(
+      `SELECT c.space_id, c.id, c.slug, c.title, c.is_personal, c.is_public, c.allow_upload,
+              c.owner_user_id, u.username AS owner_username, u.display_name AS owner_display_name
+       FROM collections c
+       LEFT JOIN users u ON u.id = c.owner_user_id
+       ORDER BY c.space_id ASC, c.is_personal ASC, c.sort_order ASC, c.id ASC`,
+    )
+    .all() as unknown as {
+    space_id: number;
+    id: number;
+    slug: string;
+    title: string;
+    is_personal: number;
+    is_public: number;
+    allow_upload: number;
+    owner_user_id: number | null;
+    owner_username: string | null;
+    owner_display_name: string | null;
+  }[];
+  const collectionsBySpace = new Map<number, AdminSpaceCollection[]>();
+  for (const c of collections) {
+    const list = collectionsBySpace.get(c.space_id) ?? [];
+    list.push({
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      isPersonal: Boolean(c.is_personal),
+      isPublic: Boolean(c.is_public),
+      allowUpload: Boolean(c.allow_upload),
+      ownerUserId: c.owner_user_id === null ? null : Number(c.owner_user_id),
+      ownerName: c.owner_display_name || c.owner_username || '',
+    });
+    collectionsBySpace.set(c.space_id, list);
+  }
   return spaces.map((s) => ({
     id: s.id,
     slug: s.slug,
@@ -595,6 +642,7 @@ export function listAdminSpaces(): AdminSpaceRow[] {
     allowMemberUpload: Boolean(s.allow_member_upload),
     sortOrder: Number(s.sort_order ?? 0),
     members: bySpace.get(s.id) ?? [],
+    collections: collectionsBySpace.get(s.id) ?? [],
   }));
 }
 
