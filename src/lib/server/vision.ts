@@ -537,8 +537,26 @@ interface ChatRequest {
 }
 
 const REQUEST_TIMEOUT_MS = 55_000;
+/** 瞬时网络失败（连接被重置、DNS 抖动等）的重试间隔；超时不重试，避免总耗时超过接口上限 */
+const NETWORK_RETRY_DELAYS_MS = [250, 750];
 const MAX_TOKENS_DEFAULT = 1024;
 const MAX_TOKENS_THINKING = 4096;
+
+function isTimeoutLike(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+}
+
+function networkErrorDetail(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause = (error as Error & { cause?: { code?: string; message?: string } }).cause;
+  const causeText = cause?.code || cause?.message;
+  if (causeText && !error.message.includes(causeText)) return `${error.message}（${causeText}）`;
+  return error.message;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /** glm-4v-flash 等限制 max_tokens ∈ [1,1024]；glm-4.1v-thinking-flash 需要更大额度容纳思考过程 */
 function maxTokensForModel(model: string): number {
@@ -560,6 +578,8 @@ function postJsonDirect(url: URL, headers: Record<string, string>, body: string,
         port: url.port || (url.protocol === 'https:' ? 443 : 80),
         path: `${url.pathname}${url.search}`,
         method: 'POST',
+        // 每次强制新建连接，避免复用到已被对端/中间设备悄悄断开的 keep-alive 连接
+        agent: false,
         headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
       },
       (res) => {
@@ -601,29 +621,57 @@ async function requestContent(req: ChatRequest, prompt: string, system: string =
     ],
   });
 
-  let response: Response;
-  try {
-    response = await fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-  } catch (error) {
-    if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
-      throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
-    }
-    // fetch failed：可能是本机代理环境变量指向不可用代理，改用 node:https 直连再试一次
+  /** 单次请求：先 fetch，网络失败时改用全新 https 连接直连一次 */
+  const requestOnce = async (): Promise<Response> => {
     try {
-      const direct = await postJsonDirect(new URL(endpoint), headers, body, REQUEST_TIMEOUT_MS);
-      response = new Response(direct.body, { status: direct.status });
-    } catch (fallbackError) {
-      if (fallbackError instanceof Error && (fallbackError.name === 'TimeoutError' || fallbackError.name === 'AbortError')) {
+      return await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (error) {
+      if (isTimeoutLike(error)) {
         throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
       }
-      const directMessage = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
-      throw new VisionError('MODEL_UNREACHABLE', `无法连接视觉模型接口：${directMessage}`, 502);
+      let directError: unknown = error;
+      try {
+        // fetch failed：可能是本机代理环境变量指向不可用代理，改用全新连接直连一次
+        const direct = await postJsonDirect(new URL(endpoint), headers, body, REQUEST_TIMEOUT_MS);
+        return new Response(direct.body, { status: direct.status });
+      } catch (fallbackError) {
+        if (isTimeoutLike(fallbackError)) {
+          throw new VisionError('MODEL_TIMEOUT', '视觉模型响应超时（55 秒），请重试', 504);
+        }
+        directError = fallbackError;
+      }
+      const detail = networkErrorDetail(directError);
+      console.warn('[vision] network request failed:', networkErrorDetail(error), '| direct:', detail);
+      throw new VisionError('MODEL_UNREACHABLE', `无法连接视觉模型接口：${detail}`, 502);
     }
+  };
+
+  // 瞬时网络错误最多重试 2 次（每次都是全新连接）；超时不重试，避免总耗时失控
+  let response: Response | null = null;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= NETWORK_RETRY_DELAYS_MS.length; attempt += 1) {
+    if (attempt > 0) {
+      const delay = NETWORK_RETRY_DELAYS_MS[attempt - 1] ?? 0;
+      console.warn(`[vision] retry network request ${attempt}/${NETWORK_RETRY_DELAYS_MS.length} after ${delay}ms`);
+      await sleep(delay);
+    }
+    try {
+      response = await requestOnce();
+      break;
+    } catch (error) {
+      lastError = error;
+      if (!(error instanceof VisionError) || error.code !== 'MODEL_UNREACHABLE') throw error;
+    }
+  }
+  if (!response) {
+    throw lastError instanceof VisionError
+      ? lastError
+      : new VisionError('MODEL_UNREACHABLE', '无法连接视觉模型接口，请稍后重试', 502);
   }
 
   if (!response.ok) {
@@ -642,6 +690,7 @@ async function requestContent(req: ChatRequest, prompt: string, system: string =
       429: '请求太频繁或额度不足',
     };
     const hint = hints[response.status] ?? `模型接口返回 HTTP ${response.status}`;
+    console.warn(`[vision] model HTTP ${response.status}: ${detail.slice(0, 240)}`);
     throw new VisionError('MODEL_ERROR', detail ? `${hint}：${detail}` : hint, response.status === 429 ? 429 : 502);
   }
 
