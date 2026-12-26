@@ -305,7 +305,7 @@ export function listUploadableCollections(): UploadTarget[] {
 /**
  * 按当前登录身份列出可上传目标：
  * - 管理员：开启上传的公开非个人牌集（按空间分组排序）；
- * - 空间 owner/editor：空间内开启上传的非个人牌集 + 自己在允许上传空间的个人牌集；
+ * - 空间 owner/editor：空间内所有非个人牌集（有编辑权限即可）+ 自己在允许上传空间的个人牌集；
  * - 普通用户：自己在允许上传空间的个人牌集。
  * 排序：当前用户的主空间在最前，其次按空间顺序；同空间内个人牌集优先，再按牌集顺序。
  */
@@ -324,7 +324,7 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
        WHERE (
          (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
          OR
-         (c.is_personal = 0 AND c.allow_upload = 1 AND m.role IN ('owner', 'editor'))
+         (c.is_personal = 0 AND m.role IN ('owner', 'editor'))
        )
        ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
     )

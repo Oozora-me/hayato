@@ -266,7 +266,7 @@ describe('用户体系与权限', () => {
       assert.ok(personalHref, '应能看到个人牌集链接');
       const personalSlug = personalHref.replace('/events/', '');
 
-      // 4. 本地牌库上传目标按空间选择：只列出有上传权限的空间，并显示个人牌集
+      // 4. 本地牌库先选空间再选牌集：空间只列出有上传权限的空间，牌集列出有权限编辑的牌集
       await goto(user.page, '/library', 800);
       const spaceOptions = await user.page.locator('#library-upload-space option').allTextContents();
       assert.ok(
@@ -277,8 +277,11 @@ describe('用户体系与权限', () => {
         spaceOptions.every((t) => !t.includes('Oozora空间')),
         `不允许成员上传的空间不应出现在上传目标中，实际：${spaceOptions.join(' / ')}`,
       );
-      const libraryText = await user.page.locator('body').innerText();
-      assert.ok(libraryText.includes(`${username}的牌集`), '目标牌集应显示用户在主空间的个人牌集');
+      const targetOptions = await user.page.locator('#library-upload-target option').allTextContents();
+      assert.ok(
+        targetOptions.some((t) => t.includes(`${username}的牌集`)),
+        `目标牌集应列出用户有权限编辑的个人牌集，实际：${targetOptions.join(' / ')}`,
+      );
 
       // 5. 上传牌局到自己的个人牌集
       const upload = await user.page.evaluate(async (slug) => {
