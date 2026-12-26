@@ -49,14 +49,14 @@ interface Section {
 }
 
 function curlText(url: string): string {
-  return execFileSync('curl', ['-sS', '-m', '120', '-L', '-A', 'Mozilla/5.0 (BridgeDeck seed fetcher)', url], {
+  return execFileSync('curl', ['-sS', '-m', '120', '-L', '-A', 'Mozilla/5.0 (Hayato seed fetcher)', url], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
 }
 
 function curlFile(url: string, dest: string): void {
-  execFileSync('curl', ['-sS', '-m', '180', '-L', '-A', 'Mozilla/5.0 (BridgeDeck seed fetcher)', '-o', dest, url], {
+  execFileSync('curl', ['-sS', '-m', '180', '-L', '-A', 'Mozilla/5.0 (Hayato seed fetcher)', '-o', dest, url], {
     stdio: 'pipe',
   });
 }

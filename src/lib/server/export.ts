@@ -12,7 +12,7 @@ function cleanFileName(name: string): string {
 }
 
 /** HTTP 头只能包含 ASCII；非 ASCII 文件名为空时回退，并附带 RFC 5987 的 filename* */
-function pbnResponse(text: string, fileName: string, fallbackName = 'bridgedeck-export') {
+function pbnResponse(text: string, fileName: string, fallbackName = 'hayato-export') {
   const cleaned = cleanFileName(fileName);
   const ascii = cleaned.replace(/[^\x20-\x7e]/g, '').replace(/^-+|-+$/g, '') || cleanFileName(fallbackName);
   const encoded = encodeURIComponent(`${cleaned}.pbn`);

@@ -1,4 +1,4 @@
-/** BridgeDeck 领域类型：一副牌（Board）的完整内存模型。 */
+/** Hayato 领域类型：一副牌（Board）的完整内存模型。 */
 
 export type Seat = 'N' | 'E' | 'S' | 'W';
 export type Suit = 'S' | 'H' | 'D' | 'C';

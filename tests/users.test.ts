@@ -33,7 +33,7 @@ const originalAdminUsername = process.env.ADMIN_USERNAME;
 const ADMIN_PW = 'TestAdmin123';
 
 beforeEach(() => {
-  dbFile = path.join(os.tmpdir(), `bridge-deck-users-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
+  dbFile = path.join(os.tmpdir(), `hayato-users-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
   process.env.DATABASE_PATH = dbFile;
   process.env.ADMIN_PASSWORD = ADMIN_PW;
   delete process.env.ADMIN_USERNAME;
