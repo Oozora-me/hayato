@@ -271,6 +271,11 @@ describe('permissions: 可见性与上传目标', () => {
     const targets = listUploadTargetsForViewer({ userId: pending.id, isAdmin: false });
     expect(targets.map((t) => t.slug)).toEqual([personal.slug]);
     expect(targets[0]!.isPersonal).toBe(true);
+    expect(targets[0]).toMatchObject({
+      spaceSlug: 'hegong',
+      spaceTitle: '合工之家空间',
+      isPrimarySpace: true,
+    });
 
     const shared = createCollection({ title: '共享上传区', slug: 'shared-up', isPublic: true, allowUpload: true, spaceId: hegong.id });
     // 普通成员(viewer) 不能上传到非个人牌集
@@ -278,10 +283,36 @@ describe('permissions: 可见性与上传目标', () => {
     addOrUpdateSpaceMember(hegong.id, pending.id, 'editor');
     expect(listUploadTargetsForViewer({ userId: pending.id, isAdmin: false }).map((t) => t.slug)).toContain('shared-up');
     expect(shared).toBeTruthy();
-    // 管理员可上传目标仅限非个人、公开且开启上传
+    // 加入另一个允许上传的空间：主空间的个人牌集排在最前，其他空间紧随其后
+    const oozora = getSpaceBySlug('oozora')!;
+    updateSpaceSettings(oozora.id, { allowMemberUpload: true });
+    addOrUpdateSpaceMember(oozora.id, pending.id, 'viewer');
+    const oozoraPersonal = listPersonalCollectionsForUser(pending.id).find((c) => c.spaceId === oozora.id)!;
+    const multi = listUploadTargetsForViewer({ userId: pending.id, isAdmin: false });
+    expect(multi.map((t) => t.slug)).toEqual([personal.slug, 'shared-up', oozoraPersonal.slug]);
+    expect(multi[0]).toMatchObject({ spaceSlug: 'hegong', isPrimarySpace: true });
+    expect(multi[2]).toMatchObject({
+      spaceSlug: 'oozora',
+      spaceTitle: 'Oozora空间',
+      isPrimarySpace: false,
+      isPersonal: true,
+    });
+    // 管理员更改主空间后，新主空间的个人牌集自动排到最前
+    adminUpdateUser(pending.id, 'set_primary_space', { spaceId: oozora.id });
+    const reordered = listUploadTargetsForViewer({ userId: pending.id, isAdmin: false });
+    expect(reordered.map((t) => t.slug)).toEqual([oozoraPersonal.slug, personal.slug, 'shared-up']);
+    expect(reordered[0]).toMatchObject({ spaceSlug: 'oozora', isPrimarySpace: true });
+    expect(reordered[1]).toMatchObject({ spaceSlug: 'hegong', isPrimarySpace: false });
+
+    // 管理员可上传目标仅限非个人、公开且开启上传，并带有所属空间信息
     const adminTargets = listUploadTargetsForViewer({ userId: null, isAdmin: true });
     expect(adminTargets.some((t) => t.slug === 'shared-up')).toBe(true);
     expect(adminTargets.some((t) => t.isPersonal)).toBe(false);
+    expect(adminTargets.find((t) => t.slug === 'shared-up')).toMatchObject({
+      spaceSlug: 'hegong',
+      spaceTitle: '合工之家空间',
+      isPrimarySpace: false,
+    });
     expect(ensurePersonalCollectionsForUser(pending.id)).toBeUndefined();
   });
 });

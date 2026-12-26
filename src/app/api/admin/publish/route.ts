@@ -87,6 +87,7 @@ export async function POST(request: Request) {
       collectionId: target.id,
       collectionSlug: target.slug,
       collectionTitle: fresh?.title ?? target.title,
+      collectionSpaceTitle: fresh?.spaceTitle ?? '',
       roundId,
       roundHref: roundId ? `/rounds/${roundId}` : `/events/${target.slug}`,
       boardsInserted: result.boardsInserted,
