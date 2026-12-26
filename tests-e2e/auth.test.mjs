@@ -358,6 +358,41 @@ describe('用户体系与权限', () => {
         `目标牌集应列出用户有权限编辑的个人牌集，实际：${targetOptions.join(' / ')}`,
       );
 
+      // 4.1 即使被设为空间编辑者，未开启「允许本地牌库上传」的牌集仍不可选、不可上传
+      const promote = await admin.page.evaluate(async (name) => {
+        const data = await (await fetch('/api/admin/users', { cache: 'no-store' })).json();
+        const target = data.users.find((u) => u.username === name);
+        const hegong = data.spaces.find((s) => s.slug === 'hegong');
+        if (!target || !hegong) return 0;
+        const res = await fetch(`/api/admin/spaces/${hegong.id}/members`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: target.id, role: 'editor' }),
+        });
+        return res.status;
+      }, username);
+      assert.equal(promote, 200, '管理员应能把用户设为空间编辑者');
+      await goto(user.page, '/library', 800);
+      const editorTargets = await user.page.locator('#library-upload-target option').allTextContents();
+      assert.ok(
+        editorTargets.every((t) => !t.includes('经开桥协线下牌局')),
+        `未开启「允许上传」的牌集不应出现在编辑者目标列表，实际：${editorTargets.join(' / ')}`,
+      );
+      const blockedPublish = await user.page.evaluate(async () => {
+        const pbn = await (await fetch('/api/export?board=8461')).text();
+        const res = await fetch('/api/admin/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collectionSlug: 'jingkai-261220',
+            title: 'E2E 越权上传',
+            files: [{ name: 'e2e.pbn', content: pbn }],
+          }),
+        });
+        return { status: res.status, json: await res.json() };
+      });
+      assert.equal(blockedPublish.status, 403, `未开启上传的牌集应拒绝空间编辑者上传：${JSON.stringify(blockedPublish.json)}`);
+
       // 5. 上传牌局到自己的个人牌集
       const upload = await user.page.evaluate(async (slug) => {
         const pbn = await (await fetch('/api/export?board=8461')).text();

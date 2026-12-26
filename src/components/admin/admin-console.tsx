@@ -22,6 +22,7 @@ import {
   TriangleAlert,
   Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { AdminAnalytics } from './admin-analytics';
 import { AdminImport } from './admin-import';
@@ -31,6 +32,7 @@ import { AdminFeedback } from './admin-feedback';
 import { AdminSpaces } from './admin-spaces';
 import { AdminSystem } from './admin-system';
 import { AdminUsers } from './admin-users';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 import type { CollectionDetail, RoundSummary, SpaceSummary, StageSummary } from '@/lib/server/queries';
 
 interface AdminConsoleProps {
@@ -139,11 +141,31 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
     setPendingCount(pendingUserCount);
   }, [pendingUserCount]);
 
+  useBodyScrollLock(form !== null);
+
+  useEffect(() => {
+    if (!form) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) {
+        setForm(null);
+        setActionError(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [form, busy]);
+
   const effectiveImportId = collections.some((c) => c.id === importCollectionId)
     ? importCollectionId
     : (collections[0]?.id ?? 0);
 
   const patchForm = (patch: Partial<CollectionFormState>) => setForm((prev) => (prev ? { ...prev, ...patch } : prev));
+
+  const closeForm = () => {
+    if (busy) return;
+    setForm(null);
+    setActionError(null);
+  };
 
   const saveForm = async () => {
     if (!form || busy) return;
@@ -324,7 +346,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
         })}
       </div>
 
-      {actionError && (
+      {actionError && !form && (
         <div className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" />
           <span className="flex-1">{actionError}</span>
@@ -337,192 +359,23 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
       <div className="mt-5">
         {tab === 'collections' && (
           <div className="space-y-4">
-            {form ? (
-              <div className="card animate-pop p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-[21px] font-bold tracking-tight text-ink">
-                    {form.id ? `编辑牌集：${form.title || '未命名'}` : '新建牌集'}
-                  </h2>
-                  <div className="flex items-center gap-1.5">
-                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => setForm(null)} disabled={busy}>
-                      取消
-                    </button>
-                    <button type="button" className="btn btn-sm btn-primary" onClick={() => void saveForm()} disabled={busy}>
-                      {busy ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Plus size={14} />}
-                      {form.id ? '保存修改' : '创建牌集'}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <label className="block sm:col-span-2 lg:col-span-1">
-                    <span className="label">
-                      标题 <span className="text-danger">*</span>
-                    </span>
-                    <input
-                      value={form.title}
-                      onChange={(e) => patchForm({ title: e.target.value })}
-                      placeholder="如：2027 春季俱乐部联赛"
-                      className="input"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="label">URL 标识（slug，可选）</span>
-                    <input
-                      value={form.slug}
-                      onChange={(e) => patchForm({ slug: e.target.value })}
-                      placeholder="留空自动生成，如 spring-2027"
-                      className="input font-mono text-[12.5px]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="label">所属空间</span>
-                    <SelectField
-                      value={form.spaceId === null ? '' : String(form.spaceId)}
-                      onChange={(e) => patchForm({ spaceId: e.target.value ? Number(e.target.value) : null })}
-                      wrapperClassName="block w-full"
-                      className="input pr-9"
-                      title="选择所属空间"
-                    >
-                      {spaces.map((sp) => (
-                        <option key={sp.id} value={sp.id}>
-                          {sp.title}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </label>
-                  <label className="block">
-                    <span className="label">类型</span>
-                    <SelectField
-                      value={form.kind}
-                      onChange={(e) => patchForm({ kind: e.target.value as CollectionFormState['kind'] })}
-                      wrapperClassName="block w-full"
-                      className="input pr-9"
-                      title="选择牌集类型"
-                    >
-                      {KINDS.map((k) => (
-                        <option key={k.value} value={k.value}>
-                          {k.label}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </label>
-                  <label className="block">
-                    <span className="label">分类（赛事存档筛选用）</span>
-                    <SelectField
-                      value={form.category}
-                      onChange={(e) => patchForm({ category: e.target.value })}
-                      wrapperClassName="block w-full"
-                      className="input pr-9"
-                      title="选择分类"
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </label>
-                  <label className="block sm:col-span-2 lg:col-span-1">
-                    <span className="label">副标题</span>
-                    <input
-                      value={form.subtitle}
-                      onChange={(e) => patchForm({ subtitle: e.target.value })}
-                      placeholder="英文名或一句话补充"
-                      className="input"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="label">封面色调</span>
-                    <SelectField
-                      value={form.accent}
-                      onChange={(e) => patchForm({ accent: e.target.value })}
-                      wrapperClassName="block w-full"
-                      className="input pr-9"
-                      title="选择封面色调"
-                    >
-                      {ACCENTS.map((a) => (
-                        <option key={a.value} value={a.value}>
-                          {a.label}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </label>
-                  <label className="block">
-                    <span className="label">地点</span>
-                    <input value={form.location} onChange={(e) => patchForm({ location: e.target.value })} placeholder="如：Shanghai" className="input" />
-                  </label>
-                  <label className="block">
-                    <span className="label">开始日期</span>
-                    <input value={form.startDate} onChange={(e) => patchForm({ startDate: e.target.value })} placeholder="2027-03-01" className="input" />
-                  </label>
-                  <label className="block">
-                    <span className="label">结束日期</span>
-                    <input value={form.endDate} onChange={(e) => patchForm({ endDate: e.target.value })} placeholder="2027-03-05" className="input" />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="label">来源链接</span>
-                    <input
-                      value={form.sourceUrl}
-                      onChange={(e) => patchForm({ sourceUrl: e.target.value })}
-                      placeholder="https://..."
-                      className="input"
-                    />
-                  </label>
-                  <label className="block sm:col-span-2 sm:col-start-1 lg:col-span-3">
-                    <span className="label">简介</span>
-                    <textarea
-                      value={form.description}
-                      onChange={(e) => patchForm({ description: e.target.value })}
-                      rows={2}
-                      placeholder="会显示在赛事卡片与详情页头部"
-                      className="w-full resize-y rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    />
-                  </label>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2.5">
-                  <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={form.isPublic}
-                      onChange={(e) => patchForm({ isPublic: e.target.checked })}
-                      className="h-4 w-4 accent-[var(--primary)]"
-                    />
-                    <span className="text-[13px] text-ink">公开显示在「赛事存档」</span>
-                    <span className="text-[11.5px] text-muted">取消勾选后仅管理员可在工作台查看</span>
-                  </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={form.allowUpload}
-                      onChange={(e) => patchForm({ allowUpload: e.target.checked })}
-                      className="h-4 w-4 accent-[var(--primary)]"
-                    />
-                    <span className="text-[13px] text-ink">允许本地牌库上传到此牌集</span>
-                    <span className="text-[11.5px] text-muted">默认关闭；上传会按新轮次归档，需同时公开</span>
-                  </label>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[13px] text-muted">
+                共 {collections.length} 个牌集 · 公开 {collections.filter((c) => c.isPublic).length} 个
               </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[13px] text-muted">
-                  共 {collections.length} 个牌集 · 公开 {collections.filter((c) => c.isPublic).length} 个
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  onClick={() => {
-                    setForm({ ...EMPTY_FORM, spaceId: spaces[0]?.id ?? null });
-                    setActionError(null);
-                  }}
-                >
-                  <Plus size={14} /> 新建牌集
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => {
+                  setForm({ ...EMPTY_FORM, spaceId: spaces[0]?.id ?? null });
+                  setActionError(null);
+                }}
+              >
+                <Plus size={14} /> 新建牌集
+              </button>
+            </div>
 
-            {collections.length === 0 && !form ? (
+            {collections.length === 0 ? (
               <div className="card flex flex-col items-center px-6 py-14 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-muted">
                   <FolderPlus size={20} />
@@ -585,7 +438,6 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
                             onClick={() => {
                               setForm(formFromCollection(c));
                               setActionError(null);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
                           >
                             <Pencil size={13} /> 编辑
@@ -678,6 +530,210 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {form && (
+          <div
+            className="fixed inset-0 z-[130] flex items-start justify-center overflow-y-auto bg-black/55 p-4 py-8 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="collection-editor-title"
+            data-collection-editor
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeForm();
+            }}
+          >
+            <div className="animate-pop my-auto flex max-h-[calc(100dvh-4rem)] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-float)]">
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+                <div className="min-w-0">
+                  <h2 id="collection-editor-title" className="font-display text-[21px] font-bold tracking-tight text-ink">
+                    {form.id ? `编辑牌集：${form.title || '未命名'}` : '新建牌集'}
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-muted">
+                    {form.id ? '修改后立即生效；上传开关同时要求牌集公开。' : '创建后可在牌集管理中继续编辑与导入 PBN。'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  disabled={busy}
+                  className="btn-icon h-8 w-8 shrink-0"
+                  aria-label="关闭牌集编辑弹窗"
+                  title="关闭（Esc）"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+                {actionError && (
+                  <div className="mb-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
+                    <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+                    <span className="flex-1">{actionError}</span>
+                  </div>
+                )}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="block sm:col-span-2 lg:col-span-1">
+            <span className="label">
+              标题 <span className="text-danger">*</span>
+            </span>
+            <input
+              value={form.title}
+              onChange={(e) => patchForm({ title: e.target.value })}
+              placeholder="如：2027 春季俱乐部联赛"
+              className="input"
+            />
+          </label>
+          <label className="block">
+            <span className="label">URL 标识（slug，可选）</span>
+            <input
+              value={form.slug}
+              onChange={(e) => patchForm({ slug: e.target.value })}
+              placeholder="留空自动生成，如 spring-2027"
+              className="input font-mono text-[12.5px]"
+            />
+          </label>
+          <label className="block">
+            <span className="label">所属空间</span>
+            <SelectField
+              value={form.spaceId === null ? '' : String(form.spaceId)}
+              onChange={(e) => patchForm({ spaceId: e.target.value ? Number(e.target.value) : null })}
+              wrapperClassName="block w-full"
+              className="input pr-9"
+              title="选择所属空间"
+            >
+              {spaces.map((sp) => (
+                <option key={sp.id} value={sp.id}>
+                  {sp.title}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+          <label className="block">
+            <span className="label">类型</span>
+            <SelectField
+              value={form.kind}
+              onChange={(e) => patchForm({ kind: e.target.value as CollectionFormState['kind'] })}
+              wrapperClassName="block w-full"
+              className="input pr-9"
+              title="选择牌集类型"
+            >
+              {KINDS.map((k) => (
+                <option key={k.value} value={k.value}>
+                  {k.label}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+          <label className="block">
+            <span className="label">分类（赛事存档筛选用）</span>
+            <SelectField
+              value={form.category}
+              onChange={(e) => patchForm({ category: e.target.value })}
+              wrapperClassName="block w-full"
+              className="input pr-9"
+              title="选择分类"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+          <label className="block sm:col-span-2 lg:col-span-1">
+            <span className="label">副标题</span>
+            <input
+              value={form.subtitle}
+              onChange={(e) => patchForm({ subtitle: e.target.value })}
+              placeholder="英文名或一句话补充"
+              className="input"
+            />
+          </label>
+          <label className="block">
+            <span className="label">封面色调</span>
+            <SelectField
+              value={form.accent}
+              onChange={(e) => patchForm({ accent: e.target.value })}
+              wrapperClassName="block w-full"
+              className="input pr-9"
+              title="选择封面色调"
+            >
+              {ACCENTS.map((a) => (
+                <option key={a.value} value={a.value}>
+                  {a.label}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+          <label className="block">
+            <span className="label">地点</span>
+            <input value={form.location} onChange={(e) => patchForm({ location: e.target.value })} placeholder="如：Shanghai" className="input" />
+          </label>
+          <label className="block">
+            <span className="label">开始日期</span>
+            <input value={form.startDate} onChange={(e) => patchForm({ startDate: e.target.value })} placeholder="2027-03-01" className="input" />
+          </label>
+          <label className="block">
+            <span className="label">结束日期</span>
+            <input value={form.endDate} onChange={(e) => patchForm({ endDate: e.target.value })} placeholder="2027-03-05" className="input" />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="label">来源链接</span>
+            <input
+              value={form.sourceUrl}
+              onChange={(e) => patchForm({ sourceUrl: e.target.value })}
+              placeholder="https://..."
+              className="input"
+            />
+          </label>
+          <label className="block sm:col-span-2 sm:col-start-1 lg:col-span-3">
+            <span className="label">简介</span>
+            <textarea
+              value={form.description}
+              onChange={(e) => patchForm({ description: e.target.value })}
+              rows={2}
+              placeholder="会显示在赛事卡片与详情页头部"
+              className="w-full resize-y rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
+            <input
+              type="checkbox"
+              checked={form.isPublic}
+              onChange={(e) => patchForm({ isPublic: e.target.checked })}
+              className="h-4 w-4 accent-[var(--primary)]"
+            />
+            <span className="text-[13px] text-ink">公开显示在「赛事存档」</span>
+            <span className="text-[11.5px] text-muted">取消勾选后仅管理员可在工作台查看</span>
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5">
+            <input
+              type="checkbox"
+              checked={form.allowUpload}
+              onChange={(e) => patchForm({ allowUpload: e.target.checked })}
+              className="h-4 w-4 accent-[var(--primary)]"
+            />
+            <span className="text-[13px] text-ink">允许本地牌库上传到此牌集</span>
+            <span className="text-[11.5px] text-muted">默认关闭；上传会按新轮次归档，需同时公开</span>
+          </label>
+        </div>
+              </div>
+
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3.5 sm:px-6">
+                <button type="button" className="btn btn-sm btn-ghost" onClick={closeForm} disabled={busy}>
+                  取消
+                </button>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => void saveForm()} disabled={busy}>
+                  {busy ? <LoaderCircle size={14} className="animate-spin-slow" /> : form.id ? <Pencil size={14} /> : <Plus size={14} />}
+                  {form.id ? '保存修改' : '创建牌集'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

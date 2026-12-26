@@ -304,9 +304,10 @@ export function listUploadableCollections(): UploadTarget[] {
 
 /**
  * 按当前登录身份列出可上传目标：
- * - 管理员：开启上传的公开非个人牌集（按空间分组排序）；
- * - 空间 owner/editor：空间内所有非个人牌集（有编辑权限即可）+ 自己在允许上传空间的个人牌集；
+ * - 管理员：公开且开启 `allow_upload` 的非个人牌集 + 自己的个人牌集；
+ * - 空间 owner/editor：空间内公开且开启 `allow_upload` 的非个人牌集（同时需有编辑权限）+ 自己在允许上传空间的个人牌集；
  * - 普通用户：自己在允许上传空间的个人牌集。
+ * 非个人牌集必须同时满足：`is_public=1` 且 `allow_upload=1`，否则不可作为上传目标（或直接挂到该牌集）。
  * 排序：当前用户的主空间在最前，其次按空间顺序；同空间内个人牌集优先，再按牌集顺序。
  */
 type UploadTargetRow = {
@@ -338,9 +339,7 @@ function mapUploadTargetRows(rows: UploadTargetRow[]): UploadTarget[] {
 export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget[] {
   const v = normalizeViewer(viewer);
   if (v.isAdmin) {
-    // 旧版应急管理员没有用户记录：沿用公开可上传牌集
-    if (v.userId === null) return listUploadableCollections();
-    // 真实管理员账号：公开可上传牌集 + 自己的个人牌集 + 以空间 owner/editor 身份可编辑的非个人牌集
+    // 管理员账号：公开且开启上传的非个人牌集 + 自己的个人牌集
     const rows = getDb()
       .prepare(
         `SELECT c.id, c.slug, c.title, c.subtitle, c.is_personal,
@@ -353,8 +352,6 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
            (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
            OR
            (c.is_personal = 0 AND c.is_public = 1 AND c.allow_upload = 1)
-           OR
-           (c.is_personal = 0 AND m.role IN ('owner', 'editor'))
          )
          ORDER BY COALESCE(m.is_primary, 0) DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
       )
@@ -373,7 +370,7 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
        WHERE (
          (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
          OR
-         (c.is_personal = 0 AND m.role IN ('owner', 'editor'))
+         (c.is_personal = 0 AND c.allow_upload = 1 AND c.is_public = 1 AND m.role IN ('owner', 'editor'))
        )
        ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
     )

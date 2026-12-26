@@ -36,13 +36,44 @@ describe('管理后台', () => {
       const newBtn = page.getByRole('button', { name: /新建牌集/ }).first();
       await newBtn.waitFor({ state: 'visible', timeout: 10000 });
       await newBtn.click();
-      await page.waitForTimeout(350);
-      const spaceSelect = page.locator('select[title="选择所属空间"]');
+      const editorDialog = page.locator('[data-collection-editor]');
+      await editorDialog.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await editorDialog.getAttribute('role'), 'dialog', '新建/编辑牌集应为弹窗');
+      const spaceSelect = editorDialog.locator('select[title="选择所属空间"]');
       await spaceSelect.waitFor({ state: 'visible' });
       const spaceOptions = await spaceSelect.locator('option').allTextContents();
       assert.deepEqual(spaceOptions, ['专业赛事空间', 'Oozora空间', '合工之家空间']);
-      await page.getByRole('button', { name: '取消' }).first().click();
+      await editorDialog.getByRole('button', { name: '取消' }).click();
       await page.waitForTimeout(300);
+      assert.equal(await page.locator('[data-collection-editor]').count(), 0, '取消后弹窗应关闭');
+
+      // 编辑牌集改为弹窗，内容超出时内部滚动、打开时锁定底层滚动，Esc 关闭
+      const editBtn = page.getByRole('button', { name: '编辑', exact: true }).first();
+      await editBtn.waitFor({ state: 'visible', timeout: 8000 });
+      await editBtn.click();
+      await page.locator('[data-collection-editor]').waitFor({ state: 'visible', timeout: 5000 });
+      const editDialog = page.locator('[data-collection-editor]');
+      const editTitle = await editDialog.locator('#collection-editor-title').innerText();
+      assert.match(editTitle, /^编辑牌集：/);
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', '弹窗打开时应锁定底层滚动');
+      const modalMetrics = await page.evaluate(() => {
+        const dialog = document.querySelector('[data-collection-editor]');
+        const panel = dialog?.firstElementChild;
+        const body = dialog?.querySelector('.overflow-y-auto');
+        if (!dialog || !panel || !body) return null;
+        const pr = panel.getBoundingClientRect();
+        return {
+          panelBottom: pr.bottom,
+          viewport: window.innerHeight,
+          bodyOverflowY: getComputedStyle(body).overflowY,
+        };
+      });
+      assert.ok(modalMetrics && modalMetrics.panelBottom <= modalMetrics.viewport + 1, `编辑弹窗不应超出视口：${JSON.stringify(modalMetrics)}`);
+      assert.ok(modalMetrics && ['auto', 'scroll'].includes(modalMetrics.bodyOverflowY), '编辑弹窗内容区应可内部滚动');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      assert.equal(await page.locator('[data-collection-editor]').count(), 0, 'Esc 应关闭编辑弹窗');
+      assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', '关闭弹窗后应恢复底层滚动');
 
       const boardsTab = page.getByRole('button', { name: '牌局管理' }).first();
       await boardsTab.waitFor({ state: 'visible', timeout: 10000 });
