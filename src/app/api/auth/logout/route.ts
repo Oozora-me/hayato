@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { clearCookieOptions, SESSION_COOKIE, USER_SESSION_COOKIE } from '@/lib/server/auth';
+import { clearCookieOptions, LEGACY_ADMIN_COOKIE, USER_SESSION_COOKIE } from '@/lib/server/auth';
 import { revokeSession } from '@/lib/server/users';
 
 export async function POST() {
@@ -9,6 +9,6 @@ export async function POST() {
   if (token) revokeSession(token);
   const response = NextResponse.json({ ok: true });
   response.cookies.set(USER_SESSION_COOKIE, '', clearCookieOptions());
-  response.cookies.set(SESSION_COOKIE, '', clearCookieOptions());
+  response.cookies.set(LEGACY_ADMIN_COOKIE, '', clearCookieOptions());
   return response;
 }

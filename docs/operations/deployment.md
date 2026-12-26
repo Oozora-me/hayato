@@ -12,7 +12,7 @@
 
 - 服务器：阿里云 ECS `root@47.100.51.219`（2 vCPU / 1.8GB / 40GB），Node `/www/server/nodejs/v22.20.0/bin`，nginx 配置目录 `/www/server/panel/vhost/nginx/`，证书 `/www/server/panel/vhost/cert/<domain>/`。
 - stg 与 prod 是**独立目录、独立 `.env`、独立 SQLite 数据库、独立 systemd 服务**；发布代码不会覆盖对端 `.env` 与数据。stg 初始数据库来自 prod 的一致性快照，之后互不干扰，可定期重新从 prod 快照刷新。
-- 管理员账号：内置 `admin`（可用 `ADMIN_USERNAME` 修改），密码沿用 `ADMIN_PASSWORD`（本地默认 `bridge-admin`）；`/admin` 旧版管理员密码登录保留为应急入口。
+- 管理员账号：内置 `admin`（可用 `ADMIN_USERNAME` 修改），密码沿用 `ADMIN_PASSWORD`（本地默认 `bridge-admin`）；`/admin` 管理员密码应急登录校验通过后签发内置管理员账号的真实 `hayato_session` 会话；旧 `bd_admin` Cookie 不再生效并会被清理。
 
 ## 分支与发布流程（强制）
 
@@ -103,5 +103,5 @@ E2E_BASE_URL=https://hayato.oozora.top E2E_LIVE_AI=1 \
 - **待审核用户不能上传**：正常行为；在「用户管理」审核通过后自动创建个人牌集。
 - **staging 502 / 无法访问**：检查 `systemctl status hayato-stg`、`/www/wwwlogs/hayato-stg.error.log`、nginx 配置 `hayato-stg.oozora.top.conf` 与 3101 端口；证书位于 `/www/server/panel/vhost/cert/hayato-stg.oozora.top/`（acme.sh 自动续期，webroot `/www/wwwroot/hayato-stg`）。
 - **服务器资源紧张**：管理后台「服务器状态」查看 CPU/内存/磁盘/负载与 Node 进程、SQLite 大小；也可检查 `free -m`、`df -h`、`journalctl -u hayato`。
-- **环境变量**：`ADMIN_PASSWORD`、`ADMIN_USERNAME`、`ADMIN_SECRET`、`COOKIE_SECURE=1`、`DATABASE_PATH`、`SEED_DIR`、AI/识图 Key；勿提交或打印明文。
+- **环境变量**：`ADMIN_PASSWORD`、`ADMIN_USERNAME`、`COOKIE_SECURE=1`、`DATABASE_PATH`、`SEED_DIR`、AI/识图 Key；`ADMIN_SECRET` 已不再使用（可保留但不会参与会话签名）；勿提交或打印明文。
 - **单实例约束**：内存限流、图形验证码与服务端会话依赖单进程；SQLite 仅适合单实例，扩多实例前先规划 PostgreSQL + Redis。

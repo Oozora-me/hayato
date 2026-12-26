@@ -57,6 +57,56 @@ describe('用户体系与权限', () => {
     }
   });
 
+  test('旧版 bd_admin Cookie 不再授予管理员权限（避免未登录出现管理后台与上传目标）', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await context.addCookies([
+        { name: 'bd_admin', value: 'admin.9999999999.invalid', url: BASE_URL },
+      ]);
+      await goto(page, '/', 700);
+      assert.equal(await page.locator('header nav a[href="/admin"]').count(), 0, '残留 bd_admin 不应显示管理后台入口');
+      assert.ok((await page.locator('header a[href="/login"]').count()) > 0, '未登录时应显示登录入口');
+      await goto(page, '/admin', 700);
+      const adminBody = await page.locator('body').innerText();
+      assert.ok(adminBody.includes('管理员密码'), '/admin 应停留在应急密码登录页');
+      assert.ok(!adminBody.includes('站点管理'), '旧 Cookie 不应直接进入站点管理后台');
+      await goto(page, '/library', 900);
+      assert.equal(await page.locator('#library-upload-space').count(), 0, '未登录不应显示上传空间选择');
+      assert.equal(await page.locator('#library-upload-target').count(), 0, '未登录不应显示目标牌集选择');
+      const status = await page.evaluate(async () => (await fetch('/api/admin/users', { cache: 'no-store' })).status);
+      assert.equal(status, 401, '旧 Cookie 不应能访问管理接口');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('管理员密码应急登录签发真实管理员会话，退出后不残留管理入口', async () => {
+    const password = readAdminPassword();
+    if (!password) return;
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/admin', 700);
+      await page.locator('input[type="password"]').fill(password);
+      await page.getByRole('button', { name: '登录', exact: true }).click();
+      await page.getByRole('button', { name: '空间管理' }).waitFor({ state: 'visible', timeout: 15000 });
+      assert.ok((await page.locator('header a[href="/me"]').count()) > 0, '应急登录后顶栏应显示管理员账号而非登录/注册');
+      assert.equal(await page.locator('header a[href="/login"]').count(), 0, '应急登录后不应再显示登录按钮');
+      const me = await page.evaluate(async () => (await fetch('/api/auth/me', { cache: 'no-store' })).json());
+      assert.equal(me.user?.role, 'admin', '应急登录应拥有真实管理员账号会话');
+      assert.equal(me.user?.username, process.env.E2E_ADMIN_USERNAME || 'admin');
+
+      await page.getByRole('button', { name: '退出登录' }).click();
+      await page.waitForTimeout(1600);
+      assert.equal(await page.locator('header nav a[href="/admin"]').count(), 0, '退出后管理后台入口应隐藏');
+      const afterLogout = await page.locator('body').innerText();
+      assert.ok(afterLogout.includes('管理员密码'), '退出后应回到管理员登录页');
+      await goto(page, '/library', 800);
+      assert.equal(await page.locator('#library-upload-space').count(), 0, '退出后本地牌库不应显示上传选择');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('管理员账号登录后显示管理后台入口，可进入用户管理与空间管理', async () => {
     const password = readAdminPassword();
     if (!password) {
@@ -266,6 +316,7 @@ describe('用户体系与权限', () => {
       await primarySelect.waitFor({ state: 'visible', timeout: 8000 });
       const primaryOptions = (await primarySelect.locator('option').allTextContents()).map((t) => t.trim());
       assert.ok(primaryOptions.includes('合工之家空间') && primaryOptions.includes('Oozora空间'), `主空间切换应包含已加入空间：${primaryOptions.join(' / ')}`);
+      assert.ok(primaryOptions.some((t) => t.startsWith('专业赛事空间') && t.includes('未加入')), `主空间选择应列出未加入空间并注明选择后加入：${primaryOptions.join(' / ')}`);
       await primarySelect.selectOption({ label: 'Oozora空间' });
       await admin.page.waitForFunction(
         ({ name, spaceId }) => {
@@ -307,6 +358,41 @@ describe('用户体系与权限', () => {
         targetOptions.some((t) => t.includes(`${username}的牌集`)),
         `目标牌集应列出用户有权限编辑的个人牌集，实际：${targetOptions.join(' / ')}`,
       );
+
+      // 4.1 即使被设为空间编辑者，未开启「允许本地牌库上传」的牌集仍不可选、不可上传
+      const promote = await admin.page.evaluate(async (name) => {
+        const data = await (await fetch('/api/admin/users', { cache: 'no-store' })).json();
+        const target = data.users.find((u) => u.username === name);
+        const hegong = data.spaces.find((s) => s.slug === 'hegong');
+        if (!target || !hegong) return 0;
+        const res = await fetch(`/api/admin/spaces/${hegong.id}/members`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: target.id, role: 'editor' }),
+        });
+        return res.status;
+      }, username);
+      assert.equal(promote, 200, '管理员应能把用户设为空间编辑者');
+      await goto(user.page, '/library', 800);
+      const editorTargets = await user.page.locator('#library-upload-target option').allTextContents();
+      assert.ok(
+        editorTargets.every((t) => !t.includes('经开桥协线下牌局')),
+        `未开启「允许上传」的牌集不应出现在编辑者目标列表，实际：${editorTargets.join(' / ')}`,
+      );
+      const blockedPublish = await user.page.evaluate(async () => {
+        const pbn = await (await fetch('/api/export?board=8461')).text();
+        const res = await fetch('/api/admin/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collectionSlug: 'jingkai-261220',
+            title: 'E2E 越权上传',
+            files: [{ name: 'e2e.pbn', content: pbn }],
+          }),
+        });
+        return { status: res.status, json: await res.json() };
+      });
+      assert.equal(blockedPublish.status, 403, `未开启上传的牌集应拒绝空间编辑者上传：${JSON.stringify(blockedPublish.json)}`);
 
       // 5. 上传牌局到自己的个人牌集
       const upload = await user.page.evaluate(async (slug) => {

@@ -4,7 +4,7 @@ import { apiError } from '@/lib/server/api';
 import {
   AiError,
   BRIDGE_AI_SYSTEM_PROMPT,
-  chatComplete,
+  chatCompleteWithFallback,
   defaultProvider,
   listProviders,
   type AiProviderId,
@@ -61,8 +61,15 @@ export async function POST(request: Request) {
       ...input.messages.map((m) => ({ role: m.role, content: m.content })),
     ];
 
-    const result = await chatComplete({ provider, messages });
-    return NextResponse.json({ ok: true, content: result.content, provider: result.provider, model: result.model });
+    const result = await chatCompleteWithFallback({ provider, messages });
+    return NextResponse.json({
+      ok: true,
+      content: result.content,
+      provider: result.provider,
+      providerLabel: result.label,
+      model: result.model,
+      fallbackFrom: result.fallbackFrom ?? null,
+    });
   } catch (error) {
     if (error instanceof z.ZodError) return apiError(error.issues[0]?.message ?? '参数不正确');
     if (error instanceof AiError) {

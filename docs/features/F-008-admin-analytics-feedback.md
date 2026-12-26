@@ -33,9 +33,9 @@ related_decisions:
 - 非目标（v0）：无多管理员/角色体系（规划在 F-011）；不做完整审计日志。
 
 ## 实现说明
-- **认证**：`auth.ts` 用 `ADMIN_PASSWORD` + HMAC-SHA256 签名 Cookie `bd_admin`（默认 7 天），比较用 `timingSafeEqual`；默认密码 `bridge-admin` 仅本地；`requireAdminApi()` 保护管理 API；页面 `/admin` 登录态决定加载控制台。
+- **认证**：内置管理员账号（默认 `admin`）使用 `hayato_session` 用户会话；`/admin` 管理员密码应急入口校验 `ADMIN_PASSWORD`（`timingSafeEqual`）后签发内置管理员账号的真实会话；旧 `bd_admin` Cookie 不再作为凭据并自动清理；默认密码 `bridge-admin` 仅本地；`requireAdminApi()` 保护管理 API；页面 `/admin` 登录态决定加载控制台。
 - **后台导航**：页面主标题为「站点管理」；标签按「空间管理 → 牌集管理 → 牌局管理 → 导入 PBN → 用户管理 → 访问统计 → 反馈 → 服务器状态」排列并默认进入空间管理，页面说明同步覆盖全部管理模块；管理员登录后顶栏「管理后台」与「用户管理」标签显示待审核数量角标，后台顶部有「去审核」横幅。
-- **内容管理**：`/api/admin/collections|boards|stages|rounds|import|publish`；列表支持搜索/筛选/分页，分页器在表格顶部；导入支持多副牌 PBN、自动建阶段/轮次、重复提示。
+- **内容管理**：`/api/admin/collections|boards|stages|rounds|import|publish`；列表支持搜索/筛选/分页，分页器在表格顶部；牌集新建/编辑改为弹窗表单（内部滚动、滚动锁定、Esc/遮罩关闭）；导入支持多副牌 PBN、自动建阶段/轮次、重复提示。
 - **访问统计**：前端 `AnalyticsTracker` 对非 `/admin`、非 `/api` 页面 `POST /api/analytics/view`；`page_views` 按路径、来源、匿名 visitor（IP+UA+日期哈希）记录；后台按上海时区日聚合 PV/UV、日趋势、热门页、来源。
 - **反馈**：右下「反馈」弹窗 + 咖啡/打赏支持入口；`feedback` 表记录留言/联系方式/页面；后台查看；提交接口有限流。
 - **安全**：管理 API 全部服务端鉴权；默认密码弱提示；`COOKIE_SECURE=1` 线上 HTTPS。
@@ -61,3 +61,5 @@ related_decisions:
 | 2026-12-25 | v0 | 1b3af1c | 更新日志入口弱化等 | E2E |
 | 2026-12-26 | v1.1 | 见 releases/v1.1.md | 主标题改为「站点管理」、标签逻辑排序、页面说明更新、用户管理按空间筛选与主空间修改、内置管理员保护、待审核角标与横幅 | E2E |
 | 2026-12-26 | v1.1 | fix/ui-interaction-polish | 标签改为空间 → 牌集 → 牌局 → 导入 → 用户 → 统计/反馈 → 服务器状态并默认空间管理 | E2E |
+| 2026-12-26 | v1.1 | fix/legacy-admin-session / fix/primary-space-ai-chat | 管理员认证统一为真实用户会话（应急密码签发内置管理员会话）；用户管理主空间可直接选择任意空间并自动加入未加入空间 | 单测/E2E |
+| 2026-12-26 | v1.1 | fix/collection-modal-upload-gate | 牌集新建/编辑改为弹窗（最大高度 + 内部滚动 + 滚动锁 + Esc） | E2E |

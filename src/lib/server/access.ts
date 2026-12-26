@@ -1,6 +1,6 @@
 import { getDb } from './db';
 
-/** 当前访问者：匿名、普通登录用户或站点管理员（含旧版管理员密码会话） */
+/** 当前访问者：匿名、普通登录用户或站点管理员（只认真实账号会话） */
 export interface Viewer {
   userId: number | null;
   isAdmin: boolean;

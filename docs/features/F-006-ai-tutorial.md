@@ -29,11 +29,12 @@ related_decisions: []
 ## 实现说明
 - `/api/ai/chat`：zod 校验、限流；`src/lib/server/ai.ts` 根据环境变量选择提供商/模型（默认 DeepSeek `deepseek-flash`；支持 GLM），组装包含当前牌局 PBN、定约、双明手摘要的提示词。
 - DeepSeek 为推理模型：默认发送 `thinking: {type:'disabled'}`、`max_tokens` 默认 1200 上限 4096，空正文且 `length` 时重试一次；区分 `MODEL_TRUNCATED` / `MODEL_CONTENT_FILTERED` / `MODEL_NO_CONTENT` 错误。
-- 前端 `AiPanel` 输入问题、显示加载/错误/正文，可按当前牌局重新生成；无 Key 时提示配置方式。
+- 前端 `AiPanel` 输入问题、显示加载/错误/正文；聊天记录由 `BoardWorkbench` 按牌局 id 持有并传入 `AiPanel`，切换「叫牌」等标签再切回不丢失，请求进行中切走也会保留返回的回复；无 Key 时提示配置方式。
+- 模型容错：`chatComplete` 将 HTTP 402 归类为 `MODEL_BILLING`、401/403 为 `MODEL_AUTH`；`chatCompleteWithFallback` 在首选模型余额不足/鉴权失败/限流（429）/网络不可达时，自动切换到另一个已配置模型并返回 `fallbackFrom`，前端以顶部提示条说明已切换及原因；无备用模型时给出清晰中文提示。
 - **引导视频**：`public/tutorial/hayato-tour.mp4` + `poster.jpg` + `manifest.json`（内容哈希 `?v=` 失效）；`npm run tour:record` 用 Playwright 自动走流程录制并 ffmpeg 转码。
 
 ## 边界与错误处理
-- 模型超时/限流/内容策略/无正文返回可读错误并允许重试。
+- 模型超时/限流/内容策略/无正文返回可读错误并允许重试；余额不足（402）不再直接暴露英文上游错误与 request_id，优先自动切换备用模型。
 - 未配置 API Key 时功能不可用但页面其余功能不受影响；不把 Key 或完整服务端错误泄露给客户端。
 
 ## 验收标准
@@ -41,11 +42,12 @@ related_decisions: []
 - 视频弹窗首次/再次打开可播放，视频与 manifest 哈希一致；更新功能后可重录发布
 
 ## 测试与验证
-`tests/ai.test.ts`（5 例：提示词/空正文重试/错误分类等）；本地 E2E 接口校验（`E2E_LIVE_AI=1` 可测真实 DeepSeek，默认跳过）；线上曾用真实 Key 验证返回正文。
+`tests/ai.test.ts`（含 402 错误分类与备用模型自动切换）；工作台 E2E 模拟 `/api/ai/chat` 验证切换标签保留聊天记录与进行中回复；本地 E2E 接口校验（`E2E_LIVE_AI=1` 可测真实 DeepSeek，默认跳过）；线上曾用真实 Key 验证返回正文。
 
 ## 迭代记录
 | 日期 | 版本 | 提交 | 变更 | 验证 |
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | v0 | c74d57d | AI 助教初版与引导视频 | 手测 |
 | 2026-12-24 | v0 | a89e04f | 修复 DeepSeek 推理耗尽 token 空正文 | 单测/E2E |
+| 2026-12-26 | v1.1 | fix/primary-space-ai-chat | 聊天记录按牌局保存在工作台层（切标签不丢）；402/鉴权/限流/网络失败自动切换备用模型并提示 | 单测/E2E |
 | 2026-12-25 | v0 | c1feca4 | 引导视频重录脚本与 manifest 哈希 | 冒烟/E2E |

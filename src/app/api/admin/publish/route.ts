@@ -22,8 +22,8 @@ const schema = z.object({
 /**
  * 把本地牌库里的牌集上传到云端指定牌集：
  * - 普通登录用户：只能上传到自己的个人牌集（需所属空间允许成员上传）；
- * - 空间 owner/editor：可上传到所在空间内自己有编辑权限的非个人牌集；
- * - 站点管理员：沿用原有规则（公开且开启 allow_upload 的牌集）。
+ * - 空间 owner/editor：可上传到所在空间内有编辑权限、且公开并开启 allow_upload 的非个人牌集；
+ * - 站点管理员：可上传到公开且开启 allow_upload 的非个人牌集，或自己的个人牌集。
  * 每次上传在目标牌集下新建一个轮次归档，不再新建牌集。
  */
 export async function POST(request: Request) {
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       if (viewer.userId !== null && !isSpaceMember(target.spaceId, viewer.userId) && !viewer.isAdmin) {
         return apiError('你已不是该空间成员，无法上传', 403);
       }
-    } else if (viewer.isAdmin) {
+    } else if (!target.isPersonal && viewer.isAdmin) {
       if (!target.allowUpload || !target.isPublic) {
         const allowed = listUploadableCollections();
         return apiError(
@@ -61,7 +61,9 @@ export async function POST(request: Request) {
         );
       }
     } else if (!target.isPersonal && hasSpaceRole(target.spaceId, viewer, 'editor')) {
-      // 空间 owner / editor 可维护空间内非个人牌集（以编辑权限为准）
+      if (!target.allowUpload || !target.isPublic) {
+        return apiError('该牌集未开启本地牌库上传（需在管理后台勾选「允许本地牌库上传到此牌集」并设为公开）', 403);
+      }
     } else {
       return apiError(target.isPersonal ? '只能上传到自己的个人牌集' : '无权上传到该牌集', 403);
     }
