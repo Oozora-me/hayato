@@ -84,7 +84,7 @@ describe('用户体系与权限', () => {
       const usersText = await page.locator('body').innerText();
       assert.ok(usersText.includes('待审核'), '用户管理应有待审核筛选');
       assert.ok(usersText.includes('admin'), '用户管理应列出内置管理员');
-      const builtinRow = page.locator('li', { hasText: '@admin' }).first();
+      const builtinRow = page.locator('[data-admin-users-list] li', { hasText: '@admin' }).first();
       await builtinRow.waitFor({ state: 'visible', timeout: 8000 });
       assert.equal(await builtinRow.getByRole('button', { name: '禁用' }).isDisabled(), true, '内置管理员账号不可禁用');
       assert.equal(await builtinRow.getByRole('button', { name: '设为普通用户' }).isDisabled(), true, '内置管理员账号不可降级');
@@ -94,14 +94,32 @@ describe('用户体系与权限', () => {
       for (const expected of ['全部空间', '专业赛事空间', 'Oozora空间', '合工之家空间', '未加入空间']) {
         assert.ok(spaceOptions.includes(expected), `用户管理空间筛选应包含「${expected}」，实际：${spaceOptions.join(' / ')}`);
       }
+      // 按当前真实数据校验空间筛选（生产环境管理员可能已被加入空间，不能写死假设）
+      const filterData = await page.evaluate(async () => {
+        const res = await fetch('/api/admin/users', { cache: 'no-store' });
+        return res.json();
+      });
+      const allUsers = filterData.users ?? [];
+      const hegongSpace = (filterData.spaces ?? []).find((sp) => sp.slug === 'hegong');
+      assert.ok(hegongSpace, '用户管理接口应返回合工之家空间');
+      const noneNames = allUsers.filter((u) => (u.memberships ?? []).length === 0).map((u) => u.username);
+      const hegongNames = allUsers
+        .filter((u) => (u.memberships ?? []).some((m) => m.spaceId === hegongSpace.id))
+        .map((u) => u.username);
       await spaceSelect.selectOption('none');
       await page.waitForTimeout(400);
-      let userCards = await page.locator('ul li').allInnerTexts();
-      assert.ok(userCards.some((t) => t.includes('@admin')), '筛选「未加入空间」应仍显示未加入空间的 admin');
+      let userCards = await page.locator('[data-admin-users-list] li').allInnerTexts();
+      assert.equal(userCards.length, noneNames.length, '筛选「未加入空间」应只显示没有空间的用户');
+      for (const name of noneNames) {
+        assert.ok(userCards.some((t) => t.includes(`@${name}`)), `未加入空间筛选应包含 @${name}`);
+      }
       await spaceSelect.selectOption({ label: '合工之家空间' });
       await page.waitForTimeout(400);
-      userCards = await page.locator('ul li').allInnerTexts();
-      assert.ok(!userCards.some((t) => t.includes('@admin')), '按合工之家空间筛选不应显示未加入该空间的 admin');
+      userCards = await page.locator('[data-admin-users-list] li').allInnerTexts();
+      assert.equal(userCards.length, hegongNames.length, '按合工之家空间筛选结果数量应与成员数一致');
+      for (const name of hegongNames) {
+        assert.ok(userCards.some((t) => t.includes(`@${name}`)), `合工之家空间筛选应包含 @${name}`);
+      }
       await spaceSelect.selectOption('all');
       await page.waitForTimeout(300);
       await page.getByRole('button', { name: '空间管理' }).click();

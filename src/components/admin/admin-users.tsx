@@ -226,7 +226,7 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3" data-admin-users-list>
           {filtered.map((u) => {
             const busy = busyId === u.id;
             const initial = (u.displayName || u.username).slice(0, 1).toUpperCase();

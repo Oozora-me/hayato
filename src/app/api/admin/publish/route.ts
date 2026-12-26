@@ -43,7 +43,15 @@ export async function POST(request: Request) {
     const target = getCollectionBySlug(body.collectionSlug);
     if (!target) return apiError('目标牌集不存在');
 
-    if (viewer.isAdmin) {
+    if (target.isPersonal && target.ownerUserId === viewer.userId) {
+      const space = target.spaceId
+        ? (getDb().prepare('SELECT allow_member_upload FROM spaces WHERE id = ?').get(target.spaceId) as { allow_member_upload: number } | undefined)
+        : undefined;
+      if (!space || !space.allow_member_upload) return apiError('当前空间已关闭成员上传，请联系管理员');
+      if (viewer.userId !== null && !isSpaceMember(target.spaceId, viewer.userId) && !viewer.isAdmin) {
+        return apiError('你已不是该空间成员，无法上传', 403);
+      }
+    } else if (viewer.isAdmin) {
       if (!target.allowUpload || !target.isPublic) {
         const allowed = listUploadableCollections();
         return apiError(
@@ -52,12 +60,6 @@ export async function POST(request: Request) {
             : '没有开启上传权限的牌集，请先在管理后台为某个牌集开启「允许上传」',
         );
       }
-    } else if (target.isPersonal && target.ownerUserId === viewer.userId) {
-      const space = target.spaceId
-        ? (getDb().prepare('SELECT allow_member_upload FROM spaces WHERE id = ?').get(target.spaceId) as { allow_member_upload: number } | undefined)
-        : undefined;
-      if (!space || !space.allow_member_upload) return apiError('当前空间已关闭成员上传，请联系管理员');
-      if (!isSpaceMember(target.spaceId, viewer.userId)) return apiError('你已不是该空间成员，无法上传', 403);
     } else if (!target.isPersonal && hasSpaceRole(target.spaceId, viewer, 'editor')) {
       // 空间 owner / editor 可维护空间内非个人牌集（以编辑权限为准）
     } else {

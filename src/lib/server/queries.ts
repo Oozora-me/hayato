@@ -309,9 +309,58 @@ export function listUploadableCollections(): UploadTarget[] {
  * - 普通用户：自己在允许上传空间的个人牌集。
  * 排序：当前用户的主空间在最前，其次按空间顺序；同空间内个人牌集优先，再按牌集顺序。
  */
+type UploadTargetRow = {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  is_personal: number;
+  space_id: number;
+  space_slug: string;
+  space_title: string;
+  space_is_primary: number;
+};
+
+function mapUploadTargetRows(rows: UploadTargetRow[]): UploadTarget[] {
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    subtitle: r.subtitle ?? '',
+    isPersonal: Boolean(r.is_personal),
+    spaceId: Number(r.space_id),
+    spaceSlug: r.space_slug ?? '',
+    spaceTitle: r.space_title ?? '',
+    isPrimarySpace: Boolean(r.space_is_primary),
+  }));
+}
+
 export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget[] {
   const v = normalizeViewer(viewer);
-  if (v.isAdmin) return listUploadableCollections();
+  if (v.isAdmin) {
+    // 旧版应急管理员没有用户记录：沿用公开可上传牌集
+    if (v.userId === null) return listUploadableCollections();
+    // 真实管理员账号：公开可上传牌集 + 自己的个人牌集 + 以空间 owner/editor 身份可编辑的非个人牌集
+    const rows = getDb()
+      .prepare(
+        `SELECT c.id, c.slug, c.title, c.subtitle, c.is_personal,
+                s.id AS space_id, s.slug AS space_slug, s.title AS space_title,
+                COALESCE(m.is_primary, 0) AS space_is_primary
+         FROM collections c
+         JOIN spaces s ON s.id = c.space_id
+         LEFT JOIN space_members m ON m.space_id = c.space_id AND m.user_id = ?
+         WHERE (
+           (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
+           OR
+           (c.is_personal = 0 AND c.is_public = 1 AND c.allow_upload = 1)
+           OR
+           (c.is_personal = 0 AND m.role IN ('owner', 'editor'))
+         )
+         ORDER BY COALESCE(m.is_primary, 0) DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
+      )
+      .all(v.userId, v.userId) as unknown as UploadTargetRow[];
+    return mapUploadTargetRows(rows);
+  }
   if (v.userId === null) return [];
   const rows = getDb()
     .prepare(
@@ -328,28 +377,8 @@ export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget
        )
        ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
     )
-    .all(v.userId, v.userId) as unknown as {
-    id: number;
-    slug: string;
-    title: string;
-    subtitle: string;
-    is_personal: number;
-    space_id: number;
-    space_slug: string;
-    space_title: string;
-    space_is_primary: number;
-  }[];
-  return rows.map((r) => ({
-    id: r.id,
-    slug: r.slug,
-    title: r.title,
-    subtitle: r.subtitle ?? '',
-    isPersonal: Boolean(r.is_personal),
-    spaceId: Number(r.space_id),
-    spaceSlug: r.space_slug ?? '',
-    spaceTitle: r.space_title ?? '',
-    isPrimarySpace: Boolean(r.space_is_primary),
-  }));
+    .all(v.userId, v.userId) as unknown as UploadTargetRow[];
+  return mapUploadTargetRows(rows);
 }
 
 /** 注册页可选主空间（开放注册且公开的空间） */
