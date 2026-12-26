@@ -34,21 +34,33 @@ afterEach(() => {
 });
 
 describe('migrations: 版本化 SQL 迁移', () => {
-  it('新库按顺序应用 v0_01、v0_02、v1_01 并记录 schema_migrations', () => {
+  it('新库按顺序应用 v0_01、v0_02、v1_01、v1_02 并记录 schema_migrations', () => {
     const db = getDb();
-    expect(appliedMigrations(db)).toEqual(['v0_01_schema', 'v0_02_seed_spaces', 'v1_01_users_permissions']);
+    expect(appliedMigrations(db)).toEqual([
+      'v0_01_schema',
+      'v0_02_seed_spaces',
+      'v1_01_users_permissions',
+      'v1_02_default_space_permissions',
+    ]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
     for (const t of ['spaces', 'collections', 'users', 'sessions', 'space_members', 'schema_migrations']) {
       expect(tables).toContain(t);
     }
-    const spaces = db.prepare('SELECT slug, allow_register, allow_member_upload FROM spaces ORDER BY sort_order').all() as unknown as {
+    const spaces = db
+      .prepare('SELECT slug, is_public, allow_register, allow_member_upload FROM spaces ORDER BY sort_order')
+      .all() as unknown as {
       slug: string;
+      is_public: number;
       allow_register: number;
       allow_member_upload: number;
     }[];
     expect(spaces.map((s) => s.slug)).toEqual(['pro-events', 'oozora', 'hegong']);
-    expect(spaces.find((s) => s.slug === 'hegong')?.allow_register).toBe(1);
-    expect(spaces.find((s) => s.slug === 'pro-events')?.allow_register).toBe(0);
+    for (const space of spaces) {
+      expect(space.is_public).toBe(1);
+      const open = space.slug === 'hegong';
+      expect(space.allow_register, `${space.slug}.allow_register`).toBe(open ? 1 : 0);
+      expect(space.allow_member_upload, `${space.slug}.allow_member_upload`).toBe(open ? 1 : 0);
+    }
   });
 
   it('已应用的迁移不会重复执行（后台修改的开关不会被后续启动覆盖）', () => {
@@ -74,6 +86,16 @@ describe('migrations: 版本化 SQL 迁移', () => {
       const before = (db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }).n;
       const applied = runMigrations(db, realMigrations);
       expect(applied).toContain('v1_01_users_permissions');
+      expect(applied).toContain('v1_02_default_space_permissions');
+      const upgraded = db
+        .prepare("SELECT slug, is_public, allow_register, allow_member_upload FROM spaces WHERE slug IN ('pro-events', 'oozora', 'hegong')")
+        .all() as unknown as { slug: string; is_public: number; allow_register: number; allow_member_upload: number }[];
+      for (const space of upgraded) {
+        expect(space.is_public).toBe(1);
+        const open = space.slug === 'hegong';
+        expect(space.allow_register).toBe(open ? 1 : 0);
+        expect(space.allow_member_upload).toBe(open ? 1 : 0);
+      }
       const after = (db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }).n;
       expect(after).toBe(before);
       const row = db.prepare("SELECT owner_user_id, is_personal FROM collections WHERE slug = 'old-set'").get() as { owner_user_id: unknown; is_personal: number };

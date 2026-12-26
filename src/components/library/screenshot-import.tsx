@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { createLocalCollectionFromFiles } from '@/lib/client/local-store';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 export interface VisionBoardResult {
   boardNo: number;
@@ -115,6 +116,7 @@ interface ScreenshotImportProps {
 }
 
 export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImportProps) {
+  useBodyScrollLock(open);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [settings, setSettings] = useState<VisionSettings>({ baseUrl: DEFAULT_BASE_URL, model: '', apiKey: '' });
   const [image, setImage] = useState<string | null>(null);
@@ -308,7 +310,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
         if (e.target === e.currentTarget && !busy && !importing) onClose();
       }}
     >
-      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-[var(--shadow-float)] sm:rounded-3xl">
+      <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-[var(--shadow-float)] sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div>
             <div className="eyebrow inline-flex items-center gap-1.5">

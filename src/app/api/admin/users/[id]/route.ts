@@ -5,9 +5,10 @@ import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
 import { adminUpdateUser } from '@/lib/server/users';
 
 const schema = z.object({
-  action: z.enum(['approve', 'enable', 'disable', 'reset_password', 'set_role']),
+  action: z.enum(['approve', 'enable', 'disable', 'reset_password', 'set_role', 'set_primary_space']),
   password: z.string().optional(),
   role: z.enum(['user', 'admin']).optional(),
+  spaceId: z.number().int().positive().optional(),
 });
 
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -18,7 +19,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     const userId = Number(id);
     if (!Number.isFinite(userId) || userId <= 0) return apiError('用户不存在', 404);
     const body = schema.parse(await request.json());
-    const user = adminUpdateUser(userId, body.action, { password: body.password, role: body.role });
+    const user = adminUpdateUser(userId, body.action, { password: body.password, role: body.role, spaceId: body.spaceId });
     revalidatePath('/', 'layout');
     return NextResponse.json({
       ok: true,

@@ -13,14 +13,15 @@ after(async () => {
 });
 
 describe('更新日志与空间', () => {
-  test('首次访问自动弹出 v1 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
+  test('首次访问自动弹出 v1.1 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
     const { context, page } = await openPage(browser, { skipChangelogSeen: true });
     try {
       await goto(page, '/', 1100);
       const dialog = page.locator('[role="dialog"][aria-label="更新日志"]');
       await dialog.waitFor({ state: 'visible', timeout: 6000 });
       const text = await dialog.innerText();
-      assert.match(text, /v1/);
+      assert.match(text, /v1\.1/);
+      assert.match(text, /空间默认权限与界面修正/);
       assert.match(text, /账号与空间权限/);
       assert.match(text, /审核/);
       assert.match(text, /个人牌集/);
@@ -37,6 +38,54 @@ describe('更新日志与空间', () => {
       await dialog.getByRole('button', { name: '关闭更新日志' }).click();
       await page.waitForTimeout(200);
       assert.equal(await dialog.count(), 0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('更新日志弹窗限制最大高度、内部滚动，并在打开时锁定底层页面滚动', async () => {
+    const { context, page } = await openPage(browser, {
+      skipChangelogSeen: true,
+      viewport: { width: 1000, height: 480 },
+    });
+    try {
+      await goto(page, '/', 1100);
+      const dialog = page.locator('[role="dialog"][aria-label="更新日志"]');
+      await dialog.waitFor({ state: 'visible', timeout: 6000 });
+      const metrics = await page.evaluate(() => {
+        const dialogEl = document.querySelector('[role="dialog"][aria-label="更新日志"]');
+        const panel = dialogEl?.querySelector('[data-changelog-panel]');
+        const scroll = dialogEl?.querySelector('[data-changelog-scroll]');
+        if (!dialogEl || !panel || !scroll) return null;
+        const rect = panel.getBoundingClientRect();
+        return {
+          vh: window.innerHeight,
+          top: rect.top,
+          bottom: rect.bottom,
+          height: rect.height,
+          bodyOverflow: getComputedStyle(document.body).overflow,
+          htmlOverflow: getComputedStyle(document.documentElement).overflow,
+          scrollable: scroll.scrollHeight > scroll.clientHeight,
+          overflowY: getComputedStyle(scroll).overflowY,
+        };
+      });
+      assert.ok(metrics, '应能读取弹窗几何信息');
+      assert.ok(metrics.top >= 12, `弹窗顶部不应超出视口：${metrics.top}`);
+      assert.ok(metrics.bottom <= metrics.vh - 12 + 1, `弹窗底部不应超出视口：${metrics.bottom}/${metrics.vh}`);
+      assert.ok(metrics.height <= metrics.vh - 30, `弹窗高度应受最大高度约束：${metrics.height}/${metrics.vh}`);
+      assert.equal(metrics.bodyOverflow, 'hidden', '弹窗打开时 body 应禁止滚动');
+      assert.equal(metrics.htmlOverflow, 'hidden', '弹窗打开时 html 应禁止滚动');
+      assert.equal(metrics.scrollable, true, '内容超出时弹窗内部应可滚动');
+      assert.ok(['auto', 'scroll'].includes(metrics.overflowY), `内部滚动容器 overflow-y 应为 auto：${metrics.overflowY}`);
+
+      await dialog.getByRole('button', { name: '知道了' }).click();
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => ({
+        bodyOverflow: document.body.style.overflow,
+        htmlOverflow: document.documentElement.style.overflow,
+      }));
+      assert.notEqual(after.bodyOverflow, 'hidden', '关闭弹窗后应恢复 body 滚动');
+      assert.notEqual(after.htmlOverflow, 'hidden', '关闭弹窗后应恢复 html 滚动');
     } finally {
       await context.close();
     }

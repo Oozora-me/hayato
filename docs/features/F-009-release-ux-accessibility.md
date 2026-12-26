@@ -29,7 +29,8 @@ related_decisions: []
 - 非目标：不追求适配所有老旧 WebView 的高级 CSS；不引入第三方 UI/提示库。
 
 ## 实现说明
-- **更新日志**：`src/lib/changelog.ts` 维护 `CURRENT_VERSION`（当前 `v0`）与 `CHANGELOG`；`ChangelogDialog` 首次访问新版本 650ms 后自动弹（管理后台除外），已读写 `localStorage('hayato:changelog-seen')`；页脚「更新日志 v0」弱化为小号浅灰入口可重新打开；支持 Esc/遮罩关闭。
+- **更新日志**：`src/lib/changelog.ts` 维护 `CURRENT_VERSION`（当前 `v1.1`）与 `CHANGELOG`；`ChangelogDialog` 首次访问新版本 650ms 后自动弹（管理后台除外），已读写 `localStorage('hayato:changelog-seen')`；页脚弱化入口可重新打开；支持 Esc/遮罩关闭。
+- **弹窗规范**：更新日志、赞赏、使用视频、截图识别等弹窗限制最大高度（`calc(100dvh - 安全边距)`）并内部滚动；通过 `src/lib/use-body-scroll-lock.ts` 在打开时锁定 `html/body` 滚动（支持多层叠加与关闭恢复、滚动条宽度补偿），避免底层页面跟随滚动。
 - **全局提示**：`GlobalTooltip` 挂根布局，监听带 `title` 元素悬浮，接管原生 title 避免延迟/不显示；支持 `aria-disabled` 与 `data-no-tooltip` 跳过。
 - **下拉**：`SelectField` 统一原生下拉三角位置与外观。
 - **主题**：`ThemeToggle` 持久化 `localStorage('bd-theme')`，根布局 `beforeInteractive` 主题脚本避免闪烁；`html` 设置 `text-size-adjust: 100%` 防系统自动放大；投屏 `data-present` 控制页面滚动。
@@ -42,7 +43,7 @@ related_decisions: []
 - 极端的微信字体缩放：探针测量倍率、视觉字号封顶 56px，字号/布局保持稳定。
 
 ## 验收标准
-- 新版本首次访问自动弹一次，关闭后不重复，页脚可打开；管理后台不自动弹。
+- 新版本首次访问自动弹一次，关闭后不重复，页脚可打开；管理后台不自动弹；内容超长时弹窗不超过视口高度且内部滚动，打开期间底层页面不可滚动、关闭后恢复。
 - 最小字号 20px 与 `text-size-adjust: 130%` 场景：`.is-font-fit` 启用、52 张牌完整无裁切无横向溢出、牌桌高度不异常；常规 390×844 不启用。
 - 纯图标按钮悬浮提示可见。
 
@@ -56,3 +57,4 @@ related_decisions: []
 | 2026-12-25 | v0 | c1feca4 | 更新日志 v0、大字适配初版 | 单测/E2E |
 | 2026-12-25 | v0 | 1b3af1c | 页脚更新日志入口弱化 | E2E |
 | 2026-12-25 | v0 | bc337aa | 修复字体缩放反馈循环（独立探针 + 反推字号） | 复盘/E2E/线上 |
+| 2026-12-26 | v1.1 | 见 releases/v1.1.md | 弹窗最大高度 + 内部滚动 + 打开锁定底层滚动 | 单测/E2E |

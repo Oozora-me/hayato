@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ChartColumn,
   ChevronDown,
@@ -37,6 +37,7 @@ interface AdminConsoleProps {
   collections: CollectionDetail[];
   spaces: SpaceSummary[];
   seededAt: string | null;
+  pendingUserCount: number;
 }
 
 type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'system' | 'feedback' | 'analytics';
@@ -118,20 +119,25 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'boards', label: '牌局管理', icon: ListChecks },
   { key: 'users', label: '用户管理', icon: Users },
   { key: 'spaces', label: '空间管理', icon: Layers },
-  { key: 'system', label: '服务器状态', icon: Server },
-  { key: 'feedback', label: '反馈', icon: MessageSquareText },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
+  { key: 'feedback', label: '反馈', icon: MessageSquareText },
+  { key: 'system', label: '服务器状态', icon: Server },
 ];
 
-export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProps) {
+export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }: AdminConsoleProps) {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>('collections');
+  const [pendingCount, setPendingCount] = useState(pendingUserCount);
   const [form, setForm] = useState<CollectionFormState | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [importCollectionId, setImportCollectionId] = useState<number>(collections[0]?.id ?? 0);
   const [boardsPreset, setBoardsPreset] = useState<number | null>(null);
+
+  useEffect(() => {
+    setPendingCount(pendingUserCount);
+  }, [pendingUserCount]);
 
   const effectiveImportId = collections.some((c) => c.id === importCollectionId)
     ? importCollectionId
@@ -253,9 +259,9 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="eyebrow">管理后台</div>
-          <h1 className="mt-2 font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">牌谱与牌集管理</h1>
+          <h1 className="mt-2 font-display text-[34px] font-bold leading-tight tracking-tight text-ink sm:text-[40px]">站点管理</h1>
           <p className="mt-2 text-[13.5px] text-muted">
-            维护牌集、批量导入 PBN、编辑或删除牌局。
+            管理牌集与牌局、批量导入 PBN，维护用户、空间与成员权限，查看访问统计、反馈及服务器状态。
             {seededText && <span className="ml-1.5">数据初始化时间：{seededText}</span>}
           </p>
         </div>
@@ -264,9 +270,29 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
         </button>
       </div>
 
-      <div className="mt-6 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
+      {pendingCount > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/45 bg-gold-soft/45 px-3.5 py-2.5 text-[12.5px] text-ink">
+          <span className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+            有 <strong className="tnum">{pendingCount}</strong> 位新注册用户待审核，审核通过后才能上传牌局与修改资料。
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('users');
+              setActionError(null);
+            }}
+            className="btn btn-sm btn-primary"
+          >
+            去审核
+          </button>
+        </div>
+      )}
+
+      <div className="mt-6 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1" data-admin-tabs>
         {TABS.map((t) => {
           const active = tab === t.key;
+          const showPendingBadge = t.key === 'users' && pendingCount > 0;
           return (
             <button
               key={t.key}
@@ -275,12 +301,24 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
                 setTab(t.key);
                 setActionError(null);
               }}
+              title={showPendingBadge ? `用户管理（${pendingCount} 位待审核）` : undefined}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
                 active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
               }`}
             >
               <t.icon size={15} />
               {t.label}
+              {showPendingBadge && (
+                <span
+                  data-pending-badge
+                  aria-hidden="true"
+                  className={`tnum inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none ${
+                    active ? 'bg-primary-ink text-primary' : 'bg-danger text-white'
+                  }`}
+                >
+                  {pendingCount}
+                </span>
+              )}
             </button>
           );
         })}
@@ -657,7 +695,7 @@ export function AdminConsole({ collections, spaces, seededAt }: AdminConsoleProp
 
         {tab === 'boards' && <AdminBoards collections={collections} initialCollectionId={boardsPreset} />}
 
-        {tab === 'users' && <AdminUsers />}
+        {tab === 'users' && <AdminUsers onPendingChange={setPendingCount} />}
 
         {tab === 'spaces' && <AdminSpaces />}
 

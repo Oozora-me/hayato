@@ -90,7 +90,7 @@ export interface HeaderUser {
   status?: 'pending' | 'active' | 'disabled';
 }
 
-export function SiteHeader({ user = null, isAdmin = false }: { user?: HeaderUser | null; isAdmin?: boolean }) {
+export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 }: { user?: HeaderUser | null; isAdmin?: boolean; pendingUserCount?: number }) {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
   const items = NAV.filter((item) => item.href !== '/admin' || isAdmin);
@@ -108,16 +108,27 @@ export function SiteHeader({ user = null, isAdmin = false }: { user?: HeaderUser
         <nav className="hidden items-center gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-[0_1px_0_rgba(255,255,255,0.04)] md:flex">
           {items.map((item) => {
             const active = item.match(pathname);
+            const showPendingBadge = item.href === '/admin' && pendingUserCount > 0;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                title={showPendingBadge ? `管理后台（${pendingUserCount} 位用户待审核）` : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-all duration-200 ${
                   active ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
                 }`}
               >
                 <item.icon size={15} strokeWidth={active ? 2.2 : 1.9} />
                 {item.label}
+                {showPendingBadge && (
+                  <span
+                    data-pending-badge
+                    aria-hidden="true"
+                    className="tnum inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white"
+                  >
+                    {pendingUserCount}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -170,16 +181,27 @@ export function SiteHeader({ user = null, isAdmin = false }: { user?: HeaderUser
           <nav className="container-page grid gap-1 py-3">
             {items.map((item) => {
               const active = item.match(pathname);
+              const showPendingBadge = item.href === '/admin' && pendingUserCount > 0;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  title={showPendingBadge ? `管理后台（${pendingUserCount} 位用户待审核）` : undefined}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium ${
                     active ? 'bg-primary text-primary-ink' : 'text-ink-2 hover:bg-surface-2'
                   }`}
                 >
                   <item.icon size={16} />
                   {item.label}
+                  {showPendingBadge && (
+                    <span
+                      data-pending-badge
+                      aria-hidden="true"
+                      className="tnum ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white"
+                    >
+                      {pendingUserCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}

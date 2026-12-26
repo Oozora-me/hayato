@@ -119,12 +119,26 @@ describe('users: 用户与审核流程', () => {
     adminUpdateUser(user.id, 'approve');
     expect(listPersonalCollectionsForUser(user.id)).toHaveLength(1);
 
-    // 加入另一个允许上传的空间时自动补建个人牌集
+    // 加入另一个默认不允许成员上传的空间：不自动创建个人牌集；开启上传后自动补建
     const oozora = getSpaceBySlug('oozora')!;
     addOrUpdateSpaceMember(oozora.id, user.id, 'editor');
+    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(1);
+    updateSpaceSettings(oozora.id, { allowMemberUpload: true });
     expect(listPersonalCollectionsForUser(user.id)).toHaveLength(2);
     const memberships = listUserMemberships(user.id);
     expect(memberships.find((m) => m.spaceId === oozora.id)?.role).toBe('editor');
+  });
+
+  it('三个内置空间默认权限：仅合工之家开放注册与成员上传', () => {
+    const pro = getSpaceBySlug('pro-events')!;
+    const oozora = getSpaceBySlug('oozora')!;
+    const hegong = getSpaceBySlug('hegong')!;
+    for (const space of [pro, oozora]) {
+      expect(space).toMatchObject({ isPublic: true, allowRegister: false, allowMemberUpload: false });
+    }
+    expect(hegong).toMatchObject({ isPublic: true, allowRegister: true, allowMemberUpload: true });
+    expect(() => registerUser({ username: 'oozorauser', phone: '13900000091', password: 'Bridge1234', spaceId: oozora.id })).toThrow('不开放注册');
+    expect(() => registerUser({ username: 'prouser', phone: '13900000092', password: 'Bridge1234', spaceId: pro.id })).toThrow('不开放注册');
   });
 
   it('pending 可登录但禁用后会话失效且无法登录；重置密码、改密码、改名生效', () => {
@@ -153,11 +167,40 @@ describe('users: 用户与审核流程', () => {
     revokeSession(session.token);
   });
 
-  it('至少保留一个可用管理员：不能禁用或降级最后一个管理员', () => {
-    const admin = listAdminUsers().find((u) => u.role === 'admin')!;
-    expect(() => adminUpdateUser(admin.id, 'disable')).toThrow('至少保留一个');
-    expect(() => adminUpdateUser(admin.id, 'set_role', { role: 'user' })).toThrow('至少保留一个');
+  it('内置管理员不可禁用或降级；新设置的站点管理员可以禁用', () => {
+    const admin = listAdminUsers().find((u) => u.isBuiltinAdmin)!;
+    expect(admin.username).toBe('admin');
+    expect(admin.role).toBe('admin');
+    expect(() => adminUpdateUser(admin.id, 'disable')).toThrow('内置管理员账号不能禁用');
+    expect(() => adminUpdateUser(admin.id, 'set_role', { role: 'user' })).toThrow('内置管理员账号不能降级');
+
+    const user = registerDefault('newadmin', '13900000061');
+    adminUpdateUser(user.id, 'approve');
+    adminUpdateUser(user.id, 'set_role', { role: 'admin' });
+    const promoted = listAdminUsers().find((u) => u.id === user.id)!;
+    expect(promoted.role).toBe('admin');
+    expect(promoted.isBuiltinAdmin).toBe(false);
+    expect(adminUpdateUser(user.id, 'disable').status).toBe('disabled');
+    expect(getUserById(admin.id)?.status).toBe('active');
     expect(listAdminSpaces().length).toBe(3);
+  });
+
+  it('管理员可更改用户主空间：仅限已加入空间，且始终只有唯一主空间', () => {
+    const oozora = getSpaceBySlug('oozora')!;
+    const user = registerDefault('primarytest', '13900000071');
+    expect(() => adminUpdateUser(user.id, 'set_primary_space', { spaceId: 99999 })).toThrow('尚未加入');
+    adminUpdateUser(user.id, 'approve');
+    updateSpaceSettings(oozora.id, { allowMemberUpload: true });
+    addOrUpdateSpaceMember(oozora.id, user.id, 'viewer');
+    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(2);
+
+    adminUpdateUser(user.id, 'set_primary_space', { spaceId: oozora.id });
+    const memberships = listUserMemberships(user.id);
+    expect(memberships.filter((m) => m.isPrimary)).toHaveLength(1);
+    expect(memberships.find((m) => m.isPrimary)?.spaceId).toBe(oozora.id);
+    const adminRow = listAdminUsers().find((u) => u.id === user.id)!;
+    expect(adminRow.memberships.filter((m) => m.isPrimary)).toHaveLength(1);
+    expect(adminRow.memberships.find((m) => m.isPrimary)?.spaceId).toBe(oozora.id);
   });
 });
 
