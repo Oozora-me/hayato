@@ -13,6 +13,7 @@ import {
   changeUserPassword,
   createSession,
   ensurePersonalCollectionsForUser,
+  getEmergencyAdminUser,
   getUserById,
   listAdminSpaces,
   listAdminUsers,
@@ -73,6 +74,14 @@ describe('users: 用户与审核流程', () => {
     expect(() => authenticateUser('admin', 'wrong-pass-1')).toThrow('不正确');
     const raw = getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(admin!.id) as { password_hash: string };
     expect(verifyPassword(ADMIN_PW, raw.password_hash)).toBe(true);
+  });
+
+  it('管理员密码应急登录映射到内置管理员账号（最小 id 的可用管理员）', () => {
+    const admin = getEmergencyAdminUser();
+    expect(admin?.role).toBe('admin');
+    expect(admin?.status).toBe('active');
+    expect(admin?.username).toBe('admin');
+    expect(listAdminUsers().find((u) => u.isBuiltinAdmin)?.id).toBe(admin?.id);
   });
 
   it('注册默认 pending：加入主空间（viewer）但不创建个人牌集，校验用户名/手机号/密码/开放空间', () => {

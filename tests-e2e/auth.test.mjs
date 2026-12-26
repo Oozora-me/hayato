@@ -57,6 +57,56 @@ describe('用户体系与权限', () => {
     }
   });
 
+  test('旧版 bd_admin Cookie 不再授予管理员权限（避免未登录出现管理后台与上传目标）', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await context.addCookies([
+        { name: 'bd_admin', value: 'admin.9999999999.invalid', url: BASE_URL },
+      ]);
+      await goto(page, '/', 700);
+      assert.equal(await page.locator('header nav a[href="/admin"]').count(), 0, '残留 bd_admin 不应显示管理后台入口');
+      assert.ok((await page.locator('header a[href="/login"]').count()) > 0, '未登录时应显示登录入口');
+      await goto(page, '/admin', 700);
+      const adminBody = await page.locator('body').innerText();
+      assert.ok(adminBody.includes('管理员密码'), '/admin 应停留在应急密码登录页');
+      assert.ok(!adminBody.includes('站点管理'), '旧 Cookie 不应直接进入站点管理后台');
+      await goto(page, '/library', 900);
+      assert.equal(await page.locator('#library-upload-space').count(), 0, '未登录不应显示上传空间选择');
+      assert.equal(await page.locator('#library-upload-target').count(), 0, '未登录不应显示目标牌集选择');
+      const status = await page.evaluate(async () => (await fetch('/api/admin/users', { cache: 'no-store' })).status);
+      assert.equal(status, 401, '旧 Cookie 不应能访问管理接口');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('管理员密码应急登录签发真实管理员会话，退出后不残留管理入口', async () => {
+    const password = readAdminPassword();
+    if (!password) return;
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/admin', 700);
+      await page.locator('input[type="password"]').fill(password);
+      await page.getByRole('button', { name: '登录', exact: true }).click();
+      await page.getByRole('button', { name: '空间管理' }).waitFor({ state: 'visible', timeout: 15000 });
+      assert.ok((await page.locator('header a[href="/me"]').count()) > 0, '应急登录后顶栏应显示管理员账号而非登录/注册');
+      assert.equal(await page.locator('header a[href="/login"]').count(), 0, '应急登录后不应再显示登录按钮');
+      const me = await page.evaluate(async () => (await fetch('/api/auth/me', { cache: 'no-store' })).json());
+      assert.equal(me.user?.role, 'admin', '应急登录应拥有真实管理员账号会话');
+      assert.equal(me.user?.username, process.env.E2E_ADMIN_USERNAME || 'admin');
+
+      await page.getByRole('button', { name: '退出登录' }).click();
+      await page.waitForTimeout(1600);
+      assert.equal(await page.locator('header nav a[href="/admin"]').count(), 0, '退出后管理后台入口应隐藏');
+      const afterLogout = await page.locator('body').innerText();
+      assert.ok(afterLogout.includes('管理员密码'), '退出后应回到管理员登录页');
+      await goto(page, '/library', 800);
+      assert.equal(await page.locator('#library-upload-space').count(), 0, '退出后本地牌库不应显示上传选择');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('管理员账号登录后显示管理后台入口，可进入用户管理与空间管理', async () => {
     const password = readAdminPassword();
     if (!password) {

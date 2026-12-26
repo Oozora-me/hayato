@@ -84,7 +84,7 @@ export function AdminLogin({
         </form>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
-          <span>推荐使用管理员账号登录（内置账号默认 admin）</span>
+          <span>推荐使用管理员账号登录（内置账号默认 admin）；密码应急登录会以内置管理员身份进入</span>
           <Link href="/login?next=/admin" className="link-quiet font-medium">
             使用账号登录
           </Link>

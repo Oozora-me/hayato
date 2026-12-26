@@ -79,6 +79,18 @@ export function getUserById(id: number): SessionUser | null {
   return row ? mapUser(row) : null;
 }
 
+/** 管理员密码应急登录对应的内置管理员账号（最小 id 的可用管理员） */
+export function getEmergencyAdminUser(): SessionUser | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT id FROM users WHERE role = 'admin' AND status = 'active' ORDER BY id ASC LIMIT 1")
+    .get() as { id: number } | undefined;
+  if (!row) return null;
+  const now = nowIso();
+  db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(now, row.id);
+  return getUserById(Number(row.id));
+}
+
 export function getUserByUsername(username: string): SessionUser | null {
   const row = getDb()
     .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users WHERE username = ? COLLATE NOCASE')
