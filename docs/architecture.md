@@ -88,7 +88,7 @@ schema_migrations (version PK, applied_at)
 - **站点管理员**：`users.role=admin` 登录后可见「站点管理」后台；首个内置管理员（最小 id，默认 `admin`）不可禁用或降级，其他管理员可禁用/降级但至少保留一个可用管理员；`/admin` 旧版管理员密码应急入口（HMAC Cookie `bd_admin`）保留；`requireAdminApi()` 同时接受两种管理员会话。
 - **空间角色**：`space_members.role` 为 `owner / editor / viewer`；空间开关 `is_public / allow_register / allow_member_upload` 在后台「空间管理」维护。
 - **可见性**（`src/lib/server/access.ts`，页面/API/导出共用 `getViewer()`）：匿名仅公开空间下的公开牌集；空间成员可读私密空间与空间内非公开普通牌集；私密个人牌集仅本人 + 站点管理员；管理员全量。
-- **写权限**：`pending` 用户所有写接口返回 403；普通用户只能上传到自己的个人牌集（仍需空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内开启 `allow_upload` 的非个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
+- **写权限**：`pending` 用户所有写接口返回 403；普通用户只能上传到自己的个人牌集（仍需空间成员且空间允许成员上传）；空间 owner/editor 可上传到空间内任何自己有编辑权限的非个人牌集（以编辑权限为准）；站点管理员可上传公开且 `allow_upload=1` 的非个人牌集；管理后台内容维护目前仍由站点管理员执行（owner/editor 后台内容界面后续开放）。
 
 ## 6. 核心流程
 

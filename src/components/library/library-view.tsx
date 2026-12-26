@@ -299,7 +299,7 @@ export function LibraryView({
         <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">我的本地牌谱</h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
           把任意 PBN 文件拖进来，就能在浏览器里解析、编辑、做双明手分析和投屏演示。本地牌库保存在当前浏览器的 IndexedDB 中，
-          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择有上传权限的空间与目标牌集（默认优先你的主空间），再点牌集右上角的「上传云端」按钮（登录后即可上传到自己的个人牌集；管理员或空间编辑者可上传到开启上传权限的云端牌集）。
+          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择空间，再选择自己在该空间有权限编辑的牌集（默认优先你的主空间），最后点牌集右上角的「上传云端」按钮（普通用户对应自己的个人牌集；空间编辑者与管理员可上传到其他有权限编辑的牌集）。
         </p>
       </div>
 
@@ -489,7 +489,7 @@ export function LibraryView({
                   ))}
                 </SelectField>
               </div>
-              {currentGroup && currentGroup.targets.length > 1 ? (
+              {currentGroup && (
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <label htmlFor="library-upload-target" className="shrink-0 text-[12px] text-muted">
                     目标牌集
@@ -503,7 +503,7 @@ export function LibraryView({
                     }}
                     wrapperClassName="min-w-0 flex-1 basis-40"
                     className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
-                    title="选择该空间内的目标牌集"
+                    title="选择该空间内有权限编辑的牌集"
                   >
                     {currentGroup.targets.map((t) => (
                       <option key={t.slug} value={t.slug}>
@@ -513,15 +513,7 @@ export function LibraryView({
                     ))}
                   </SelectField>
                 </div>
-              ) : selectedTarget ? (
-                <div className="flex min-w-0 items-center gap-1.5 text-[12px]" data-upload-target-label>
-                  <span className="shrink-0 text-muted">目标牌集</span>
-                  <span className="truncate font-medium text-ink" title={selectedTarget.subtitle || selectedTarget.title}>
-                    {selectedTarget.title}
-                    {selectedTarget.isPersonal ? '（个人牌集）' : ''}
-                  </span>
-                </div>
-              ) : null}
+              )}
             </div>
           ) : !loggedIn ? (
             <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
@@ -682,7 +674,7 @@ export function LibraryView({
             <p className="mt-1.5">
               本地牌库只存在当前浏览器里。点牌集上的
               <CloudUpload size={12} className="mx-1 inline align-[-1px]" />
-              「上传云端」按钮上传到上面选中的空间与目标牌集（每次上传生成一个新轮次）。可选择自己有上传权限的空间，列表会优先显示你的主空间；普通用户上传到对应空间的个人牌集，空间编辑者与管理员可上传到开启上传权限的云端牌集。
+              「上传云端」按钮上传到上面选中的空间与目标牌集（每次上传生成一个新轮次）。先选择空间（主空间优先），再选择自己在空间内有权限编辑的牌集；普通用户对应自己的个人牌集，空间编辑者与管理员可上传到其他有权限编辑的牌集。
             </p>
           </div>
         </section>

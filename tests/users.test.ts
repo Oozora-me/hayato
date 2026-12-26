@@ -260,7 +260,7 @@ describe('permissions: 可见性与上传目标', () => {
     expect(getSpaceBySlug('hegong')?.isPublic).toBe(false);
   });
 
-  it('上传目标：匿名无；审核通过用户只有自己的个人牌集；空间 owner/editor 可见开启上传的非个人牌集', () => {
+  it('上传目标：匿名无；审核通过用户只有自己的个人牌集；空间 owner/editor 可见空间内可编辑的非个人牌集', () => {
     const hegong = getSpaceBySlug('hegong')!;
     const pending = registerDefault('pending', '13900000051');
     expect(listUploadTargetsForViewer(ANONYMOUS_VIEWER)).toEqual([]);
@@ -278,20 +278,26 @@ describe('permissions: 可见性与上传目标', () => {
     });
 
     const shared = createCollection({ title: '共享上传区', slug: 'shared-up', isPublic: true, allowUpload: true, spaceId: hegong.id });
+    const sharedEdit = createCollection({ title: '可编辑牌集', slug: 'shared-edit', isPublic: true, allowUpload: false, spaceId: hegong.id });
     // 普通成员(viewer) 不能上传到非个人牌集
     expect(listUploadTargetsForViewer({ userId: pending.id, isAdmin: false }).map((t) => t.slug)).not.toContain('shared-up');
+    // 空间编辑者可上传到空间内自己有权限编辑的非个人牌集（以编辑权限为准，不依赖 allow_upload）
     addOrUpdateSpaceMember(hegong.id, pending.id, 'editor');
-    expect(listUploadTargetsForViewer({ userId: pending.id, isAdmin: false }).map((t) => t.slug)).toContain('shared-up');
-    expect(shared).toBeTruthy();
+    expect(listUploadTargetsForViewer({ userId: pending.id, isAdmin: false }).map((t) => t.slug)).toEqual([
+      personal.slug,
+      'shared-up',
+      'shared-edit',
+    ]);
+    expect(shared && sharedEdit).toBeTruthy();
     // 加入另一个允许上传的空间：主空间的个人牌集排在最前，其他空间紧随其后
     const oozora = getSpaceBySlug('oozora')!;
     updateSpaceSettings(oozora.id, { allowMemberUpload: true });
     addOrUpdateSpaceMember(oozora.id, pending.id, 'viewer');
     const oozoraPersonal = listPersonalCollectionsForUser(pending.id).find((c) => c.spaceId === oozora.id)!;
     const multi = listUploadTargetsForViewer({ userId: pending.id, isAdmin: false });
-    expect(multi.map((t) => t.slug)).toEqual([personal.slug, 'shared-up', oozoraPersonal.slug]);
+    expect(multi.map((t) => t.slug)).toEqual([personal.slug, 'shared-up', 'shared-edit', oozoraPersonal.slug]);
     expect(multi[0]).toMatchObject({ spaceSlug: 'hegong', isPrimarySpace: true });
-    expect(multi[2]).toMatchObject({
+    expect(multi[3]).toMatchObject({
       spaceSlug: 'oozora',
       spaceTitle: 'Oozora空间',
       isPrimarySpace: false,
@@ -300,7 +306,7 @@ describe('permissions: 可见性与上传目标', () => {
     // 管理员更改主空间后，新主空间的个人牌集自动排到最前
     adminUpdateUser(pending.id, 'set_primary_space', { spaceId: oozora.id });
     const reordered = listUploadTargetsForViewer({ userId: pending.id, isAdmin: false });
-    expect(reordered.map((t) => t.slug)).toEqual([oozoraPersonal.slug, personal.slug, 'shared-up']);
+    expect(reordered.map((t) => t.slug)).toEqual([oozoraPersonal.slug, personal.slug, 'shared-up', 'shared-edit']);
     expect(reordered[0]).toMatchObject({ spaceSlug: 'oozora', isPrimarySpace: true });
     expect(reordered[1]).toMatchObject({ spaceSlug: 'hegong', isPrimarySpace: false });
 
