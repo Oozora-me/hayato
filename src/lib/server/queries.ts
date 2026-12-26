@@ -263,43 +263,92 @@ export interface UploadTarget {
   title: string;
   subtitle: string;
   isPersonal: boolean;
+  spaceId: number;
+  spaceSlug: string;
+  spaceTitle: string;
+  /** 是否为当前用户的主空间（管理员可上传目标恒为 false） */
+  isPrimarySpace: boolean;
 }
 
-/** 管理员可上传的公开牌集（非个人牌集；后台可为任意牌集开启 allow_upload） */
+/** 管理员可上传的公开牌集（非个人牌集；后台可为任意牌集开启 allow_upload），按空间顺序排列 */
 export function listUploadableCollections(): UploadTarget[] {
   const rows = getDb()
     .prepare(
-      'SELECT id, slug, title, subtitle FROM collections WHERE allow_upload = 1 AND is_public = 1 AND is_personal = 0 ORDER BY sort_order ASC, id ASC',
+      `SELECT c.id, c.slug, c.title, c.subtitle, c.space_id,
+              s.slug AS space_slug, s.title AS space_title
+       FROM collections c JOIN spaces s ON s.id = c.space_id
+       WHERE c.allow_upload = 1 AND c.is_public = 1 AND c.is_personal = 0
+       ORDER BY s.sort_order ASC, s.id ASC, c.sort_order ASC, c.id ASC`,
     )
-    .all() as unknown as { id: number; slug: string; title: string; subtitle: string }[];
-  return rows.map((r) => ({ id: r.id, slug: r.slug, title: r.title, subtitle: r.subtitle ?? '', isPersonal: false }));
+    .all() as unknown as {
+    id: number;
+    slug: string;
+    title: string;
+    subtitle: string;
+    space_id: number;
+    space_slug: string;
+    space_title: string;
+  }[];
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    subtitle: r.subtitle ?? '',
+    isPersonal: false,
+    spaceId: Number(r.space_id),
+    spaceSlug: r.space_slug ?? '',
+    spaceTitle: r.space_title ?? '',
+    isPrimarySpace: false,
+  }));
 }
 
-/** 按当前登录身份列出可上传目标：管理员→开启上传的公开牌集；空间 owner/editor→空间内开启上传的非个人牌集；普通用户→自己的个人牌集 */
+/**
+ * 按当前登录身份列出可上传目标：
+ * - 管理员：开启上传的公开非个人牌集（按空间分组排序）；
+ * - 空间 owner/editor：空间内开启上传的非个人牌集 + 自己在允许上传空间的个人牌集；
+ * - 普通用户：自己在允许上传空间的个人牌集。
+ * 排序：当前用户的主空间在最前，其次按空间顺序；同空间内个人牌集优先，再按牌集顺序。
+ */
 export function listUploadTargetsForViewer(viewer?: Viewer | null): UploadTarget[] {
   const v = normalizeViewer(viewer);
   if (v.isAdmin) return listUploadableCollections();
   if (v.userId === null) return [];
   const rows = getDb()
     .prepare(
-      `SELECT c.id, c.slug, c.title, c.subtitle, c.is_personal
-       FROM collections c JOIN spaces s ON s.id = c.space_id
+      `SELECT c.id, c.slug, c.title, c.subtitle, c.is_personal,
+              s.id AS space_id, s.slug AS space_slug, s.title AS space_title,
+              m.is_primary AS space_is_primary
+       FROM collections c
+       JOIN spaces s ON s.id = c.space_id
+       JOIN space_members m ON m.space_id = c.space_id AND m.user_id = ?
        WHERE (
-         (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1
-           AND EXISTS (SELECT 1 FROM space_members m WHERE m.space_id = c.space_id AND m.user_id = ?))
+         (c.is_personal = 1 AND c.owner_user_id = ? AND s.allow_member_upload = 1)
          OR
-         (c.is_personal = 0 AND c.allow_upload = 1
-           AND EXISTS (SELECT 1 FROM space_members m WHERE m.space_id = c.space_id AND m.user_id = ? AND m.role IN ('owner', 'editor')))
+         (c.is_personal = 0 AND c.allow_upload = 1 AND m.role IN ('owner', 'editor'))
        )
-       ORDER BY c.is_personal DESC, c.sort_order ASC, c.id ASC`,
+       ORDER BY m.is_primary DESC, s.sort_order ASC, s.id ASC, c.is_personal DESC, c.sort_order ASC, c.id ASC`,
     )
-    .all(v.userId, v.userId, v.userId) as unknown as { id: number; slug: string; title: string; subtitle: string; is_personal: number }[];
+    .all(v.userId, v.userId) as unknown as {
+    id: number;
+    slug: string;
+    title: string;
+    subtitle: string;
+    is_personal: number;
+    space_id: number;
+    space_slug: string;
+    space_title: string;
+    space_is_primary: number;
+  }[];
   return rows.map((r) => ({
     id: r.id,
     slug: r.slug,
     title: r.title,
     subtitle: r.subtitle ?? '',
     isPersonal: Boolean(r.is_personal),
+    spaceId: Number(r.space_id),
+    spaceSlug: r.space_slug ?? '',
+    spaceTitle: r.space_title ?? '',
+    isPrimarySpace: Boolean(r.space_is_primary),
   }));
 }
 

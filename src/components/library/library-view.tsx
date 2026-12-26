@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CircleCheck,
@@ -57,6 +57,17 @@ interface LibraryUploadTarget {
   title: string;
   subtitle: string;
   isPersonal?: boolean;
+  spaceId: number;
+  spaceSlug: string;
+  spaceTitle: string;
+  isPrimarySpace: boolean;
+}
+
+interface UploadTargetGroup {
+  spaceSlug: string;
+  spaceTitle: string;
+  isPrimarySpace: boolean;
+  targets: LibraryUploadTarget[];
 }
 
 export function LibraryView({
@@ -70,7 +81,50 @@ export function LibraryView({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedSpaceSlug, setSelectedSpaceSlug] = useState(uploadTargets[0]?.spaceSlug ?? '');
   const [targetSlug, setTargetSlug] = useState(uploadTargets[0]?.slug ?? '');
+
+  // 服务端已按「主空间优先 → 空间顺序 → 同空间个人牌集优先」排好序，这里只做按空间分组
+  const targetGroups = useMemo<UploadTargetGroup[]>(() => {
+    const groups: UploadTargetGroup[] = [];
+    for (const target of uploadTargets) {
+      const existing = groups.find((g) => g.spaceSlug === target.spaceSlug);
+      if (existing) existing.targets.push(target);
+      else
+        groups.push({
+          spaceSlug: target.spaceSlug,
+          spaceTitle: target.spaceTitle,
+          isPrimarySpace: target.isPrimarySpace,
+          targets: [target],
+        });
+    }
+    return groups;
+  }, [uploadTargets]);
+  const currentGroup =
+    targetGroups.find((g) => g.spaceSlug === selectedSpaceSlug) ?? targetGroups[0] ?? null;
+  const selectedTarget =
+    uploadTargets.find((t) => t.slug === targetSlug) ?? currentGroup?.targets[0] ?? null;
+
+  useEffect(() => {
+    if (targetGroups.length === 0) {
+      setSelectedSpaceSlug('');
+      setTargetSlug('');
+      return;
+    }
+    const group = targetGroups.find((g) => g.spaceSlug === selectedSpaceSlug);
+    if (!group || !group.targets.some((t) => t.slug === targetSlug)) {
+      const first = targetGroups[0]!;
+      setSelectedSpaceSlug(first.spaceSlug);
+      setTargetSlug(first.targets[0]?.slug ?? '');
+    }
+  }, [targetGroups, selectedSpaceSlug, targetSlug]);
+
+  const handleSpaceChange = (nextSpaceSlug: string) => {
+    setSelectedSpaceSlug(nextSpaceSlug);
+    const group = targetGroups.find((g) => g.spaceSlug === nextSpaceSlug) ?? targetGroups[0];
+    setTargetSlug(group?.targets[0]?.slug ?? '');
+    setPublishMsg(null);
+  };
 
   const [collections, setCollections] = useState<LocalCollection[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -207,6 +261,7 @@ export function LibraryView({
         boardsInserted?: number;
         collectionSlug?: string;
         collectionTitle?: string;
+        collectionSpaceTitle?: string;
         roundHref?: string;
       };
       if (res.status === 401) {
@@ -220,9 +275,10 @@ export function LibraryView({
         setPublishMsg({ kind: 'err', text: data.error ?? `上传失败（HTTP ${res.status}）` });
         return;
       }
+      const targetLabel = `${data.collectionSpaceTitle ? `${data.collectionSpaceTitle} · ` : ''}${data.collectionTitle ?? '云端牌集'}`;
       setPublishMsg({
         kind: 'ok',
-        text: `已上传到「${data.collectionTitle ?? '云端牌集'}」· ${data.boardsInserted ?? collection.boards.length} 副牌，已生成新轮次`,
+        text: `已上传到「${targetLabel}」· ${data.boardsInserted ?? collection.boards.length} 副牌，已生成新轮次`,
         href: data.roundHref ?? (data.collectionSlug ? `/events/${data.collectionSlug}` : undefined),
       });
     } catch (err) {
@@ -243,7 +299,7 @@ export function LibraryView({
         <h1 className="mt-3 font-display text-[38px] font-bold leading-tight tracking-tight text-ink sm:text-[44px]">我的本地牌谱</h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
           把任意 PBN 文件拖进来，就能在浏览器里解析、编辑、做双明手分析和投屏演示。本地牌库保存在当前浏览器的 IndexedDB 中，
-          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择下面的目标牌集，再点牌集右上角的「上传云端」按钮（登录后即可上传到自己的个人牌集；管理员或空间编辑者可上传到开启上传权限的云端牌集）。
+          <strong className="font-semibold text-ink">不会自动上传到服务器</strong>；需要同步到线上时，先选择有上传权限的空间与目标牌集（默认优先你的主空间），再点牌集右上角的「上传云端」按钮（登录后即可上传到自己的个人牌集；管理员或空间编辑者可上传到开启上传权限的云端牌集）。
         </p>
       </div>
 
@@ -412,24 +468,60 @@ export function LibraryView({
           </div>
 
           {uploadTargets.length > 0 ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-2/40 px-3.5 py-2.5">
-              <label htmlFor="library-upload-target" className="shrink-0 text-[12px] text-muted">
-                上传到云端牌集
-              </label>
-              <SelectField
-                id="library-upload-target"
-                value={targetSlug}
-                onChange={(e) => setTargetSlug(e.target.value)}
-                wrapperClassName="min-w-0 flex-1 basis-40"
-                className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
-                title="选择本地牌库上传的目标牌集"
-              >
-                {uploadTargets.map((t) => (
-                  <option key={t.slug} value={t.slug}>
-                    {t.isPersonal ? `${t.title}（我的个人牌集）` : t.title}
-                  </option>
-                ))}
-              </SelectField>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface-2/40 px-3.5 py-2.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <label htmlFor="library-upload-space" className="shrink-0 text-[12px] text-muted">
+                  上传到空间
+                </label>
+                <SelectField
+                  id="library-upload-space"
+                  value={currentGroup?.spaceSlug ?? ''}
+                  onChange={(e) => handleSpaceChange(e.target.value)}
+                  wrapperClassName="min-w-0 flex-1 basis-40"
+                  className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
+                  title="选择要上传到的空间（主空间优先）"
+                >
+                  {targetGroups.map((group) => (
+                    <option key={group.spaceSlug} value={group.spaceSlug}>
+                      {group.spaceTitle}
+                      {group.isPrimarySpace ? '（主空间）' : ''}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
+              {currentGroup && currentGroup.targets.length > 1 ? (
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <label htmlFor="library-upload-target" className="shrink-0 text-[12px] text-muted">
+                    目标牌集
+                  </label>
+                  <SelectField
+                    id="library-upload-target"
+                    value={targetSlug}
+                    onChange={(e) => {
+                      setTargetSlug(e.target.value);
+                      setPublishMsg(null);
+                    }}
+                    wrapperClassName="min-w-0 flex-1 basis-40"
+                    className="h-8 w-full rounded-xl border border-line bg-surface pl-3 pr-8 py-1 text-[12.5px] text-ink focus:border-gold focus:outline-none"
+                    title="选择该空间内的目标牌集"
+                  >
+                    {currentGroup.targets.map((t) => (
+                      <option key={t.slug} value={t.slug}>
+                        {t.title}
+                        {t.isPersonal ? '（个人牌集）' : ''}
+                      </option>
+                    ))}
+                  </SelectField>
+                </div>
+              ) : selectedTarget ? (
+                <div className="flex min-w-0 items-center gap-1.5 text-[12px]" data-upload-target-label>
+                  <span className="shrink-0 text-muted">目标牌集</span>
+                  <span className="truncate font-medium text-ink" title={selectedTarget.subtitle || selectedTarget.title}>
+                    {selectedTarget.title}
+                    {selectedTarget.isPersonal ? '（个人牌集）' : ''}
+                  </span>
+                </div>
+              ) : null}
             </div>
           ) : !loggedIn ? (
             <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
@@ -453,7 +545,7 @@ export function LibraryView({
             </div>
           ) : (
             <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
-              当前账号还没有可上传的个人牌集，请联系管理员将你加入开放成员上传的空间。
+              当前账号还没有可上传的牌集，请联系管理员将你加入开放成员上传的空间，或在空间中授予编辑者权限。
             </div>
           )}
 
@@ -537,7 +629,9 @@ export function LibraryView({
                             ? loggedIn
                               ? '当前账号没有可上传的牌集'
                               : '登录后可上传到自己的个人牌集'
-                            : `上传到「${uploadTargets.find((t) => t.slug === targetSlug)?.title ?? '云端牌集'}」`
+                            : selectedTarget
+                              ? `上传到「${selectedTarget.spaceTitle}${selectedTarget.isPrimarySpace ? '（主空间）' : ''} · ${selectedTarget.title}」`
+                              : '上传到云端牌集'
                         }
                         aria-label="上传到云端牌库"
                       >
@@ -588,7 +682,7 @@ export function LibraryView({
             <p className="mt-1.5">
               本地牌库只存在当前浏览器里。点牌集上的
               <CloudUpload size={12} className="mx-1 inline align-[-1px]" />
-              「上传云端」按钮上传到上面选中的云端牌集（每次上传生成一个新轮次）。普通用户登录后上传到自己的个人牌集；管理员可在后台管理牌集与空间上传权限。
+              「上传云端」按钮上传到上面选中的空间与目标牌集（每次上传生成一个新轮次）。可选择自己有上传权限的空间，列表会优先显示你的主空间；普通用户上传到对应空间的个人牌集，空间编辑者与管理员可上传到开启上传权限的云端牌集。
             </p>
           </div>
         </section>
