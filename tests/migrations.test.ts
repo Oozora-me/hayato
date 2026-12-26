@@ -21,7 +21,7 @@ function cleanup(file: string): void {
 }
 
 beforeEach(() => {
-  dbFile = path.join(os.tmpdir(), `bridge-deck-mig-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
+  dbFile = path.join(os.tmpdir(), `hayato-mig-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`);
   process.env.DATABASE_PATH = dbFile;
   resetDbCache();
 });

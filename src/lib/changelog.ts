@@ -51,6 +51,13 @@ export const CHANGELOG: ChangelogEntry[] = [
           'macOS 内存将可回收页计入可用内存，避免把缓存误报为 99% 占用。',
         ],
       },
+      {
+        title: '命名与兼容',
+        items: [
+          '清理文档、Docker 示例与导出默认文件名中的旧名称 BridgeDeck，统一为 Hayato。',
+          '双明手缓存改用新键并自动迁移旧缓存；本地牌库 IndexedDB 名称保持兼容，避免丢失已有数据。',
+        ],
+      },
     ],
   },
   {

@@ -23,7 +23,7 @@ export function isDefaultPassword(): boolean {
 function secret(): string {
   return process.env.ADMIN_SECRET && process.env.ADMIN_SECRET.trim()
     ? process.env.ADMIN_SECRET
-    : createHash('sha256').update(`bridgedeck-session:${adminPassword()}`).digest('hex');
+    : createHash('sha256').update(`hayato-session:${adminPassword()}`).digest('hex');
 }
 
 function sign(payload: string): string {

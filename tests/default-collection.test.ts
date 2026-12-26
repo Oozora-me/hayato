@@ -17,7 +17,7 @@ const originalPath = process.env.DATABASE_PATH;
 beforeEach(() => {
   dbFile = path.join(
     os.tmpdir(),
-    `bridge-deck-default-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`,
+    `hayato-default-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.db`,
   );
   process.env.DATABASE_PATH = dbFile;
   resetDbCache();

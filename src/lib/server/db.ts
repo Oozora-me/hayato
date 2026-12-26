@@ -29,7 +29,7 @@ function ensureBuiltinAdmin(db: DatabaseSync): void {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __bridgeDeckDb: { db: DatabaseSync; path: string } | undefined;
+  var __hayatoDb: { db: DatabaseSync; path: string } | undefined;
 }
 
 export function databasePath(): string {
@@ -39,7 +39,7 @@ export function databasePath(): string {
 /** 获取（并在首次调用时初始化）SQLite 连接；Schema 变更统一由 db/migrations/*.sql 管理 */
 export function getDb(): DatabaseSync {
   const target = databasePath();
-  const cached = globalThis.__bridgeDeckDb;
+  const cached = globalThis.__hayatoDb;
   if (cached && cached.path === target) return cached.db;
 
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -47,13 +47,13 @@ export function getDb(): DatabaseSync {
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   runMigrations(db);
   ensureBuiltinAdmin(db);
-  globalThis.__bridgeDeckDb = { db, path: target };
+  globalThis.__hayatoDb = { db, path: target };
   return db;
 }
 
 /** 仅测试用：重置全局连接缓存 */
 export function resetDbCache(): void {
-  globalThis.__bridgeDeckDb = undefined;
+  globalThis.__hayatoDb = undefined;
 }
 
 export function getSetting(key: string): string | null {

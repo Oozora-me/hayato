@@ -19,6 +19,7 @@ export interface LocalCollection {
   boards: LocalBoard[];
 }
 
+// 历史 IndexedDB 名称保持兼容，避免已有用户本地牌库数据丢失（不要直接改名）
 const DB_NAME = 'bridgedeck-local';
 const STORE = 'collections';
 const DB_VERSION = 1;
