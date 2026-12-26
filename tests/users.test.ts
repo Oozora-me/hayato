@@ -310,14 +310,29 @@ describe('permissions: 可见性与上传目标', () => {
     expect(reordered[0]).toMatchObject({ spaceSlug: 'oozora', isPrimarySpace: true });
     expect(reordered[1]).toMatchObject({ spaceSlug: 'hegong', isPrimarySpace: false });
 
-    // 管理员可上传目标仅限非个人、公开且开启上传，并带有所属空间信息
-    const adminTargets = listUploadTargetsForViewer({ userId: null, isAdmin: true });
-    expect(adminTargets.some((t) => t.slug === 'shared-up')).toBe(true);
-    expect(adminTargets.some((t) => t.isPersonal)).toBe(false);
-    expect(adminTargets.find((t) => t.slug === 'shared-up')).toMatchObject({
+    // 旧版应急管理员（无用户记录）可上传目标仅限非个人、公开且开启上传
+    const legacyAdminTargets = listUploadTargetsForViewer({ userId: null, isAdmin: true });
+    expect(legacyAdminTargets.some((t) => t.slug === 'shared-up')).toBe(true);
+    expect(legacyAdminTargets.some((t) => t.isPersonal)).toBe(false);
+    expect(legacyAdminTargets.find((t) => t.slug === 'shared-up')).toMatchObject({
       spaceSlug: 'hegong',
       spaceTitle: '合工之家空间',
       isPrimarySpace: false,
+    });
+
+    // 真实站点管理员账号：除公开可上传牌集外，还应包含自己所在空间的个人牌集（主空间优先）
+    const builtinAdmin = listAdminUsers().find((u) => u.isBuiltinAdmin)!;
+    const adminViewer = { userId: builtinAdmin.id, isAdmin: true };
+    expect(listUploadTargetsForViewer(adminViewer).some((t) => t.isPersonal)).toBe(false);
+    addOrUpdateSpaceMember(hegong.id, builtinAdmin.id, 'viewer');
+    const adminWithSpace = listUploadTargetsForViewer(adminViewer);
+    expect(adminWithSpace.some((t) => t.slug === 'shared-up')).toBe(true);
+    expect(adminWithSpace.some((t) => t.slug === 'shared-edit')).toBe(false);
+    expect(adminWithSpace.find((t) => t.isPersonal)).toMatchObject({
+      slug: `u-${builtinAdmin.id}-${hegong.id}`,
+      spaceSlug: 'hegong',
+      spaceTitle: '合工之家空间',
+      isPrimarySpace: true,
     });
     expect(ensurePersonalCollectionsForUser(pending.id)).toBeUndefined();
   });
