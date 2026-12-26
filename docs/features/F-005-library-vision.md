@@ -54,4 +54,4 @@ related_decisions: []
 | 2026-12-24 | v0 | 6fdfafc / 7d32442 | 识别边界手牌救援与叫牌解析 | 单测 |
 | 2026-12-25 | v0 | c1feca4 | 上传目标权限说明、识别选图放大预览 | 冒烟/E2E |
 | 2026-12-26 | v1.1 | fix/vision-network-retry | 视觉请求瞬时网络失败自动重试 + 全新直连连接 + 错误日志 | 单测/E2E |
-| 2026-12-26 | v1.1 | feat/space-aware-upload-targets / fix/upload-space-collection-flow | 上传目标改为「空间 → 目标牌集」两级下拉（始终显示），牌集以当前用户编辑权限为准，主空间优先 | 单测/E2E，stg→prod 发布 |
+| 2026-12-26 | v1.1 | feat/space-aware-upload-targets / fix/upload-space-collection-flow / fix/admin-upload-targets | 上传目标改为「空间 → 目标牌集」两级下拉（始终显示），牌集以当前用户编辑权限为准，主空间优先；真实管理员账号补充自己的个人牌集/可编辑牌集 | 单测/E2E，stg→prod 发布 |
