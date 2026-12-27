@@ -1,0 +1,74 @@
+---
+id: F-014
+title: 用户等级、创始版与赞赏墙
+status: released
+introduced: v1.2
+last_updated: 2026-12-27
+code:
+  - src/lib/server/users.ts
+  - src/lib/server/supporters.ts
+  - src/app/api/admin/users/[id]/route.ts
+  - src/app/api/admin/supporters/route.ts
+  - src/app/api/admin/supporters/upload/route.ts
+  - src/app/api/supporters/route.ts
+  - src/app/api/supporters/avatar/[name]/route.ts
+  - src/components/admin/admin-users.tsx
+  - src/components/admin/admin-supporters.tsx
+  - src/components/support-link.tsx
+  - src/app/(site)/page.tsx
+  - src/app/(site)/me/page.tsx
+  - src/components/auth/me-panel.tsx
+  - src/components/site-chrome.tsx
+tests:
+  - tests/users.test.ts
+  - tests/supporters.test.ts
+  - tests/migrations.test.ts
+related_decisions: []
+---
+
+# F-014 用户等级、创始版与赞赏墙
+
+## 背景与问题
+站点希望区分普通注册用户与充值打赏用户：充值用户与早期支持者（创始版）应获得更高 AI 额度和 DeepSeek 可选权限，并能在界面看到身份徽章。同时赞赏渠道原仅爱发电（抽佣 6%），需要补充微信转账；早期支持者希望在首页获得弱化的公开致谢，但头像/名称等资料要能由管理员在后台维护。
+
+## 目标与非目标
+- 目标：后台可设置用户等级（普通 / 充值）与创始版标识；顶栏与个人中心展示徽章；赞赏弹窗保留爱发电并展示微信收款码；首页底部弱化展示赞赏墙；后台可维护赞赏墙内容与头像。
+- 非目标：不做微信转账自动到账/截图审核或金额对账（用户澄清只需要展示收款码，不收集转账记录）；不做在线支付、订单或自动升级 VIP；不做用户自行编辑赞赏墙。
+
+## 用户等级与创始版
+- 数据：`users.tier TEXT NOT NULL DEFAULT 'normal'`（`normal` | `vip`）、`users.is_founder INTEGER NOT NULL DEFAULT 0`（迁移 `v1_03`）；新增索引 `idx_users_tier`。
+- 权益：`isFounder` 与 `tier='vip'`、`role='admin'` 在 AI 权限中等价于最高等级 `vip`（见 F-013）；创始版主要用于徽章与身份展示，可在后台独立设置/取消，不强制改变 `tier`。
+- `SessionUser` 增 `tier` 与 `isFounder`，`getCurrentUser()` / `resolveSession()` / `listAdminUsers()` 全部返回；`/api/auth/me`、`/me` 页面、`MePanel` 与 `site-chrome` 顶栏用户胶囊展示「充值」「创始版」徽章。
+- 后台「用户管理」：新增等级筛选（全部 / 普通 / 充值 / 创始版），用户行显示徽章；用户卡片只保留「编辑」按钮，点击打开用户编辑弹窗（`data-admin-user-modal`，支持 Esc / 遮罩关闭）：弹窗内分「用户类型与身份」（普通 / 充值、创始版、角色）、「主空间与所属空间」、「账号状态」（审核通过 / 启用 / 拒绝 / 禁用）、「重置密码」四块，会话状态与操作提示也在弹窗内展示；操作走 `PATCH /api/admin/users/[id]`（`set_tier` / `set_founder` / `set_role` / `set_primary_space` / `approve` / `enable` / `disable` / `reset_password`）。「空间管理」的空间卡片同样收起为「编辑空间」打开弹窗（`data-admin-space-modal`）：基本设置三个开关在弹窗内修改后点「保存设置」统一提交，关联牌集与空间成员在弹窗内维护。
+
+## 赞赏与赞赏墙
+- 数据库 `supporters`：`id, display_name, avatar_url, message, badge, amount_label, is_visible, sort_order, created_at, updated_at`。迁移 `v1_03` 初始化两条占位记录「匿名牌友 A/B」，头像分别为 `/supporters/support-1.jpg`、`/supporters/support-2.jpg`（处理为 240×240 JPEG，随仓库提交在 `public/supporters/`）。
+- 赞赏弹窗（`support-link.tsx`）：分为「爱发电」「微信转账」两个 tab；爱发电外链保留；微信 tab 展示 `public/support/wechat-qr.jpg`（收款码，宽 720 压缩）与「微信扫码添加 Oozora，转账后把转账截图发给我即可」说明，并告知微信转账无平台抽佣；底部说明支持后可变更为充值/创始版获得更高 AI 额度。不在站内收集或保存任何转账记录。
+- 首页（`src/app/(site)/page.tsx`）：底部新增弱化的 `data-support-wall` 区域，展示可见赞赏者头像、显示名、徽章与留言（留言为空则不显示），以及固定说明「谢谢这些牌友的支持，让 Hayato 得以持续在线。」；通过 `revalidatePath('/')` 在后台修改后刷新。
+- 后台「赞赏墙」标签页（`AdminSupporters`）：列表、新增/编辑弹窗表单（显示名、头像 URL/上传、留言、徽章、金额说明、排序、是否展示）、显示/隐藏切换、删除；头像上传走 `POST /api/admin/supporters/upload`（`sharp` 压成 240×240 JPEG，存 `data/uploads/supporters/`，由 `GET /api/supporters/avatar/[name]` 提供，扁平文件名正则防路径穿越，`Cache-Control: immutable`）。
+- 公开接口 `GET /api/supporters` 返回 `is_visible=1` 的赞赏者；后台接口 `/api/admin/supporters`（GET/POST/PATCH/DELETE）与上传接口均走 `requireAdminApi()`；`normalizeAvatarUrl()` 仅允许 `/supporters/`、`/api/supporters/avatar/` 或 `http(s)://`，拒绝其它协议。
+- 存储位置：初始头像随仓库放 `public/supporters/`；后台上传头像写 `data/uploads/supporters/`（`.gitignore` 已忽略 `/data/uploads/`，部署时需保留该目录权限）。
+
+## 边界与错误处理
+- 用户等级/创始版仅管理员可改，普通用户无法自行提权；`set_tier` 只接受 `normal | vip`，其它返回 400。
+- 赞赏墙显示名必填（30 字符内）、留言 120 字内、徽章 20 字内；无头像是允许的（前台回退首字母/默认样式由现有组件处理）。
+- 微信收款码是静态图片，修改时替换 `public/support/wechat-qr.jpg` 即可；不在文档/日志记录任何收款账户敏感信息。
+- 后台删除赞赏者不可恢复（需先备份数据库或重新录入）。
+
+## 验收标准
+- 管理员能将用户设为充值 / 创始版并取消；用户管理可按等级筛选；顶栏与 `/me` 显示对应徽章。
+- 赞赏弹窗可在爱发电与微信收款码间切换，微信收款码可正常显示。
+- 首页底部展示两位初始赞赏者；后台新增一条可见赞赏者后首页出现，隐藏/删除后消失；上传头像后可正常加载。
+- 迁移老库后既有用户默认 `tier=normal`、`is_founder=0`，原数据不丢失。
+
+## 测试与验证
+- `tests/users.test.ts`：新增「用户等级与创始版」用例（设置 vip、创始版、取消、非法等级报错）。
+- `tests/supporters.test.ts`：默认两位赞赏人、可见性过滤、后台新增/隐藏/编辑/删除、头像 URL 协议校验。
+- `tests/migrations.test.ts`：`v1_03` 应用、`users.tier/is_founder` 列、`supporters` 表与初始记录。
+- 本地：`npm run typecheck`、`npm test`、`npm run build` 通过。
+
+## 迭代记录
+| 日期 | 版本 | 提交 | 变更 | 验证 |
+| --- | --- | --- | --- | --- |
+| 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 新增用户等级/创始版字段与后台设置、徽章展示；赞赏弹窗新增微信收款码；新增赞赏墙首页展示与后台上传/管理 | 单测 / 类型检查 / 构建 |
+| 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 后台用户编辑与空间编辑改为弹窗（空间开关改为弹窗内编辑后统一保存），列表仅保留摘要与编辑入口 | 类型检查 / 单测 / E2E / 浏览器实测 |

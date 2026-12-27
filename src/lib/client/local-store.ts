@@ -7,6 +7,8 @@ import { serializeBoard } from '@/lib/core/serialize';
 export interface LocalBoard extends BoardSummaryFields {
   id: string;
   pbn: string;
+  /** 手动标签 slug（本地牌库标签，仅保存在当前浏览器） */
+  tags?: string[];
 }
 
 export interface LocalCollection {
@@ -189,7 +191,27 @@ export async function updateLocalBoard(collectionId: string, boardId: string, pb
     boards: collection.boards.map((b) => {
       if (b.id !== boardId) return b;
       found = true;
-      return { id: b.id, pbn: canonical, ...summary };
+      return { id: b.id, pbn: canonical, ...summary, tags: b.tags };
+    }),
+  };
+  if (!found) throw new Error('本地牌局不存在');
+  await saveLocalCollection(next);
+  return next;
+}
+
+/** 更新本地牌集中某一副牌的标签（仅保存在当前浏览器） */
+export async function updateLocalBoardTags(collectionId: string, boardId: string, tags: string[]): Promise<LocalCollection | null> {
+  const collection = await getLocalCollection(collectionId);
+  if (!collection) return null;
+  let found = false;
+  const unique = [...new Set(tags.map((s) => String(s ?? '').trim()).filter(Boolean))];
+  const next: LocalCollection = {
+    ...collection,
+    updatedAt: Date.now(),
+    boards: collection.boards.map((b) => {
+      if (b.id !== boardId) return b;
+      found = true;
+      return { ...b, tags: unique };
     }),
   };
   if (!found) throw new Error('本地牌局不存在');

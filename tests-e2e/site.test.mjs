@@ -13,18 +13,19 @@ after(async () => {
 });
 
 describe('更新日志与空间', () => {
-  test('首次访问自动弹出 v1.1 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
+  test('首次访问自动弹出 v1.2 更新日志，关闭后不再自动弹，可从页脚重新打开', async () => {
     const { context, page } = await openPage(browser, { skipChangelogSeen: true });
     try {
       await goto(page, '/', 1100);
       const dialog = page.locator('[role="dialog"][aria-label="更新日志"]');
       await dialog.waitFor({ state: 'visible', timeout: 6000 });
       const text = await dialog.innerText();
-      assert.match(text, /v1\.1/);
-      assert.match(text, /空间默认权限与界面修正/);
-      assert.match(text, /账号与空间权限/);
-      assert.match(text, /审核/);
-      assert.match(text, /个人牌集/);
+      assert.match(text, /v1\.2/);
+      assert.match(text, /用户等级、AI 额度与牌例标签/);
+      assert.match(text, /用户等级与创始版/);
+      assert.match(text, /AI 与每日额度/);
+      assert.match(text, /赞赏与赞赏墙/);
+      assert.match(text, /牌例标签/);
 
       await dialog.getByRole('button', { name: '知道了' }).click();
       await page.waitForTimeout(250);
@@ -113,6 +114,39 @@ describe('更新日志与空间', () => {
       await page.waitForTimeout(300);
       assert.equal(await dialog.locator('img[alt="待识别的牌局截图预览"]').count(), 0, '重新打开不应残留上一张图片');
       assert.equal(await dialog.getByRole('button', { name: '开始识别' }).isDisabled(), true, '未选择图片时开始识别应禁用');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('截图识别弹窗即使保存过自定义 Key 也能看到并切换内置模型', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await context.addInitScript(() => {
+        try {
+          localStorage.setItem(
+            'bd-vision-settings',
+            JSON.stringify({ baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: 'sk-e2e-saved-key' }),
+          );
+        } catch {
+          /* ignore */
+        }
+      });
+      await goto(page, '/library', 800);
+      await page.getByRole('button', { name: '截图识别导入' }).click();
+      const dialog = page.locator('[role="dialog"][aria-labelledby="shot-title"]');
+      await dialog.waitFor({ state: 'visible', timeout: 6000 });
+      await dialog.locator('[data-vision-model-picker] select').waitFor({ state: 'visible', timeout: 6000 });
+      assert.equal(await dialog.locator('[data-vision-source="builtin"]').getAttribute('aria-pressed'), 'true');
+      const options = await dialog.locator('[data-vision-model-picker] select option').allTextContents();
+      assert.ok(options.length >= 1 && options.some((t) => /GLM/i.test(t)), `应列出内置视觉模型：${options.join(', ')}`);
+      assert.ok((await dialog.locator('[data-vision-quota]').innerText()).includes('今日剩余'));
+
+      await dialog.locator('[data-vision-source="custom"]').click();
+      await dialog.locator('[data-vision-custom-settings]').waitFor({ state: 'visible' });
+      assert.equal(await dialog.locator('[data-vision-model-picker]').count(), 0);
+      await dialog.locator('[data-vision-source="builtin"]').click();
+      await dialog.locator('[data-vision-model-picker]').waitFor({ state: 'visible' });
     } finally {
       await context.close();
     }

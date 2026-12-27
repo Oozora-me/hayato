@@ -1,7 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Download, FileText, Users } from 'lucide-react';
+import Link from 'next/link';
+import { Download, FileText, Tag, Users } from 'lucide-react';
+import type { BoardTagOption } from '@/lib/core/tags';
 import { formatContract } from '@/lib/core/auction';
 import { playersOf, resolveContract, resolveResult, resolveScore } from '@/lib/core/board';
 import { formatDelta } from '@/lib/core/play-line';
@@ -13,11 +15,29 @@ interface BoardInfoPanelProps {
   board: Board;
   variant: WorkbenchVariant;
   context: WorkbenchContext;
+  /** 当前牌局已选标签 slug */
+  assignedTags?: string[];
+  /** 全部可选标签 */
+  tagOptions?: BoardTagOption[];
+  /** 是否可编辑标签 */
+  canEditTags?: boolean;
+  /** 打开打标签弹窗（由工作台渲染弹窗） */
+  onEditTags?: () => void;
 }
 
 const SKIP_TAGS = new Set(['deal', 'auction', 'play', 'note']);
+const EMPTY_TAG_LIST: string[] = [];
+const EMPTY_TAG_OPTIONS: BoardTagOption[] = [];
 
-export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps) {
+export function BoardInfoPanel({
+  board,
+  variant,
+  context,
+  assignedTags = EMPTY_TAG_LIST,
+  tagOptions = EMPTY_TAG_OPTIONS,
+  canEditTags = false,
+  onEditTags,
+}: BoardInfoPanelProps) {
   const resolved = resolveContract(board);
   const result = resolveResult(board);
   const score = resolveScore(board);
@@ -72,6 +92,8 @@ export function BoardInfoPanel({ board, variant, context }: BoardInfoPanelProps)
           )}
         </Fact>
       </div>
+
+      <BoardTagsSection selected={assignedTags} options={tagOptions} editable={canEditTags} onEdit={onEditTags} />
 
       {(players.N || players.S || players.E || players.W) && (
         <div className="rounded-2xl border border-line bg-surface-2/40 px-3.5 py-3">
@@ -167,6 +189,53 @@ function Fact({
       <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</div>
       {children ?? (
         <div className="mt-1 break-words font-display text-[20px] font-bold leading-tight text-ink">{value}</div>
+      )}
+    </div>
+  );
+}
+
+function BoardTagsSection({
+  selected,
+  options,
+  editable,
+  onEdit,
+}: {
+  selected: string[];
+  options: BoardTagOption[];
+  editable: boolean;
+  onEdit?: () => void;
+}) {
+  const nameBySlug = new Map(options.map((o) => [o.slug, o.name]));
+  return (
+    <div className="rounded-2xl border border-line bg-surface-2/40 px-3.5 py-3" data-board-tags>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          <Tag size={13} /> 牌例标签
+        </div>
+        {editable && onEdit && (
+          <button type="button" onClick={onEdit} className="text-[11.5px] font-medium text-primary hover:underline" data-board-tags-edit>
+            编辑标签
+          </button>
+        )}
+      </div>
+      {selected.length === 0 ? (
+        <p className="mt-2 text-[12px] text-muted">
+          {editable ? '还没有打标签，点击「编辑标签」选择这副牌的典型特征。' : '还没有打标签。'}
+        </p>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {selected.map((slug) => (
+            <Link
+              key={slug}
+              href={`/tags?tags=${encodeURIComponent(slug)}`}
+              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11.5px] font-medium text-primary transition-colors hover:border-primary/60 hover:bg-primary hover:text-primary-ink"
+              title={`查看所有带「${nameBySlug.get(slug) ?? slug}」标签的牌例`}
+              data-board-tag-link={slug}
+            >
+              {nameBySlug.get(slug) ?? slug}
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   );

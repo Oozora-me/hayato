@@ -4,6 +4,7 @@ import {
   Calculator,
   ChevronRight,
   FolderOpen,
+  Heart,
   Import,
   MonitorUp,
   PencilLine,
@@ -19,6 +20,7 @@ import type { Board } from '@/lib/core/types';
 import { getDb } from '@/lib/server/db';
 import { ensureSeeded } from '@/lib/server/importer';
 import { getSiteStats, listCollections } from '@/lib/server/queries';
+import { listVisibleSupporters } from '@/lib/server/supporters';
 
 // 首页数据变化不频繁：ISR 缓存 5 分钟，避免每次访问都查库渲染
 export const revalidate = 300;
@@ -96,6 +98,7 @@ export default function HomePage() {
   const stats = getSiteStats();
   const collections = listCollections();
   const hero = pickHeroBoard();
+  const supporters = listVisibleSupporters();
 
   const statItems = [
     { label: '牌局记录', value: stats.boards },
@@ -254,6 +257,44 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+
+        {supporters.length > 0 && (
+          <div className="mt-8 flex flex-col items-center gap-3 border-t border-line/70 pt-6 text-center" data-support-wall>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+              <Heart size={11} className="text-gold" /> 赞赏墙
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+              {supporters.map((s) => {
+                const initial = (s.displayName || '?').slice(0, 1).toUpperCase();
+                return (
+                  <div key={s.id} className="flex items-center gap-2.5 text-left">
+                    {s.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={s.avatarUrl}
+                        alt={s.displayName}
+                        className="h-9 w-9 shrink-0 rounded-full border border-gold/35 bg-surface-2 object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold-soft text-[12px] font-bold text-gold">
+                        {initial}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+                        <span>{s.displayName}</span>
+                        {s.badge && <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10px] font-medium text-gold">{s.badge}</span>}
+                      </div>
+                      {s.message && <div className="mt-0.5 max-w-48 truncate text-[11px] text-muted">{s.message}</div>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[11.5px] text-muted/85">谢谢这些牌友的支持，让 Hayato 得以持续在线。</p>
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col items-center gap-2 text-center">
           <p className="text-[12.5px] text-muted">

@@ -31,9 +31,12 @@
 | F-010 | 数据存储、备份与部署运维 | released | `features/F-010-ops-backup.md` |
 | F-011 | 用户体系与空间权限 | released | `features/F-011-user-system.md` |
 | F-012 | 管理后台服务器资源状态 | released | `features/F-012-system-monitor.md` |
+| F-013 | AI 多 Key、模型权限与每日额度 | released | `features/F-013-ai-quota-keys.md` |
+| F-014 | 用户等级、创始版与赞赏墙 | released | `features/F-014-supporters-tiers-founders.md` |
+| F-015 | 牌例标签（手动打标与 AI 自动打标预留） | released | `features/F-015-board-tags.md` |
 
-架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`、`adr/ADR-0004-staging-branch-sql-migrations.md`。
-发布记录：`releases/v0.md`、`releases/v1.md`、`releases/v1.1.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
+架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`、`adr/ADR-0004-staging-branch-sql-migrations.md`、`adr/ADR-0005-ai-multi-key-quota.md`。
+发布记录：`releases/v0.md`、`releases/v1.md`、`releases/v1.1.md`、`releases/v1.2.md`。复盘：`postmortems/2026-12-25-font-fit-feedback-loop.md`。运维：`operations/deployment.md`。
 
 ## 标准文档格式
 
@@ -66,5 +69,5 @@ related_decisions: []   # 关联 ADR
 
 ## 版本命名
 
-- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v1.1`）。
+- 面向用户的版本号以 `src/lib/changelog.ts` 的 `CURRENT_VERSION` 为准（当前 `v1.2`）。
 - 文档中的版本与发布记录保持一致；尚未发布的设计稿在 `features/` 中标记 `draft`，不写进发布记录。

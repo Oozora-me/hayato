@@ -35,6 +35,13 @@ interface AdminBoardRow {
   ewNames: string;
   hasPlay: boolean;
   roundTitle: string;
+  tags?: { slug: string; name: string; category?: string }[];
+}
+
+interface AdminTagOption {
+  slug: string;
+  name: string;
+  category: string;
 }
 
 interface AdminBoardsProps {
@@ -54,6 +61,8 @@ function roomText(room: string): string {
 
 export function AdminBoards({ collections, initialCollectionId }: AdminBoardsProps) {
   const [collectionId, setCollectionId] = useState<number | ''>(initialCollectionId ?? '');
+  const [tagSlug, setTagSlug] = useState('');
+  const [tagOptions, setTagOptions] = useState<AdminTagOption[]>([]);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [offset, setOffset] = useState(0);
@@ -63,6 +72,19 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tags', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { ok?: boolean; tags?: AdminTagOption[] } | null) => {
+        if (alive && json?.ok && Array.isArray(json.tags)) setTagOptions(json.tags);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (initialCollectionId) {
@@ -89,6 +111,7 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
     setLoading(true);
     const p = new URLSearchParams();
     if (collectionId) p.set('collectionId', String(collectionId));
+    if (tagSlug) p.set('tag', tagSlug);
     if (debounced) p.set('q', debounced);
     p.set('limit', String(PAGE_SIZE));
     p.set('offset', String(offset));
@@ -116,7 +139,7 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
     return () => {
       alive = false;
     };
-  }, [collectionId, debounced, offset, reloadKey]);
+  }, [collectionId, tagSlug, debounced, offset, reloadKey]);
 
   const removeBoard = async (row: AdminBoardRow) => {
     if (pendingDelete !== null) return;
@@ -162,6 +185,25 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
           {collections.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
+            </option>
+          ))}
+        </SelectField>
+
+        <SelectField
+          value={tagSlug}
+          onChange={(e) => {
+            setTagSlug(e.target.value);
+            setOffset(0);
+          }}
+          wrapperClassName="inline-flex w-36 shrink-0 items-center"
+          className="h-[38px] w-full truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-[13px] text-ink focus:border-gold focus:outline-none"
+          aria-label="按标签筛选"
+          title="按牌例标签筛选"
+        >
+          <option value="">全部标签</option>
+          {tagOptions.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.name}
             </option>
           ))}
         </SelectField>
@@ -221,13 +263,14 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
+          <table className="w-full min-w-[1020px] border-collapse text-left text-[13px]">
             <thead>
               <tr className="bg-surface-2/70 text-[11.5px] uppercase tracking-[0.08em] text-muted">
                 <th className="px-3 py-2.5 font-semibold">牌集 / 轮次</th>
                 <th className="px-3 py-2.5 text-center font-semibold">牌号</th>
                 <th className="px-3 py-2.5 text-center font-semibold">桌 / 室</th>
                 <th className="px-3 py-2.5 font-semibold">定约</th>
+                <th className="px-3 py-2.5 font-semibold">标签</th>
                 <th className="px-3 py-2.5 text-center font-semibold">结果</th>
                 <th className="px-3 py-2.5 text-right font-semibold">NS 分</th>
                 <th className="px-3 py-2.5 font-semibold">牌手</th>
@@ -237,14 +280,14 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
             <tbody>
               {loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-muted">
+                  <td colSpan={9} className="px-4 py-12 text-center text-muted">
                     <LoaderCircle size={18} className="mx-auto animate-spin-slow" />
                     <div className="mt-2 text-[12.5px]">正在加载牌局…</div>
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-[13px] text-muted">
+                  <td colSpan={9} className="px-4 py-12 text-center text-[13px] text-muted">
                     没有找到符合条件的牌局。
                   </td>
                 </tr>
@@ -266,6 +309,24 @@ export function AdminBoards({ collections, initialCollectionId }: AdminBoardsPro
                     <td className="px-3 py-2.5">
                       <span className="font-semibold text-ink tnum">{row.contract || '—'}</span>
                       {row.declarer && <span className="ml-1.5 text-[11.5px] text-muted">{row.declarer}</span>}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {row.tags && row.tags.length > 0 ? (
+                        <div className="flex max-w-[170px] flex-wrap gap-1">
+                          {row.tags.map((t) => (
+                            <span
+                              key={t.slug}
+                              className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10.5px] font-medium text-primary"
+                              title={t.category ? `${t.category} · ${t.name}` : t.name}
+                              data-admin-board-tag={t.slug}
+                            >
+                              {t.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-[11.5px] text-muted">—</span>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 text-center tnum text-ink-2">{row.result !== null ? `${row.result} 墩` : '—'}</td>
                     <td className="px-3 py-2.5 text-right font-semibold tnum text-ink">

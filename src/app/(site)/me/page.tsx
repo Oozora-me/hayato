@@ -42,6 +42,8 @@ export default async function MePage() {
         displayName: user.displayName,
         role: user.role,
         status: user.status,
+        tier: user.tier,
+        isFounder: user.isFounder,
         phoneMasked: maskPhone(user.phone),
         createdAt: user.createdAt,
         lastLoginAt: user.lastLoginAt,

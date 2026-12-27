@@ -322,12 +322,13 @@ describe('AI 接口', () => {
     assert.equal(badRes.status, 400);
   });
 
-  test('DeepSeek 实际调用返回正文', { skip: process.env.E2E_LIVE_AI !== '1' }, async () => {
+  test('游客 GLM 实际调用返回正文，游客请求 DeepSeek 被权限拒绝', { skip: process.env.E2E_LIVE_AI !== '1' }, async () => {
     const res = await fetch(`${BASE_URL}/api/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        provider: 'deepseek',
+        provider: 'zhipu',
+        model: 'glm-4-flash-250414',
         messages: [{ role: 'user', content: '请用一句话点评：4♣ 由 E 主打，首攻 S，双方无局。' }],
       }),
     });
@@ -335,6 +336,18 @@ describe('AI 接口', () => {
     assert.equal(res.status, 200, JSON.stringify(json));
     assert.equal(json.ok, true);
     assert.ok(typeof json.content === 'string' && json.content.trim().length > 0, '应返回非空正文');
+
+    const denied = await fetch(`${BASE_URL}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: 'deepseek',
+        messages: [{ role: 'user', content: '游客不应能直接调用 DeepSeek。' }],
+      }),
+    });
+    const deniedJson = await denied.json().catch(() => ({}));
+    assert.equal(denied.status, 403, JSON.stringify(deniedJson));
+    assert.equal(deniedJson.error, 'MODEL_FORBIDDEN');
   });
 
   test('AI 点评聊天记录切换标签后保留，请求进行中切走再切回也能收到回复', async () => {

@@ -91,3 +91,4 @@ related_decisions:
 | 2026-12-26 | v1 | 见 releases/v1.md | 实现账号、待审核与管理员审核、个人牌集、空间角色、用户/空间后台；Schema 改为 `db/migrations` 版本化 SQL | 单测 115 通过；本地与 stg E2E、prod 冒烟通过 |
 | 2026-12-26 | v1.1 | 见 releases/v1.1.md | 新增 `v1_02_default_space_permissions.sql`：专业赛事 / Oozora 不开放注册与上传，合工之家开放注册与上传；用户管理支持按空间筛选；注册页补充联系管理员提示 | 单测 / E2E 回归（主空间切换、内置管理员按钮禁用、待审核提醒角标与横幅） |
 | 2026-12-26 | v1.1 | fix/space-collections-upload-gate | 空间管理展示关联牌集与上传开关状态；空间「允许上传」升级为上传总开关，关闭时管理员也不能上传到该空间牌集（修复管理员仍可上传 Oozora「牌友上传」）；牌集编辑弹窗提示空间未开启上传时开关不生效 | 单测 / E2E |
+| 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 新增 `users.tier`（normal / vip）与 `users.is_founder`；后台用户管理可按等级筛选并设置充值/创始版（`set_tier` / `set_founder`）；顶栏与 `/me` 展示徽章；充值/创始版在 AI 权限中按最高等级处理（详见 F-013、F-014） | 单测/类型检查/构建 |

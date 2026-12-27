@@ -10,7 +10,6 @@ import {
   KeyRound,
   LoaderCircle,
   RefreshCw,
-  Settings2,
   Sparkles,
   TriangleAlert,
   Upload,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { createLocalCollectionFromFiles } from '@/lib/client/local-store';
 import { ToastViewport, useToast } from '@/components/toast';
+import { SelectField } from '@/components/select-field';
 import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 export interface VisionBoardResult {
@@ -42,7 +42,41 @@ interface VisionResponse {
   boards: VisionBoardResult[];
   model: string;
   ms: number;
+  quota?: VisionQuota;
 }
+
+interface VisionModelOption {
+  id: string;
+  provider: 'zhipu' | 'deepseek';
+  providerLabel: string;
+  label: string;
+  model: string;
+  free: boolean;
+  configured: boolean;
+}
+
+interface VisionQuota {
+  used: number;
+  limit: number;
+  remaining: number;
+  deepseekEnabled: boolean;
+  deepseekUsed: number;
+  deepseekLimit: number;
+  deepseekRemaining: number;
+}
+
+interface VisionServerInfo {
+  builtin: boolean;
+  models: VisionModelOption[];
+  defaultModel: string | null;
+  quota: VisionQuota | null;
+  tierLabel: string;
+}
+
+const VISION_MODEL_KEY = 'bd-vision-model';
+const VISION_SOURCE_KEY = 'bd-vision-source';
+
+type VisionSource = 'builtin' | 'custom';
 
 interface VisionSettings {
   baseUrl: string;
@@ -132,7 +166,9 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [imported, setImported] = useState<{ collectionId: string; title: string; boards: number } | null>(null);
-  const [serverVision, setServerVision] = useState<{ builtin: boolean; model: string } | null>(null);
+  const [serverVision, setServerVision] = useState<VisionServerInfo | null>(null);
+  const [selectedModel, setSelectedModel] = useState('');
+  const [source, setSource] = useState<VisionSource>('builtin');
 
   useEffect(() => {
     if (!open) {
@@ -149,6 +185,8 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       setImported(null);
       return;
     }
+    let hasSavedKey = false;
+    let explicitSource: VisionSource | null = null;
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) {
@@ -158,17 +196,64 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
           model: saved.model ?? '',
           apiKey: saved.apiKey ?? '',
         });
+        hasSavedKey = Boolean(saved.apiKey?.trim());
       }
+      const savedSource = localStorage.getItem(VISION_SOURCE_KEY);
+      if (savedSource === 'builtin' || savedSource === 'custom') explicitSource = savedSource;
     } catch {
       /* ignore */
     }
+    setSource(explicitSource ?? 'builtin');
     let cancelled = false;
-    fetch('/api/vision/parse')
+    fetch('/api/vision/parse', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { builtin?: boolean; model?: string } | null) => {
-        if (!cancelled && data) setServerVision({ builtin: Boolean(data.builtin), model: data.model ?? '' });
-      })
-      .catch(() => undefined);
+      .then(
+        (
+          data: {
+            builtin?: boolean;
+            model?: string;
+            models?: VisionModelOption[];
+            defaultModel?: string | null;
+            quota?: VisionQuota | null;
+            tierLabel?: string;
+          } | null,
+        ) => {
+          if (cancelled) return;
+          if (!data) {
+            setServerVision({ builtin: false, models: [], defaultModel: null, quota: null, tierLabel: '' });
+            return;
+          }
+          const models = Array.isArray(data.models) ? data.models : [];
+          setServerVision({
+            builtin: Boolean(data.builtin),
+            models,
+            defaultModel: data.defaultModel ?? null,
+            quota: data.quota ?? null,
+            tierLabel: data.tierLabel ?? '',
+          });
+          // 老版本用户可能保存过自定义 Key（没有记录识别方式）：服务端没有可用内置模型时才默认走自定义 Key
+          if (!explicitSource && !models.some((m) => m.configured) && hasSavedKey) {
+            setSource('custom');
+          }
+          if (models.length > 0) {
+            let saved = '';
+            try {
+              saved = localStorage.getItem(VISION_MODEL_KEY) || '';
+            } catch {
+              /* ignore */
+            }
+            const pick =
+              models.find((m) => m.id === saved) ??
+              models.find((m) => m.id === data.defaultModel) ??
+              models.find((m) => m.configured) ??
+              models[0];
+            if (pick) setSelectedModel(pick.id);
+          }
+        },
+      )
+      .catch(() => {
+        if (!cancelled) setServerVision({ builtin: false, models: [], defaultModel: null, quota: null, tierLabel: '' });
+      });
     return () => {
       cancelled = true;
     };
@@ -243,9 +328,48 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
     return null;
   }
 
+  const usingCustomKey = source === 'custom';
+  const switchSource = (next: VisionSource) => {
+    setSource(next);
+    setError(null);
+    setImportError(null);
+    try {
+      localStorage.setItem(VISION_SOURCE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  };
+  const selectedOption = serverVision?.models.find((m) => m.id === selectedModel) ?? serverVision?.models[0] ?? null;
+  const builtinBlockedReason = usingCustomKey
+    ? null
+    : !serverVision
+      ? null
+      : serverVision.models.length === 0
+        ? '服务端尚未配置可用的视觉模型，请联系站点管理员，或切换到「我的 API Key」填写自己的 Key。'
+        : !selectedOption
+          ? '请选择一个识别模型。'
+          : !selectedOption.configured
+            ? `服务端尚未配置 ${selectedOption.providerLabel}（${selectedOption.label}）的 API Key，请切换其他模型或使用自己的 Key。`
+            : serverVision.quota && serverVision.quota.remaining <= 0
+              ? `今日截图识别额度已用完（${serverVision.quota.limit} 次/天，每日北京时间 0 点重置）。充值 / 打赏或成为创始版用户可获得更高额度。`
+              : selectedOption.provider === 'deepseek' &&
+                  serverVision.quota &&
+                  serverVision.quota.deepseekEnabled &&
+                  serverVision.quota.deepseekRemaining <= 0
+                ? `今日 DeepSeek 截图识别额度已用完（${serverVision.quota.deepseekLimit} 次/天），请改用智谱 GLM 模型或明天再试。`
+                : null;
+
   const recognize = async () => {
     if (!image) {
       setError('请先选择或粘贴一张牌局截图');
+      return;
+    }
+    if (usingCustomKey && !settings.apiKey.trim()) {
+      setError('请填写你的视觉模型 API Key，或切换到「站点内置模型」。');
+      return;
+    }
+    if (builtinBlockedReason) {
+      setError(builtinBlockedReason);
       return;
     }
     setBusy(true);
@@ -256,12 +380,13 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
     setImported(null);
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(VISION_SOURCE_KEY, source);
     } catch {
       /* ignore */
     }
     try {
-      const ownKey = settings.apiKey.trim();
-      // 未填写自己的 Key 时使用服务端内置视觉模型，不携带客户端默认地址/模型
+      const ownKey = usingCustomKey ? settings.apiKey.trim() : '';
+      // 选择站点内置模型时按账号等级与当日额度校验；填写自己的 Key 时直接转发，不占用站点额度
       const res = await fetch('/api/vision/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -273,7 +398,12 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
                 baseUrl: settings.baseUrl.trim() || undefined,
                 model: settings.model.trim() || undefined,
               }
-            : { image },
+            : {
+                image,
+                ...(selectedOption
+                  ? { provider: selectedOption.provider, model: selectedOption.model }
+                  : {}),
+              },
         ),
       });
       const data = (await res.json().catch(() => ({}))) as VisionResponse | { error?: string; message?: string };
@@ -284,6 +414,9 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       }
       const ok = data as VisionResponse;
       setResult(ok);
+      if (ok.quota) {
+        setServerVision((prev) => (prev ? { ...prev, quota: ok.quota ?? prev.quota } : prev));
+      }
       const combined = ok.boards
         .map((b) => b.pbn)
         .filter((p): p is string => Boolean(p))
@@ -365,7 +498,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
                   role="tooltip"
                   className="pointer-events-none absolute left-[-56px] top-full z-10 mt-2 w-60 rounded-xl border border-line bg-surface px-3 py-2 text-[11.5px] font-normal leading-relaxed text-ink-2 opacity-0 shadow-[var(--shadow-float)] transition-opacity duration-150 group-hover/help:opacity-100 group-focus-within/help:opacity-100"
                 >
-                  内置视觉模型有免费额度限制（按访问频率限流）。如果识别失败或提示额度已用完，可展开下方「模型设置」，填入你自己的视觉模型 API Key 继续识别。
+                  内置视觉模型按账号等级每日限量（游客与普通用户使用智谱 GLM 免费模型，充值 / 创始版可选 DeepSeek；普通用户是否开放 DeepSeek 由管理员配置）。如果提示额度已用完，可在「识别方式」切到「我的 API Key」，填入你自己的视觉模型 API Key 继续识别。
                 </span>
               </span>
             </div>
@@ -384,6 +517,146 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
             <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px]">Ctrl / ⌘ + V</kbd>{' '}
             粘贴。识别完成后会生成可编辑的 PBN，确认无误即可导入本地牌库。
           </p>
+
+          <div className="mt-4 rounded-2xl border border-line bg-surface-2/40 px-4 py-3" data-vision-source-panel>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12.5px] font-semibold text-ink-2">识别方式</span>
+                <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label="识别方式">
+                  <button
+                    type="button"
+                    data-vision-source="builtin"
+                    aria-pressed={!usingCustomKey}
+                    onClick={() => switchSource('builtin')}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                      !usingCustomKey ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    站点内置模型
+                  </button>
+                  <button
+                    type="button"
+                    data-vision-source="custom"
+                    aria-pressed={usingCustomKey}
+                    onClick={() => switchSource('custom')}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                      usingCustomKey ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    我的 API Key
+                  </button>
+                </div>
+              </div>
+              {!usingCustomKey && serverVision?.quota && (
+                <span className="text-[11.5px] text-muted" data-vision-quota>
+                  今日剩余 <strong className="tnum text-ink-2">{serverVision.quota.remaining}</strong> / {serverVision.quota.limit} 次
+                  {serverVision.quota.deepseekEnabled
+                    ? ` · DeepSeek 剩余 ${serverVision.quota.deepseekRemaining} / ${serverVision.quota.deepseekLimit}`
+                    : ''}
+                  {serverVision.tierLabel ? ` · ${serverVision.tierLabel}` : ''}
+                </span>
+              )}
+            </div>
+
+            {!usingCustomKey ? (
+              <>
+                <div className="mt-2 flex flex-wrap items-center gap-2" data-vision-model-picker>
+                  {serverVision === null ? (
+                    <span className="text-[12px] text-muted">正在加载可用模型…</span>
+                  ) : serverVision.models.length === 0 ? (
+                    <span className="text-[12px] text-gold">服务端尚未配置可用的视觉模型，请切换到「我的 API Key」填写自己的 Key。</span>
+                  ) : (
+                    <>
+                      <SelectField
+                        value={selectedOption?.id ?? ''}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setSelectedModel(id);
+                          setError(null);
+                          try {
+                            localStorage.setItem(VISION_MODEL_KEY, id);
+                          } catch {
+                            /* ignore */
+                          }
+                        }}
+                        wrapperClassName="inline-flex items-center"
+                        className="rounded-full border border-line bg-surface py-1 pl-3 pr-8 text-[12px] font-medium text-ink-2 focus:border-gold focus:outline-none"
+                        aria-label="选择截图识别模型"
+                        title="选择截图识别模型"
+                      >
+                        {serverVision.models.map((m) => (
+                          <option key={m.id} value={m.id} disabled={!m.configured}>
+                            {m.providerLabel} · {m.label}
+                            {m.free ? '' : '（DeepSeek 额度）'}
+                            {m.configured ? '' : '（未配置）'}
+                          </option>
+                        ))}
+                      </SelectField>
+                      <span className="text-[11.5px] text-muted">
+                        {selectedOption?.free ? '免费模型' : '付费模型 · 计入 DeepSeek 每日额度'}
+                      </span>
+                    </>
+                  )}
+                </div>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                  游客与普通用户默认使用智谱 GLM 免费模型；充值 / 创始版用户可选 DeepSeek，普通用户是否开放由管理员在后台配置。每日额度按账号等级限制，次日 0 点（北京时间）重置。
+                </p>
+              </>
+            ) : (
+              <div className="mt-3 space-y-3" data-vision-custom-settings>
+                <div>
+                  <label className="label" htmlFor="vision-base-url">
+                    接口地址（Base URL）
+                  </label>
+                  <input
+                    id="vision-base-url"
+                    className="input font-mono text-[12px]"
+                    value={settings.baseUrl}
+                    onChange={(e) => setSettings((s) => ({ ...s, baseUrl: e.target.value }))}
+                    placeholder={DEFAULT_BASE_URL}
+                    spellCheck={false}
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="label" htmlFor="vision-model">
+                      模型名
+                    </label>
+                    <input
+                      id="vision-model"
+                      className="input font-mono text-[12px]"
+                      value={settings.model}
+                      onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
+                      placeholder="gpt-4o-mini / qwen-vl-max"
+                      spellCheck={false}
+                    />
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="vision-api-key">
+                      <KeyRound size={11} className="mr-1 inline" />
+                      API Key
+                    </label>
+                    <input
+                      id="vision-api-key"
+                      type="password"
+                      className="input font-mono text-[12px]"
+                      value={settings.apiKey}
+                      onChange={(e) => setSettings((s) => ({ ...s, apiKey: e.target.value }))}
+                      placeholder="sk-..."
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </div>
+                </div>
+                <p className="text-[11.5px] leading-relaxed text-muted">
+                  支持任意兼容 OpenAI Chat Completions 的接口，例如通义千问（
+                  <code className="font-mono">https://dashscope.aliyuncs.com/compatible-mode/v1</code>，模型{' '}
+                  <code className="font-mono">qwen-vl-max</code>）、智谱 GLM-4V、豆包视觉模型或 OpenAI。自己的 Key
+                  只保存在当前浏览器，并随识别请求转发给对应接口，不会写入服务器数据库，也不占用站点每日额度。
+                </p>
+              </div>
+            )}
+          </div>
 
           <div
             onDragOver={(e) => {
@@ -466,87 +739,12 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
             />
           </div>
 
-          <details className="group mt-4 rounded-2xl border border-line bg-surface-2/40">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[13px] font-medium text-ink-2 [&::-webkit-details-marker]:hidden">
-              <span className="inline-flex items-center gap-1.5">
-                <Settings2 size={14} /> 模型设置（视觉模型 API）
-                {settings.apiKey.trim() ? (
-                  <span className="ml-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-normal text-success">使用自定义 Key</span>
-                ) : serverVision?.builtin ? (
-                  <span className="ml-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-normal text-success">
-                    已启用内置{serverVision.model ? ` · ${serverVision.model}` : ''}
-                  </span>
-                ) : serverVision ? (
-                  <span className="ml-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-normal text-gold">未配置</span>
-                ) : (
-                  <span className="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-normal text-muted">检测中…</span>
-                )}
-              </span>
-              <span className="text-[11px] text-muted group-open:hidden">展开</span>
-              <span className="hidden text-[11px] text-muted group-open:inline">收起</span>
-            </summary>
-            <div className="space-y-3 border-t border-line px-4 py-4">
-              <p className="text-[12px] leading-relaxed text-muted">
-                {serverVision?.builtin && !settings.apiKey.trim() ? (
-                  <>
-                    已启用内置视觉模型{serverVision.model ? `（${serverVision.model}）` : ''}，直接上传截图识别即可，无需填写。
-                    下方设置仅在你想换用自己的接口时使用。
-                  </>
-                ) : (
-                  <>
-                    截图识别需要调用视觉大模型。填写任意兼容 OpenAI Chat Completions 的接口即可，例如通义千问
-                    （<code className="font-mono">https://dashscope.aliyuncs.com/compatible-mode/v1</code>，模型{' '}
-                    <code className="font-mono">qwen-vl-max</code>）、智谱 GLM-4V、豆包视觉模型或 OpenAI。
-                  </>
-                )}{' '}
-                自己的 Key 只保存在当前浏览器，并随识别请求转发给对应接口，不会写入服务器数据库。
-              </p>
-              <div>
-                <label className="label" htmlFor="vision-base-url">
-                  接口地址（Base URL）
-                </label>
-                <input
-                  id="vision-base-url"
-                  className="input font-mono text-[12px]"
-                  value={settings.baseUrl}
-                  onChange={(e) => setSettings((s) => ({ ...s, baseUrl: e.target.value }))}
-                  placeholder={DEFAULT_BASE_URL}
-                  spellCheck={false}
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="label" htmlFor="vision-model">
-                    模型名
-                  </label>
-                  <input
-                    id="vision-model"
-                    className="input font-mono text-[12px]"
-                    value={settings.model}
-                    onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
-                    placeholder="gpt-4o-mini / qwen-vl-max"
-                    spellCheck={false}
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="vision-api-key">
-                    <KeyRound size={11} className="mr-1 inline" />
-                    API Key
-                  </label>
-                  <input
-                    id="vision-api-key"
-                    type="password"
-                    className="input font-mono text-[12px]"
-                    value={settings.apiKey}
-                    onChange={(e) => setSettings((s) => ({ ...s, apiKey: e.target.value }))}
-                    placeholder="sk-..."
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                </div>
-              </div>
+          {builtinBlockedReason && !error && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2" data-vision-blocked>
+              <TriangleAlert size={15} className="mt-0.5 shrink-0 text-gold" />
+              <span>{builtinBlockedReason}</span>
             </div>
-          </details>
+          )}
 
           {error && (
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
@@ -559,7 +757,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
             <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={busy || importing}>
               取消
             </button>
-            <button type="button" className="btn btn-primary" onClick={recognize} disabled={busy || !image}>
+            <button type="button" className="btn btn-primary" onClick={recognize} disabled={busy || !image || Boolean(builtinBlockedReason)}>
               {busy ? <LoaderCircle size={15} className="animate-spin-slow" /> : <Sparkles size={15} />}
               {busy ? '正在识别牌局…' : result ? '重新识别' : '开始识别'}
             </button>

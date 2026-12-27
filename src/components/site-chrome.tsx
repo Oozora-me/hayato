@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { FolderOpen, Layers, LogIn, Menu, Moon, Sun, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
+import { FolderOpen, Layers, LogIn, Menu, Moon, Sun, Tag, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
 import { SupportLink } from './support-link';
 import { CURRENT_VERSION } from '@/lib/changelog';
 
@@ -45,6 +45,7 @@ const NAV = [
   { href: '/', label: '首页', icon: House, match: (p: string) => p === '/' },
   { href: '/spaces', label: '空间', icon: Layers, match: (p: string) => p.startsWith('/spaces') },
   { href: '/events', label: '赛事存档', icon: Trophy, match: (p: string) => p.startsWith('/events') || p.startsWith('/rounds') || p.startsWith('/boards') },
+  { href: '/tags', label: '标签', icon: Tag, match: (p: string) => p.startsWith('/tags') },
   { href: '/library', label: '本地牌库', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
   { href: '/admin', label: '管理后台', icon: Settings2, match: (p: string) => p.startsWith('/admin') },
 ];
@@ -88,6 +89,8 @@ export interface HeaderUser {
   displayName: string;
   role: 'user' | 'admin';
   status?: 'pending' | 'active' | 'disabled';
+  tier?: 'normal' | 'vip';
+  isFounder?: boolean;
 }
 
 export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 }: { user?: HeaderUser | null; isAdmin?: boolean; pendingUserCount?: number }) {
@@ -143,6 +146,8 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-primary-ink">{initial}</span>
               <span className="max-w-24 truncate">{user.displayName}</span>
+              {user.isFounder && <span className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">创始版</span>}
+              {!user.isFounder && user.tier === 'vip' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">充值</span>}
               {user.status === 'pending' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">待审核</span>}
             </Link>
           ) : (

@@ -10,6 +10,8 @@ const PHONE_RE = /^1[3-9]\d{9}$/;
 
 export type UserRole = 'user' | 'admin';
 export type UserStatus = 'pending' | 'active' | 'disabled';
+/** 用户等级：normal 普通注册用户 / vip 充值打赏用户 */
+export type UserTier = 'normal' | 'vip';
 
 export interface SessionUser {
   id: number;
@@ -18,6 +20,9 @@ export interface SessionUser {
   displayName: string;
   role: UserRole;
   status: UserStatus;
+  tier: UserTier;
+  /** 创始版用户（徽章标识，享有 vip 等级权益） */
+  isFounder: boolean;
   createdAt: string;
   lastLoginAt: string | null;
 }
@@ -40,6 +45,8 @@ interface RawUserRow {
   display_name: string;
   role: string;
   status: string;
+  tier?: string | null;
+  is_founder?: number | null;
   created_at: string;
   last_login_at: string | null;
 }
@@ -52,6 +59,8 @@ function mapUser(row: RawUserRow): SessionUser {
     displayName: row.display_name || row.username,
     role: row.role === 'admin' ? 'admin' : 'user',
     status: row.status === 'disabled' ? 'disabled' : row.status === 'pending' ? 'pending' : 'active',
+    tier: row.tier === 'vip' ? 'vip' : 'normal',
+    isFounder: Boolean(row.is_founder),
     createdAt: row.created_at,
     lastLoginAt: row.last_login_at ?? null,
   };
@@ -74,7 +83,7 @@ export function maskPhone(phone: string | null | undefined): string {
 
 export function getUserById(id: number): SessionUser | null {
   const row = getDb()
-    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users WHERE id = ?')
+    .prepare('SELECT id, username, phone, display_name, role, status, tier, is_founder, created_at, last_login_at FROM users WHERE id = ?')
     .get(id) as RawUserRow | undefined;
   return row ? mapUser(row) : null;
 }
@@ -93,7 +102,7 @@ export function getEmergencyAdminUser(): SessionUser | null {
 
 export function getUserByUsername(username: string): SessionUser | null {
   const row = getDb()
-    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users WHERE username = ? COLLATE NOCASE')
+    .prepare('SELECT id, username, phone, display_name, role, status, tier, is_founder, created_at, last_login_at FROM users WHERE username = ? COLLATE NOCASE')
     .get(normalizeUsername(username)) as RawUserRow | undefined;
   return row ? mapUser(row) : null;
 }
@@ -279,7 +288,7 @@ export function resolveSession(token: string | undefined | null, nowSeconds = Ma
   const tokenHash = hashSessionToken(token);
   const row = db
     .prepare(
-      `SELECT u.id, u.username, u.phone, u.display_name, u.role, u.status, u.created_at, u.last_login_at,
+      `SELECT u.id, u.username, u.phone, u.display_name, u.role, u.status, u.tier, u.is_founder, u.created_at, u.last_login_at,
               s.expires_at, s.last_seen_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ?`,
@@ -378,6 +387,8 @@ export interface AdminUserRow {
   displayName: string;
   role: UserRole;
   status: UserStatus;
+  tier: UserTier;
+  isFounder: boolean;
   createdAt: string;
   lastLoginAt: string | null;
   /** 首次启动自动创建的内置管理员账号（不可禁用/降级） */
@@ -388,7 +399,7 @@ export interface AdminUserRow {
 export function listAdminUsers(): AdminUserRow[] {
   const db = getDb();
   const users = db
-    .prepare('SELECT id, username, phone, display_name, role, status, created_at, last_login_at FROM users ORDER BY id DESC')
+    .prepare('SELECT id, username, phone, display_name, role, status, tier, is_founder, created_at, last_login_at FROM users ORDER BY id DESC')
     .all() as unknown as RawUserRow[];
   const members = db
     .prepare(
@@ -424,6 +435,8 @@ export function listAdminUsers(): AdminUserRow[] {
     displayName: u.display_name || u.username,
     role: u.role === 'admin' ? 'admin' : 'user',
     status: u.status === 'disabled' ? 'disabled' : u.status === 'pending' ? 'pending' : 'active',
+    tier: u.tier === 'vip' ? 'vip' : 'normal',
+    isFounder: Boolean(u.is_founder),
     createdAt: u.created_at,
     lastLoginAt: u.last_login_at ?? null,
     isBuiltinAdmin: Boolean(builtinAdmin && builtinAdmin.id === u.id && u.role === 'admin'),
@@ -452,12 +465,20 @@ export function isBuiltinAdminUser(userId: number): boolean {
   return isBuiltinAdminId(getDb(), userId);
 }
 
-export type AdminUserAction = 'approve' | 'enable' | 'disable' | 'reset_password' | 'set_role' | 'set_primary_space';
+export type AdminUserAction =
+  | 'approve'
+  | 'enable'
+  | 'disable'
+  | 'reset_password'
+  | 'set_role'
+  | 'set_primary_space'
+  | 'set_tier'
+  | 'set_founder';
 
 export function adminUpdateUser(
   targetId: number,
   action: AdminUserAction,
-  payload: { password?: string; role?: UserRole; spaceId?: number } = {},
+  payload: { password?: string; role?: UserRole; spaceId?: number; tier?: UserTier; founder?: boolean } = {},
 ): SessionUser {
   const db = getDb();
   const target = getUserById(targetId);
@@ -511,6 +532,12 @@ export function adminUpdateUser(
     });
     // 仅已审核通过的成员在允许上传的空间中补建个人牌集；待审核用户不提前创建
     if (target.status === 'active') ensurePersonalCollectionForSpace(targetId, spaceId);
+  } else if (action === 'set_tier') {
+    const tier = payload.tier;
+    if (tier !== 'normal' && tier !== 'vip') throw new Error('用户等级参数不正确');
+    db.prepare('UPDATE users SET tier = ? WHERE id = ?').run(tier, targetId);
+  } else if (action === 'set_founder') {
+    db.prepare('UPDATE users SET is_founder = ? WHERE id = ?').run(payload.founder ? 1 : 0, targetId);
   } else {
     throw new Error('不支持的操作');
   }

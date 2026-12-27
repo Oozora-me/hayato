@@ -20,6 +20,7 @@ import {
   Presentation,
   Save,
   Sparkles,
+  Tag,
 } from 'lucide-react';
 import { BridgeTable, type TableTrick } from './bridge-table';
 import { SelectField } from '@/components/select-field';
@@ -28,11 +29,12 @@ import { DdPanel } from './dd-panel';
 import { PlayTransport } from './play-transport';
 import { BoardEditor } from './board-editor';
 import { BoardInfoPanel } from './board-info-panel';
+import { BoardTagsEditorModal } from './board-tags-modal';
 import { PresentMode } from './present-mode';
 import { AnalysisStatus } from './analysis-status';
 import { AiPanel, type ChatItem } from './ai-panel';
 import { SEATS, SUITS, cardLabel, nextSeat } from '@/lib/core/cards';
-import { groupTitle, variantLabel, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
+import { groupTitle, variantLabel, type BoardTagOption, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from './types';
 import { resolveContract } from '@/lib/core/board';
 import { resolveAnalysisMode } from '@/lib/core/analysis-mode';
 import { buildPlayLine, playSeats, resolvePlay } from '@/lib/core/play-line';
@@ -74,7 +76,17 @@ export interface BoardWorkbenchProps {
   onNavigate?: (variant: WorkbenchVariant) => void;
   /** 本地模式：保存编辑后的 PBN */
   onPersist?: (variantId: string, pbn: string) => Promise<void>;
+  /** 当前牌局已选标签 slug */
+  initialBoardTags?: string[];
+  /** 可选标签目录 */
+  tagOptions?: BoardTagOption[];
+  /** 是否允许修改标签（服务端按牌集编辑权限判断；本地牌局始终允许） */
+  canEditTags?: boolean;
+  /** 本地模式：保存标签 */
+  onSaveTags?: (variantId: string, tags: string[]) => Promise<void> | void;
 }
+
+const EMPTY_TAGS: string[] = [];
 
 const TABS: { key: Tab; label: string; icon: typeof Calculator }[] = [
   { key: 'dd', label: '双明手', icon: Calculator },
@@ -101,11 +113,19 @@ export function BoardWorkbench({
   initialPresenting = false,
   onNavigate,
   onPersist,
+  initialBoardTags = EMPTY_TAGS,
+  tagOptions = [],
+  canEditTags = false,
+  onSaveTags,
 }: BoardWorkbenchProps) {
   const router = useRouter();
 
   /** 已保存的编辑覆盖层：board id -> 最新 PBN 与摘要 */
   const [edits, setEdits] = useState<Record<string, EditOverlay>>({});
+  /** 当前牌局的人工标签（slug 列表），由服务端 / 本地牌库传入 */
+  const [boardTags, setBoardTags] = useState<string[]>(initialBoardTags);
+  /** 顶部「打标签」与概览「编辑标签」共用的打标签弹窗 */
+  const [tagModalOpen, setTagModalOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('dd');
   /** 分析模式显示候选牌双明手结果；实战模式只按记录出牌；没有出牌记录的牌默认分析模式 */
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
@@ -160,6 +180,38 @@ export function BoardWorkbench({
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
+
+  const initialTagsKey = initialBoardTags.join(',');
+  useEffect(() => {
+    setBoardTags(initialBoardTags);
+    // 仅在切换牌局或服务端标签变化时同步
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardProp.id, initialTagsKey]);
+
+  const saveBoardTags = useCallback(
+    async (slugs: string[]) => {
+      if (onSaveTags) {
+        await onSaveTags(boardProp.id, slugs);
+        setBoardTags(slugs);
+      } else {
+        const res = await fetch(`/api/boards/${boardProp.id}/tags`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tags: slugs }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          tags?: { slug: string }[];
+          error?: string;
+          message?: string;
+        };
+        if (!res.ok || !json.ok) throw new Error(json.message ?? json.error ?? `保存标签失败（HTTP ${res.status}）`);
+        setBoardTags(Array.isArray(json.tags) ? json.tags.map((t) => t.slug) : slugs);
+      }
+      showToast('标签已保存');
+    },
+    [boardProp.id, onSaveTags, showToast],
+  );
 
   // ---------- 合并编辑覆盖层 ----------
   const activeVariant = useMemo<WorkbenchVariant>(() => {
@@ -1007,6 +1059,29 @@ export function BoardWorkbench({
               </button>
             </span>
           )}
+          {!editing && (canEditTags || boardTags.length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (canEditTags) {
+                  setTagModalOpen(true);
+                } else {
+                  setTab('info');
+                }
+              }}
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+                boardTags.length > 0
+                  ? 'border-primary/35 bg-primary-soft text-primary'
+                  : 'border-line bg-surface text-ink-2 hover:text-ink'
+              }`}
+              title={canEditTags ? '给这副牌打标签：标记无将后续进程、单套/多套牌叫牌、坐庄、首攻、防守等典型特征' : '查看这副牌的牌例标签'}
+              aria-label={boardTags.length > 0 ? `牌例标签（已选 ${boardTags.length} 个）` : '牌例标签'}
+              data-board-tags-button
+            >
+              <Tag size={13.5} />
+              <span>{boardTags.length > 0 ? `标签 ${boardTags.length}` : '打标签'}</span>
+            </button>
+          )}
           {!editing && (
             <button
               type="button"
@@ -1159,7 +1234,18 @@ export function BoardWorkbench({
             <div className={tab === 'ai' ? 'flex min-h-0 flex-1 flex-col overflow-hidden p-4' : 'min-h-0 flex-1 overflow-y-auto p-4'}>
               {tab === 'dd' && <DdPanel board={displayBoard} masked={anyMasked} onPickContract={pickDdContract} />}
               {tab === 'auction' && <AuctionPanel board={displayBoard} />}
-              {tab === 'info' && <BoardInfoPanel board={displayBoard} variant={activeInGroup} context={context} />}
+              {tab === 'info' && (
+                <BoardInfoPanel
+                  key={boardProp.id}
+                  board={displayBoard}
+                  variant={activeInGroup}
+                  context={context}
+                  assignedTags={boardTags}
+                  tagOptions={tagOptions}
+                  canEditTags={canEditTags}
+                  onEditTags={canEditTags ? () => setTagModalOpen(true) : undefined}
+                />
+              )}
               {tab === 'ai' && (
                 <AiPanel
                   board={displayBoard}
@@ -1173,6 +1259,16 @@ export function BoardWorkbench({
           </aside>
         )}
       </div>
+
+      {tagModalOpen && canEditTags && (
+        <BoardTagsEditorModal
+          subtitle={context.collectionTitle ? `${context.collectionTitle} · 第 ${displayBoard.tags.Board ?? boardProp.boardNo ?? ''} 副` : undefined}
+          selected={boardTags}
+          options={tagOptions}
+          onSave={saveBoardTags}
+          onClose={() => setTagModalOpen(false)}
+        />
+      )}
 
       {toast && (
         <div

@@ -25,6 +25,8 @@ export interface MeUser {
   displayName: string;
   role: 'user' | 'admin';
   status: 'pending' | 'active' | 'disabled';
+  tier: 'normal' | 'vip';
+  isFounder: boolean;
   phoneMasked: string;
   createdAt: string;
   lastLoginAt: string | null;
@@ -237,8 +239,10 @@ export function MePanel({
               <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
                 <span>@{user.username}</span>
                 <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">
-                  {user.role === 'admin' ? '站点管理员' : '普通用户'}
+                  {user.role === 'admin' ? '站点管理员' : user.tier === 'vip' ? '充值用户' : '普通用户'}
                 </span>
+                {user.isFounder && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">创始版用户</span>}
+                {user.tier === 'vip' && !user.isFounder && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">充值用户</span>}
                 {pending && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">待审核</span>}
                 {user.phoneMasked && <span>手机 {user.phoneMasked}</span>}
               </p>
@@ -397,6 +401,13 @@ export function MePanel({
               <div>
                 <dt className="text-muted">最近登录</dt>
                 <dd className="mt-0.5 font-medium text-ink-2 tnum">{fmtTime(user.lastLoginAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">账号等级</dt>
+                <dd className="mt-0.5 font-medium text-ink-2">
+                  {user.role === 'admin' ? '管理员' : user.tier === 'vip' ? '充值用户' : '普通注册用户'}
+                  {user.isFounder ? ' · 创始版' : ''}
+                </dd>
               </div>
             </dl>
           </section>

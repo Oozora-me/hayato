@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  Bot,
   ChartColumn,
   ChevronDown,
   ChevronRight,
   ExternalLink,
   FolderPlus,
   Globe,
+  Heart,
   Layers,
   ListChecks,
   LoaderCircle,
@@ -18,12 +20,14 @@ import {
   Pencil,
   Plus,
   Server,
+  Tag,
   Trash2,
   TriangleAlert,
   Upload,
   Users,
   X,
 } from 'lucide-react';
+import { AdminAi } from './admin-ai';
 import { AdminAnalytics } from './admin-analytics';
 import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
@@ -32,6 +36,8 @@ import { AdminFeedback } from './admin-feedback';
 import { AdminSpaces } from './admin-spaces';
 import { AdminSystem } from './admin-system';
 import { AdminUsers } from './admin-users';
+import { AdminSupporters } from './admin-supporters';
+import { AdminTags } from './admin-tags';
 import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 import type { CollectionDetail, RoundSummary, SpaceSummary, StageSummary } from '@/lib/server/queries';
 
@@ -42,7 +48,7 @@ interface AdminConsoleProps {
   pendingUserCount: number;
 }
 
-type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'system' | 'feedback' | 'analytics';
+type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'supporters' | 'ai' | 'tags' | 'system' | 'feedback' | 'analytics';
 
 interface CollectionFormState {
   id: number | null;
@@ -121,6 +127,9 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'boards', label: '牌局管理', icon: ListChecks },
   { key: 'import', label: '导入 PBN', icon: Upload },
   { key: 'users', label: '用户管理', icon: Users },
+  { key: 'supporters', label: '赞赏墙', icon: Heart },
+  { key: 'ai', label: 'AI 与额度', icon: Bot },
+  { key: 'tags', label: '牌例标签', icon: Tag },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
   { key: 'feedback', label: '反馈', icon: MessageSquareText },
   { key: 'system', label: '服务器状态', icon: Server },
@@ -771,6 +780,10 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
         {tab === 'boards' && <AdminBoards collections={collections} initialCollectionId={boardsPreset} />}
 
         {tab === 'users' && <AdminUsers onPendingChange={setPendingCount} />}
+
+        {tab === 'supporters' && <AdminSupporters />}
+        {tab === 'ai' && <AdminAi />}
+        {tab === 'tags' && <AdminTags />}
 
         {tab === 'spaces' && (
           <AdminSpaces

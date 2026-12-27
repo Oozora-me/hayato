@@ -121,8 +121,8 @@ describe('用户体系与权限', () => {
       const tabLabels = (await page.locator('[data-admin-tabs] button').allInnerTexts()).map((t) => t.trim());
       assert.deepEqual(
         tabLabels,
-        ['空间管理', '牌集管理', '牌局管理', '导入 PBN', '用户管理', '访问统计', '反馈', '服务器状态'],
-        '后台标签应按空间 → 牌集 → 牌局 → 导入 → 用户 → 统计/反馈 → 服务器状态排序',
+        ['空间管理', '牌集管理', '牌局管理', '导入 PBN', '用户管理', '赞赏墙', 'AI 与额度', '牌例标签', '访问统计', '反馈', '服务器状态'],
+        '后台标签应按空间 → 牌集 → 牌局 → 导入 → 用户 → 赞赏墙 → AI 与额度 → 牌例标签 → 统计/反馈 → 服务器状态排序',
       );
       const adminText = await page.locator('body').innerText();
       assert.ok(adminText.includes('站点管理'), '后台主标题应为更通用的「站点管理」');
@@ -137,8 +137,13 @@ describe('用户体系与权限', () => {
       assert.ok(usersText.includes('admin'), '用户管理应列出内置管理员');
       const builtinRow = page.locator('[data-admin-users-list] li', { hasText: '@admin' }).first();
       await builtinRow.waitFor({ state: 'visible', timeout: 8000 });
-      assert.equal(await builtinRow.getByRole('button', { name: '禁用' }).isDisabled(), true, '内置管理员账号不可禁用');
-      assert.equal(await builtinRow.getByRole('button', { name: '设为普通用户' }).isDisabled(), true, '内置管理员账号不可降级');
+      await builtinRow.getByRole('button', { name: '编辑' }).click();
+      const userModal = page.locator('[data-admin-user-modal]');
+      await userModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await userModal.getByRole('button', { name: '禁用' }).isDisabled(), true, '内置管理员账号不可禁用');
+      assert.equal(await userModal.getByRole('button', { name: '设为普通用户' }).isDisabled(), true, '内置管理员账号不可降级');
+      await userModal.getByRole('button', { name: '关闭用户编辑弹窗' }).click();
+      await page.waitForTimeout(300);
       const spaceSelect = page.locator('select[aria-label="按空间筛选用户"]');
       await spaceSelect.waitFor({ state: 'visible', timeout: 8000 });
       const spaceOptions = (await spaceSelect.locator('option').allTextContents()).map((t) => t.trim());
@@ -176,17 +181,35 @@ describe('用户体系与权限', () => {
       await page.getByRole('button', { name: '空间管理' }).click();
       await page.waitForTimeout(900);
       const spacesText = await page.locator('body').innerText();
-      for (const word of ['合工之家空间', '开放注册', '允许上传', '关联牌集', '空间成员']) {
+      for (const word of ['合工之家空间', '开放注册', '允许上传']) {
         assert.ok(spacesText.includes(word), `空间管理应包含「${word}」`);
       }
-      const switchState = async (title) => {
+      const openSpaceEditor = async (title) => {
         const card = page.locator('[data-admin-space-card]', { hasText: title }).first();
         await card.waitFor({ state: 'visible', timeout: 8000 });
-        return {
-          isPublic: await card.getByRole('switch', { name: '公开空间' }).getAttribute('aria-checked'),
-          allowRegister: await card.getByRole('switch', { name: '开放注册' }).getAttribute('aria-checked'),
-          allowMemberUpload: await card.getByRole('switch', { name: '允许上传' }).getAttribute('aria-checked'),
+        await card.getByRole('button', { name: '编辑空间' }).click();
+        const modal = page.locator('[data-admin-space-modal]');
+        await modal.waitFor({ state: 'visible', timeout: 8000 });
+        return modal;
+      };
+      const closeSpaceEditor = async () => {
+        const modal = page.locator('[data-admin-space-modal]');
+        await modal.getByRole('button', { name: '关闭', exact: true }).click();
+        await page.waitForTimeout(300);
+      };
+      const switchState = async (title) => {
+        const modal = await openSpaceEditor(title);
+        const modalText = await modal.innerText();
+        for (const word of ['关联牌集', '空间成员']) {
+          assert.ok(modalText.includes(word), `空间编辑弹窗应包含「${word}」`);
+        }
+        const state = {
+          isPublic: await modal.getByRole('switch', { name: '公开空间' }).getAttribute('aria-checked'),
+          allowRegister: await modal.getByRole('switch', { name: '开放注册' }).getAttribute('aria-checked'),
+          allowMemberUpload: await modal.getByRole('switch', { name: '允许上传' }).getAttribute('aria-checked'),
         };
+        await closeSpaceEditor();
+        return state;
       };
       for (const title of ['专业赛事空间', 'Oozora空间']) {
         const state = await switchState(title);
@@ -195,22 +218,23 @@ describe('用户体系与权限', () => {
       const hegongState = await switchState('合工之家空间');
       assert.deepEqual(hegongState, { isPublic: 'true', allowRegister: 'true', allowMemberUpload: 'true' }, '合工之家空间应默认公开、开放注册与允许上传');
 
-      // 空间管理应展示每个空间的关联牌集，并标出「开启上传但空间未开启上传」的牌集
+      // 空间编辑弹窗应展示每个空间的关联牌集，并标出「开启上传但空间未开启上传」的牌集
       const adminSpaceData = await page.evaluate(async () => {
         const res = await fetch('/api/admin/spaces', { cache: 'no-store' });
         return (await res.json()).spaces ?? [];
       });
       for (const sp of adminSpaceData) {
-        const card = page.locator('[data-admin-space-card]', { hasText: sp.title }).first();
-        const collectionBox = card.locator('[data-admin-space-collections]');
+        const modal = await openSpaceEditor(sp.title);
+        const collectionBox = modal.locator('[data-admin-space-collections]');
         await collectionBox.waitFor({ state: 'visible', timeout: 8000 });
         const boxText = await collectionBox.innerText();
         for (const c of sp.collections ?? []) {
-          assert.ok(boxText.includes(c.title), `空间管理「${sp.title}」应展示关联牌集「${c.title}」`);
+          assert.ok(boxText.includes(c.title), `空间编辑弹窗「${sp.title}」应展示关联牌集「${c.title}」`);
         }
         if (!sp.allowMemberUpload && (sp.collections ?? []).some((c) => c.allowUpload && c.isPublic && !c.isPersonal)) {
           assert.ok(boxText.includes('上传开关未生效'), `空间关闭上传时应标注「${sp.title}」中未生效的上传牌集`);
         }
+        await closeSpaceEditor();
       }
 
       // 即使站点管理员登录，空间关闭上传时也不能向该空间内牌集上传
@@ -325,19 +349,25 @@ describe('用户体系与权限', () => {
       assert.match(pendingAdminText, /位新注册用户待审核/, '后台顶部应显示待审核提醒横幅');
       assert.ok((await admin.page.locator('[data-admin-tabs] [data-pending-badge]').count()) > 0, '用户管理标签应显示待审核角标');
       await admin.page.getByRole('button', { name: '用户管理' }).click();
-      const row = admin.page.locator('li', { hasText: username }).first();
+      const row = admin.page.locator('[data-admin-users-list] li', { hasText: username }).first();
       await row.waitFor({ state: 'visible', timeout: 10000 });
       assert.ok((await row.innerText()).includes('待审核'), '新注册用户应显示待审核');
+      await row.getByRole('button', { name: '编辑' }).click();
+      const userModal = admin.page.locator('[data-admin-user-modal]');
+      await userModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.ok((await userModal.innerText()).includes('待审核'), '用户编辑弹窗应显示待审核状态');
       admin.page.once('dialog', (d) => void d.accept());
-      await row.getByRole('button', { name: '审核通过' }).click();
+      await userModal.getByRole('button', { name: '审核通过' }).click();
       await admin.page.waitForFunction(
         (name) => {
-          const li = Array.from(document.querySelectorAll('li')).find((el) => el.textContent?.includes(name));
+          const li = Array.from(document.querySelectorAll('[data-admin-users-list] li')).find((el) => el.textContent?.includes(name));
           return Boolean(li && li.textContent?.includes('正常'));
         },
         username,
         { timeout: 12000 },
       );
+      await userModal.getByRole('button', { name: '关闭用户编辑弹窗' }).click();
+      await userModal.waitFor({ state: 'hidden', timeout: 5000 });
 
       // 2.1 将用户加入 Oozora空间后，在用户管理中更改其主空间
       const join = await admin.page.evaluate(async (name) => {
@@ -356,26 +386,31 @@ describe('用户体系与权限', () => {
       assert.equal(join.status, 200, '管理员应能把用户加入 Oozora空间');
       await admin.page.getByRole('button', { name: '刷新' }).click();
       await admin.page.waitForTimeout(700);
-      const userRow = admin.page.locator('li', { hasText: username }).first();
-      const primarySelect = userRow.locator('select[aria-label^="更改"]');
+      const userRow = admin.page.locator('[data-admin-users-list] li', { hasText: username }).first();
+      await userRow.getByRole('button', { name: '编辑' }).click();
+      const primaryModal = admin.page.locator('[data-admin-user-modal]');
+      await primaryModal.waitFor({ state: 'visible', timeout: 8000 });
+      const primarySelect = primaryModal.locator('select[aria-label^="更改"]');
       await primarySelect.waitFor({ state: 'visible', timeout: 8000 });
       const primaryOptions = (await primarySelect.locator('option').allTextContents()).map((t) => t.trim());
       assert.ok(primaryOptions.includes('合工之家空间') && primaryOptions.includes('Oozora空间'), `主空间切换应包含已加入空间：${primaryOptions.join(' / ')}`);
       assert.ok(primaryOptions.some((t) => t.startsWith('专业赛事空间') && t.includes('未加入')), `主空间选择应列出未加入空间并注明选择后加入：${primaryOptions.join(' / ')}`);
       await primarySelect.selectOption({ label: 'Oozora空间' });
       await admin.page.waitForFunction(
-        ({ name, spaceId }) => {
-          const li = Array.from(document.querySelectorAll('li')).find((el) => el.textContent?.includes(name));
-          if (!li) return false;
-          const select = li.querySelector('select[aria-label^="更改"]');
-          const primaryChip = Array.from(li.querySelectorAll('span')).some(
+        (spaceId) => {
+          const modal = document.querySelector('[data-admin-user-modal]');
+          if (!modal) return false;
+          const select = modal.querySelector('select[aria-label^="更改"]');
+          const primaryChip = Array.from(modal.querySelectorAll('span')).some(
             (el) => el.textContent?.includes('Oozora空间') && el.textContent?.includes('（主）'),
           );
           return Boolean(select && select.value === String(spaceId) && primaryChip);
         },
-        { name: username, spaceId: join.spaceId },
+        join.spaceId,
         { timeout: 12000 },
       );
+      await primaryModal.getByRole('button', { name: '关闭用户编辑弹窗' }).click();
+      await primaryModal.waitFor({ state: 'hidden', timeout: 5000 });
 
       // 3. 用户刷新 /me：已通过审核，自动创建个人牌集
       await goto(user.page, '/me', 800);

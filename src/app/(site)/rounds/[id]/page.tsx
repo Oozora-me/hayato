@@ -205,6 +205,20 @@ export default async function RoundPage({ params, searchParams }: RoundPageProps
                         <div className="mt-0.5 truncate text-[11.5px] text-muted">
                           NS {v.nsNames || '—'} · EW {v.ewNames || '—'}
                         </div>
+                        {v.boardTags && v.boardTags.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {v.boardTags.map((t) => (
+                              <span
+                                key={t.slug}
+                                className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10.5px] font-medium text-primary"
+                                title={t.description || t.name}
+                                data-round-board-tag={t.slug}
+                              >
+                                {t.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <span className={`shrink-0 text-[13px] font-semibold tnum ${v.nsScore === null ? 'text-muted' : 'text-ink'}`}>
                         {v.nsScore !== null ? formatNsScore(v.nsScore) : '—'}
