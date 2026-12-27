@@ -347,7 +347,7 @@ describe('AI 接口', () => {
     });
     const deniedJson = await denied.json().catch(() => ({}));
     assert.equal(denied.status, 403, JSON.stringify(deniedJson));
-    assert.equal(deniedJson.code, 'MODEL_FORBIDDEN');
+    assert.equal(deniedJson.error, 'MODEL_FORBIDDEN');
   });
 
   test('AI 点评聊天记录切换标签后保留，请求进行中切走再切回也能收到回复', async () => {
