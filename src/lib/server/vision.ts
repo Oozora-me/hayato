@@ -564,6 +564,14 @@ function maxTokensForModel(model: string): number {
 }
 
 /**
+ * DeepSeek flash 是推理模型：默认关闭深度思考，避免 reasoning 耗尽视觉识别的 max_tokens 导致正文为空
+ * （与对话路径一致，可用 DEEPSEEK_THINKING=on 显式开启）。
+ */
+function shouldDisableDeepSeekThinking(model: string): boolean {
+  return /deepseek/i.test(model) && process.env.DEEPSEEK_THINKING?.trim() !== 'on';
+}
+
+/**
  * 直连 POST JSON（node:http/https），不读取 HTTP_PROXY/HTTPS_PROXY。
  * 本机常配了代理环境变量，Node/Next 的 fetch 在代理不可用时会直接 fetch failed；
  * 视觉模型接口本身可直连，因此 fetch 失败时用这里兜底重试一次。
@@ -609,6 +617,7 @@ async function requestContent(req: ChatRequest, prompt: string, system: string =
     model: req.model,
     temperature: 0.1,
     max_tokens: maxTokensForModel(req.model),
+    ...(shouldDisableDeepSeekThinking(req.model) ? { thinking: { type: 'disabled' } } : {}),
     messages: [
       { role: 'system', content: system },
       {

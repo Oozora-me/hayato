@@ -133,6 +133,24 @@ describe('vision.parseScreenshot', () => {
     expect(Number(calls[0]!.body?.max_tokens)).toBeLessThanOrEqual(1024);
   });
 
+  it('DeepSeek 视觉模型默认关闭 thinking，避免推理耗尽 max_tokens 导致正文为空', async () => {
+    const payload = {
+      boards: [{ boardNo: 1, hands: fullDeal(), confidence: 'high' }],
+    };
+    stubModelSequence([JSON.stringify(payload)]);
+    await parseScreenshot({
+      image: 'data:image/png;base64,AAAA',
+      apiKey: 'test-key',
+      baseUrl: 'https://api.deepseek.com',
+      model: 'deepseek-flash',
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toBe('https://api.deepseek.com/chat/completions');
+    expect(calls[0]!.body?.model).toBe('deepseek-flash');
+    expect(calls[0]!.body?.thinking).toEqual({ type: 'disabled' });
+    expect(calls[0]!.body?.max_tokens).toBe(1024);
+  });
+
   it('模型直接返回顶层数组时也能解析', async () => {
     const payload = [{ boardNo: 1, hands: fullDeal(), confidence: 'high' }];
     stubModelSequence([JSON.stringify(payload)]);
