@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Heart, ImageUp, LoaderCircle, Pencil, Plus, RefreshCw, Save, Trash2, TriangleAlert, X } from 'lucide-react';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 interface Supporter {
   id: number;
@@ -60,6 +61,26 @@ export function AdminSupporters() {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useBodyScrollLock(form !== null);
+
+  useEffect(() => {
+    if (!form) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) {
+        setForm(null);
+        setError(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [form, busy]);
+
+  const closeForm = () => {
+    if (busy) return;
+    setForm(null);
+    setError(null);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -210,7 +231,7 @@ export function AdminSupporters() {
         </div>
       </div>
 
-      {error && (
+      {error && !form && (
         <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] text-danger">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" />
           <span>{error}</span>
@@ -219,16 +240,36 @@ export function AdminSupporters() {
       {notice && <div className="rounded-xl border border-success/30 bg-success-soft/50 px-3.5 py-2.5 text-[12.5px] text-ink">{notice}</div>}
 
       {form && (
-        <div className="card p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <Heart size={15} className="text-gold" /> {form.id ? `编辑赞赏者：${form.displayName}` : '添加赞赏者'}
+        <div
+          className="fixed inset-0 z-[130] flex items-start justify-center overflow-y-auto bg-black/55 p-4 py-8 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="supporter-editor-title"
+          data-supporter-editor
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeForm();
+          }}
+        >
+          <div className="animate-pop my-auto flex max-h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-float)]">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <h2 id="supporter-editor-title" className="flex items-center gap-2 font-display text-[20px] font-bold tracking-tight text-ink">
+                  <Heart size={17} className="text-gold" /> {form.id ? `编辑赞赏者：${form.displayName || '未命名'}` : '添加赞赏者'}
+                </h2>
+                <p className="mt-0.5 text-[12px] text-muted">修改后保存即可生效；隐藏后不在首页赞赏墙展示。</p>
+              </div>
+              <button type="button" onClick={closeForm} disabled={busy} className="btn-icon h-8 w-8 shrink-0" aria-label="关闭赞赏者编辑弹窗" title="关闭（Esc）">
+                <X size={15} />
+              </button>
             </div>
-            <button type="button" className="btn-icon h-7 w-7" onClick={() => setForm(null)} aria-label="关闭编辑" title="取消">
-              <X size={14} />
-            </button>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+              {error && (
+                <div className="mb-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
+                  <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="label">
                 显示名称 <span className="text-danger">*</span>
@@ -251,7 +292,7 @@ export function AdminSupporters() {
               <span className="label">排序（越小越靠前）</span>
               <input type="number" value={form.sortOrder} onChange={(e) => patch({ sortOrder: Number(e.target.value) })} className="input" />
             </label>
-            <div className="sm:col-span-2 lg:col-span-2">
+            <div className="sm:col-span-2">
               <span className="label">头像</span>
               <div className="flex flex-wrap items-center gap-3">
                 {form.avatarUrl ? (
@@ -289,14 +330,16 @@ export function AdminSupporters() {
               在首页赞赏墙展示
             </label>
           </div>
-          <div className="mt-4 flex items-center justify-end gap-2 border-t border-line/70 pt-3">
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setForm(null)} disabled={busy}>
-              取消
-            </button>
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => void save()} disabled={busy || uploading}>
-              {busy ? <LoaderCircle size={13} className="animate-spin-slow" /> : form.id ? <Save size={13} /> : <Plus size={13} />}
-              {form.id ? '保存修改' : '添加'}
-            </button>
+            </div>
+            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3.5 sm:px-6">
+              <button type="button" className="btn btn-sm btn-ghost" onClick={closeForm} disabled={busy}>
+                取消
+              </button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => void save()} disabled={busy || uploading}>
+                {busy ? <LoaderCircle size={13} className="animate-spin-slow" /> : form.id ? <Save size={13} /> : <Plus size={13} />}
+                {form.id ? '保存修改' : '添加'}
+              </button>
+            </div>
           </div>
         </div>
       )}

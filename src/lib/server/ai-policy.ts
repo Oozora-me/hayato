@@ -120,7 +120,10 @@ export interface AiPolicySettings {
   };
   /** 充值打赏 / 创始版 / 管理员 */
   vip: { vision: number; chat: number; deepseekVision: number; deepseekChat: number };
-  /** 全站 DeepSeek 每日总调用上限（防额度被刷干） */
+  /** 全站 DeepSeek 每日分功能调用上限（截图识别 / AI 对话分别计数，防额度被刷干） */
+  globalDeepseekVision: number;
+  globalDeepseekChat: number;
+  /** 全站 DeepSeek 每日总调用上限（跨截图识别与 AI 对话合计） */
   globalDeepseek: number;
 }
 
@@ -137,6 +140,8 @@ export const DEFAULT_AI_POLICY: AiPolicySettings = {
     deepseekChat: 10,
   },
   vip: { vision: 50, chat: 150, deepseekVision: 20, deepseekChat: 60 },
+  globalDeepseekVision: 30,
+  globalDeepseekChat: 70,
   globalDeepseek: 100,
 };
 
@@ -161,6 +166,8 @@ export function normalizeAiPolicy(input: unknown): AiPolicySettings {
   const normal = asRecord(root.normal);
   const vip = asRecord(root.vip);
   const d = DEFAULT_AI_POLICY;
+  // 旧配置只有 globalDeepseek 时，分功能上限按旧总上限补齐，避免升级后行为突然收紧
+  const legacyTotal = root.globalDeepseek !== undefined ? quotaNumber(root.globalDeepseek, d.globalDeepseek) : undefined;
   return {
     guest: {
       vision: quotaNumber(guest.vision, d.guest.vision),
@@ -180,7 +187,9 @@ export function normalizeAiPolicy(input: unknown): AiPolicySettings {
       deepseekVision: quotaNumber(vip.deepseekVision, d.vip.deepseekVision),
       deepseekChat: quotaNumber(vip.deepseekChat, d.vip.deepseekChat),
     },
-    globalDeepseek: quotaNumber(root.globalDeepseek, d.globalDeepseek),
+    globalDeepseekVision: quotaNumber(root.globalDeepseekVision, legacyTotal ?? d.globalDeepseekVision),
+    globalDeepseekChat: quotaNumber(root.globalDeepseekChat, legacyTotal ?? d.globalDeepseekChat),
+    globalDeepseek: legacyTotal ?? d.globalDeepseek,
   };
 }
 
@@ -298,11 +307,19 @@ function readUsage(db: Db, day: string, scope: string, scopeKey: string, feature
   return { total, deepseek };
 }
 
-function readGlobalDeepseek(db: Db, day: string): number {
-  const row = db
-    .prepare("SELECT COALESCE(SUM(count), 0) AS n FROM ai_usage WHERE day = ? AND scope = 'global' AND provider = 'deepseek'")
-    .get(day) as { n: number } | undefined;
+function readGlobalDeepseek(db: Db, day: string, feature?: AiFeature): number {
+  const row = feature
+    ? (db
+        .prepare("SELECT COALESCE(SUM(count), 0) AS n FROM ai_usage WHERE day = ? AND scope = 'global' AND provider = 'deepseek' AND feature = ?")
+        .get(day, feature) as { n: number } | undefined)
+    : (db
+        .prepare("SELECT COALESCE(SUM(count), 0) AS n FROM ai_usage WHERE day = ? AND scope = 'global' AND provider = 'deepseek'")
+        .get(day) as { n: number } | undefined);
   return Number(row?.n ?? 0);
+}
+
+function globalDeepseekLimitFor(settings: AiPolicySettings, feature: AiFeature): number {
+  return feature === 'vision' ? settings.globalDeepseekVision : settings.globalDeepseekChat;
 }
 
 function upsertUsage(tx: Db, day: string, scope: string, scopeKey: string, feature: AiFeature, provider: AiProviderId, delta: number): void {
@@ -376,7 +393,7 @@ export interface QuotaTicket {
 
 export type QuotaReserveResult =
   | { ok: true; ticket: QuotaTicket; quota: AiQuotaView }
-  | { ok: false; code: string; message: string; status: number };
+  | { ok: false; code: string; message: string; status: number; fallbackTo?: 'zhipu' };
 
 /**
  * 调用模型前预占一次额度（同步写库，避免并发超发）；
@@ -430,13 +447,25 @@ export function reserveAiQuota(input: {
           message: `今日 DeepSeek ${featureLabel(feature)}额度已用完（${dsLimit} 次/天），请改用智谱 GLM 模型或明天再试。`,
         };
       }
+      const featureGlobalLimit = globalDeepseekLimitFor(settings, feature);
+      const featureGlobalUsed = readGlobalDeepseek(tx, day, feature);
+      if (featureGlobalUsed >= featureGlobalLimit) {
+        return {
+          ok: false as const,
+          code: 'AI_GLOBAL_QUOTA_EXCEEDED',
+          status: 429,
+          message: `今日全站 DeepSeek ${featureLabel(feature)}调用已达上限（${featureGlobalLimit} 次/天），已统一降级到智谱 GLM。`,
+          fallbackTo: 'zhipu' as const,
+        };
+      }
       const globalUsed = readGlobalDeepseek(tx, day);
       if (globalUsed >= settings.globalDeepseek) {
         return {
           ok: false as const,
           code: 'AI_GLOBAL_QUOTA_EXCEEDED',
           status: 429,
-          message: '今日全站 DeepSeek 调用额度已用完，请改用智谱 GLM 模型或明天再试。',
+          message: `今日全站 DeepSeek 调用总上限已用完（${settings.globalDeepseek} 次/天），已统一降级到智谱 GLM。`,
+          fallbackTo: 'zhipu' as const,
         };
       }
     }
@@ -547,6 +576,10 @@ export interface AiUsageSummary {
   deepseekVision: number;
   globalDeepseekUsed: number;
   globalDeepseekLimit: number;
+  globalDeepseekVisionUsed: number;
+  globalDeepseekVisionLimit: number;
+  globalDeepseekChatUsed: number;
+  globalDeepseekChatLimit: number;
 }
 
 export function getTodayUsageSummary(settings: AiPolicySettings = getAiPolicySettings()): AiUsageSummary {
@@ -565,6 +598,10 @@ export function getTodayUsageSummary(settings: AiPolicySettings = getAiPolicySet
     deepseekVision: 0,
     globalDeepseekUsed: readGlobalDeepseek(db, day),
     globalDeepseekLimit: settings.globalDeepseek,
+    globalDeepseekVisionUsed: readGlobalDeepseek(db, day, 'vision'),
+    globalDeepseekVisionLimit: settings.globalDeepseekVision,
+    globalDeepseekChatUsed: readGlobalDeepseek(db, day, 'chat'),
+    globalDeepseekChatLimit: settings.globalDeepseekChat,
   };
   for (const row of rows) {
     const n = Number(row.n) || 0;

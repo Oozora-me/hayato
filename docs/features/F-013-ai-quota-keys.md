@@ -66,10 +66,11 @@ Key 状态只在后台「AI 与额度」展示配置状态、生效变量名与�
 | 游客（按 IP 哈希计数） | 3 | 10 | 不可用 |
 | 普通注册用户 | 10（总） | 30（总） | 默认关闭；后台开启后默认 3 图 / 10 句，另受单独上限约束 |
 | 充值 / 创始版 / 管理员 | 50（总） | 150（总） | 可用；其中 DeepSeek 20 图 / 60 句 |
-| 全站兜底 | — | — | DeepSeek 每日合计 100 次 |
+| 全站兜底 | 30 | 70 | 跨功能总上限 100 次（分功能与总上限任一达到即降级） |
 
 - 计数表 `ai_usage(day, scope, scope_key, feature, provider)`：`day` 按 **Asia/Shanghai** 自然日 `YYYY-MM-DD`；游客 `scope=guest, scope_key=IP 的 SHA-256 前 16 位`；登录用户 `scope=user, scope_key=userId`；全站 DeepSeek 使用 `scope=global, scope_key=all`。
-- 调用前 `reserveAiQuota()` 在同一事务内校验「总次数上限 + DeepSeek 单独上限 + 全站 DeepSeek 上限」并预占 +1，防止并发超发；模型调用失败时 `releaseAiQuota()` 归还；`chatCompleteWithFallback()` 自动回退到另一提供方成功后，`switchAiQuotaProvider()` 把计数从首选提供方移到实际提供方（如 DeepSeek → GLM 时同时归还全站 DeepSeek 计数）。
+- 调用前 `reserveAiQuota()` 在同一事务内校验「总次数上限 + DeepSeek 单独上限 + 全站 DeepSeek 分功能上限 + 全站 DeepSeek 总上限」并预占 +1，防止并发超发；模型调用失败时 `releaseAiQuota()` 归还；`chatCompleteWithFallback()` 自动回退到另一提供方成功后，`switchAiQuotaProvider()` 把计数从首选提供方移到实际提供方（如 DeepSeek → GLM 时同时归还全站 DeepSeek 计数）。
+- 全站兜底：`globalDeepseekVision`（截图识别）、`globalDeepseekChat`（AI 对话）与 `globalDeepseek`（跨功能总上限）均可后台配置（默认 30 / 70 / 100）；旧配置只有 `globalDeepseek` 时，分功能上限按旧总上限补齐（`normalizeAiPolicy`）。任一上限达到时 `reserveAiQuota()` 返回 `AI_GLOBAL_QUOTA_EXCEEDED` 且 `fallbackTo: 'zhipu'`；`/api/ai/chat` 与 `/api/vision/parse` 随即改用当前账号可用且已配置的智谱 GLM 模型继续服务（占用用户自身总次数额度，不再占用 DeepSeek 计数），响应带 `fallbackFrom: { provider:'deepseek', label:'DeepSeek', code:'GLOBAL_QUOTA_EXCEEDED' }`，前端提示已自动降级。若用户自身总次数也已用完，则返回对应的额度错误。
 - 接口仍保留 IP 频控（AI 对话 30 次/10 分钟；内置视觉模型由每日额度约束，用户自带 Key 的视觉接口 60 次/10 分钟）作为防突发保护。
 
 ## 接口与前端
@@ -78,9 +79,9 @@ Key 状态只在后台「AI 与额度」展示配置状态、生效变量名与�
 - `GET /api/vision/parse`：返回 `models / defaultModel / quota / tier`，保留旧 `builtin / model` 字段。
 - `POST /api/vision/parse`：
   - 携带 `apiKey`（用户自带 Key）：走原有 `resolveVisionConfig()` 自定义接口路径，不消耗站点额度，也不受内置模型目录限制；只做 IP 限流。
-  - 未携带 `apiKey`（站点内置）：`resolveAllowedModel('vision', tier, ...)` → `providerRuntime(provider, { feature:'vision', tier, model })` → `reserveAiQuota()` → `parseScreenshot()`；接口会拒绝游客/未授权的 DeepSeek 请求并返回对应错误（`MODEL_FORBIDDEN` / `AI_QUOTA_EXCEEDED` / `AI_DEEPSEEK_QUOTA_EXCEEDED` / `AI_GLOBAL_QUOTA_EXCEEDED`）。
+  - 未携带 `apiKey`（站点内置）：`resolveAllowedModel('vision', tier, ...)` → `providerRuntime(provider, { feature:'vision', tier, model })` → `reserveAiQuota()` → `parseScreenshot()`；接口会拒绝游客/未授权的 DeepSeek 请求并返回对应错误（`MODEL_FORBIDDEN` / `AI_QUOTA_EXCEEDED` / `AI_DEEPSEEK_QUOTA_EXCEEDED`）；全站 DeepSeek 上限达到时会自动降级到智谱 GLM 视觉模型（`fallbackFrom`）。
 - 前端 `AiPanel` 与服务端模型选择器展示 `提供方 · 模型（付费额度 / 未配置）`，展示「今日剩余 X / Y 次（DeepSeek 剩余…）」；额度耗尽或模型禁用时禁用输入并给出提示；`ScreenshotImport` 在非自定义 Key 时展示识别模型下拉与剩余额度，识别成功后刷新额度。
-- 后台 `GET/PUT /api/admin/ai` + `AdminAi`：查看各 Key 配置状态与脱敏值、编辑各档额度与普通用户 DeepSeek 开关、恢复默认值、查看今日汇总（对话/识别总量与 GLM/DeepSeek 拆分、全站 DeepSeek 已用）与按用户/游客的用量明细；可选模型目录只读展示，按提供方（智谱 GLM / DeepSeek）分组（`data-ai-model-group`），组头标明模型数量与「全部免费 / 含免费与付费 / 付费计入每日额度」。
+- 后台 `GET/PUT /api/admin/ai` + `AdminAi`：查看各 Key 配置状态与脱敏值、编辑各档额度与普通用户 DeepSeek 开关、恢复默认值、查看今日汇总（对话/识别总量与 GLM/DeepSeek 拆分、全站 DeepSeek 分功能已用与总计/总上限）与按用户/游客的用量明细；可选模型目录只读展示，按提供方（智谱 GLM / DeepSeek）分组（`data-ai-model-group`），组头标明模型数量与「全部免费 / 含免费与付费 / 付费计入每日额度」。
 
 ## 边界与错误处理
 - 自定义 Key 路径不消耗站点额度、不使用站点 Key；用户自己的 Key 只保存在浏览器 localStorage（`bd-vision-settings`）并随单次请求转发，不写库。
@@ -105,3 +106,4 @@ Key 状态只在后台「AI 与额度」展示配置状态、生效变量名与�
 | 日期 | 版本 | 提交 | 变更 | 验证 |
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 新增多 Key 分场景/等级、每日额度与全站兜底、模型权限校验、后台 AI 与额度页、前端额度/模型展示 | 单测 / 类型检查 / 构建 |
+| 2026-12-28 | v1.2 | 本次提交 | 全站 DeepSeek 兜底区分截图识别与 AI 对话并新增跨功能总上限，达上限自动降级到智谱 GLM；视觉模型顺序调整，默认 glm-4v-flash | 单测 / 类型检查 / 浏览器实测 |

@@ -36,7 +36,7 @@ afterEach(() => {
 describe('supporters: 赞赏墙', () => {
   it('默认内置两位赞赏人且首页只展示可见项', () => {
     const visible = listVisibleSupporters();
-    expect(visible.map((s) => s.displayName)).toEqual(['匿名牌友 A', '匿名牌友 B']);
+    expect(visible.map((s) => s.displayName)).toEqual(['大师兄', '多变']);
     expect(visible[0]?.avatarUrl).toBe('/supporters/support-1.jpg');
   });
 

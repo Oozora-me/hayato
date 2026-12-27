@@ -250,7 +250,9 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
               ? '接口鉴权失败'
               : json.fallbackFrom.code === 'MODEL_RATE_LIMITED'
                 ? '请求过于频繁'
-                : '暂时不可用';
+                : json.fallbackFrom.code === 'GLOBAL_QUOTA_EXCEEDED'
+                  ? '今日全站额度已用完'
+                  : '暂时不可用';
         const toLabel = json.providerLabel ?? (json.provider === 'zhipu' ? '智谱 GLM' : 'DeepSeek');
         setFallbackNotice(`${json.fallbackFrom.label} ${reason}，已自动改用 ${toLabel} 回复。`);
       } else {

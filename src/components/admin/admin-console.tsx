@@ -145,6 +145,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
   const [actionError, setActionError] = useState<string | null>(null);
   const [importCollectionId, setImportCollectionId] = useState<number>(collections[0]?.id ?? 0);
   const [boardsPreset, setBoardsPreset] = useState<number | null>(null);
+  const [collectionSpaceFilter, setCollectionSpaceFilter] = useState<number | null>(null);
 
   useEffect(() => {
     setPendingCount(pendingUserCount);
@@ -167,6 +168,9 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
   const effectiveImportId = collections.some((c) => c.id === importCollectionId)
     ? importCollectionId
     : (collections[0]?.id ?? 0);
+  const filteredCollections = collections.filter(
+    (c) => collectionSpaceFilter === null || c.spaceId === collectionSpaceFilter,
+  );
 
   const patchForm = (patch: Partial<CollectionFormState>) => setForm((prev) => (prev ? { ...prev, ...patch } : prev));
 
@@ -369,14 +373,32 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
         {tab === 'collections' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[13px] text-muted">
-                共 {collections.length} 个牌集 · 公开 {collections.filter((c) => c.isPublic).length} 个
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                <span>
+                  共 {filteredCollections.length} 个牌集 · 公开 {filteredCollections.filter((c) => c.isPublic).length} 个
+                  {collectionSpaceFilter !== null && <span>（全部 {collections.length} 个）</span>}
+                </span>
+                <SelectField
+                  value={collectionSpaceFilter === null ? '' : String(collectionSpaceFilter)}
+                  onChange={(e) => setCollectionSpaceFilter(e.target.value ? Number(e.target.value) : null)}
+                  wrapperClassName="inline-flex items-center"
+                  className="input h-8 min-w-36 pr-9 text-[12.5px]"
+                  title="按空间筛选"
+                  aria-label="按空间筛选牌集"
+                >
+                  <option value="">全部空间</option>
+                  {spaces.map((sp) => (
+                    <option key={sp.id} value={sp.id}>
+                      {sp.title}
+                    </option>
+                  ))}
+                </SelectField>
               </div>
               <button
                 type="button"
                 className="btn btn-sm btn-primary"
                 onClick={() => {
-                  setForm({ ...EMPTY_FORM, spaceId: spaces[0]?.id ?? null });
+                  setForm({ ...EMPTY_FORM, spaceId: collectionSpaceFilter ?? spaces[0]?.id ?? null });
                   setActionError(null);
                 }}
               >
@@ -404,13 +426,24 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
                   <Plus size={14} /> 新建第一个牌集
                 </button>
               </div>
+            ) : filteredCollections.length === 0 ? (
+              <div className="card flex flex-col items-center px-6 py-14 text-center" data-collection-space-empty>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-muted">
+                  <FolderPlus size={20} />
+                </span>
+                <div className="mt-3 text-[15px] font-semibold text-ink">该空间下暂无牌集</div>
+                <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted">换一个空间查看，或清除筛选查看全部牌集。</p>
+                <button type="button" className="btn btn-sm btn-surface mt-4" onClick={() => setCollectionSpaceFilter(null)}>
+                  清除筛选
+                </button>
+              </div>
             ) : (
               <div className="space-y-3">
-                {collections.map((c) => {
+                {filteredCollections.map((c) => {
                   const expanded = expandedId === c.id;
                   const spaceAllowsUpload = spaces.find((sp) => sp.id === c.spaceId)?.allowMemberUpload ?? true;
                   return (
-                    <div key={c.id} className="card p-4">
+                    <div key={c.id} className="card p-4" data-collection-space={c.spaceId}>
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">

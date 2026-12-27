@@ -87,9 +87,24 @@ export async function POST(request: Request) {
     if (!resolved.ok) {
       return NextResponse.json({ error: resolved.code, message: resolved.message }, { status: resolved.status });
     }
-    const chosen = resolved.option;
+    let chosen = resolved.option;
+    let downgradedFromDeepseek = false;
 
-    const reserved = reserveAiQuota({ actor, feature: 'chat', provider: chosen.provider, settings });
+    let reserved = reserveAiQuota({ actor, feature: 'chat', provider: chosen.provider, settings });
+    // 全站 DeepSeek 分功能/总上限达到后，统一降级到智谱 GLM 继续回答，而不是直接报错
+    if (!reserved.ok && chosen.provider === 'deepseek' && reserved.fallbackTo === 'zhipu') {
+      const fallback = listModelsFor('chat', actor.tier, settings).find((m) => m.provider === 'zhipu' && m.configured);
+      if (fallback) {
+        const retried = reserveAiQuota({ actor, feature: 'chat', provider: 'zhipu', settings });
+        if (retried.ok) {
+          downgradedFromDeepseek = true;
+          chosen = fallback;
+          reserved = retried;
+        } else {
+          return NextResponse.json({ error: retried.code, message: retried.message }, { status: retried.status });
+        }
+      }
+    }
     if (!reserved.ok) {
       return NextResponse.json({ error: reserved.code, message: reserved.message }, { status: reserved.status });
     }
@@ -110,7 +125,8 @@ export async function POST(request: Request) {
 
     // 回退时只能切到当前访问者有权使用且已配置的提供方
     const allowed = listModelsFor('chat', actor.tier, settings);
-    const canUse = (id: AiProviderId) => allowed.some((m) => m.provider === id && m.configured);
+    const canUse = (id: AiProviderId) =>
+      !(downgradedFromDeepseek && id === 'deepseek') && allowed.some((m) => m.provider === id && m.configured);
     const modelFor = (id: AiProviderId) => allowed.find((m) => m.provider === id && m.configured)?.model;
 
     const result = await chatCompleteWithFallback({
@@ -132,7 +148,9 @@ export async function POST(request: Request) {
       provider: result.provider,
       providerLabel: result.label,
       model: result.model,
-      fallbackFrom: result.fallbackFrom ?? null,
+      fallbackFrom:
+        result.fallbackFrom ??
+        (downgradedFromDeepseek ? { provider: 'deepseek', label: 'DeepSeek', code: 'GLOBAL_QUOTA_EXCEEDED' } : null),
       quota: getQuotaView(actor, 'chat', settings),
     });
   } catch (error) {

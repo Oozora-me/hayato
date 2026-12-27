@@ -42,7 +42,7 @@ related_decisions: []
 - 后台「用户管理」：新增等级筛选（全部 / 普通 / 充值 / 创始版），用户行显示徽章；用户卡片只保留「编辑」按钮，点击打开用户编辑弹窗（`data-admin-user-modal`，支持 Esc / 遮罩关闭）：弹窗内分「用户类型与身份」（普通 / 充值、创始版、角色）、「主空间与所属空间」、「账号状态」（审核通过 / 启用 / 拒绝 / 禁用）、「重置密码」四块，会话状态与操作提示也在弹窗内展示；操作走 `PATCH /api/admin/users/[id]`（`set_tier` / `set_founder` / `set_role` / `set_primary_space` / `approve` / `enable` / `disable` / `reset_password`）。「空间管理」的空间卡片同样收起为「编辑空间」打开弹窗（`data-admin-space-modal`）：基本设置三个开关在弹窗内修改后点「保存设置」统一提交，关联牌集与空间成员在弹窗内维护。
 
 ## 赞赏与赞赏墙
-- 数据库 `supporters`：`id, display_name, avatar_url, message, badge, amount_label, is_visible, sort_order, created_at, updated_at`。迁移 `v1_03` 初始化两条占位记录「匿名牌友 A/B」，头像分别为 `/supporters/support-1.jpg`、`/supporters/support-2.jpg`（处理为 240×240 JPEG，随仓库提交在 `public/supporters/`）。
+- 数据库 `supporters`：`id, display_name, avatar_url, message, badge, amount_label, is_visible, sort_order, created_at, updated_at`。迁移 `v1_03` 初始化两条基准记录「大师兄 / 多变」（2026-12-28 按用户更新的赞赏墙信息固化，后续新库以此为基准；已有库中后台修改不会被覆盖），头像分别为 `/supporters/support-1.jpg`、`/supporters/support-2.jpg`（处理为 240×240 JPEG，随仓库提交在 `public/supporters/`）。
 - 赞赏弹窗（`support-link.tsx`）：分为「爱发电」「微信转账」两个 tab；爱发电外链保留；微信 tab 展示 `public/support/wechat-qr.jpg`（收款码，宽 720 压缩）与「微信扫码添加 Oozora，转账后把转账截图发给我即可」说明，并告知微信转账无平台抽佣；底部说明支持后可变更为充值/创始版获得更高 AI 额度。不在站内收集或保存任何转账记录。
 - 首页（`src/app/(site)/page.tsx`）：底部新增弱化的 `data-support-wall` 区域，展示可见赞赏者头像、显示名、徽章与留言（留言为空则不显示），以及固定说明「谢谢这些牌友的支持，让 Hayato 得以持续在线。」；通过 `revalidatePath('/')` 在后台修改后刷新。
 - 后台「赞赏墙」标签页（`AdminSupporters`）：列表、新增/编辑弹窗表单（显示名、头像 URL/上传、留言、徽章、金额说明、排序、是否展示）、显示/隐藏切换、删除；头像上传走 `POST /api/admin/supporters/upload`（`sharp` 压成 240×240 JPEG，存 `data/uploads/supporters/`，由 `GET /api/supporters/avatar/[name]` 提供，扁平文件名正则防路径穿越，`Cache-Control: immutable`）。
@@ -72,3 +72,4 @@ related_decisions: []
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 新增用户等级/创始版字段与后台设置、徽章展示；赞赏弹窗新增微信收款码；新增赞赏墙首页展示与后台上传/管理 | 单测 / 类型检查 / 构建 |
 | 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 后台用户编辑与空间编辑改为弹窗（空间开关改为弹窗内编辑后统一保存），列表仅保留摘要与编辑入口 | 类型检查 / 单测 / E2E / 浏览器实测 |
+| 2026-12-28 | v1.2 | 本次提交 | 后台赞赏墙新增/编辑改为弹窗（锁定滚动、Esc/遮罩关闭）；初始两位赞赏人名称按当前基准数据固化为大师兄 / 多变 | 类型检查 / 单测 / E2E |

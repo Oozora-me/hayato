@@ -31,7 +31,7 @@ related_decisions: []
 - **数据**：`spaces` 表（slug UNIQUE、title、subtitle、description、is_public、sort_order）；`collections.space_id` 外键 + 索引。默认空间：`pro-events` 专业赛事空间、`oozora` Oozora空间、`hegong` 合工之家空间（合肥工人文化宫，不是合肥工业大学）。
 - **迁移**：`ensureColumn` 增量加列；旧数据 `space_id IS NULL` 回填（`jingkai-%`→hegong，`default/uploads` 及 `kind IN (set, teaching)`→oozora，其余→pro-events），幂等且不覆盖后台修改；合工之家旧文案仅当仍是旧默认值时才修正。
 - **查询**：`listSpaces`（统计公开牌集/牌局，支持 includePrivate）、`getSpaceBySlug`、`listCollections({spaceId})`；`DEFAULT_SPACES` 种子幂等。
-- **页面**：`/spaces` 卡片列表（图标/色调/统计/进入空间）；`/spaces/[slug]` 展示空间信息并复用 `EventsFilter`；后台牌集表单 `<SelectField>` 选空间，列表显示所属空间。
+- **页面**：`/spaces` 卡片列表（图标/色调/统计/进入空间）；`/spaces/[slug]` 展示空间信息并复用 `EventsFilter`；后台牌集表单 `<SelectField>` 选空间，列表显示所属空间；后台「牌集管理」顶部提供「按空间筛选」下拉（全部空间 / 各空间），筛选后计数与列表联动，新建牌集默认归属当前筛选空间。
 - **导航与空态**：顶栏增加「空间」；`/events/default` 空牌集显示空状态而非 404（私密且有牌局的牌集仍 404）。
 
 ## 边界与错误处理
@@ -51,3 +51,4 @@ related_decisions: []
 | --- | --- | --- | --- | --- |
 | 2026-12-25 | v0 | c1feca4 | 空间表/页面/后台归属/旧数据回填 | 单测/E2E/冒烟 |
 | 2026-12-25 | v0 | 1b3af1c | 修正合工之家为合肥工人文化宫，精简空间页文案 | 单测/冒烟 |
+| 2026-12-28 | v1.2 | 本次提交 | 后台牌集管理新增按空间筛选 | 类型检查/E2E |

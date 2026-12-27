@@ -97,8 +97,8 @@ export async function POST(request: Request) {
     if (!resolved.ok) {
       return NextResponse.json({ error: resolved.code, message: resolved.message }, { status: resolved.status });
     }
-    const option = resolved.option;
-    const runtime = providerRuntime(option.provider, { feature: 'vision', tier: actor.tier, model: option.model });
+    let option = resolved.option;
+    let runtime = providerRuntime(option.provider, { feature: 'vision', tier: actor.tier, model: option.model });
     if (!runtime) {
       return NextResponse.json(
         { error: 'NO_AI_CONFIG', message: `服务端尚未配置 ${option.providerLabel}（${option.label}）的 API Key，请联系站点管理员。` },
@@ -106,9 +106,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const reserved = reserveAiQuota({ actor, feature: 'vision', provider: option.provider, settings });
+    let downgradedFromDeepseek = false;
+    let reserved = reserveAiQuota({ actor, feature: 'vision', provider: option.provider, settings });
+    // 全站 DeepSeek 分功能/总上限达到后，统一降级到智谱 GLM 继续识别
     if (!reserved.ok) {
-      return NextResponse.json({ error: reserved.code, message: reserved.message }, { status: reserved.status });
+      if (option.provider === 'deepseek' && reserved.fallbackTo === 'zhipu') {
+        const fallbackOption = listModelsFor('vision', actor.tier, settings).find((m) => m.provider === 'zhipu' && m.configured);
+        const fallbackRuntime = fallbackOption
+          ? providerRuntime('zhipu', { feature: 'vision', tier: actor.tier, model: fallbackOption.model })
+          : null;
+        if (fallbackOption && fallbackRuntime) {
+          const retried = reserveAiQuota({ actor, feature: 'vision', provider: 'zhipu', settings });
+          if (!retried.ok) {
+            return NextResponse.json({ error: retried.code, message: retried.message }, { status: retried.status });
+          }
+          downgradedFromDeepseek = true;
+          option = fallbackOption;
+          runtime = fallbackRuntime;
+          reserved = retried;
+        }
+      }
+      if (!reserved.ok) {
+        return NextResponse.json({ error: reserved.code, message: reserved.message }, { status: reserved.status });
+      }
     }
     ticket = reserved.ticket;
 
@@ -124,6 +144,9 @@ export async function POST(request: Request) {
       ...result,
       provider: option.provider,
       providerLabel: option.providerLabel,
+      fallbackFrom: downgradedFromDeepseek
+        ? { provider: 'deepseek', label: 'DeepSeek', code: 'GLOBAL_QUOTA_EXCEEDED' }
+        : null,
       builtin: true,
       quota: getQuotaView(actor, 'vision', settings),
     });

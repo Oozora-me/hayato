@@ -14,6 +14,8 @@ interface AiPolicySettings {
     deepseekChat: number;
   };
   vip: { vision: number; chat: number; deepseekVision: number; deepseekChat: number };
+  globalDeepseekVision: number;
+  globalDeepseekChat: number;
   globalDeepseek: number;
 }
 
@@ -48,6 +50,10 @@ interface AiUsageSummary {
   deepseekVision: number;
   globalDeepseekUsed: number;
   globalDeepseekLimit: number;
+  globalDeepseekVisionUsed: number;
+  globalDeepseekVisionLimit: number;
+  globalDeepseekChatUsed: number;
+  globalDeepseekChatLimit: number;
 }
 
 interface AiUsageRow {
@@ -74,6 +80,8 @@ function cloneSettings(s: AiPolicySettings): AiPolicySettings {
     guest: { ...s.guest },
     normal: { ...s.normal },
     vip: { ...s.vip },
+    globalDeepseekVision: s.globalDeepseekVision,
+    globalDeepseekChat: s.globalDeepseekChat,
     globalDeepseek: s.globalDeepseek,
   };
 }
@@ -416,19 +424,41 @@ export function AdminAi() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surface-2/30 p-3.5">
-            <div className="text-[13px] font-semibold text-ink">全站兜底</div>
-            <p className="mt-0.5 text-[11.5px] text-muted">所有用户共享的 DeepSeek 每日总调用上限，达到后统一降级到智谱 GLM</p>
-            <div className="mt-3">
+          <div className="rounded-2xl border border-line bg-surface-2/30 p-3.5" data-ai-global-fallback>
+            <div className="text-[13px] font-semibold text-ink">全站兜底（所有用户共享）</div>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+              截图识别与 AI 对话分别设每日上限，同时受一个跨功能总上限约束；任一上限达到后，DeepSeek 请求统一降级到智谱 GLM 继续服务（仍受用户自身总额度约束）。
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-3">
               <NumberField
-                label="全站 DeepSeek 调用 / 天"
+                label="截图识别 / 天"
+                value={form.globalDeepseekVision}
+                onChange={(n) => patch((p) => ({ ...p, globalDeepseekVision: n }))}
+              />
+              <NumberField
+                label="AI 对话 / 天"
+                value={form.globalDeepseekChat}
+                onChange={(n) => patch((p) => ({ ...p, globalDeepseekChat: n }))}
+              />
+              <NumberField
+                label="总上限 / 天"
                 value={form.globalDeepseek}
                 onChange={(n) => patch((p) => ({ ...p, globalDeepseek: n }))}
               />
             </div>
-            <div className="mt-3 text-[11.5px] leading-relaxed text-muted">
-              今日已用：<strong className="tnum text-ink">{summary.globalDeepseekUsed}</strong> /{' '}
-              <span className="tnum">{summary.globalDeepseekLimit}</span> 次
+            <div className="mt-3 space-y-1 text-[11.5px] leading-relaxed text-muted">
+              <div>
+                今日截图识别 DeepSeek：<strong className="tnum text-ink">{summary.globalDeepseekVisionUsed}</strong> /{' '}
+                <span className="tnum">{summary.globalDeepseekVisionLimit}</span> 次
+              </div>
+              <div>
+                今日 AI 对话 DeepSeek：<strong className="tnum text-ink">{summary.globalDeepseekChatUsed}</strong> /{' '}
+                <span className="tnum">{summary.globalDeepseekChatLimit}</span> 次
+              </div>
+              <div>
+                今日 DeepSeek 总计：<strong className="tnum text-ink">{summary.globalDeepseekUsed}</strong> /{' '}
+                <span className="tnum">{summary.globalDeepseekLimit}</span> 次
+              </div>
             </div>
           </div>
         </div>
@@ -458,12 +488,15 @@ export function AdminAi() {
             </div>
           </div>
           <div className="rounded-xl border border-line bg-surface-2/40 px-3.5 py-3">
-            <div className="text-[11.5px] text-muted">全站 DeepSeek</div>
+            <div className="text-[11.5px] text-muted">全站 DeepSeek 总计</div>
             <div className="mt-1 font-display text-[20px] font-bold text-ink tnum">
               {summary.globalDeepseekUsed}
               <span className="text-[13px] font-medium text-muted"> / {summary.globalDeepseekLimit}</span>
             </div>
-            <div className="mt-0.5 text-[11px] text-muted">每日兜底上限</div>
+            <div className="mt-0.5 text-[11px] text-muted tnum">
+              识别 {summary.globalDeepseekVisionUsed}/{summary.globalDeepseekVisionLimit} · 对话{' '}
+              {summary.globalDeepseekChatUsed}/{summary.globalDeepseekChatLimit}
+            </div>
           </div>
         </div>
 

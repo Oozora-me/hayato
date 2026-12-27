@@ -21,10 +21,10 @@ CREATE TABLE IF NOT EXISTS supporters (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- 初始两位赞赏人（头像随仓库放在 public/supporters/，显示名先占位，后台可改）
+-- 初始两位赞赏人（头像随仓库放在 public/supporters/；显示名按站点当前基准数据预设，后台仍可修改）
 INSERT INTO supporters (display_name, avatar_url, message, badge, is_visible, sort_order) VALUES
-  ('匿名牌友 A', '/supporters/support-1.jpg', '', '赞赏牌友', 1, 10),
-  ('匿名牌友 B', '/supporters/support-2.jpg', '', '赞赏牌友', 1, 20);
+  ('大师兄', '/supporters/support-1.jpg', '', '赞赏牌友', 1, 10),
+  ('多变', '/supporters/support-2.jpg', '', '赞赏牌友', 1, 20);
 
 -- AI 每日用量：按自然日（Asia/Shanghai）统计调用次数
 -- scope = user（登录用户）/ guest（匿名 IP 哈希）/ global（全站兜底）

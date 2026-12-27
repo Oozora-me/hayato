@@ -147,6 +147,45 @@ describe('管理后台', () => {
       const providers = groups.map((g) => g.provider);
       assert.ok(providers.includes('zhipu') && providers.includes('deepseek'), `分组应包含智谱与 DeepSeek：${providers.join(' / ')}`);
 
+      // 1.1 全站兜底：截图识别 / AI 对话分别设上限，并有跨功能总上限
+      const globalCard = page.locator('[data-ai-global-fallback]');
+      await globalCard.waitFor({ state: 'visible', timeout: 8000 });
+      const globalText = await globalCard.innerText();
+      for (const word of ['全站兜底', '截图识别 / 天', 'AI 对话 / 天', '总上限 / 天', '今日 DeepSeek 总计']) {
+        assert.ok(globalText.includes(word), `全站兜底卡片应包含「${word}」：${globalText}`);
+      }
+
+      // 1.2 牌集管理按空间筛选
+      await page.getByRole('button', { name: '牌集管理' }).click();
+      await page.waitForTimeout(700);
+      const spaceFilter = page.locator('select[title="按空间筛选"]');
+      await spaceFilter.waitFor({ state: 'visible', timeout: 8000 });
+      const filterOptions = await spaceFilter.locator('option').allTextContents();
+      assert.ok(filterOptions[0] === '全部空间' && filterOptions.length >= 2, `按空间筛选应有全部空间与内置空间：${filterOptions}`);
+      const pickValue = await spaceFilter.locator('option').nth(1).getAttribute('value');
+      await spaceFilter.selectOption(pickValue);
+      await page.waitForTimeout(400);
+      const filteredSpaces = await page.locator('[data-collection-space]').evaluateAll((els) => els.map((el) => el.getAttribute('data-collection-space')));
+      assert.ok(filteredSpaces.length > 0, '按空间筛选后应有牌集');
+      assert.ok(filteredSpaces.every((v) => v === pickValue), `筛选结果应只包含所选空间：${filteredSpaces} vs ${pickValue}`);
+      await spaceFilter.selectOption('');
+      await page.waitForTimeout(300);
+
+      // 1.3 赞赏墙编辑为弹窗：锁定滚动、Esc 关闭
+      await page.getByRole('button', { name: '赞赏墙' }).click();
+      await page.waitForTimeout(800);
+      const supporterEdit = page.getByRole('button', { name: '编辑', exact: true }).first();
+      await supporterEdit.waitFor({ state: 'visible', timeout: 8000 });
+      await supporterEdit.click();
+      const supporterModal = page.locator('[data-supporter-editor]');
+      await supporterModal.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await supporterModal.getAttribute('role'), 'dialog', '赞赏者编辑应为弹窗');
+      assert.match(await supporterModal.innerText(), /编辑赞赏者：/, '赞赏者弹窗标题应显示当前名称');
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', '赞赏者弹窗打开时应锁定底层滚动');
+      await page.keyboard.press('Escape');
+      await supporterModal.waitFor({ state: 'hidden', timeout: 5000 });
+      assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', '关闭赞赏者弹窗后应恢复底层滚动');
+
       // 2. 牌例标签：新建/编辑/删除均通过弹窗
       await page.getByRole('button', { name: '牌例标签' }).click();
       await page.waitForTimeout(800);

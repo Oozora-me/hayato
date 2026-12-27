@@ -43,6 +43,7 @@ interface VisionResponse {
   model: string;
   ms: number;
   quota?: VisionQuota;
+  fallbackFrom?: { provider: string; label: string; code: string } | null;
 }
 
 interface VisionModelOption {
@@ -161,6 +162,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
   const [dragActive, setDragActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [result, setResult] = useState<VisionResponse | null>(null);
   const [pbnDraft, setPbnDraft] = useState('');
   const [importing, setImporting] = useState(false);
@@ -178,6 +180,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       setDragActive(false);
       setBusy(false);
       setError(null);
+      setFallbackNotice(null);
       setResult(null);
       setPbnDraft('');
       setImporting(false);
@@ -278,6 +281,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       return;
     }
     setError(null);
+    setFallbackNotice(null);
     setImportError(null);
     setResult(null);
     setPbnDraft('');
@@ -374,6 +378,7 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
     }
     setBusy(true);
     setError(null);
+    setFallbackNotice(null);
     setImportError(null);
     setResult(null);
     setPbnDraft('');
@@ -414,6 +419,13 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
       }
       const ok = data as VisionResponse;
       setResult(ok);
+      if (ok.fallbackFrom) {
+        const toLabel = ok.fallbackFrom.provider === 'deepseek' ? '智谱 GLM' : 'DeepSeek';
+        const reason = ok.fallbackFrom.code === 'GLOBAL_QUOTA_EXCEEDED' ? '今日全站额度已用完' : '暂时不可用';
+        setFallbackNotice(`${ok.fallbackFrom.label} ${reason}，本次已自动改用 ${toLabel} 识别。`);
+      } else {
+        setFallbackNotice(null);
+      }
       if (ok.quota) {
         setServerVision((prev) => (prev ? { ...prev, quota: ok.quota ?? prev.quota } : prev));
       }
@@ -750,6 +762,13 @@ export function ScreenshotImport({ open, onClose, onImported }: ScreenshotImport
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
               <TriangleAlert size={15} className="mt-0.5 shrink-0" />
               <span>{error}</span>
+            </div>
+          )}
+
+          {fallbackNotice && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2" data-vision-fallback-notice>
+              <TriangleAlert size={15} className="mt-0.5 shrink-0 text-gold" />
+              <span>{fallbackNotice}</span>
             </div>
           )}
 

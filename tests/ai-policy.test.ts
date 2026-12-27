@@ -215,7 +215,44 @@ describe('ai-policy: 每日额度', () => {
     expect(first.ok).toBe(true);
     const otherVip = resolveAiActor(user({ id: 2, tier: 'vip' }), '203.0.113.12');
     const second = reserveAiQuota({ actor: otherVip, feature: 'vision', provider: 'deepseek', settings });
-    expect(second).toMatchObject({ ok: false, code: 'AI_GLOBAL_QUOTA_EXCEEDED', status: 429 });
+    expect(second).toMatchObject({ ok: false, code: 'AI_GLOBAL_QUOTA_EXCEEDED', status: 429, fallbackTo: 'zhipu' });
+  });
+
+  it('全站上限区分截图识别与 AI 对话，并受跨功能总上限约束', () => {
+    saveAiPolicySettings({
+      ...DEFAULT_AI_POLICY,
+      globalDeepseekVision: 1,
+      globalDeepseekChat: 2,
+      globalDeepseek: 10,
+    });
+    const settings = getAiPolicySettings();
+    expect(settings).toMatchObject({ globalDeepseekVision: 1, globalDeepseekChat: 2, globalDeepseek: 10 });
+    const vip = resolveAiActor(user({ tier: 'vip' }), '203.0.113.21');
+
+    // 截图识别：用完 1 次后触发降级标记，但不影响 AI 对话
+    expect(reserveAiQuota({ actor: vip, feature: 'vision', provider: 'deepseek', settings }).ok).toBe(true);
+    expect(reserveAiQuota({ actor: vip, feature: 'vision', provider: 'deepseek', settings })).toMatchObject({
+      ok: false,
+      code: 'AI_GLOBAL_QUOTA_EXCEEDED',
+      fallbackTo: 'zhipu',
+    });
+    expect(reserveAiQuota({ actor: vip, feature: 'chat', provider: 'deepseek', settings }).ok).toBe(true);
+
+    // 总上限：跨功能合计达到后，即使分功能未满也触发降级
+    saveAiPolicySettings({ ...settings, globalDeepseekVision: 5, globalDeepseekChat: 5, globalDeepseek: 2 });
+    const lean = getAiPolicySettings();
+    const other = resolveAiActor(user({ id: 2, tier: 'vip' }), '203.0.113.22');
+    // 当前已用 2（1 识别 + 1 对话），总上限 2 已满
+    expect(reserveAiQuota({ actor: other, feature: 'vision', provider: 'deepseek', settings: lean })).toMatchObject({
+      ok: false,
+      code: 'AI_GLOBAL_QUOTA_EXCEEDED',
+      fallbackTo: 'zhipu',
+    });
+    expect(reserveAiQuota({ actor: other, feature: 'chat', provider: 'deepseek', settings: lean })).toMatchObject({
+      ok: false,
+      code: 'AI_GLOBAL_QUOTA_EXCEEDED',
+      fallbackTo: 'zhipu',
+    });
   });
 
   it('自动回退到其他提供方时把计数从原提供方移到实际提供方', () => {
@@ -245,5 +282,7 @@ describe('ai-policy: 每日额度', () => {
     expect(normalized.normal.vision).toBe(12);
     expect(normalized.normal.allowDeepseekChat).toBe(false);
     expect(normalized.globalDeepseek).toBe(100_000);
+    expect(normalized.globalDeepseekVision).toBe(100_000);
+    expect(normalized.globalDeepseekChat).toBe(100_000);
   });
 });
