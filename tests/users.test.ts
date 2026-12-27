@@ -380,3 +380,24 @@ describe('permissions: 可见性与上传目标', () => {
     expect(hegongRow.collections.find((c) => c.slug === 'uploads')).toBeUndefined();
   });
 });
+
+describe('users: 用户等级与创始版', () => {
+  it('管理员可设置普通 / 充值等级与创始版标识，非法等级被拒绝', () => {
+    const user = registerDefault('tieruser', '13900000071');
+    expect(user.tier).toBe('normal');
+    expect(user.isFounder).toBe(false);
+
+    const vip = adminUpdateUser(user.id, 'set_tier', { tier: 'vip' });
+    expect(vip.tier).toBe('vip');
+    expect(getUserById(user.id)?.tier).toBe('vip');
+
+    const founder = adminUpdateUser(user.id, 'set_founder', { founder: true });
+    expect(founder.isFounder).toBe(true);
+    const row = listAdminUsers().find((u) => u.id === user.id)!;
+    expect(row).toMatchObject({ tier: 'vip', isFounder: true, isBuiltinAdmin: false });
+
+    const cleared = adminUpdateUser(user.id, 'set_founder', { founder: false });
+    expect(cleared.isFounder).toBe(false);
+    expect(() => adminUpdateUser(user.id, 'set_tier', { tier: 'gold' as never })).toThrow('用户等级参数不正确');
+  });
+});

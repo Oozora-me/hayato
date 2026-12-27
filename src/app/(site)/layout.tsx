@@ -9,7 +9,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const user = await getCurrentUser();
   const viewer = await getViewer();
   const headerUser = user
-    ? { id: user.id, username: user.username, displayName: user.displayName, role: user.role, status: user.status }
+    ? { id: user.id, username: user.username, displayName: user.displayName, role: user.role, status: user.status, tier: user.tier, isFounder: user.isFounder }
     : null;
   const pendingUserCount = viewer.isAdmin ? countPendingUsers() : 0;
   return (

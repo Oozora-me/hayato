@@ -2,9 +2,11 @@ import { notFound, redirect } from 'next/navigation';
 import { BoardWorkbench } from '@/components/board/board-workbench';
 import { displayStageTitle, type WorkbenchContext, type WorkbenchGroup, type WorkbenchVariant } from '@/components/board/types';
 import type { BoardSummary } from '@/lib/server/boards';
-import { getViewer } from '@/lib/server/auth';
+import { getCurrentUser, getViewer } from '@/lib/server/auth';
+import { canEditCollection } from '@/lib/server/access';
 import { ensureSeeded } from '@/lib/server/importer';
 import { findBoardIdInTable, getBoardPageData, getBoardPbnMap } from '@/lib/server/queries';
+import { getBoardTags, listTags } from '@/lib/server/tags';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +58,15 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
   const viewer = await getViewer();
   const data = getBoardPageData(boardId, { viewer });
   if (!data) notFound();
+
+  // 打标权限：需对所属牌集有编辑权限（个人牌集本人 / 空间 owner、editor / 管理员）
+  const currentUser = await getCurrentUser();
+  const canEditTags = Boolean(
+    currentUser &&
+      canEditCollection(data.collection, { userId: currentUser.id, isAdmin: currentUser.role === 'admin' }),
+  );
+  const tagOptions = listTags().map((t) => ({ slug: t.slug, name: t.name, category: t.category, description: t.description }));
+  const boardTags = getBoardTags(data.board.id).map((t) => t.slug);
 
   // 牌桌切换：?table= 指向另一张牌桌时，跳到同一轮次同牌号在该桌的牌局
   const targetTable = sp.table?.trim();
@@ -122,6 +133,9 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
       canEdit
       initialEditing={sp.edit === '1'}
       initialPresenting={sp.present === '1' && sp.edit !== '1'}
+      initialBoardTags={boardTags}
+      tagOptions={tagOptions}
+      canEditTags={canEditTags}
     />
   );
 }

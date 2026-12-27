@@ -115,4 +115,129 @@ describe('管理后台', () => {
       await context.close();
     }
   });
+
+  test('后台编辑与打标均为弹窗：模型目录按提供方分组，用户/空间/标签/牌例标签弹窗可用', async (t) => {
+    const password = readAdminPassword();
+    if (!password) {
+      t.skip('未找到 ADMIN_PASSWORD（可通过 E2E_ADMIN_PASSWORD 指定）');
+      return;
+    }
+    const { context, page } = await openPage(browser);
+    const slug = `e2e-temp-${String(Date.now()).slice(-6)}`;
+    try {
+      await goto(page, '/admin', 800);
+      const pwInput = page.locator('input[type="password"]');
+      if (await pwInput.count()) {
+        await pwInput.fill(password);
+        await page.getByRole('button', { name: '登录', exact: true }).click();
+      }
+      await page.getByRole('button', { name: 'AI 与额度' }).waitFor({ state: 'visible', timeout: 15000 });
+
+      // 1. 可选模型目录按 provider 分组
+      await page.getByRole('button', { name: 'AI 与额度' }).click();
+      await page.waitForTimeout(900);
+      const groups = await page.locator('[data-ai-model-group]').evaluateAll((els) =>
+        els.map((el) => ({
+          provider: el.getAttribute('data-ai-model-group'),
+          models: Array.from(el.querySelectorAll('[data-ai-model-row]')).map((m) => m.getAttribute('data-ai-model-row')),
+        })),
+      );
+      assert.ok(groups.length >= 2, `模型目录应按提供方分组：${JSON.stringify(groups)}`);
+      assert.ok(groups.every((g) => g.models.length > 0), `每个提供方分组应有模型：${JSON.stringify(groups)}`);
+      const providers = groups.map((g) => g.provider);
+      assert.ok(providers.includes('zhipu') && providers.includes('deepseek'), `分组应包含智谱与 DeepSeek：${providers.join(' / ')}`);
+
+      // 2. 牌例标签：新建/编辑/删除均通过弹窗
+      await page.getByRole('button', { name: '牌例标签' }).click();
+      await page.waitForTimeout(800);
+      await page.getByRole('button', { name: '新建标签' }).click();
+      const tagModal = page.locator('[data-admin-tag-modal]');
+      await tagModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await tagModal.getAttribute('role'), 'dialog', '标签新建应为弹窗');
+      const slugInput = tagModal.getByRole('textbox', { name: /标签标识/ });
+      const nameInput = tagModal.getByRole('textbox', { name: /名称/ });
+      await slugInput.fill(slug);
+      await nameInput.fill('E2E 临时标签');
+      await tagModal.getByRole('button', { name: '创建标签' }).click();
+      await tagModal.waitFor({ state: 'hidden', timeout: 8000 });
+      const tagRow = page.locator(`[data-admin-tag-row="${slug}"]`);
+      await tagRow.waitFor({ state: 'visible', timeout: 8000 });
+
+      await tagRow.getByRole('button', { name: '编辑' }).click();
+      await tagModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await slugInput.isDisabled(), true, '编辑标签时 slug 应禁用');
+      await nameInput.fill('E2E 临时标签改');
+      await tagModal.getByRole('button', { name: '保存修改' }).click();
+      await tagModal.waitFor({ state: 'hidden', timeout: 8000 });
+      assert.ok((await tagRow.innerText()).includes('E2E 临时标签改'), '编辑后标签名称应更新');
+
+      page.once('dialog', (d) => void d.accept());
+      await tagRow.getByRole('button', { name: '删除' }).click();
+      await tagRow.waitFor({ state: 'detached', timeout: 8000 });
+
+      // 3. 用户编辑弹窗
+      await page.getByRole('button', { name: '用户管理' }).click();
+      await page.waitForTimeout(900);
+      const userRow = page.locator('[data-admin-users-list] li').first();
+      await userRow.waitFor({ state: 'visible', timeout: 8000 });
+      await userRow.getByRole('button', { name: '编辑' }).click();
+      const userModal = page.locator('[data-admin-user-modal]');
+      await userModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await userModal.getAttribute('role'), 'dialog', '用户编辑应为弹窗');
+      const userModalText = await userModal.innerText();
+      for (const word of ['用户类型与身份', '主空间与所属空间', '账号状态', '重置密码']) {
+        assert.ok(userModalText.includes(word), `用户编辑弹窗应包含「${word}」`);
+      }
+      await page.keyboard.press('Escape');
+      await userModal.waitFor({ state: 'hidden', timeout: 5000 });
+
+      // 4. 空间编辑弹窗
+      await page.getByRole('button', { name: '空间管理' }).click();
+      await page.waitForTimeout(900);
+      const spaceCard = page.locator('[data-admin-space-card]').first();
+      await spaceCard.waitFor({ state: 'visible', timeout: 8000 });
+      await spaceCard.getByRole('button', { name: '编辑空间' }).click();
+      const spaceModal = page.locator('[data-admin-space-modal]');
+      await spaceModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await spaceModal.getAttribute('role'), 'dialog', '空间编辑应为弹窗');
+      assert.equal(await spaceModal.getByRole('switch').count(), 3, '空间编辑弹窗应有 3 个开关');
+      const spaceModalText = await spaceModal.innerText();
+      for (const word of ['关联牌集', '空间成员', '保存设置']) {
+        assert.ok(spaceModalText.includes(word), `空间编辑弹窗应包含「${word}」`);
+      }
+      await spaceModal.getByRole('button', { name: '关闭', exact: true }).click();
+      await spaceModal.waitFor({ state: 'hidden', timeout: 5000 });
+
+      // 5. 牌局打标签弹窗：顶部入口与概览「编辑标签」打开同一弹窗
+      await goto(page, '/boards/8461', 1200);
+      const tagButton = page.locator('[data-board-tags-button]');
+      await tagButton.waitFor({ state: 'visible', timeout: 10000 });
+      await tagButton.click();
+      const boardModal = page.locator('[data-board-tags-modal]');
+      await boardModal.waitFor({ state: 'visible', timeout: 8000 });
+      assert.equal(await boardModal.getAttribute('role'), 'dialog', '打标签应为弹窗');
+      assert.ok((await boardModal.locator('button[aria-pressed]').count()) >= 6, '打标弹窗应列出默认标签');
+      await page.keyboard.press('Escape');
+      await boardModal.waitFor({ state: 'hidden', timeout: 5000 });
+
+      await page.getByRole('tab', { name: '概览' }).first().click();
+      await page.waitForTimeout(500);
+      const editTags = page.locator('[data-board-tags-edit]').first();
+      await editTags.waitFor({ state: 'visible', timeout: 8000 });
+      await editTags.click();
+      await boardModal.waitFor({ state: 'visible', timeout: 8000 });
+      await boardModal.getByRole('button', { name: '取消' }).click();
+      await boardModal.waitFor({ state: 'hidden', timeout: 5000 });
+    } finally {
+      // 失败时通过接口清理临时标签
+      await page
+        .evaluate(async (s) => {
+          const list = await (await fetch('/api/admin/tags', { cache: 'no-store' })).json().catch(() => ({}));
+          const target = (list.tags || []).find((x) => x.slug === s);
+          if (target) await fetch(`/api/admin/tags?id=${target.id}`, { method: 'DELETE' });
+        }, slug)
+        .catch(() => {});
+      await context.close();
+    }
+  });
 });

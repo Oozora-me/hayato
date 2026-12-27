@@ -34,6 +34,31 @@ interface ProviderInfo {
   configured: boolean;
 }
 
+interface ModelOption {
+  id: string;
+  provider: 'zhipu' | 'deepseek';
+  providerLabel: string;
+  label: string;
+  model: string;
+  free: boolean;
+  configured: boolean;
+}
+
+interface QuotaInfo {
+  used: number;
+  limit: number;
+  remaining: number;
+  deepseekEnabled: boolean;
+  deepseekUsed: number;
+  deepseekLimit: number;
+  deepseekRemaining: number;
+  globalDeepseekLimit?: number;
+  globalDeepseekUsed?: number;
+}
+
+const MODEL_KEY = 'bd-ai-model';
+const LEGACY_PROVIDER_KEY = 'bd-ai-provider';
+
 const QUICK_PROMPTS = [
   { label: '点评这副牌', text: '请点评这副牌：叫牌过程是否合理、首攻和做庄（或防守）的关键点是什么，并结合双明手结果说明实战结果如何。' },
   { label: '解释当前这一步', text: '请解释当前局面：现在是第几墩、轮到谁出牌，各候选牌的双明手结果说明什么，最优打法是哪张、为什么。' },
@@ -55,10 +80,10 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
   const contractOk = Boolean(resolved.contract && resolved.declarer);
   const nextCards = useNextCards(board, contractOk && position.legal.length > 0 && !position.allPlayed ? position : null);
 
-  const [providers, setProviders] = useState<ProviderInfo[]>([]);
-  const [defaultProvider, setDefaultProvider] = useState<'zhipu' | 'deepseek'>('zhipu');
-  const [provider, setProvider] = useState<'zhipu' | 'deepseek'>('zhipu');
-  const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const [models, setModels] = useState<ModelOption[]>([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  const [tierLabel, setTierLabel] = useState('');
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,26 +91,51 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('bd-ai-provider');
-      if (saved === 'zhipu' || saved === 'deepseek') setProvider(saved);
-    } catch {
-      /* ignore */
-    }
-    setPrefsLoaded(true);
     fetch('/api/ai/chat', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((j: { ok?: boolean; providers?: ProviderInfo[]; defaultProvider?: 'zhipu' | 'deepseek' }) => {
-        if (j.ok && j.providers) {
-          setProviders(j.providers);
-          if (j.defaultProvider) setDefaultProvider(j.defaultProvider);
+      .then(
+        (j: {
+          ok?: boolean;
+          models?: ModelOption[];
+          providers?: ProviderInfo[];
+          defaultModel?: string | null;
+          defaultProvider?: 'zhipu' | 'deepseek';
+          quota?: QuotaInfo;
+          tierLabel?: string;
+        }) => {
+          if (!j.ok) return;
+          const options: ModelOption[] = Array.isArray(j.models)
+            ? j.models
+            : (j.providers ?? []).map((p) => ({
+                id: `${p.id}:${p.model}`,
+                provider: p.id,
+                providerLabel: p.label,
+                label: p.model,
+                model: p.model,
+                free: p.id === 'zhipu',
+                configured: p.configured,
+              }));
+          if (options.length === 0) return;
+          setModels(options);
+          if (j.quota) setQuota(j.quota);
+          if (j.tierLabel) setTierLabel(j.tierLabel);
+          let saved = '';
           try {
-            if (!localStorage.getItem('bd-ai-provider') && j.defaultProvider) setProvider(j.defaultProvider);
+            saved = localStorage.getItem(MODEL_KEY) || localStorage.getItem(LEGACY_PROVIDER_KEY) || '';
           } catch {
             /* ignore */
           }
-        }
-      })
+          const legacyProvider = j.defaultProvider ?? 'zhipu';
+          const pick =
+            options.find((o) => o.id === saved) ??
+            options.find((o) => o.provider === saved && saved) ??
+            options.find((o) => o.id === j.defaultModel) ??
+            options.find((o) => o.provider === legacyProvider) ??
+            options.find((o) => o.configured) ??
+            options[0];
+          if (pick) setSelectedId(pick.id);
+        },
+      )
       .catch(() => undefined);
   }, []);
 
@@ -149,12 +199,20 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
     return parts.join('\n');
   }, [board, dd.result, line, step, resolved, contractOk, position, nextCards.cards, nextCards.status]);
 
-  const activeProvider = providers.find((p) => p.id === provider);
-  const providerUnavailable = prefsLoaded && providers.length > 0 && activeProvider && !activeProvider.configured;
+  const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null;
+  const blockedReason = !selected
+    ? null
+    : !selected.configured
+      ? `服务端尚未配置 ${selected.providerLabel}（${selected.label}）的 API Key，请联系站点管理员。`
+      : quota && quota.remaining <= 0
+        ? `今日 AI 对话额度已用完（${quota.limit} 次/天，每日北京时间 0 点重置）。充值 / 打赏或成为创始版用户可获得更高额度。`
+        : selected.provider === 'deepseek' && quota && quota.deepseekEnabled && quota.deepseekRemaining <= 0
+          ? `今日 DeepSeek 对话额度已用完（${quota.deepseekLimit} 次/天），请改用智谱 GLM 模型或明天再试。`
+          : null;
 
   const send = async (text: string) => {
     const content = text.trim();
-    if (!content || busy) return;
+    if (!content || busy || blockedReason || !selected) return;
     setError(null);
     const nextMessages: ChatItem[] = [...messages, { role: 'user', content }];
     setMessages(nextMessages);
@@ -165,7 +223,8 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          provider,
+          provider: selected.provider,
+          model: selected.model,
           boardPbn: serializeBoard(board),
           context,
           messages: nextMessages.slice(-12),
@@ -179,8 +238,10 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
         provider?: string;
         providerLabel?: string;
         fallbackFrom?: { provider: string; label: string; code: string } | null;
+        quota?: QuotaInfo;
       };
       if (!res.ok || !json.ok || !json.content) throw new Error(json.message ?? json.error ?? `调用失败（HTTP ${res.status}）`);
+      if (json.quota) setQuota(json.quota);
       if (json.fallbackFrom) {
         const reason =
           json.fallbackFrom.code === 'MODEL_BILLING'
@@ -216,15 +277,22 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
           <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
             会附带当前牌局 PBN 与双明手结果一起提问；内容由模型生成，仅供参考。
           </p>
+          {quota && (
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted" data-ai-quota>
+              今日剩余 <strong className="tnum text-ink-2">{quota.remaining}</strong> / {quota.limit} 次
+              {quota.deepseekEnabled ? ` · DeepSeek 剩余 ${quota.deepseekRemaining} / ${quota.deepseekLimit}` : ''}
+              {tierLabel ? ` · ${tierLabel}` : ''}
+            </p>
+          )}
         </div>
         <SelectField
-          value={provider}
+          value={selected?.id ?? ''}
           onChange={(e) => {
-            const id = e.target.value === 'deepseek' ? 'deepseek' : 'zhipu';
-            setProvider(id);
+            const id = e.target.value;
+            setSelectedId(id);
             setFallbackNotice(null);
             try {
-              localStorage.setItem('bd-ai-provider', id);
+              localStorage.setItem(MODEL_KEY, id);
             } catch {
               /* ignore */
             }
@@ -234,24 +302,33 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
           aria-label="切换 AI 模型"
           title="切换 AI 模型"
         >
-          {(providers.length
-            ? providers
+          {(models.length
+            ? models
             : [
-                { id: 'zhipu' as const, label: '智谱 GLM', model: 'GLM-4-Flash', configured: true },
-                { id: 'deepseek' as const, label: 'DeepSeek', model: 'deepseek-flash', configured: true },
+                {
+                  id: 'zhipu:glm-4.7-flash',
+                  provider: 'zhipu' as const,
+                  providerLabel: '智谱 GLM',
+                  label: 'GLM-4.7-Flash',
+                  model: 'glm-4.7-flash',
+                  free: true,
+                  configured: true,
+                },
               ]
-          ).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label} · {p.model}
+          ).map((m) => (
+            <option key={m.id} value={m.id} disabled={!m.configured}>
+              {m.providerLabel} · {m.label}
+              {m.free ? '' : '（付费额度）'}
+              {m.configured ? '' : '（未配置）'}
             </option>
           ))}
         </SelectField>
       </div>
 
-      {providerUnavailable && (
-        <div className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3 py-2 text-[12px] leading-relaxed text-ink-2">
+      {blockedReason && (
+        <div className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold-soft/40 px-3 py-2 text-[12px] leading-relaxed text-ink-2" data-ai-blocked-notice>
           <TriangleAlert size={14} className="mt-0.5 shrink-0 text-gold" />
-          服务端尚未配置 {activeProvider?.label}（{activeProvider?.model}）的 API Key，可在服务器 .env 中补充 ZHIPU_API_KEY / DEEPSEEK_API_KEY。
+          <span>{blockedReason}</span>
         </div>
       )}
 
@@ -271,7 +348,7 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
                 <button
                   key={q.label}
                   type="button"
-                  disabled={busy}
+                  disabled={busy || Boolean(blockedReason)}
                   onClick={() => void send(q.text)}
                   className="rounded-full border border-line bg-surface px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:border-gold/60 hover:text-ink disabled:opacity-50"
                 >
@@ -309,7 +386,7 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
               <Bot size={13} />
             </span>
             <LoaderCircle size={13} className="animate-spin-slow" />
-            {activeProvider?.label ? `${activeProvider.label} · ${activeProvider.model}` : '模型'} 正在思考…
+            {selected ? `${selected.providerLabel} · ${selected.label}` : '模型'} 正在思考…
           </div>
         )}
       </div>
@@ -327,7 +404,7 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
             <button
               key={q.label}
               type="button"
-              disabled={busy}
+              disabled={busy || Boolean(blockedReason)}
               onClick={() => void send(q.text)}
               className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted transition-colors hover:border-gold/60 hover:text-ink disabled:opacity-50"
             >
@@ -367,10 +444,11 @@ export function AiPanel({ board, line, step, messages, setMessages }: AiPanelPro
           }}
           rows={2}
           maxLength={1000}
-          placeholder="问点什么，例如：这手牌为什么首攻方块？"
-          className="min-h-[44px] flex-1 resize-none rounded-xl border border-line bg-bg/60 px-3 py-2 text-[13px] leading-relaxed text-ink placeholder:text-muted/70 focus:border-gold focus:outline-none"
+          disabled={Boolean(blockedReason) || busy}
+          placeholder={blockedReason ? '当前不可发送，请查看上方提示' : '问点什么，例如：这手牌为什么首攻方块？'}
+          className="min-h-[44px] flex-1 resize-none rounded-xl border border-line bg-bg/60 px-3 py-2 text-[13px] leading-relaxed text-ink placeholder:text-muted/70 focus:border-gold focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
-        <button type="submit" disabled={busy || !input.trim()} className="btn btn-sm btn-primary h-[44px] shrink-0">
+        <button type="submit" disabled={busy || !input.trim() || Boolean(blockedReason)} className="btn btn-sm btn-primary h-[44px] shrink-0">
           {busy ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Send size={14} />}
           发送
         </button>

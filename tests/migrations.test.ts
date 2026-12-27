@@ -34,18 +34,48 @@ afterEach(() => {
 });
 
 describe('migrations: 版本化 SQL 迁移', () => {
-  it('新库按顺序应用 v0_01、v0_02、v1_01、v1_02 并记录 schema_migrations', () => {
+  it('新库按顺序应用 v0_01、v0_02、v1_01、v1_02、v1_03 并记录 schema_migrations', () => {
     const db = getDb();
     expect(appliedMigrations(db)).toEqual([
       'v0_01_schema',
       'v0_02_seed_spaces',
       'v1_01_users_permissions',
       'v1_02_default_space_permissions',
+      'v1_03_v1_2_ai_tiers_tags_support',
     ]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
-    for (const t of ['spaces', 'collections', 'users', 'sessions', 'space_members', 'schema_migrations']) {
+    for (const t of [
+      'spaces',
+      'collections',
+      'users',
+      'sessions',
+      'space_members',
+      'schema_migrations',
+      'supporters',
+      'ai_usage',
+      'tags',
+      'board_tags',
+    ]) {
       expect(tables).toContain(t);
     }
+    const userCols = (db.prepare('PRAGMA table_info(users)').all() as unknown as { name: string }[]).map((c) => c.name);
+    expect(userCols).toContain('tier');
+    expect(userCols).toContain('is_founder');
+    const tagSlugs = (db.prepare('SELECT slug FROM tags ORDER BY sort_order').all() as unknown as { slug: string }[]).map((r) => r.slug);
+    expect(tagSlugs).toEqual([
+      'nt-continuation',
+      'single-suit-bidding',
+      'multi-suit-bidding',
+      'declarer-play',
+      'opening-lead',
+      'defense',
+    ]);
+    const supporters = db.prepare('SELECT display_name, avatar_url FROM supporters ORDER BY sort_order').all() as unknown as {
+      display_name: string;
+      avatar_url: string;
+    }[];
+    expect(supporters).toHaveLength(2);
+    expect(supporters[0]?.avatar_url).toBe('/supporters/support-1.jpg');
     const spaces = db
       .prepare('SELECT slug, is_public, allow_register, allow_member_upload FROM spaces ORDER BY sort_order')
       .all() as unknown as {
@@ -87,6 +117,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       const applied = runMigrations(db, realMigrations);
       expect(applied).toContain('v1_01_users_permissions');
       expect(applied).toContain('v1_02_default_space_permissions');
+      expect(applied).toContain('v1_03_v1_2_ai_tiers_tags_support');
       const upgraded = db
         .prepare("SELECT slug, is_public, allow_register, allow_member_upload FROM spaces WHERE slug IN ('pro-events', 'oozora', 'hegong')")
         .all() as unknown as { slug: string; is_public: number; allow_register: number; allow_member_upload: number }[];

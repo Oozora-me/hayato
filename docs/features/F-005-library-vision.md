@@ -3,7 +3,7 @@ id: F-005
 title: 本地牌库与截图识别导入
 status: released
 introduced: v0
-last_updated: 2026-12-26
+last_updated: 2026-12-28
 code:
   - src/components/library/library-view.tsx
   - src/components/library/local-collection-view.tsx
@@ -32,6 +32,7 @@ related_decisions: []
 - **录入**：支持粘贴多副 PBN、选择文件、导入现有牌集；解析复用 `F-001`。
 - **上传云端**：登录用户在本地牌库界面按「先选空间 → 再选目标牌集」双列对齐下拉选择：空间列表只包含当前用户有可上传目标的空间，服务端按「主空间优先 → 空间顺序」排序并默认选中主空间；空间 `allow_member_upload=1` 是上传总开关，关闭时该空间内任何牌集（含个人牌集与已开启 `allow_upload` 的普通牌集）都不会列出，接口直接拒绝（403），站点管理员也不例外。目标牌集列表只包含当前用户在该空间内有权限上传的牌集：普通用户为自己的个人牌集；空间 owner/editor 为空间内有编辑权限且同时公开并开启 `allow_upload=1` 的非个人牌集；站点管理员为公开且 `allow_upload=1` 的非个人牌集或自己的个人牌集。关闭「允许本地牌库上传到此牌集」或私密的非个人牌集不会列出，直接调用接口也会被拒绝。上传成功后在目标牌集下新建轮次。
 - **截图识别**：弹窗关闭时清空已选图片/识别结果/导入状态，重新打开不会残留上一张图；识别完成后自动滚动到结果区，导入成功以底部 Toast 提示并可直达牌局；图片选择后可放大预览；前端发送到服务端 `/api/vision`，服务端调用配置的视觉模型（`src/lib/server/vision.ts` / `vision-config.ts`）识别四家手牌、发牌人、叫牌等；边界手牌修复逻辑在 `vision-hands.ts`；返回 PBN 供确认导入。
+- **截图识别模型选择（v1.2）**：弹窗提供「识别方式：站点内置模型 / 我的 API Key」切换（`data-vision-source-panel`）。站点内置模式展示服务端按账号等级返回的可用视觉模型下拉、今日剩余额度与等级（游客/普通用户仅智谱 GLM；充值/创始版或后台开放后的普通用户可选 DeepSeek），并把选中的 `provider + model` 随请求提交，服务端按权限与额度校验；自定义 Key 模式填写 Base URL / 模型名 / API Key，仅保存在浏览器 localStorage，请求走自带 Key 路径、不占用站点额度（60 次/10 分钟 IP 限流）。即使浏览器里此前保存过自定义 Key，重新打开弹窗也默认展示内置模型选择器（只有服务端没有可用内置模型时才自动切到自定义 Key），随时可手动切换，避免旧配置把内置模型入口隐藏。
 - 模型/接口配置由服务端环境变量控制，前端不接触 Key。
 - 请求容错：`requestContent` 对瞬时网络失败（连接被重置、DNS 抖动等）最多重试 2 次（共 3 次尝试，间隔 250ms/750ms）；fetch 失败后的 `node:http/https` 直连使用 `agent: false` 全新连接，避免复用已断开的 keep-alive 连接；超时不重试；网络与模型 HTTP 错误写入服务端日志（`[vision] ...`）。
 
@@ -58,3 +59,5 @@ related_decisions: []
 | 2026-12-26 | v1.1 | fix/ui-interaction-polish | 上传选择控件双列对齐修复错位；截图识别弹窗关闭重置状态、结果自动滚动、导入成功 Toast 提示 | 单测/E2E |
 | 2026-12-26 | v1.1 | fix/collection-modal-upload-gate | 非个人牌集上传严格校验 `allow_upload=1` 且公开；关闭上传的牌集不出现在目标列表，接口拒绝空间编辑者越权上传 | 单测/E2E |
 | 2026-12-26 | v1.1 | fix/space-collections-upload-gate | 空间 `allow_member_upload=0` 时所有牌集不可作为上传目标（含站点管理员上传 Oozora「牌友上传」）；空间管理展示关联牌集 | 单测/E2E |
+| 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 截图识别改为按等级可用模型（GLM 免费视觉模型 / 充值·创始版可用 DeepSeek）、展示今日剩余额度与模型选择；自带 Key 仍走自定义接口不耗站点额度（60 次/10 分钟 IP 限流）；本地牌局支持牌例标签（IndexedDB 保存） | 单测/类型检查/构建 |
+| 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 修复保存过自定义 Key 后看不到内置模型选择器：识别方式改为显式切换「站点内置模型 / 我的 API Key」，默认内置模型并始终显示模型下拉与额度；自定义 Key 设置收进独立面板 | 类型检查/单测/浏览器实测 |

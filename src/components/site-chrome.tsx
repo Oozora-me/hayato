@@ -88,6 +88,8 @@ export interface HeaderUser {
   displayName: string;
   role: 'user' | 'admin';
   status?: 'pending' | 'active' | 'disabled';
+  tier?: 'normal' | 'vip';
+  isFounder?: boolean;
 }
 
 export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 }: { user?: HeaderUser | null; isAdmin?: boolean; pendingUserCount?: number }) {
@@ -143,6 +145,8 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-primary-ink">{initial}</span>
               <span className="max-w-24 truncate">{user.displayName}</span>
+              {user.isFounder && <span className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">创始版</span>}
+              {!user.isFounder && user.tier === 'vip' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">充值</span>}
               {user.status === 'pending' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">待审核</span>}
             </Link>
           ) : (

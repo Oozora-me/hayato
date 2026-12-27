@@ -1,4 +1,7 @@
 import type { BoardSummaryFields } from '@/lib/core/meta';
+import type { BoardTagOption } from '@/lib/core/tags';
+
+export type { BoardTagOption };
 
 export interface WorkbenchVariant extends BoardSummaryFields {
   id: string;

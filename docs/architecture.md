@@ -1,6 +1,6 @@
 # Hayato 系统架构说明
 
-> 最后更新：2026-12-26（v1：用户体系与空间权限）
+> 最后更新：2026-12-27（v1.2：用户等级、AI 额度与牌例标签）
 
 ## 1. 系统定位与边界
 
@@ -34,8 +34,8 @@ src/
                           play-line/assumed-contract/analysis-mode/dd/...
   lib/client/             Worker 客户端、IndexedDB 本地库、DD 缓存、候选结果 Hook
   lib/server/             db、migrations、queries、importer、boards、auth、access、
-                          users、passwords、captcha、api、analytics、ai、vision、
-                          rate-limit、system-status
+                          users、supporters、tags、passwords、captcha、api、analytics、
+                          ai、ai-policy、vision、rate-limit、system-status
 db/migrations/            版本化 SQL 迁移（唯一 Schema 来源）
   workers/dd.worker.ts    DDS WASM 求解 Worker（串行队列）
 scripts/                  备份、冒烟、种子/抓取、引导视频录制
@@ -64,11 +64,16 @@ spaces (id, slug UNIQUE, title, subtitle, description, is_public,
 
 users (id, username UNIQUE COLLATE NOCASE, phone UNIQUE NULL, display_name,
        password_hash, role('user'|'admin'), status('pending'|'active'|'disabled'),
-       created_at, last_login_at)
+       tier('normal'|'vip'), is_founder, created_at, last_login_at)
 sessions (token_hash PK, user_id, expires_at, created_at, last_seen_at, ip, user_agent)
 space_members (space_id, user_id, role('owner'|'editor'|'viewer'), is_primary, created_at, PK(space_id,user_id))
+supporters (id, display_name, avatar_url, message, badge, amount_label, is_visible, sort_order, ...)
+ai_usage (day, scope('user'|'guest'|'global'), scope_key, feature('chat'|'vision'), provider, count, updated_at,
+          PK(day,scope,scope_key,feature,provider))
+tags (id, slug UNIQUE, name, category, description, sort_order)
+board_tags (board_id, tag_id, source('manual'|'ai'), created_by, created_at, PK(board_id,tag_id))
 
-settings (key PK, value)
+settings (key PK, value)                # ai_policy 存每日额度与普通用户 DeepSeek 开关
 feedback (id, message, contact, page, created_at)
 page_views (id, path, referrer, visitor, created_at)
 schema_migrations (version PK, applied_at)
@@ -98,7 +103,9 @@ schema_migrations (version PK, applied_at)
 - **编辑器**：仅编辑「牌型」「叫牌」，清除与原有打牌/标签冲突的字段；首攻按叫牌与庄家推导。
 - **导出**：`/api/export?board=|round=|collection=` 输出标准 PBN。
 - **访问统计**：前端自动 `POST /api/analytics/view`，按 IP+UA+日期哈希生成匿名每日 visitor，不存原始 IP/UA；后台聚合看板。
-- **AI / 识别**：服务端 `src/lib/server/ai.ts`、`vision.ts` 调用外部模型/识图服务，Key 只从环境变量读取，不落库、不下发客户端。AI 点评记录由工作台按牌局保存在前端层（切换标签不丢）；首选模型余额不足（402）/鉴权失败/限流/网络不可用时自动切换到另一个已配置模型并在界面提示。
+- **AI / 识别**：服务端 `src/lib/server/ai.ts`、`ai-policy.ts`、`vision.ts` 调用外部模型/识图服务；按「场景（chat / vision）× 等级（normal / vip）」选用不同环境变量 Key（`ZHIPU_CHAT_API_KEY` / `ZHIPU_VISION_API_KEY` / `DEEPSEEK_*_NORMAL|VIP_API_KEY`），旧 `ZHIPU_API_KEY` / `DEEPSEEK_API_KEY` 仅兜底；Key 只从环境变量读取，不落库、不下发客户端，后台「AI 与额度」仅展示脱敏状态。模型目录固定于 `AI_MODELS`（GLM 免费文本/视觉列表 + DeepSeek `deepseek-flash`），接口层按等级与后台开关校验模型权限；每日额度按北京时间自然日记入 `ai_usage`（游客按 IP 哈希、登录用户按 userId、全站 DeepSeek 兜底），调用前事务预占、失败归还、自动回退转移计数。默认：游客 3 图/10 句，普通 10/30（DeepSeek 默认关），充值/创始 50/150（DeepSeek 20/60），全站 DeepSeek 100/天（见 F-013）。AI 点评记录由工作台按牌局保存在前端层（切换标签不丢）；首选模型余额不足（402）/鉴权失败/限流/网络不可用时自动切换到当前等级可用且已配置的备用模型并在界面提示。
+- **用户等级与赞赏**：`users.tier`（normal / vip）与 `users.is_founder` 由管理员在后台设置；充值、创始版与管理员在 AI 权限中按最高等级 `vip` 处理，顶栏与 `/me` 展示徽章。赞赏支持爱发电外链与微信收款码（静态图片 `public/support/wechat-qr.jpg`，不收集转账记录）；首页底部弱化展示 `supporters` 赞赏墙，后台可增删改/隐藏/上传头像（存 `data/uploads/supporters/`）。
+- **牌例标签**：`tags` 与 `board_tags`（`source` 预留 `ai`）；`src/lib/server/tags.ts` 维护目录与保存逻辑。`PUT /api/boards/[id]/tags` 先以 `canEditCollection()` 校验编辑权限（管理员、空间 owner/editor、个人牌集本人），前端概览面板展示与编辑；本地牌库标签存 IndexedDB `LocalBoard.tags`（见 F-015）。
 
 ## 7. 部署与运行
 

@@ -16,14 +16,16 @@ Hayato（命名来自《家庭教师》狱寺隼人）是一个面向**桥牌复
 | 投屏演示模式 | 一键进入全屏投屏，双栏大牌桌 + 讲解面板；`←` `→` 跨牌局连续演示，`Esc` 退出；URL 带 `?present=1` 可刷新 / 分享；牌桌右下角可按座位遮挡手牌（工作台与投屏通用，演示时隐藏指定玩家的牌） |
 | 双明手分析 | `bridge-dds`（WASM）在浏览器 Worker 中运行，生成 4×5 定约表、Par、最佳定约与实战对比，结果缓存在 `localStorage`；点任意墩数格子可按该定约（由墩数推导阶数，如 13 墩 → 7NT、庄家=列、首攻=庄家左手）直接开始出牌分析，无需先录叫牌 |
 | 牌局编辑器 | 可视化编辑牌型（逐张点选 / 粘贴 Deal / 随机发牌）与叫牌（叫牌卡，自动校验合法性）；原始打牌记录与标签保持只读（在概览中查看），编辑叫牌会自动清理冲突的 Contract / Declarer 标签与失效首攻设置 |
-| AI 牌局助教 | 可选智谱 GLM / DeepSeek（`deepseek-flash` 默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；聊天记录按牌局保留在工作台层，切换标签不丢；主模型余额不足/鉴权失败/限流时自动切换另一个已配置模型；API Key 仅存服务端环境变量 |
-| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏，无需登录、不上传服务器；登录后先选有上传权限的空间（主空间优先），再选目标牌集上传云端（普通用户为各空间个人牌集；空间编辑者/管理员仅可选公开且开启「允许本地牌库上传到此牌集」的非个人牌集） |
+| AI 牌局助教 | 可选智谱 GLM 免费模型（`glm-4.7-flash` / `glm-4-flash-250414`）或 DeepSeek（`deepseek-flash`，默认关闭深度思考避免思考耗尽正文 token），附带当前牌局 PBN 与双明手结果；聊天记录按牌局保留在工作台层，切换标签不丢；主模型余额不足/鉴权失败/限流时自动切换当前等级可用且已配置的备用模型；按账号等级每日限量（游客 10 句、普通 30 句、充值/创始 150 句，普通用户 DeepSeek 默认关闭、后台可开启），接口层校验模型权限，Key 仅存服务端环境变量 |
+| 本地牌库 | `/library` 拖入 / 粘贴任意 PBN，直接在浏览器 IndexedDB 中浏览、编辑、投屏、打标签，无需登录、不上传服务器；登录后先选有上传权限的空间（主空间优先），再选目标牌集上传云端（普通用户为各空间个人牌集；空间编辑者/管理员仅可选公开且开启「允许本地牌库上传到此牌集」的非个人牌集） |
+| 牌例标签 | 牌局「概览」可手动打标（无将后续进程、单套牌叫牌、多套牌叫牌、坐庄、首攻、防守），按所属牌集的编辑权限（管理员 / 空间 owner·editor / 个人牌集本人）校验；本地牌局标签存浏览器；`board_tags.source` 预留后续 AI 自动打标 |
 | 空间与牌集 | 空间 → 牌集 两级组织；内置三个默认公开空间：专业赛事空间、Oozora空间、合工之家空间（合肥工人文化宫）；默认仅合工之家开放注册与允许上传。后台「空间管理」可配置公开/开放注册/允许上传开关与成员角色（owner/editor/viewer），并展示每个空间的关联牌集（「允许上传」为空间总开关，关闭后空间内所有牌集均不可上传） |
-| 用户与审核 | 用户名 + 手机号 + 密码 + 图形验证码注册；新账号默认待审核（只读），管理员审核通过后自动创建个人牌集并可上传；个人中心可改名/改密/切换牌集公开或私密；后台「用户管理」可审核、禁用、重置密码与调整角色；顶栏管理入口仅管理员登录后显示 |
+| 用户与审核 | 用户名 + 手机号 + 密码 + 图形验证码注册；新账号默认待审核（只读），管理员审核通过后自动创建个人牌集并可上传；个人中心可改名/改密/切换牌集公开或私密；后台「用户管理」可审核、禁用、重置密码、调整角色，并设置用户等级（普通 / 充值）与「创始版」标识；充值 / 创始版与管理员享更高 AI 额度与 DeepSeek 模型；顶栏管理入口仅管理员登录后显示 |
+| 赞赏与赞赏墙 | 赞赏弹窗保留爱发电并新增微信转账收款码（仅展示收款码，不收集转账记录）；首页底部弱化展示赞赏墙（头像、名称、徽章、留言）；后台「赞赏墙」可新增/编辑/隐藏/排序与上传头像（存 `data/uploads/supporters/`） |
 | 服务器状态 | 管理后台「服务器状态」实时查看 CPU/内存/磁盘/负载、Node 进程内存、SQLite 与备份文件大小及资源阈值提醒 |
 | 赛事存档 | 内置 2026 USBC 公开组 / 混合组真实存档（72 份 PBN、8460 条记录）；按 空间 → 牌集 → 阶段 → 轮次 → 牌桌 浏览，开闭室对照并计算 IMP |
-| 管理后台 | 管理员账号登录（`/admin` 管理员密码应急入口会以内置管理员身份登录）；空间 / 用户 / 牌集 / 阶段 / 轮次 / 牌局管理；牌集弹窗编辑；批量导入 PBN；导出 API；反馈查看；访问统计看板；服务器状态 |
-| 更新日志 | 内置 `src/lib/changelog.ts`（当前版本 `v1.1`），新版本首次访问自动弹出更新弹窗；页脚可随时重新打开；已读版本记在 localStorage |
+| 管理后台 | 管理员账号登录（`/admin` 管理员密码应急入口会以内置管理员身份登录）；空间 / 用户 / 牌集 / 阶段 / 轮次 / 牌局管理；牌集弹窗编辑；批量导入 PBN；导出 API；反馈查看；访问统计看板；赞赏墙管理；「AI 与额度」（API Key 脱敏状态、各档每日额度、今日用量）；服务器状态 |
+| 更新日志 | 内置 `src/lib/changelog.ts`（当前版本 `v1.2`），新版本首次访问自动弹出更新弹窗；页脚可随时重新打开；已读版本记在 localStorage |
 | 访问统计 | 站点页面自动上报访问（`/admin`、`/api` 除外），按 IP+UA+日期哈希生成每日匿名访客 ID，不保存原始 IP/UA |
 | 导出 | `/api/export?board=<id>`、`?round=<id>`、`?collection=<slug>` 导出标准 PBN |
 | 主题与响应式 | 纸感浅色 + 墨绿深色双主题；桌面 / 移动端自适应；禁用文本自动缩放，并在手机/微信最小字号放大时自动切换牌桌自适应高度布局，保证 52 张牌完整可见 |
@@ -75,7 +77,7 @@ SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线
 ### 数据保留与存储升级约定
 
 - 所有数据库变更只做**增量迁移**（`CREATE TABLE IF NOT EXISTS` / `ensureColumn` / 回填 `WHERE ... IS NULL`），不删除、不重建既有表；升级前用 `npm run backup` 生成一致性快照。
-- 当前数据模型：`spaces → collections → stages → rounds → boards` + `users / sessions / space_members`（另含 `settings / feedback / page_views / schema_migrations`）。数据库变更只通过 `db/migrations/*.sql` 版本化迁移；未来迁移到 PostgreSQL 等存储时保持主键与关系，只需迁移数据访问层。
+- 当前数据模型：`spaces → collections → stages → rounds → boards` + `users / sessions / space_members / supporters / ai_usage / tags / board_tags / settings / feedback / page_views / schema_migrations`。数据库变更只通过 `db/migrations/*.sql` 版本化迁移；未来迁移到 PostgreSQL 等存储时保持主键与关系，只需迁移数据访问层。
 - 预发布环境 `https://hayato-stg.oozora.top` 使用独立目录与独立数据库；发布流程为功能分支 → stg 验证（smoke + 完整 E2E）→ 合并 main → 备份生产后部署 prod。部署前备份 `data/bridge.db` 到 `data/backups/`，部署后核对牌集 / 轮次 / 牌局数量与升级前一致。详细约定见 `AGENTS.md` 与 `docs/operations/deployment.md`。
 
 `scripts/smoke.mjs` 会检查首页（含教程视频引用）、赛事列表 / 详情、逐级发现并访问轮次与牌局工作台、本地牌库、管理后台、私密牌集非 5xx、教程视频静态资源和埋点接口；任何一项失败会以退出码 1 结束。
@@ -100,6 +102,14 @@ SMOKE_BASE_URL=https://hayato.oozora.top node scripts/smoke.mjs   # 部署后线
 | `DATABASE_PATH` | `./data/bridge.db` | SQLite 数据文件位置 |
 | `COOKIE_SECURE` | `0` | HTTPS 部署时设为 `1`，登录 Cookie 仅走 HTTPS |
 | `SEED_DIR` | `./seed` | 内置种子数据目录 |
+| `ZHIPU_CHAT_API_KEY` | 无 | 智谱 GLM 免费文本模型（AI 对话） |
+| `ZHIPU_VISION_API_KEY` | 无 | 智谱 GLM 免费视觉模型（截图识别） |
+| `DEEPSEEK_CHAT_NORMAL_API_KEY` | 无 | DeepSeek AI 对话（普通用户，后台开启后使用） |
+| `DEEPSEEK_CHAT_VIP_API_KEY` | 无 | DeepSeek AI 对话（充值 / 创始版 / 管理员） |
+| `DEEPSEEK_VISION_NORMAL_API_KEY` | 无 | DeepSeek 截图识别（普通用户，后台开启后使用） |
+| `DEEPSEEK_VISION_VIP_API_KEY` | 无 | DeepSeek 截图识别（充值 / 创始版 / 管理员） |
+
+> 以上 AI Key 只写在服务器 `.env` / 本地 `.env.local`，禁止提交仓库；旧变量 `ZHIPU_API_KEY` / `DEEPSEEK_API_KEY` 仅作兜底。每日额度与普通用户 DeepSeek 开关在后台「AI 与额度」维护，当前默认值见 `docs/features/F-013-ai-quota-keys.md`。
 
 ## 目录结构
 

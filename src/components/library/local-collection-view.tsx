@@ -5,9 +5,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, TriangleAlert } from 'lucide-react';
 import { BoardWorkbench } from '@/components/board/board-workbench';
 import type { WorkbenchContext, WorkbenchGroup, WorkbenchVariant } from '@/components/board/types';
+import type { BoardTagOption } from '@/lib/core/tags';
+import { DEFAULT_BOARD_TAGS } from '@/lib/core/tags';
 import {
   getLocalCollection,
   updateLocalBoard,
+  updateLocalBoardTags,
   type LocalCollection,
 } from '@/lib/client/local-store';
 
@@ -23,11 +26,37 @@ const CONTEXT_BASE = {
   backLabel: '返回本地牌库',
 };
 
+const EMPTY_LOCAL_TAGS: string[] = [];
+
 export function LocalCollectionView({ collectionId, initialEditing = false }: LocalCollectionViewProps) {
   const [collection, setCollection] = useState<LocalCollection | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  const [tagOptions, setTagOptions] = useState<BoardTagOption[]>(DEFAULT_BOARD_TAGS);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/tags', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (json: { ok?: boolean; tags?: { slug: string; name: string; category: string; description?: string }[] } | null) => {
+          if (!alive || !json?.ok || !Array.isArray(json.tags) || json.tags.length === 0) return;
+          setTagOptions(
+            json.tags.map((t) => ({
+              slug: t.slug,
+              name: t.name,
+              category: t.category,
+              description: t.description ?? '',
+            })),
+          );
+        },
+      )
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -101,6 +130,18 @@ export function LocalCollectionView({ collectionId, initialEditing = false }: Lo
     [collectionId],
   );
 
+  const handleSaveTags = useCallback(
+    async (variantId: string, tags: string[]) => {
+      const updated = await updateLocalBoardTags(collectionId, variantId, tags);
+      if (!updated) throw new Error('本地牌集不存在，可能已被删除');
+      setCollection(updated);
+    },
+    [collectionId],
+  );
+
+  const currentBoard = collection?.boards.find((b) => b.id === currentVariant?.id) ?? null;
+  const currentBoardTags = currentBoard?.tags ?? EMPTY_LOCAL_TAGS;
+
   if (!loaded) {
     return (
       <div className="container-page py-8">
@@ -153,6 +194,10 @@ export function LocalCollectionView({ collectionId, initialEditing = false }: Lo
       initialEditing={initialEditing}
       onNavigate={handleNavigate}
       onPersist={handlePersist}
+      initialBoardTags={currentBoardTags}
+      tagOptions={tagOptions}
+      canEditTags
+      onSaveTags={handleSaveTags}
     />
   );
 }

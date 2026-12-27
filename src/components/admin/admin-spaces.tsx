@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, TriangleAlert, Upload, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Save, Trash2, TriangleAlert, Upload, UserPlus, X } from 'lucide-react';
 import { SelectField } from '@/components/select-field';
 import { Switch } from '@/components/switch';
 import { ToastViewport, useToast } from '@/components/toast';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 interface AdminSpaceMember {
   userId: number;
@@ -47,6 +48,12 @@ interface SimpleUser {
   displayName: string;
   role: 'user' | 'admin';
   status: 'active' | 'disabled';
+}
+
+interface SpaceSettingsForm {
+  isPublic: boolean;
+  allowRegister: boolean;
+  allowMemberUpload: boolean;
 }
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', editor: '编辑者', viewer: '只读成员' };
@@ -175,6 +182,29 @@ export function AdminSpaces({ onEditCollection }: { onEditCollection?: (collecti
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState<SpaceSettingsForm | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  const editingSpace = useMemo(() => spaces.find((s) => s.id === editingId) ?? null, [spaces, editingId]);
+  useBodyScrollLock(editingSpace !== null);
+
+  const closeEditor = () => {
+    if (savingSettings) return;
+    setEditingId(null);
+    setEditForm(null);
+    setError(null);
+  };
+
+  useEffect(() => {
+    if (!editingSpace) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !savingSettings && busyKey === null) closeEditor();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingSpace, savingSettings, busyKey]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -201,24 +231,38 @@ export function AdminSpaces({ onEditCollection }: { onEditCollection?: (collecti
     void load();
   }, [load]);
 
-  const patchSpace = async (space: AdminSpaceRow, patch: Partial<Pick<AdminSpaceRow, 'isPublic' | 'allowRegister' | 'allowMemberUpload'>>, okText: string) => {
-    if (busyKey) return;
-    setBusyKey(`${space.id}:settings`);
+  const openEditor = (space: AdminSpaceRow) => {
+    setEditingId(space.id);
+    setEditForm({ isPublic: space.isPublic, allowRegister: space.allowRegister, allowMemberUpload: space.allowMemberUpload });
+    setError(null);
+  };
+
+  const settingsDirty = Boolean(
+    editingSpace &&
+      editForm &&
+      (editingSpace.isPublic !== editForm.isPublic ||
+        editingSpace.allowRegister !== editForm.allowRegister ||
+        editingSpace.allowMemberUpload !== editForm.allowMemberUpload),
+  );
+
+  const saveSettings = async () => {
+    if (!editingSpace || !editForm || savingSettings || !settingsDirty) return;
+    setSavingSettings(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/spaces/${space.id}`, {
+      const res = await fetch(`/api/admin/spaces/${editingSpace.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
+        body: JSON.stringify(editForm),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? '保存失败');
-      showToast(okText);
+      showToast(`空间「${editingSpace.title}」设置已保存`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : '保存失败');
     } finally {
-      setBusyKey(null);
+      setSavingSettings(false);
     }
   };
 
@@ -265,14 +309,14 @@ export function AdminSpaces({ onEditCollection }: { onEditCollection?: (collecti
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12.5px] leading-relaxed text-muted">
-          配置空间的公开 / 注册 / 允许上传开关，并维护成员角色（owner / editor / viewer）。「允许上传」是空间总开关：关闭后空间内所有牌集（含个人牌集与已开启上传的普通牌集）都不会出现在上传目标中。个人牌集始终仅由本人与站点管理员编辑；空间 owner / editor 可见公开的成员个人牌集。
+          配置空间的公开 / 注册 / 允许上传开关，并维护成员角色（owner / editor / viewer）。「允许上传」是空间总开关：关闭后空间内所有牌集（含个人牌集与已开启上传的普通牌集）都不会出现在上传目标中。点击卡片右侧「编辑空间」在弹窗中修改设置与成员。
         </p>
         <button type="button" onClick={() => void load()} disabled={loading} className="btn btn-sm btn-surface">
           {loading ? <LoaderCircle size={13} className="animate-spin-slow" /> : <RefreshCw size={13} />} 刷新
         </button>
       </div>
 
-      {error && (
+      {error && !editingSpace && (
         <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" />
           <span>{error}</span>
@@ -283,198 +327,287 @@ export function AdminSpaces({ onEditCollection }: { onEditCollection?: (collecti
           <LoaderCircle size={15} className="animate-spin-slow" /> 正在加载空间…
         </div>
       ) : (
-        <ul className="space-y-4">
-          {spaces.map((s) => {
-            const settingBusy = busyKey === `${s.id}:settings`;
-            return (
-              <li key={s.id} className="card p-4 sm:p-5" data-admin-space-card>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-display text-[21px] font-bold tracking-tight text-ink">{s.title}</h3>
-                      <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted">{s.slug}</span>
-                    </div>
-                    {s.subtitle && <p className="mt-0.5 text-[12.5px] text-ink-2">{s.subtitle}</p>}
-                    {s.description && <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-muted">{s.description}</p>}
+        <ul className="space-y-3">
+          {spaces.map((s) => (
+            <li key={s.id} className="card p-4 sm:p-5" data-admin-space-card>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-display text-[21px] font-bold tracking-tight text-ink">{s.title}</h3>
+                    <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted">{s.slug}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        s.isPublic ? 'bg-primary-soft text-primary' : 'bg-surface-2 text-muted'
+                      }`}
+                    >
+                      {s.isPublic ? '公开空间' : '私密空间'}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        s.allowRegister ? 'bg-gold-soft text-gold' : 'bg-surface-2 text-muted'
+                      }`}
+                    >
+                      {s.allowRegister ? '开放注册' : '不开放注册'}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        s.allowMemberUpload ? 'bg-primary-soft text-primary' : 'bg-surface-2 text-muted'
+                      }`}
+                    >
+                      {s.allowMemberUpload ? '允许上传' : '禁止上传'}
+                    </span>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {settingBusy && <LoaderCircle size={14} className="animate-spin-slow text-muted" aria-label="正在保存空间设置" />}
-                    <span className="chip shrink-0">{s.members.length} 位成员</span>
+                  {s.subtitle && <p className="mt-0.5 text-[12.5px] text-ink-2">{s.subtitle}</p>}
+                  {s.description && <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-muted">{s.description}</p>}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted">
+                    <span>{s.members.length} 位成员</span>
+                    <span>{s.collections.length} 个关联牌集</span>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openEditor(s)}
+                  className="btn btn-sm btn-surface shrink-0"
+                  data-admin-space-edit
+                  title="编辑空间设置、成员与关联牌集"
+                >
+                  <Pencil size={13} /> 编辑空间
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
-                <div className="mt-3 grid gap-2 border-t border-line/70 pt-3 sm:grid-cols-3">
+      {editingSpace && editForm && (
+        <div
+          className="fixed inset-0 z-[130] flex items-start justify-center overflow-y-auto bg-black/55 p-4 py-8 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="space-editor-title"
+          data-admin-space-modal
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeEditor();
+          }}
+        >
+          <div className="animate-pop my-auto flex max-h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-float)]">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <div className="eyebrow">空间管理</div>
+                <h2 id="space-editor-title" className="mt-1 flex flex-wrap items-center gap-2 font-display text-[21px] font-bold tracking-tight text-ink">
+                  <span className="truncate">编辑空间：{editingSpace.title}</span>
+                  <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-normal text-muted">{editingSpace.slug}</span>
+                </h2>
+                {editingSpace.subtitle && <p className="mt-0.5 text-[12px] text-ink-2">{editingSpace.subtitle}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={closeEditor}
+                disabled={savingSettings}
+                className="btn-icon h-8 w-8 shrink-0"
+                aria-label="关闭空间编辑弹窗"
+                title="关闭（Esc）"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+              {error && (
+                <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
+                  <TriangleAlert size={15} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <section>
+                <h3 className="text-[13px] font-semibold text-ink">基本设置</h3>
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   <SettingSwitch
                     label="公开空间"
-                    hint={s.isPublic ? '所有人可浏览空间与公开牌集' : '仅空间成员与站点管理员可见'}
-                    checked={s.isPublic}
-                    onChange={() =>
-                      void patchSpace(s, { isPublic: !s.isPublic }, `空间「${s.title}」已设为${s.isPublic ? '私密' : '公开'}（仅成员与管理员可见）`)
-                    }
-                    disabled={settingBusy}
+                    hint={editForm.isPublic ? '所有人可浏览空间与公开牌集' : '仅空间成员与站点管理员可见'}
+                    checked={editForm.isPublic}
+                    onChange={() => setEditForm((f) => (f ? { ...f, isPublic: !f.isPublic } : f))}
+                    disabled={savingSettings}
                     title="公开空间所有人可浏览；私密空间仅空间成员与站点管理员可见"
                   />
                   <SettingSwitch
                     label="开放注册"
-                    hint={s.allowRegister ? '新用户注册时可选择该空间' : '不开放新用户注册'}
-                    checked={s.allowRegister}
-                    onChange={() => void patchSpace(s, { allowRegister: !s.allowRegister }, `空间「${s.title}」已${s.allowRegister ? '关闭' : '开放'}注册`)}
-                    disabled={settingBusy}
+                    hint={editForm.allowRegister ? '新用户注册时可选择该空间' : '不开放新用户注册'}
+                    checked={editForm.allowRegister}
+                    onChange={() => setEditForm((f) => (f ? { ...f, allowRegister: !f.allowRegister } : f))}
+                    disabled={savingSettings}
                     title="开放注册后，新用户注册时可选择该空间作为主空间并自动加入"
                   />
                   <SettingSwitch
                     label="允许上传"
-                    hint={s.allowMemberUpload ? '成员可建个人牌集，空间内开启上传的牌集可接收上传' : '空间内所有牌集均不可作为上传目标'}
-                    checked={s.allowMemberUpload}
-                    onChange={() =>
-                      void patchSpace(
-                        s,
-                        { allowMemberUpload: !s.allowMemberUpload },
-                        `空间「${s.title}」已${s.allowMemberUpload ? '关闭' : '开启'}上传`,
-                      )
-                    }
-                    disabled={settingBusy}
+                    hint={editForm.allowMemberUpload ? '成员可建个人牌集，空间内开启上传的牌集可接收上传' : '空间内所有牌集均不可作为上传目标'}
+                    checked={editForm.allowMemberUpload}
+                    onChange={() => setEditForm((f) => (f ? { ...f, allowMemberUpload: !f.allowMemberUpload } : f))}
+                    disabled={savingSettings}
                     title="空间上传总开关：关闭后空间内所有牌集（含个人牌集与开启上传的普通牌集）都无法接收上传"
                   />
                 </div>
+                {settingsDirty && (
+                  <p className="mt-2 text-[11.5px] text-gold">有未保存的设置修改，点击右下角「保存设置」生效。</p>
+                )}
+              </section>
 
-                <div className="mt-4" data-admin-space-collections>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">关联牌集</div>
-                    <span className="text-[11.5px] text-muted">{s.collections.length} 个</span>
-                  </div>
-                  {s.collections.length === 0 ? (
-                    <div className="mt-2 rounded-xl border border-dashed border-line px-3 py-3 text-[12.5px] text-muted">还没有关联牌集。</div>
-                  ) : (
-                    <ul className="mt-2 grid gap-2 lg:grid-cols-2">
-                      {s.collections.map((c) => {
-                        const uploadActive = c.allowUpload && s.allowMemberUpload;
-                        return (
-                          <li
-                            key={c.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2.5"
-                            data-admin-space-collection
-                          >
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-[13px] font-medium text-ink">{c.title}</span>
-                                <span
-                                  className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-medium ${
-                                    c.isPublic ? 'bg-primary-soft text-primary' : 'bg-surface-2 text-muted'
-                                  }`}
-                                >
-                                  {c.isPublic ? '公开' : '私密'}
-                                </span>
-                                {c.isPersonal && (
-                                  <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10.5px] font-medium text-gold">
-                                    个人牌集{c.ownerName ? ` · ${c.ownerName}` : ''}
-                                  </span>
-                                )}
-                                {uploadActive && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-1.5 py-0.5 text-[10.5px] font-medium text-primary">
-                                    <Upload size={10} /> 允许上传
-                                  </span>
-                                )}
-                                {c.allowUpload && !s.allowMemberUpload && (
-                                  <span
-                                    className="rounded-full bg-danger-soft px-1.5 py-0.5 text-[10.5px] font-medium text-danger"
-                                    title="牌集已开启「允许本地牌库上传」，但所在空间未开启「允许上传」，当前不会生效"
-                                  >
-                                    上传开关未生效（空间已关闭）
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-0.5 font-mono text-[11px] text-muted">/{c.slug}</div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-1">
-                              {onEditCollection && (
-                                <button
-                                  type="button"
-                                  onClick={() => onEditCollection(c.id)}
-                                  className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
-                                  title={`编辑牌集「${c.title}」`}
-                                  aria-label={`编辑牌集 ${c.title}`}
-                                >
-                                  <Pencil size={12} />
-                                </button>
-                              )}
-                              <Link
-                                href={`/events/${c.slug}`}
-                                target="_blank"
-                                className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
-                                title={`查看牌集「${c.title}」`}
-                                aria-label={`查看牌集 ${c.title}`}
-                              >
-                                <ExternalLink size={12} />
-                              </Link>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
+              <section data-admin-space-collections>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[13px] font-semibold text-ink">关联牌集</h3>
+                  <span className="text-[11.5px] text-muted">{editingSpace.collections.length} 个</span>
                 </div>
-
-                <div className="mt-4">
-                  <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">空间成员</div>
-                  {s.members.length === 0 ? (
-                    <div className="mt-2 rounded-xl border border-dashed border-line px-3 py-3 text-[12.5px] text-muted">还没有成员。</div>
-                  ) : (
-                    <ul className="mt-2 divide-y divide-line/70 rounded-xl border border-line">
-                      {s.members.map((m) => {
-                        const memberBusy = busyKey === `${s.id}:member:${m.userId}`;
-                        return (
-                          <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
-                                <span className="font-medium text-ink">{m.displayName}</span>
-                                <span className="text-[11.5px] text-muted">@{m.username}</span>
-                                {m.isPrimary && <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10.5px] font-medium text-gold">主空间</span>}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <SelectField
-                                wrapperClassName="inline-flex items-center"
-                                className="h-8 rounded-lg border border-line bg-surface pl-2.5 pr-7 text-[12px] text-ink focus:border-gold focus:outline-none"
-                                value={m.role}
-                                onChange={(e) => void updateMemberRole(s, m, e.target.value as 'owner' | 'editor' | 'viewer')}
-                                disabled={memberBusy || busyKey !== null}
-                                title={`修改 ${m.displayName} 的空间角色`}
-                                aria-label={`修改 ${m.displayName} 的空间角色`}
+                {editingSpace.collections.length === 0 ? (
+                  <div className="mt-2 rounded-xl border border-dashed border-line px-3 py-3 text-[12.5px] text-muted">还没有关联牌集。</div>
+                ) : (
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {editingSpace.collections.map((c) => {
+                      const uploadActive = c.allowUpload && editForm.allowMemberUpload;
+                      return (
+                        <li
+                          key={c.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2.5"
+                          data-admin-space-collection
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[13px] font-medium text-ink">{c.title}</span>
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-medium ${
+                                  c.isPublic ? 'bg-primary-soft text-primary' : 'bg-surface-2 text-muted'
+                                }`}
                               >
-                                <option value="viewer">{ROLE_LABEL.viewer}</option>
-                                <option value="editor">{ROLE_LABEL.editor}</option>
-                                <option value="owner">{ROLE_LABEL.owner}</option>
-                              </SelectField>
+                                {c.isPublic ? '公开' : '私密'}
+                              </span>
+                              {c.isPersonal && (
+                                <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10.5px] font-medium text-gold">
+                                  个人牌集{c.ownerName ? ` · ${c.ownerName}` : ''}
+                                </span>
+                              )}
+                              {uploadActive && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-1.5 py-0.5 text-[10.5px] font-medium text-primary">
+                                  <Upload size={10} /> 允许上传
+                                </span>
+                              )}
+                              {c.allowUpload && !editForm.allowMemberUpload && (
+                                <span
+                                  className="rounded-full bg-danger-soft px-1.5 py-0.5 text-[10.5px] font-medium text-danger"
+                                  title="牌集已开启「允许本地牌库上传」，但所在空间未开启「允许上传」，当前不会生效"
+                                >
+                                  上传开关未生效（空间已关闭）
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 font-mono text-[11px] text-muted">/{c.slug}</div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {onEditCollection && (
                               <button
                                 type="button"
-                                onClick={() => void removeMember(s, m)}
-                                disabled={memberBusy || busyKey !== null}
-                                className="btn-icon h-8 w-8 text-muted hover:bg-danger-soft hover:text-danger"
-                                title={`将 ${m.displayName} 移出空间`}
-                                aria-label={`将 ${m.displayName} 移出空间`}
+                                onClick={() => {
+                                  closeEditor();
+                                  onEditCollection(c.id);
+                                }}
+                                className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
+                                title={`编辑牌集「${c.title}」`}
+                                aria-label={`编辑牌集 ${c.title}`}
                               >
-                                {memberBusy ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Trash2 size={14} />}
+                                <Pencil size={12} />
                               </button>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                  <AddMemberRow
-                    space={s}
-                    users={users}
-                    onAdded={async () => {
-                      showToast(`已更新「${s.title}」的成员`);
-                      await load();
-                    }}
-                  />
+                            )}
+                            <Link
+                              href={`/events/${c.slug}`}
+                              target="_blank"
+                              className="btn-icon h-7 w-7 text-muted hover:bg-surface-2 hover:text-ink"
+                              title={`查看牌集「${c.title}」`}
+                              aria-label={`查看牌集 ${c.title}`}
+                            >
+                              <ExternalLink size={12} />
+                            </Link>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              <section className="border-t border-line/70 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[13px] font-semibold text-ink">空间成员</h3>
+                  <span className="text-[11.5px] text-muted">{editingSpace.members.length} 位</span>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
+                {editingSpace.members.length === 0 ? (
+                  <div className="mt-2 rounded-xl border border-dashed border-line px-3 py-3 text-[12.5px] text-muted">还没有成员。</div>
+                ) : (
+                  <ul className="mt-2 divide-y divide-line/70 rounded-xl border border-line">
+                    {editingSpace.members.map((m) => {
+                      const memberBusy = busyKey === `${editingSpace.id}:member:${m.userId}`;
+                      return (
+                        <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+                              <span className="font-medium text-ink">{m.displayName}</span>
+                              <span className="text-[11.5px] text-muted">@{m.username}</span>
+                              {m.isPrimary && <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10.5px] font-medium text-gold">主空间</span>}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <SelectField
+                              wrapperClassName="inline-flex items-center"
+                              className="h-8 rounded-lg border border-line bg-surface pl-2.5 pr-7 text-[12px] text-ink focus:border-gold focus:outline-none"
+                              value={m.role}
+                              onChange={(e) => void updateMemberRole(editingSpace, m, e.target.value as 'owner' | 'editor' | 'viewer')}
+                              disabled={memberBusy || busyKey !== null || savingSettings}
+                              title={`修改 ${m.displayName} 的空间角色`}
+                              aria-label={`修改 ${m.displayName} 的空间角色`}
+                            >
+                              <option value="viewer">{ROLE_LABEL.viewer}</option>
+                              <option value="editor">{ROLE_LABEL.editor}</option>
+                              <option value="owner">{ROLE_LABEL.owner}</option>
+                            </SelectField>
+                            <button
+                              type="button"
+                              onClick={() => void removeMember(editingSpace, m)}
+                              disabled={memberBusy || busyKey !== null || savingSettings}
+                              className="btn-icon h-8 w-8 text-muted hover:bg-danger-soft hover:text-danger"
+                              title={`将 ${m.displayName} 移出空间`}
+                              aria-label={`将 ${m.displayName} 移出空间`}
+                            >
+                              {memberBusy ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Trash2 size={14} />}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <AddMemberRow
+                  space={editingSpace}
+                  users={users}
+                  onAdded={async () => {
+                    showToast(`已更新「${editingSpace.title}」的成员`);
+                    await load();
+                  }}
+                />
+              </section>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3.5 sm:px-6">
+              <span className="text-[11.5px] text-muted">成员调整立即生效；开关修改需点击「保存设置」。</span>
+              <div className="flex items-center gap-2">
+                <button type="button" className="btn btn-sm btn-ghost" onClick={closeEditor} disabled={savingSettings}>
+                  关闭
+                </button>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => void saveSettings()} disabled={savingSettings || !settingsDirty}>
+                  {savingSettings ? <LoaderCircle size={14} className="animate-spin-slow" /> : <Save size={14} />}
+                  {savingSettings ? '保存中…' : '保存设置'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       <ToastViewport toast={toast} onDismiss={dismissToast} />

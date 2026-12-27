@@ -3,6 +3,9 @@
  * Key 只从服务端环境变量读取，绝不返回给浏览器。
  */
 export type AiProviderId = 'zhipu' | 'deepseek';
+export type AiFeature = 'chat' | 'vision';
+/** 访问者等级：游客 / 普通注册用户 / 充值打赏或创始版（管理员按最高等级） */
+export type AiAccessTier = 'guest' | 'normal' | 'vip';
 
 export interface AiProviderInfo {
   id: AiProviderId;
@@ -11,17 +14,56 @@ export interface AiProviderInfo {
   configured: boolean;
 }
 
+/** 内置模型目录：只收录智谱免费模型与 DeepSeek 当前在售模型 */
+export interface AiModelDef {
+  id: string;
+  provider: AiProviderId;
+  providerLabel: string;
+  label: string;
+  features: AiFeature[];
+  free: boolean;
+}
+
+export const AI_MODELS: AiModelDef[] = [
+  { id: 'glm-4.7-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4.7-Flash', features: ['chat'], free: true },
+  { id: 'glm-4-flash-250414', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4-Flash', features: ['chat'], free: true },
+  { id: 'glm-4.6v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4.6V-Flash', features: ['vision'], free: true },
+  {
+    id: 'glm-4.1v-thinking-flash',
+    provider: 'zhipu',
+    providerLabel: '智谱 GLM',
+    label: 'GLM-4.1V-Thinking-Flash',
+    features: ['vision'],
+    free: true,
+  },
+  { id: 'glm-4v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4V-Flash', features: ['vision'], free: true },
+  {
+    id: 'deepseek-flash',
+    provider: 'deepseek',
+    providerLabel: 'DeepSeek',
+    label: 'DeepSeek V4.1-Flash',
+    features: ['chat', 'vision'],
+    free: false,
+  },
+];
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
 }
 
-interface ProviderRuntime {
+export interface ProviderRuntime {
   id: AiProviderId;
   label: string;
   baseUrl: string;
   model: string;
   apiKey: string;
+}
+
+export interface ProviderRuntimeOptions {
+  feature?: AiFeature;
+  tier?: AiAccessTier;
+  model?: string;
 }
 
 export class AiError extends Error {
@@ -50,44 +92,75 @@ function defaultModelFor(id: AiProviderId, fallback: string): string {
   return fallback;
 }
 
-export function providerRuntime(id: AiProviderId): ProviderRuntime | null {
+/**
+ * 按「场景 + 等级」排列候选 Key 环境变量：
+ * - 智谱 GLM：截图识别用 ZHIPU_VISION_API_KEY，对话用 ZHIPU_CHAT_API_KEY（免费额度）；
+ * - DeepSeek：截图识别 normal/vip 分别用 DEEPSEEK_VISION_NORMAL/VIP_API_KEY，
+ *   对话 normal/vip 分别用 DEEPSEEK_CHAT_NORMAL/VIP_API_KEY；
+ * - 旧变量 ZHIPU_API_KEY / DEEPSEEK_API_KEY 仅作兜底，不再作为主配置。
+ */
+export function candidateKeyEnvs(provider: AiProviderId, feature: AiFeature, tier: AiAccessTier): string[] {
+  if (provider === 'zhipu') {
+    return feature === 'vision' ? ['ZHIPU_VISION_API_KEY', 'ZHIPU_API_KEY'] : ['ZHIPU_CHAT_API_KEY', 'ZHIPU_API_KEY'];
+  }
+  if (feature === 'vision') {
+    return tier === 'vip'
+      ? ['DEEPSEEK_VISION_VIP_API_KEY', 'DEEPSEEK_API_KEY']
+      : ['DEEPSEEK_VISION_NORMAL_API_KEY', 'DEEPSEEK_API_KEY'];
+  }
+  return tier === 'vip' ? ['DEEPSEEK_CHAT_VIP_API_KEY', 'DEEPSEEK_API_KEY'] : ['DEEPSEEK_CHAT_NORMAL_API_KEY', 'DEEPSEEK_API_KEY'];
+}
+
+/** 找到实际生效的 Key 及其环境变量名（只返回给服务端逻辑，绝不返回完整 Key 给浏览器） */
+export function resolveAiKey(
+  provider: AiProviderId,
+  feature: AiFeature,
+  tier: AiAccessTier,
+): { key: string; envName: string } | null {
+  for (const name of candidateKeyEnvs(provider, feature, tier)) {
+    const value = process.env[name]?.trim();
+    if (value) return { key: value, envName: name };
+  }
+  return null;
+}
+
+export function providerRuntime(id: AiProviderId, opts: ProviderRuntimeOptions = {}): ProviderRuntime | null {
+  const feature = opts.feature ?? 'chat';
+  const tier = opts.tier ?? 'normal';
+  const resolved = resolveAiKey(id, feature, tier);
+  if (!resolved) return null;
   if (id === 'zhipu') {
-    const apiKey = process.env.ZHIPU_API_KEY?.trim() ?? '';
-    if (!apiKey) return null;
     return {
       id,
       label: '智谱 GLM',
       baseUrl: trimSlash(process.env.ZHIPU_BASE_URL?.trim() || 'https://open.bigmodel.cn/api/paas/v4'),
-      model: defaultModelFor('zhipu', 'GLM-4-Flash'),
-      apiKey,
+      model: opts.model?.trim() || defaultModelFor('zhipu', feature === 'vision' ? 'glm-4.6v-flash' : 'glm-4.7-flash'),
+      apiKey: resolved.key,
     };
   }
-  const apiKey = process.env.DEEPSEEK_API_KEY?.trim() ?? '';
-  if (!apiKey) return null;
   return {
     id,
     label: 'DeepSeek',
     baseUrl: trimSlash(process.env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com'),
-    model: defaultModelFor('deepseek', 'deepseek-flash'),
-    apiKey,
+    model: opts.model?.trim() || defaultModelFor('deepseek', 'deepseek-flash'),
+    apiKey: resolved.key,
   };
 }
 
+/** 默认对话提供方：优先免费的智谱 GLM，其次 DeepSeek */
 export function defaultProvider(): AiProviderId {
-  const env = process.env.AI_DEFAULT_PROVIDER?.trim();
-  if (env === 'deepseek' && providerRuntime('deepseek')) return 'deepseek';
-  if (providerRuntime('zhipu')) return 'zhipu';
-  if (providerRuntime('deepseek')) return 'deepseek';
+  if (providerRuntime('zhipu', { feature: 'chat', tier: 'normal' })) return 'zhipu';
+  if (providerRuntime('deepseek', { feature: 'chat', tier: 'normal' })) return 'deepseek';
   return 'zhipu';
 }
 
 export function listProviders(): AiProviderInfo[] {
   return (['zhipu', 'deepseek'] as const).map((id) => {
-    const rt = providerRuntime(id);
+    const rt = providerRuntime(id, { feature: 'chat', tier: 'normal' });
     return {
       id,
       label: rt?.label ?? (id === 'zhipu' ? '智谱 GLM' : 'DeepSeek'),
-      model: rt?.model ?? (id === 'zhipu' ? 'GLM-4-Flash' : 'deepseek-flash'),
+      model: rt?.model ?? (id === 'zhipu' ? 'glm-4.7-flash' : 'deepseek-flash'),
       configured: Boolean(rt),
     };
   });
@@ -107,12 +180,16 @@ export async function chatComplete(input: {
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
+  /** 调用方等级，用于选择对应 DeepSeek Key（normal / vip） */
+  tier?: AiAccessTier;
+  /** 指定模型（需由调用方先做权限校验） */
+  model?: string;
 }): Promise<{ content: string; model: string; provider: AiProviderId; label: string }> {
-  const rt = providerRuntime(input.provider);
+  const rt = providerRuntime(input.provider, { feature: 'chat', tier: input.tier ?? 'normal', model: input.model });
   if (!rt) {
     throw new AiError(
       'NO_AI_CONFIG',
-      '服务端还没有配置该 AI 提供方的 API Key（ZHIPU_API_KEY / DEEPSEEK_API_KEY）。',
+      '服务端还没有配置该 AI 提供方的 API Key（智谱 GLM：ZHIPU_CHAT_API_KEY；DeepSeek：DEEPSEEK_CHAT_NORMAL_API_KEY / DEEPSEEK_CHAT_VIP_API_KEY）。',
       400,
     );
   }
@@ -220,29 +297,40 @@ export interface ChatFallbackInfo {
   code: string;
 }
 
-/** 首选模型因余额/鉴权/限流/网络不可用时，自动切换到另一个已配置模型 */
+/** 首选模型因余额/鉴权/限流/网络不可用时，自动切换到另一个已配置模型（可受权限约束） */
 export async function chatCompleteWithFallback(input: {
   provider: AiProviderId;
   messages: ChatMessage[];
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
+  tier?: AiAccessTier;
+  model?: string;
+  /** 是否允许回退到某个提供方（默认全部允许） */
+  canUse?: (provider: AiProviderId) => boolean;
+  /** 回退到某个提供方时应使用的模型 */
+  modelFor?: (provider: AiProviderId) => string | undefined;
 }): Promise<{ content: string; model: string; provider: AiProviderId; label: string; fallbackFrom?: ChatFallbackInfo }> {
+  const tier = input.tier ?? 'normal';
   try {
     return await chatComplete(input);
   } catch (error) {
     if (!(error instanceof AiError) || !AI_FALLBACK_CODES.has(error.code)) throw error;
-    const preferredLabel = providerRuntime(input.provider)?.label ?? (input.provider === 'zhipu' ? '智谱 GLM' : 'DeepSeek');
+    const preferredLabel =
+      providerRuntime(input.provider, { feature: 'chat', tier })?.label ?? (input.provider === 'zhipu' ? '智谱 GLM' : 'DeepSeek');
     const candidates: AiProviderId[] = [];
     const preferredDefault = defaultProvider();
     if (preferredDefault !== input.provider) candidates.push(preferredDefault);
     for (const id of ['zhipu', 'deepseek'] as const) {
       if (id !== input.provider && !candidates.includes(id)) candidates.push(id);
     }
-    const fallbackId = candidates.find((id) => providerRuntime(id));
+    const fallbackId = candidates.find((id) => {
+      if (input.canUse && !input.canUse(id)) return false;
+      return Boolean(providerRuntime(id, { feature: 'chat', tier, model: input.modelFor?.(id) }));
+    });
     if (!fallbackId) throw error;
     console.warn(`[ai] ${input.provider} failed (${error.code}), falling back to ${fallbackId}`);
-    const result = await chatComplete({ ...input, provider: fallbackId });
+    const result = await chatComplete({ ...input, provider: fallbackId, model: input.modelFor?.(fallbackId) });
     return {
       ...result,
       fallbackFrom: { provider: input.provider, label: preferredLabel, code: error.code },
