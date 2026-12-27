@@ -62,4 +62,5 @@ related_decisions: []
 | 2026-12-26 | v1.1 | fix/space-collections-upload-gate | 空间 `allow_member_upload=0` 时所有牌集不可作为上传目标（含站点管理员上传 Oozora「牌友上传」）；空间管理展示关联牌集 | 单测/E2E |
 | 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 截图识别改为按等级可用模型（GLM 免费视觉模型 / 充值·创始版可用 DeepSeek）、展示今日剩余额度与模型选择；自带 Key 仍走自定义接口不耗站点额度（60 次/10 分钟 IP 限流）；本地牌局支持牌例标签（IndexedDB 保存） | 单测/类型检查/构建 |
 | 2026-12-28 | v1.2 | eaaa01c | DeepSeek 视觉默认关闭 thinking（`DEEPSEEK_THINKING=on` 可恢复），修复推理耗尽 `max_tokens` 导致正文为空、接口 502 `BAD_MODEL_OUTPUT` | 单测/类型检查/stg 实测（真实牌局截图 200） |
+| 2026-12-28 | v1.2 | a916bb9 | 视觉默认模型改为 `glm-4v-flash`，实测偏慢的 `glm-4.6v-flash` 移至列表末尾 | 单测/stg 与 prod 部署验证 |
 | 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 修复保存过自定义 Key 后看不到内置模型选择器：识别方式改为显式切换「站点内置模型 / 我的 API Key」，默认内置模型并始终显示模型下拉与额度；自定义 Key 设置收进独立面板 | 类型检查/单测/浏览器实测 |
