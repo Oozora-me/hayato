@@ -130,6 +130,9 @@ describe('ai-policy: 模型目录与权限', () => {
     expect(vision.length).toBeGreaterThan(0);
     expect(chat.every((m) => m.provider === 'zhipu' && m.free)).toBe(true);
     expect(vision.every((m) => m.provider === 'zhipu' && m.free)).toBe(true);
+    // 默认视觉模型取列表首个：glm-4v-flash 更快；实测偏慢的 glm-4.6v-flash 排在最后
+    expect(vision[0].model).toBe('glm-4v-flash');
+    expect(vision[vision.length - 1].model).toBe('glm-4.6v-flash');
   });
 
   it('普通用户默认不开放 DeepSeek，后台开启后可选择', () => {

@@ -37,9 +37,11 @@ DeepSeek 没有免费额度，站点只充值了少量余额；截图识别与 A
 | 对话 | 智谱 GLM | `glm-4.7-flash` | GLM-4.7-Flash | 是 |
 | 对话 | 智谱 GLM | `glm-4-flash-250414` | GLM-4-Flash | 是 |
 | 对话 / 视觉 | DeepSeek | `deepseek-flash` | DeepSeek V4.1-Flash | 否 |
-| 视觉 | 智谱 GLM | `glm-4.6v-flash` | GLM-4.6V-Flash | 是 |
-| 视觉 | 智谱 GLM | `glm-4.1v-thinking-flash` | GLM-4.1V-Thinking-Flash | 是 |
 | 视觉 | 智谱 GLM | `glm-4v-flash` | GLM-4V-Flash | 是 |
+| 视觉 | 智谱 GLM | `glm-4.1v-thinking-flash` | GLM-4.1V-Thinking-Flash | 是 |
+| 视觉 | 智谱 GLM | `glm-4.6v-flash` | GLM-4.6V-Flash | 是 |
+
+顺序即前端下拉与默认推荐顺序：`glm-4v-flash` 排首位作为默认视觉模型，`glm-4.6v-flash` 因 stg 实测响应偏慢（约 65–110s）放在视觉列表末尾，避免被默认选中。
 
 模型由服务端目录集中定义；前端只能提交目录中的 `provider + model`，服务端 `resolveAllowedModel()` 按当前访问者等级与后台开关过滤，越权返回 403，未知模型返回 400。
 

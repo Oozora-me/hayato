@@ -27,7 +27,7 @@ export interface AiModelDef {
 export const AI_MODELS: AiModelDef[] = [
   { id: 'glm-4.7-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4.7-Flash', features: ['chat'], free: true },
   { id: 'glm-4-flash-250414', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4-Flash', features: ['chat'], free: true },
-  { id: 'glm-4.6v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4.6V-Flash', features: ['vision'], free: true },
+  { id: 'glm-4v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4V-Flash', features: ['vision'], free: true },
   {
     id: 'glm-4.1v-thinking-flash',
     provider: 'zhipu',
@@ -36,7 +36,8 @@ export const AI_MODELS: AiModelDef[] = [
     features: ['vision'],
     free: true,
   },
-  { id: 'glm-4v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4V-Flash', features: ['vision'], free: true },
+  // glm-4.6v-flash 实测响应明显偏慢，放在视觉列表末尾，避免作为默认推荐模型
+  { id: 'glm-4.6v-flash', provider: 'zhipu', providerLabel: '智谱 GLM', label: 'GLM-4.6V-Flash', features: ['vision'], free: true },
   {
     id: 'deepseek-flash',
     provider: 'deepseek',
@@ -134,7 +135,7 @@ export function providerRuntime(id: AiProviderId, opts: ProviderRuntimeOptions =
       id,
       label: '智谱 GLM',
       baseUrl: trimSlash(process.env.ZHIPU_BASE_URL?.trim() || 'https://open.bigmodel.cn/api/paas/v4'),
-      model: opts.model?.trim() || defaultModelFor('zhipu', feature === 'vision' ? 'glm-4.6v-flash' : 'glm-4.7-flash'),
+      model: opts.model?.trim() || defaultModelFor('zhipu', feature === 'vision' ? 'glm-4v-flash' : 'glm-4.7-flash'),
       apiKey: resolved.key,
     };
   }
