@@ -50,6 +50,29 @@ export function getBoardTags(boardId: number): TagRow[] {
   return rows.map(mapTag);
 }
 
+/** 批量读取多副牌的标签（供牌局列表/检索展示，避免 N+1 查询） */
+export function getBoardTagsMap(boardIds: number[]): Map<number, TagRow[]> {
+  const map = new Map<number, TagRow[]>();
+  const unique = [...new Set(boardIds.filter((id) => Number.isFinite(id) && id > 0))];
+  if (unique.length === 0) return map;
+  const placeholders = unique.map(() => '?').join(',');
+  const rows = getDb()
+    .prepare(
+      `SELECT bt.board_id, t.id, t.slug, t.name, t.category, t.description, t.sort_order
+       FROM board_tags bt JOIN tags t ON t.id = bt.tag_id
+       WHERE bt.board_id IN (${placeholders})
+       ORDER BY t.sort_order ASC, t.id ASC`,
+    )
+    .all(...unique) as unknown as (RawTagRow & { board_id: number })[];
+  for (const row of rows) {
+    const boardId = Number(row.board_id);
+    const list = map.get(boardId) ?? [];
+    list.push(mapTag(row));
+    map.set(boardId, list);
+  }
+  return map;
+}
+
 /**
  * 覆盖写入某副牌的手动标签（保留其他来源如未来 AI 自动标签）。
  * @param source 标签来源，手动打标为 'manual'

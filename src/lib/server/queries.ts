@@ -15,6 +15,7 @@ import {
   type BoardSummary,
   type RawBoardRow,
 } from './boards';
+import { getBoardTagsMap } from './tags';
 
 export interface CollectionSummary {
   id: number;
@@ -511,6 +512,8 @@ export function getRoundDetail(roundId: number, options?: { includePrivate?: boo
     .prepare(`SELECT ${SUMMARY_COLS} FROM boards b WHERE b.round_id = ? ORDER BY b.board_no ASC, b.id ASC`)
     .all(roundId) as unknown as RawBoardRow[];
   const boards = boardRows.map(mapBoardSummary);
+  const tagsByBoard = getBoardTagsMap(boards.map((b) => b.id));
+  for (const board of boards) board.boardTags = tagsByBoard.get(board.id) ?? [];
 
   const stageRow = db.prepare('SELECT title FROM stages WHERE id = ?').get(roundRow.stage_id) as { title: string } | undefined;
 
@@ -618,7 +621,14 @@ export function getTableBoardRecords(roundId: number, tableNo: string): BoardRec
 }
 
 /** 后台：牌局检索（分页） */
-export function adminListBoards(options: { collectionId?: number; roundId?: number; query?: string; limit?: number; offset?: number }): { rows: BoardSummary[]; total: number } {
+export function adminListBoards(options: {
+  collectionId?: number;
+  roundId?: number;
+  query?: string;
+  tagSlug?: string;
+  limit?: number;
+  offset?: number;
+}): { rows: BoardSummary[]; total: number } {
   const db = getDb();
   const conditions: string[] = [];
   const params: (string | number)[] = [];
@@ -634,6 +644,12 @@ export function adminListBoards(options: { collectionId?: number; roundId?: numb
     const q = `%${options.query.trim()}%`;
     conditions.push('(b.contract LIKE ? OR b.ns_names LIKE ? OR b.ew_names LIKE ? OR CAST(b.board_no AS TEXT) LIKE ?)');
     params.push(q, q, q, q);
+  }
+  if (options.tagSlug?.trim()) {
+    conditions.push(
+      'EXISTS (SELECT 1 FROM board_tags bt JOIN tags t ON t.id = bt.tag_id WHERE bt.board_id = b.id AND t.slug = ?)',
+    );
+    params.push(options.tagSlug.trim().toLowerCase());
   }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const totalRow = db.prepare(`SELECT COUNT(*) AS n FROM boards b ${where}`).get(...params) as { n: number };

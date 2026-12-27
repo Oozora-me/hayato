@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getDb, nowIso } from '@/lib/server/db';
 import { apiError, errorMessage, requireAdminApi } from '@/lib/server/api';
 import { adminListBoards, getRoundDetail } from '@/lib/server/queries';
+import { getBoardTagsMap } from '@/lib/server/tags';
 import { extractBoardMeta } from '@/lib/server/boards';
 import { parsePbn } from '@/lib/core/pbn';
 import { serializeBoard } from '@/lib/core/serialize';
@@ -14,11 +15,12 @@ export async function GET(request: Request) {
   const collectionId = Number(searchParams.get('collectionId')) || undefined;
   const roundId = Number(searchParams.get('roundId')) || undefined;
   const q = searchParams.get('q') ?? undefined;
+  const tagSlug = searchParams.get('tag') ?? undefined;
   const limit = Number(searchParams.get('limit')) || 60;
   const offset = Number(searchParams.get('offset')) || 0;
-  const { rows, total } = adminListBoards({ collectionId, roundId, query: q, limit, offset });
+  const { rows, total } = adminListBoards({ collectionId, roundId, query: q, tagSlug, limit, offset });
 
-  // 附带每行的轮次/牌集名称，方便后台展示
+  // 附带每行的轮次/牌集名称与牌例标签，方便后台展示
   const db = getDb();
   const roundNames = new Map<number, string>();
   for (const row of rows) {
@@ -27,10 +29,15 @@ export async function GET(request: Request) {
       roundNames.set(row.roundId, r?.title ?? '');
     }
   }
+  const tagsByBoard = getBoardTagsMap(rows.map((r) => r.id));
   return NextResponse.json({
     ok: true,
     total,
-    rows: rows.map((r) => ({ ...r, roundTitle: r.roundId ? roundNames.get(r.roundId) ?? '' : '' })),
+    rows: rows.map((r) => ({
+      ...r,
+      roundTitle: r.roundId ? roundNames.get(r.roundId) ?? '' : '',
+      tags: (tagsByBoard.get(r.id) ?? []).map((t) => ({ slug: t.slug, name: t.name, category: t.category })),
+    })),
   });
 }
 

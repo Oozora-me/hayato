@@ -1,5 +1,6 @@
 import { summarizeBoard } from '@/lib/core/meta';
 import type { Board, Seat, Vulnerability } from '@/lib/core/types';
+import type { TagRow } from './tags';
 
 /** boards 表的一行（精简字段，不含 pbn 大文本） */
 export interface BoardSummary {
@@ -19,6 +20,8 @@ export interface BoardSummary {
   nsNames: string;
   ewNames: string;
   hasPlay: boolean;
+  /** 手动/AI 牌例标签（仅列表查询按需附加，不是 PBN 原始标签） */
+  boardTags?: TagRow[];
 }
 
 export interface BoardRecord extends BoardSummary {

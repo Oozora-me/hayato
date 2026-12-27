@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { Download, FileText, Tag, Users } from 'lucide-react';
 import type { BoardTagOption } from '@/lib/core/tags';
 import { formatContract } from '@/lib/core/auction';
@@ -224,12 +225,15 @@ function BoardTagsSection({
       ) : (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {selected.map((slug) => (
-            <span
+            <Link
               key={slug}
-              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11.5px] font-medium text-primary"
+              href={`/tags?tags=${encodeURIComponent(slug)}`}
+              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11.5px] font-medium text-primary transition-colors hover:border-primary/60 hover:bg-primary hover:text-primary-ink"
+              title={`查看所有带「${nameBySlug.get(slug) ?? slug}」标签的牌例`}
+              data-board-tag-link={slug}
             >
               {nameBySlug.get(slug) ?? slug}
-            </span>
+            </Link>
           ))}
         </div>
       )}

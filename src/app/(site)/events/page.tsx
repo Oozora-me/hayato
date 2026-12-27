@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Tag } from 'lucide-react';
 import { EventsFilter } from '@/components/events-filter';
 import { getViewer } from '@/lib/server/auth';
 import { ensureSeeded } from '@/lib/server/importer';
@@ -20,11 +20,16 @@ export default async function EventsPage() {
 
   return (
     <div className="container-page py-8 lg:py-10">
-      <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
-        <span className="chip">{collections.length} 个牌集</span>
-        <span className="chip">{stats.rounds} 个轮次</span>
-        <span className="chip">{stats.boards.toLocaleString('en-US')} 条牌局记录</span>
-        <span className="chip">{stats.players} 位牌手</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+          <span className="chip">{collections.length} 个牌集</span>
+          <span className="chip">{stats.rounds} 个轮次</span>
+          <span className="chip">{stats.boards.toLocaleString('en-US')} 条牌局记录</span>
+          <span className="chip">{stats.players} 位牌手</span>
+        </div>
+        <Link href="/tags" className="btn btn-sm btn-surface">
+          <Tag size={14} /> 按标签找牌例
+        </Link>
       </div>
 
       {collections.length === 0 ? (

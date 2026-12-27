@@ -7,11 +7,15 @@ import {
   createTag,
   deleteTag,
   getBoardTags,
+  getBoardTagsMap,
   listAdminTags,
   listTags,
   setBoardTags,
   updateTag,
 } from '@/lib/server/tags';
+import { ADMIN_VIEWER } from '@/lib/server/access';
+import { adminListBoards } from '@/lib/server/queries';
+import { searchBoardsByTags } from '@/lib/server/tag-search';
 
 let dbFile = '';
 const originalPath = process.env.DATABASE_PATH;
@@ -115,5 +119,72 @@ describe('tags: 牌例标签', () => {
     setBoardTags(boardId, [], 1, 'manual');
     deleteTag(row!.id);
     expect(listTags().some((t) => t.slug === 'nt-continuation')).toBe(false);
+  });
+
+  it('按标签检索牌例：AND 语义、可见范围、使用次数与后台筛选', () => {
+    const db = getDb();
+    const colId = Number(
+      db
+        .prepare(
+          "INSERT INTO collections (space_id, slug, title, kind, category, is_public) VALUES ((SELECT id FROM spaces WHERE slug='hegong'), 'tag-search', '标签检索', 'event', '经典赛事', 1)",
+        )
+        .run().lastInsertRowid,
+    );
+    const privateColId = Number(
+      db
+        .prepare(
+          "INSERT INTO collections (space_id, slug, title, kind, category, is_public) VALUES ((SELECT id FROM spaces WHERE slug='hegong'), 'tag-search-private', '私密检索', 'event', '经典赛事', 0)",
+        )
+        .run().lastInsertRowid,
+    );
+    const b1 = Number(db.prepare('INSERT INTO boards (collection_id, board_no, pbn) VALUES (?, 1, ?)').run(colId, '').lastInsertRowid);
+    const b2 = Number(db.prepare('INSERT INTO boards (collection_id, board_no, pbn) VALUES (?, 2, ?)').run(colId, '').lastInsertRowid);
+    const b3 = Number(db.prepare('INSERT INTO boards (collection_id, board_no, pbn) VALUES (?, 1, ?)').run(privateColId, '').lastInsertRowid);
+    setBoardTags(b1, ['nt-continuation', 'declarer-play']);
+    setBoardTags(b2, ['nt-continuation']);
+    setBoardTags(b3, ['defense']);
+
+    // 匿名只能看到公开牌集里的已打标牌局；私密牌集的牌局与标签计数均不可见
+    const all = searchBoardsByTags({ viewer: null });
+    expect(all.taggedTotal).toBe(2);
+    expect(all.total).toBe(2);
+    expect(all.tags.find((t) => t.slug === 'nt-continuation')?.visibleBoardCount).toBe(2);
+    expect(all.tags.find((t) => t.slug === 'declarer-play')?.visibleBoardCount).toBe(1);
+    expect(all.tags.find((t) => t.slug === 'defense')?.visibleBoardCount).toBe(0);
+    expect(all.boards.map((x) => x.board.id).sort()).toEqual([b1, b2].sort());
+    expect(all.boards[0]?.collectionTitle).toBe('标签检索');
+    expect(all.boards[0]?.tags.map((t) => t.slug)).toEqual(['nt-continuation', 'declarer-play']);
+
+    // 单个标签
+    const nt = searchBoardsByTags({ tagSlugs: ['nt-continuation'], viewer: null });
+    expect(nt.selected).toEqual(['nt-continuation']);
+    expect(nt.total).toBe(2);
+
+    // 多个标签为 AND（同时包含）
+    const both = searchBoardsByTags({ tagSlugs: ['nt-continuation', 'declarer-play'], viewer: null });
+    expect(both.selected).toEqual(['nt-continuation', 'declarer-play']);
+    expect(both.total).toBe(1);
+    expect(both.boards.map((x) => x.board.id)).toEqual([b1]);
+
+    // 不存在的标签被忽略（回退为全部已打标牌局）
+    const unknown = searchBoardsByTags({ tagSlugs: ['not-exist'], viewer: null });
+    expect(unknown.selected).toEqual([]);
+    expect(unknown.total).toBe(2);
+
+    // 管理员可见私密牌集
+    const admin = searchBoardsByTags({ viewer: ADMIN_VIEWER });
+    expect(admin.taggedTotal).toBe(3);
+    expect(admin.tags.find((t) => t.slug === 'defense')?.visibleBoardCount).toBe(1);
+
+    // 后台牌局检索按标签筛选
+    expect(adminListBoards({ tagSlug: 'declarer-play' }).rows.map((r) => r.id)).toEqual([b1]);
+    expect(adminListBoards({ tagSlug: 'defense' }).total).toBe(1);
+    expect(adminListBoards({ tagSlug: 'nt-continuation' }).total).toBe(2);
+
+    // 批量读取标签
+    const map = getBoardTagsMap([b1, b2, b3]);
+    expect(map.get(b1)?.map((t) => t.slug)).toEqual(['nt-continuation', 'declarer-play']);
+    expect(map.get(b2)?.map((t) => t.slug)).toEqual(['nt-continuation']);
+    expect(map.get(b3)?.map((t) => t.slug)).toEqual(['defense']);
   });
 });
