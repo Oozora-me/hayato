@@ -35,6 +35,7 @@ related_decisions: []
 - **截图识别模型选择（v1.2）**：弹窗提供「识别方式：站点内置模型 / 我的 API Key」切换（`data-vision-source-panel`）。站点内置模式展示服务端按账号等级返回的可用视觉模型下拉、今日剩余额度与等级（游客/普通用户仅智谱 GLM；充值/创始版或后台开放后的普通用户可选 DeepSeek），并把选中的 `provider + model` 随请求提交，服务端按权限与额度校验；自定义 Key 模式填写 Base URL / 模型名 / API Key，仅保存在浏览器 localStorage，请求走自带 Key 路径、不占用站点额度（60 次/10 分钟 IP 限流）。即使浏览器里此前保存过自定义 Key，重新打开弹窗也默认展示内置模型选择器（只有服务端没有可用内置模型时才自动切到自定义 Key），随时可手动切换，避免旧配置把内置模型入口隐藏。
 - 模型/接口配置由服务端环境变量控制，前端不接触 Key。
 - 请求容错：`requestContent` 对瞬时网络失败（连接被重置、DNS 抖动等）最多重试 2 次（共 3 次尝试，间隔 250ms/750ms）；fetch 失败后的 `node:http/https` 直连使用 `agent: false` 全新连接，避免复用已断开的 keep-alive 连接；超时不重试；网络与模型 HTTP 错误写入服务端日志（`[vision] ...`）。
+- 推理模型 thinking（v1.2 修复）：DeepSeek 视觉模型（`deepseek-flash`）为推理模型，默认开启 thinking 时会先输出 `reasoning_content`，耗尽 `max_tokens=1024` 后正文 `content` 为空，导致 `/api/vision/parse` 返回 502 `BAD_MODEL_OUTPUT`。`requestContent` 现对 DeepSeek 模型默认附带 `thinking: { type: 'disabled' }`（`shouldDisableDeepSeekThinking()`，环境变量 `DEEPSEEK_THINKING=on` 可恢复开启），实测 stg 上约 2s 返回正文并解析出牌例。
 
 ## 边界与错误处理
 - 图片过大/格式不符/无手牌/识别不完整时给出问题列表，不直接生成残缺 PBN。
@@ -60,4 +61,5 @@ related_decisions: []
 | 2026-12-26 | v1.1 | fix/collection-modal-upload-gate | 非个人牌集上传严格校验 `allow_upload=1` 且公开；关闭上传的牌集不出现在目标列表，接口拒绝空间编辑者越权上传 | 单测/E2E |
 | 2026-12-26 | v1.1 | fix/space-collections-upload-gate | 空间 `allow_member_upload=0` 时所有牌集不可作为上传目标（含站点管理员上传 Oozora「牌友上传」）；空间管理展示关联牌集 | 单测/E2E |
 | 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 截图识别改为按等级可用模型（GLM 免费视觉模型 / 充值·创始版可用 DeepSeek）、展示今日剩余额度与模型选择；自带 Key 仍走自定义接口不耗站点额度（60 次/10 分钟 IP 限流）；本地牌局支持牌例标签（IndexedDB 保存） | 单测/类型检查/构建 |
+| 2026-12-28 | v1.2 | eaaa01c | DeepSeek 视觉默认关闭 thinking（`DEEPSEEK_THINKING=on` 可恢复），修复推理耗尽 `max_tokens` 导致正文为空、接口 502 `BAD_MODEL_OUTPUT` | 单测/类型检查/stg 实测（真实牌局截图 200） |
 | 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 修复保存过自定义 Key 后看不到内置模型选择器：识别方式改为显式切换「站点内置模型 / 我的 API Key」，默认内置模型并始终显示模型下拉与额度；自定义 Key 设置收进独立面板 | 类型检查/单测/浏览器实测 |

@@ -97,6 +97,7 @@ Key 状态只在后台「AI 与额度」展示配置状态、生效变量名与�
 - `tests/ai-policy.test.ts`：等级映射、按场景/等级选 Key、脱敏状态、模型目录与越权拒绝、普通用户开关、游客/普通/充值额度、全站 DeepSeek 兜底、失败归还、回退转移计数、北京时间自然日、设置规整。
 - `tests/ai.test.ts`、`tests/vision-config.test.ts`、`tests/vision.test.ts`：原有 DeepSeek 思考预算/回退、视觉配置与识别逻辑回归。
 - 本地：`npm run typecheck`、`npm test`、`npm run build` 通过（详见 `releases/v1.2.md`）。
+- stg 实测（2026-12-28）：6 个 Key 上游直连均 200；经应用接口管理员身份，`/api/ai/chat` 的 DeepSeek 与 GLM 对话均 200，`/api/vision/parse` 的 `glm-4v-flash`、`glm-4.6v-flash` 与修复后的 `deepseek-flash` 均 200 并解析出牌例；DeepSeek 视觉需默认关闭 thinking（见 F-005 与 `releases/v1.2.md`）。
 
 ## 迭代记录
 | 日期 | 版本 | 提交 | 变更 | 验证 |
