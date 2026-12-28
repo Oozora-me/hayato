@@ -75,6 +75,17 @@ describe('用户体系与权限', () => {
       assert.equal(await page.locator('#library-upload-target').count(), 0, '未登录不应显示目标牌集选择');
       const status = await page.evaluate(async () => (await fetch('/api/admin/users', { cache: 'no-store' })).status);
       assert.equal(status, 401, '旧 Cookie 不应能访问管理接口');
+      const createSpaceStatus = await page.evaluate(async () => {
+        const res = await fetch('/api/admin/spaces', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: '未授权空间', slug: 'unauthorized-space' }),
+        });
+        return res.status;
+      });
+      assert.equal(createSpaceStatus, 401, '未授权请求不能新建空间');
+      const deleteSpaceStatus = await page.evaluate(async () => (await fetch('/api/admin/spaces/1', { method: 'DELETE' })).status);
+      assert.equal(deleteSpaceStatus, 401, '未授权请求不能删除空间');
     } finally {
       await context.close();
     }

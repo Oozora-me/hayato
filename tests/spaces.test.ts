@@ -6,7 +6,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, resetDbCache } from '@/lib/server/db';
 import { runMigrations } from '@/lib/server/migrations';
 import { createCollection, ensureUploadCollection } from '@/lib/server/importer';
-import { getSpaceBySlug, listCollections, listSpaces } from '@/lib/server/queries';
+import { getSpaceBySlug, listCollections, listPersonalCollectionsForUser, listSpaces } from '@/lib/server/queries';
+import {
+  addOrUpdateSpaceMember,
+  adminUpdateUser,
+  createSpace,
+  deleteSpace,
+  listAdminSpaces,
+  listUserMemberships,
+  registerUser,
+} from '@/lib/server/users';
 
 let dbFile = '';
 const originalPath = process.env.DATABASE_PATH;
@@ -82,6 +91,100 @@ describe('spaces: 空间与牌集归属', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('后台新建空间：校验名称/URL 标识/唯一性与字段，列表与公开空间页可见', () => {
+    const created = createSpace({
+      title: '青年牌友空间',
+      slug: 'youth-club',
+      subtitle: '周五练习赛',
+      description: '测试空间描述',
+      isPublic: true,
+      allowRegister: false,
+      allowMemberUpload: false,
+    });
+    expect(created).toMatchObject({
+      slug: 'youth-club',
+      title: '青年牌友空间',
+      subtitle: '周五练习赛',
+      description: '测试空间描述',
+      isPublic: true,
+      allowRegister: false,
+      allowMemberUpload: false,
+    });
+    expect(created.members).toEqual([]);
+    expect(created.collections).toEqual([]);
+    expect(created.sortOrder).toBeGreaterThan(getSpaceBySlug('hegong')!.sortOrder);
+    expect(listSpaces().map((s) => s.slug)).toContain('youth-club');
+    expect(listAdminSpaces().some((s) => s.slug === 'youth-club')).toBe(true);
+
+    expect(() => createSpace({ title: '  ', slug: 'a-space' })).toThrow('空间名称不能为空');
+    expect(() => createSpace({ title: '重复标识', slug: 'youth-club' })).toThrow('已被其他空间使用');
+    expect(() => createSpace({ title: '大写标识', slug: 'Bad Slug' })).toThrow('URL 标识');
+    expect(() => createSpace({ title: '太短标识', slug: 'a' })).toThrow('2-40');
+    expect(() => createSpace({ title: '过长副标题', slug: 'long-sub', subtitle: 'x'.repeat(81) })).toThrow('副标题');
+
+    // 大写会被规范为小写
+    const lower = createSpace({ title: '规范化标识', slug: 'Club-2027' });
+    expect(lower.slug).toBe('club-2027');
+
+    // 私密空间不出现在公开列表，但管理员/后台可见
+    createSpace({ title: '私密空间', slug: 'secret-room', isPublic: false });
+    expect(listSpaces().map((s) => s.slug)).not.toContain('secret-room');
+    expect(listSpaces({ includePrivate: true }).map((s) => s.slug)).toContain('secret-room');
+  });
+
+  it('后台删除空间：内置空间、有牌集/有牌局的个人牌集、成员主空间受保护；空空间清理成员与空个人牌集', () => {
+    const pro = getSpaceBySlug('pro-events')!;
+    expect(() => deleteSpace(pro.id)).toThrow('内置空间不能删除');
+
+    const temp = createSpace({ title: '临时空间', slug: 'temp-space' });
+    createCollection({ title: '普通牌集', slug: 'temp-col', spaceId: temp.id });
+    expect(() => deleteSpace(temp.id)).toThrow('还有 1 个牌集');
+    expect(getSpaceBySlug('temp-space')).not.toBeNull();
+
+    // 有成员、个人牌集的开放空间
+    const open = createSpace({
+      title: '开放空间',
+      slug: 'open-space',
+      allowRegister: true,
+      allowMemberUpload: true,
+    });
+    const student = registerUser({
+      username: 'student1',
+      phone: '13900000123',
+      password: 'Bridge1234',
+      displayName: '同学1',
+      spaceId: open.id,
+    });
+    adminUpdateUser(student.id, 'approve');
+    const hegong = getSpaceBySlug('hegong')!;
+    addOrUpdateSpaceMember(hegong.id, student.id, 'viewer');
+    const personalOpen = listPersonalCollectionsForUser(student.id).find((c) => c.spaceId === open.id)!;
+    expect(personalOpen).toBeTruthy();
+
+    // 个人牌集有牌局时拒绝删除
+    getDb().prepare('INSERT INTO boards (collection_id, pbn) VALUES (?, ?)').run(personalOpen.id, '[Event "x"]');
+    expect(() => deleteSpace(open.id)).toThrow('还有 1 副牌局');
+    expect(getSpaceBySlug('open-space')).not.toBeNull();
+
+    // 仍是成员的主空间时拒绝删除，避免误删已注册同学的主空间
+    getDb().prepare('DELETE FROM boards WHERE collection_id = ?').run(personalOpen.id);
+    expect(() => deleteSpace(open.id)).toThrow('位成员的主空间');
+    expect(getSpaceBySlug('open-space')).not.toBeNull();
+
+    // 调整主空间到合工之家后，可删除：成员关系、空个人牌集、空间一并清理
+    adminUpdateUser(student.id, 'set_primary_space', { spaceId: hegong.id });
+    deleteSpace(open.id);
+    expect(getSpaceBySlug('open-space')).toBeNull();
+    expect(listAdminSpaces().some((s) => s.id === open.id)).toBe(false);
+    expect(listPersonalCollectionsForUser(student.id).some((c) => c.spaceId === open.id)).toBe(false);
+    expect(getDb().prepare('SELECT 1 AS ok FROM space_members WHERE space_id = ?').get(open.id)).toBeUndefined();
+    const memberships = listUserMemberships(student.id);
+    expect(memberships.some((m) => m.spaceId === open.id)).toBe(false);
+    expect(memberships.find((m) => m.spaceId === hegong.id)?.isPrimary).toBe(true);
+    // 没有成员的临时空间仍受牌集保护
+    expect(() => deleteSpace(temp.id)).toThrow('还有 1 个牌集');
   });
 
   it('listSpaces 只统计公开牌集/牌局；公开空间列表可过滤私密', () => {

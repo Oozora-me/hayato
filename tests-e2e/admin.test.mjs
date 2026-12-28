@@ -42,7 +42,9 @@ describe('管理后台', () => {
       const spaceSelect = editorDialog.locator('select[title="选择所属空间"]');
       await spaceSelect.waitFor({ state: 'visible' });
       const spaceOptions = await spaceSelect.locator('option').allTextContents();
-      assert.deepEqual(spaceOptions, ['专业赛事空间', 'Oozora空间', '合工之家空间']);
+      for (const name of ['专业赛事空间', 'Oozora空间', '合工之家空间']) {
+        assert.ok(spaceOptions.includes(name), `空间下拉应包含内置空间「${name}」：${spaceOptions.join(' / ')}`);
+      }
       await editorDialog.getByRole('button', { name: '取消' }).click();
       await page.waitForTimeout(300);
       assert.equal(await page.locator('[data-collection-editor]').count(), 0, '取消后弹窗应关闭');
@@ -124,6 +126,7 @@ describe('管理后台', () => {
     }
     const { context, page } = await openPage(browser);
     const slug = `e2e-temp-${String(Date.now()).slice(-6)}`;
+    const tempSpaceSlug = `e2e-space-${String(Date.now()).slice(-6)}`;
     try {
       await goto(page, '/admin', 800);
       const pwInput = page.locator('input[type="password"]');
@@ -248,8 +251,38 @@ describe('管理后台', () => {
       for (const word of ['关联牌集', '空间成员', '保存设置']) {
         assert.ok(spaceModalText.includes(word), `空间编辑弹窗应包含「${word}」`);
       }
+      for (const word of ['删除空间']) {
+        assert.ok(spaceModalText.includes(word), `空间编辑弹窗应包含「${word}」`);
+      }
       await spaceModal.getByRole('button', { name: '关闭', exact: true }).click();
       await spaceModal.waitFor({ state: 'hidden', timeout: 5000 });
+
+      // 4.1 新建空间弹窗：创建后在列表可见，再通过编辑弹窗删除
+      await page.getByRole('button', { name: '新建空间' }).click();
+      const createSpaceModal = page.locator('[data-admin-space-create-modal]');
+      await createSpaceModal.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await createSpaceModal.getAttribute('role'), 'dialog', '新建空间应为弹窗');
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', '新建空间弹窗打开时应锁定底层滚动');
+      await createSpaceModal.locator('[data-admin-space-title-input]').fill('E2E 临时空间');
+      await createSpaceModal.locator('[data-admin-space-slug-input]').fill(tempSpaceSlug);
+      await createSpaceModal.locator('[data-admin-space-create-submit]').click();
+      await createSpaceModal.waitFor({ state: 'hidden', timeout: 8000 });
+      await page.waitForTimeout(900);
+      const tempSpaceCard = page.locator('[data-admin-space-card]').filter({ hasText: tempSpaceSlug });
+      await tempSpaceCard.waitFor({ state: 'visible', timeout: 8000 });
+      await tempSpaceCard.getByRole('button', { name: '编辑空间' }).click();
+      await spaceModal.waitFor({ state: 'visible', timeout: 8000 });
+      const deleteSpaceBtn = spaceModal.locator('[data-admin-space-delete]');
+      assert.equal(await deleteSpaceBtn.isDisabled(), false, '新建的空空间应可删除');
+      page.once('dialog', (d) => void d.accept());
+      await deleteSpaceBtn.click();
+      await spaceModal.waitFor({ state: 'hidden', timeout: 8000 });
+      await page.waitForTimeout(900);
+      assert.equal(
+        await page.locator('[data-admin-space-card]').filter({ hasText: tempSpaceSlug }).count(),
+        0,
+        '删除空间后空间卡片应消失',
+      );
 
       // 5. 牌局打标签弹窗：顶部入口与概览「编辑标签」打开同一弹窗
       await goto(page, '/boards/8461', 1200);
@@ -272,13 +305,16 @@ describe('管理后台', () => {
       await boardModal.getByRole('button', { name: '取消' }).click();
       await boardModal.waitFor({ state: 'hidden', timeout: 5000 });
     } finally {
-      // 失败时通过接口清理临时标签
+      // 失败时通过接口清理临时标签与临时空间
       await page
-        .evaluate(async (s) => {
+        .evaluate(async ([s, spaceSlug]) => {
           const list = await (await fetch('/api/admin/tags', { cache: 'no-store' })).json().catch(() => ({}));
           const target = (list.tags || []).find((x) => x.slug === s);
           if (target) await fetch(`/api/admin/tags?id=${target.id}`, { method: 'DELETE' });
-        }, slug)
+          const spacesJson = await (await fetch('/api/admin/spaces', { cache: 'no-store' })).json().catch(() => ({}));
+          const temp = (spacesJson.spaces || []).find((x) => x.slug === spaceSlug);
+          if (temp) await fetch(`/api/admin/spaces/${temp.id}`, { method: 'DELETE' });
+        }, [slug, tempSpaceSlug])
         .catch(() => {});
       await context.close();
     }

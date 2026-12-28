@@ -750,6 +750,100 @@ export function updateSpaceSettings(
   return updated;
 }
 
+export const BUILTIN_SPACE_SLUGS = ['pro-events', 'oozora', 'hegong'] as const;
+const SPACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export interface CreateSpaceInput {
+  title: string;
+  slug: string;
+  subtitle?: string;
+  description?: string;
+  isPublic?: boolean;
+  allowRegister?: boolean;
+  allowMemberUpload?: boolean;
+}
+
+/** 后台新建空间（仅管理员 API 调用）：校验名称/URL 标识并追加排序到末尾 */
+export function createSpace(input: CreateSpaceInput): AdminSpaceRow {
+  const db = getDb();
+  const title = String(input.title ?? '').trim();
+  if (!title) throw new Error('空间名称不能为空');
+  if (title.length > 40) throw new Error('空间名称不能超过 40 个字符');
+  const slug = String(input.slug ?? '').trim().toLowerCase();
+  if (slug.length < 2 || slug.length > 40) throw new Error('URL 标识长度需为 2-40 个字符');
+  if (!SPACE_SLUG_RE.test(slug)) throw new Error('URL 标识仅支持小写字母、数字与连字符，且不能以连字符开头或结尾');
+  const dup = db.prepare('SELECT id FROM spaces WHERE lower(slug) = ?').get(slug) as { id: number } | undefined;
+  if (dup) throw new Error('该 URL 标识已被其他空间使用');
+  const rawSubtitle = String(input.subtitle ?? '').trim();
+  if (rawSubtitle.length > 80) throw new Error('副标题不能超过 80 个字符');
+  const rawDescription = String(input.description ?? '').trim();
+  if (rawDescription.length > 500) throw new Error('空间描述不能超过 500 个字符');
+  const maxOrder = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM spaces').get() as { m: number };
+  const now = nowIso();
+  const result = db
+    .prepare(
+      `INSERT INTO spaces (slug, title, subtitle, description, is_public, allow_register, allow_member_upload, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      slug,
+      title,
+      rawSubtitle,
+      rawDescription,
+      input.isPublic === false ? 0 : 1,
+      input.allowRegister ? 1 : 0,
+      input.allowMemberUpload === false ? 0 : 1,
+      Number(maxOrder.m ?? 0) + 10,
+      now,
+      now,
+    );
+  const created = getAdminSpace(Number(result.lastInsertRowid));
+  if (!created) throw new Error('创建空间失败');
+  return created;
+}
+
+/**
+ * 后台删除空间（不可恢复）：
+ * - 内置空间不可删除；空间下还有普通牌集、个人牌集中还有牌局、或仍是成员主空间时拒绝删除；
+ * - 允许删除空的个人牌集；成员关系一并移除。
+ */
+export function deleteSpace(spaceId: number): void {
+  const db = getDb();
+  const space = db.prepare('SELECT id, slug, title FROM spaces WHERE id = ?').get(spaceId) as
+    | { id: number; slug: string; title: string }
+    | undefined;
+  if (!space) throw new Error('空间不存在');
+  if ((BUILTIN_SPACE_SLUGS as readonly string[]).includes(space.slug)) {
+    throw new Error('内置空间不能删除');
+  }
+  const nonPersonal = db
+    .prepare('SELECT COUNT(*) AS n FROM collections WHERE space_id = ? AND is_personal = 0')
+    .get(spaceId) as { n: number };
+  if (Number(nonPersonal.n) > 0) {
+    throw new Error(`该空间下还有 ${Number(nonPersonal.n)} 个牌集，请先在「牌集管理」删除或迁移这些牌集后再删除空间`);
+  }
+  const personalBoards = db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM boards b JOIN collections c ON c.id = b.collection_id
+       WHERE c.space_id = ? AND c.is_personal = 1`,
+    )
+    .get(spaceId) as { n: number };
+  if (Number(personalBoards.n) > 0) {
+    throw new Error(`该空间下的个人牌集还有 ${Number(personalBoards.n)} 副牌局，请先清空个人牌集内容后再删除空间`);
+  }
+  const primaryMembers = db
+    .prepare('SELECT COUNT(*) AS n FROM space_members WHERE space_id = ? AND is_primary = 1')
+    .get(spaceId) as { n: number };
+  if (Number(primaryMembers.n) > 0) {
+    throw new Error(`该空间是 ${Number(primaryMembers.n)} 位成员的主空间，请先在「用户管理」调整其主空间后再删除空间`);
+  }
+  withTransaction((tx) => {
+    tx.prepare('DELETE FROM space_members WHERE space_id = ?').run(spaceId);
+    tx.prepare('DELETE FROM collections WHERE space_id = ? AND is_personal = 1').run(spaceId);
+    tx.prepare('DELETE FROM spaces WHERE id = ?').run(spaceId);
+  });
+}
+
 export function addOrUpdateSpaceMember(spaceId: number, userId: number, role: SpaceRole): void {
   if (!isSpaceRole(role) || !SPACE_ROLES.includes(role)) throw new Error('成员角色不正确');
   const db = getDb();
