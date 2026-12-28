@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Coffee, Heart, MessageCircle, X } from 'lucide-react';
+import { Coffee, Crown, Heart, MessageCircle, X } from 'lucide-react';
 import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 const SUPPORT_URL = 'https://afdian.com/a/oozora';
 const WECHAT_QR_URL = '/support/wechat-qr.jpg';
 
 /**
- * 赞赏入口：低调的文字链接 + 轻量弹窗，支持 爱发电 与 微信转账扫码（无平台抽佣）。
+ * 赞赏入口：低调的文字链接 + 轻量弹窗，支持 爱发电 与 微信打赏扫码（无平台抽佣）。
  */
 export function SupportLink({
   className = '',
@@ -103,7 +103,7 @@ export function SupportLink({
                     mode === 'wechat' ? 'bg-primary text-primary-ink shadow-sm' : 'text-ink-2 hover:bg-surface hover:text-ink'
                   }`}
                 >
-                  <MessageCircle size={13} /> 微信转账
+                  <MessageCircle size={13} /> 微信打赏
                 </button>
               </div>
 
@@ -130,19 +130,26 @@ export function SupportLink({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={WECHAT_QR_URL}
-                    alt="Oozora 的微信二维码"
+                    alt="Oozora 的微信打赏收款码"
                     className="mx-auto w-44 max-w-full rounded-xl border border-line bg-white p-2 shadow-sm"
                     loading="lazy"
+                    data-support-wechat-qr
                   />
                   <p className="mt-3 text-[12.5px] leading-relaxed text-ink-2">
-                    微信扫码添加 Oozora，转账后把<strong className="font-semibold text-ink">转账截图</strong>发给我即可。微信转账没有平台抽佣，每一分都用在服务器和域名上。
+                    微信扫一扫即可打赏，无需添加好友。微信打赏没有平台抽佣，每一分都用在服务器和域名上。
+                  </p>
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
+                    打赏后请私信或发邮件告知站点账号，方便开通充值用户标识。
                   </p>
                 </div>
               )}
 
               <div className="mt-4 rounded-xl border border-gold/30 bg-gold-soft/35 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-2">
                 <strong className="font-semibold text-ink">支持后可以获得：</strong>
-                充值用户 / 创始版标识，AI 对话与截图识别解锁 DeepSeek 模型和更高每日额度，并有机会出现在首页赞赏墙（可匿名）。
+                <span className="inline-flex items-center gap-1 font-semibold text-gold">
+                  <Crown size={12} /> 充值用户标识
+                </span>
+                —— AI 对话与截图识别解锁 DeepSeek 模型和更高每日额度，并有机会出现在首页赞赏墙（可匿名）。创始版用户仅限最早注册的少量用户，不支持通过打赏获得。
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

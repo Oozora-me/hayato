@@ -92,6 +92,41 @@ describe('更新日志与空间', () => {
     }
   });
 
+  test('赞赏弹窗：微信打赏收款码、充值用户标识与创始版说明', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/', 800);
+      await page.getByRole('button', { name: '请 Oozora 喝杯咖啡' }).first().click();
+      const dialog = page.locator('[role="dialog"][aria-label="Buy Oozora a coffee"]');
+      await dialog.waitFor({ state: 'visible', timeout: 5000 });
+      const text = await dialog.innerText();
+      assert.ok(text.includes('微信打赏'), '赞赏方式应叫「微信打赏」');
+      assert.ok(!text.includes('微信转账'), '不应再出现「微信转账」');
+      assert.ok(!text.includes('转账截图'), '不应再要求转账截图');
+      await dialog.getByRole('tab', { name: '微信打赏' }).click();
+      const qr = dialog.locator('[data-support-wechat-qr]');
+      await qr.waitFor({ state: 'visible', timeout: 5000 });
+      const src = await qr.getAttribute('src');
+      assert.match(src ?? '', /\/support\/wechat-qr\.jpg$/, '应展示收款码图片 /support/wechat-qr.jpg');
+      await page.waitForFunction(
+        () => {
+          const img = document.querySelector('[data-support-wechat-qr]');
+          return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+        },
+        { timeout: 5000 },
+      );
+      const bodyText = await dialog.innerText();
+      assert.ok(bodyText.includes('微信扫一扫即可打赏'), '微信打赏应提示扫一扫即可打赏');
+      assert.ok(!bodyText.includes('添加 Oozora'), '收款码不应再要求添加好友');
+      assert.ok(bodyText.includes('支持后可以获得：'), '应展示支持权益说明');
+      assert.ok(bodyText.includes('充值用户标识'), '权益应包含充值用户标识');
+      assert.ok(bodyText.includes('创始版'), '权益说明应解释创始版');
+      assert.ok(bodyText.includes('不支持通过打赏获得'), '应说明创始版不随打赏发放');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('截图识别弹窗取消后再打开不残留上一张图片', async () => {
     const { context, page } = await openPage(browser);
     try {

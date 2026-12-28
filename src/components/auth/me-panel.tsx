@@ -6,6 +6,7 @@ import { useState } from 'react';
 import {
   ArrowRight,
   CloudUpload,
+  Crown,
   Eye,
   EyeOff,
   FolderOpen,
@@ -242,7 +243,14 @@ export function MePanel({
                   {user.role === 'admin' ? '站点管理员' : user.tier === 'vip' ? '充值用户' : '普通用户'}
                 </span>
                 {user.isFounder && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">创始版用户</span>}
-                {user.tier === 'vip' && !user.isFounder && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">充值用户</span>}
+                {user.tier === 'vip' && !user.isFounder && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold"
+                    data-vip-badge
+                  >
+                    <Crown size={11} /> 充值用户
+                  </span>
+                )}
                 {pending && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">待审核</span>}
                 {user.phoneMasked && <span>手机 {user.phoneMasked}</span>}
               </p>
@@ -405,7 +413,15 @@ export function MePanel({
               <div>
                 <dt className="text-muted">账号等级</dt>
                 <dd className="mt-0.5 font-medium text-ink-2">
-                  {user.role === 'admin' ? '管理员' : user.tier === 'vip' ? '充值用户' : '普通注册用户'}
+                  {user.role === 'admin' ? (
+                    '管理员'
+                  ) : user.tier === 'vip' ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Crown size={12} className="text-gold" /> 充值用户
+                    </span>
+                  ) : (
+                    '普通注册用户'
+                  )}
                   {user.isFounder ? ' · 创始版' : ''}
                 </dd>
               </div>
