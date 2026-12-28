@@ -12,6 +12,7 @@ import {
   authenticateUser,
   changeUserPassword,
   createSession,
+  deleteUser,
   ensurePersonalCollectionsForUser,
   getEmergencyAdminUser,
   getUserById,
@@ -210,6 +211,50 @@ describe('users: 用户与审核流程', () => {
     const adminRow = listAdminUsers().find((u) => u.id === user.id)!;
     expect(adminRow.memberships.filter((m) => m.isPrimary)).toHaveLength(1);
     expect(adminRow.memberships.find((m) => m.isPrimary)?.spaceId).toBe(oozora.id);
+  });
+
+  it('管理员可修改用户手机号：校验格式与唯一性，列表返回新手机号与脱敏号', () => {
+    const user = registerDefault('phonetest', '13900000081');
+    const other = registerDefault('phoneother', '13900000082');
+    const adminRow = listAdminUsers().find((u) => u.id === user.id)!;
+    expect(adminRow.phone).toBe('13900000081');
+    expect(adminRow.phoneMasked).toBe('139****0081');
+
+    const updated = adminUpdateUser(user.id, 'set_phone', { phone: '139-0000-0099' });
+    expect(updated.phone).toBe('13900000099');
+    expect(authenticateUser('13900000099', 'Bridge1234').id).toBe(user.id);
+    expect(() => authenticateUser('13900000081', 'Bridge1234')).toThrow();
+
+    expect(() => adminUpdateUser(user.id, 'set_phone', { phone: '12345' })).toThrow('手机号');
+    expect(() => adminUpdateUser(user.id, 'set_phone', { phone: '13900000082' })).toThrow('已被其他账号使用');
+    expect(() => adminUpdateUser(other.id, 'set_phone', { phone: '13900000099' })).toThrow('已被其他账号使用');
+  });
+
+  it('管理员可删除用户：清理会话/成员关系/空个人牌集；内置管理员、当前账号与有牌局的个人牌集受保护', () => {
+    const admin = listAdminUsers().find((u) => u.isBuiltinAdmin)!;
+    expect(() => deleteUser(admin.id)).toThrow('内置管理员账号不能删除');
+
+    const user = registerDefault('deleteme', '13900000085');
+    adminUpdateUser(user.id, 'approve');
+    expect(listPersonalCollectionsForUser(user.id)).toHaveLength(1);
+    const session = createSession(user.id);
+    expect(() => deleteUser(user.id, { id: user.id })).toThrow('当前登录');
+
+    deleteUser(user.id);
+    expect(getUserById(user.id)).toBeNull();
+    expect(listAdminUsers().some((u) => u.id === user.id)).toBe(false);
+    expect(listUserMemberships(user.id)).toEqual([]);
+    expect(resolveSession(session.token)).toBeNull();
+    expect(listPersonalCollectionsForUser(user.id)).toEqual([]);
+    expect(getDb().prepare('SELECT COUNT(*) AS n FROM space_members WHERE user_id = ?').get(user.id)).toEqual({ n: 0 });
+
+    // 个人牌集有牌局时拒绝删除，避免误删数据
+    const owner = registerDefault('hasboards', '13900000086');
+    adminUpdateUser(owner.id, 'approve');
+    const personal = listPersonalCollectionsForUser(owner.id)[0]!;
+    getDb().prepare('INSERT INTO boards (collection_id, pbn) VALUES (?, ?)').run(personal.id, '[Event "x"]');
+    expect(() => deleteUser(owner.id)).toThrow('还有 1 副牌局');
+    expect(getUserById(owner.id)).not.toBeNull();
   });
 });
 

@@ -39,7 +39,7 @@ related_decisions: []
 - 数据：`users.tier TEXT NOT NULL DEFAULT 'normal'`（`normal` | `vip`）、`users.is_founder INTEGER NOT NULL DEFAULT 0`（迁移 `v1_03`）；新增索引 `idx_users_tier`。
 - 权益：`isFounder` 与 `tier='vip'`、`role='admin'` 在 AI 权限中等价于最高等级 `vip`（见 F-013）；创始版主要用于徽章与身份展示，可在后台独立设置/取消，不强制改变 `tier`。
 - `SessionUser` 增 `tier` 与 `isFounder`，`getCurrentUser()` / `resolveSession()` / `listAdminUsers()` 全部返回；`/api/auth/me`、`/me` 页面、`MePanel` 与 `site-chrome` 顶栏用户胶囊展示「充值」「创始版」徽章。
-- 后台「用户管理」：新增等级筛选（全部 / 普通 / 充值 / 创始版），用户行显示徽章；用户卡片只保留「编辑」按钮，点击打开用户编辑弹窗（`data-admin-user-modal`，支持 Esc / 遮罩关闭）：弹窗内分「用户类型与身份」（普通 / 充值、创始版、角色）、「主空间与所属空间」、「账号状态」（审核通过 / 启用 / 拒绝 / 禁用）、「重置密码」四块，会话状态与操作提示也在弹窗内展示；操作走 `PATCH /api/admin/users/[id]`（`set_tier` / `set_founder` / `set_role` / `set_primary_space` / `approve` / `enable` / `disable` / `reset_password`）。「空间管理」的空间卡片同样收起为「编辑空间」打开弹窗（`data-admin-space-modal`）：基本设置三个开关在弹窗内修改后点「保存设置」统一提交，关联牌集与空间成员在弹窗内维护。
+- 后台「用户管理」：新增等级筛选（全部 / 普通 / 充值 / 创始版），用户行显示徽章；用户卡片只保留「编辑」按钮，点击打开用户编辑弹窗（`data-admin-user-modal`，支持 Esc / 遮罩关闭）：弹窗内分「用户类型与身份」（普通 / 充值、创始版、角色）、「主空间与所属空间」、「手机号」、「账号状态」（审核通过 / 启用 / 拒绝 / 禁用）、「重置密码」与「删除用户」六块，会话状态与操作提示也在弹窗内展示；操作走 `PATCH /api/admin/users/[id]`（`set_tier` / `set_founder` / `set_role` / `set_primary_space` / `set_phone` / `approve` / `enable` / `disable` / `reset_password`），删除走 `DELETE /api/admin/users/[id]`。手机号编辑回填完整号码（列表仍脱敏展示），保存前校验 11 位格式与唯一性；删除用户在一个事务内清理会话、空间成员关系、AI 用量记录与空的个人牌集，内置管理员、当前登录账号与最后一个可用管理员不可删除，个人牌集中仍有牌局时拒绝删除并提示先清空。「空间管理」的空间卡片同样收起为「编辑空间」打开弹窗（`data-admin-space-modal`）：基本设置三个开关在弹窗内修改后点「保存设置」统一提交，关联牌集与空间成员在弹窗内维护。
 
 ## 赞赏与赞赏墙
 - 数据库 `supporters`：`id, display_name, avatar_url, message, badge, amount_label, is_visible, sort_order, created_at, updated_at`。迁移 `v1_03` 初始化两条基准记录「大师兄 / 多变」（2026-12-28 按用户更新的赞赏墙信息固化，后续新库以此为基准；已有库中后台修改不会被覆盖），头像分别为 `/supporters/support-1.jpg`、`/supporters/support-2.jpg`（处理为 240×240 JPEG，随仓库提交在 `public/supporters/`）。
@@ -73,3 +73,4 @@ related_decisions: []
 | 2026-12-27 | v1.2 | feat/v1.2-ai-tiers-tags-support | 新增用户等级/创始版字段与后台设置、徽章展示；赞赏弹窗新增微信收款码；新增赞赏墙首页展示与后台上传/管理 | 单测 / 类型检查 / 构建 |
 | 2026-12-28 | v1.2 | feat/v1.2-ai-tiers-tags-support | 后台用户编辑与空间编辑改为弹窗（空间开关改为弹窗内编辑后统一保存），列表仅保留摘要与编辑入口 | 类型检查 / 单测 / E2E / 浏览器实测 |
 | 2026-12-28 | v1.2 | 343a423 | 后台赞赏墙新增/编辑改为弹窗（锁定滚动、Esc/遮罩关闭）；初始两位赞赏人名称按当前基准数据固化为大师兄 / 多变 | 类型检查 / 单测 / E2E |
+| 2026-12-28 | v1.2 | 待提交 | 后台用户管理新增修改手机号（`set_phone`，校验格式与唯一性）与删除用户（`DELETE /api/admin/users/[id]`，事务清理关联数据并保护内置管理员/当前账号/有牌局的个人牌集） | 类型检查 / 单测 / E2E |

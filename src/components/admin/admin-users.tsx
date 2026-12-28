@@ -11,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   TriangleAlert,
   UserCheck,
   UserX,
@@ -36,6 +37,7 @@ interface AdminSpaceOption {
 interface AdminUserRow {
   id: number;
   username: string;
+  phone: string | null;
   phoneMasked: string;
   displayName: string;
   role: 'user' | 'admin';
@@ -55,6 +57,7 @@ interface UserActionPayload {
   spaceId?: number;
   tier?: 'normal' | 'vip';
   founder?: boolean;
+  phone?: string;
 }
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', editor: '编辑者', viewer: '只读成员' };
@@ -93,6 +96,7 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
   const [busyId, setBusyId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [resetPassword, setResetPassword] = useState('');
+  const [phoneDraft, setPhoneDraft] = useState('');
 
   const editingUser = useMemo(() => users.find((u) => u.id === editingId) ?? null, [users, editingId]);
   useBodyScrollLock(editingUser !== null);
@@ -101,6 +105,7 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
     if (busyId !== null) return;
     setEditingId(null);
     setResetPassword('');
+    setPhoneDraft('');
     setError(null);
   };
 
@@ -193,6 +198,29 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
     }
   };
 
+  const removeUser = async (user: AdminUserRow) => {
+    if (busyId !== null) return;
+    if (!window.confirm(`确定删除用户「${user.displayName}」（@${user.username}）吗？账号、登录会话与空的个人牌集会一并删除，且无法恢复。`)) return;
+    setBusyId(user.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, { method: 'DELETE' });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) throw new Error(json.error ?? '删除失败');
+      setEditingId(null);
+      setResetPassword('');
+      setPhoneDraft('');
+      setNotice(`已删除用户 ${user.username}`);
+      await load();
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '删除失败');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -276,7 +304,7 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
 
       <p className="text-[12px] leading-relaxed text-muted">
         新注册用户默认进入「待审核」，审核通过前仅可浏览、不能上传或修改资料；审核通过后自动在其主空间创建个人牌集。
-        点击用户卡片右侧「编辑」可在弹窗中调整等级、创始版、角色、主空间、账号状态与重置密码；空间角色与成员分配在「空间管理」中维护。
+        点击用户卡片右侧「编辑」可在弹窗中调整等级、创始版、角色、主空间、手机号、账号状态与重置密码，也可删除用户；空间角色与成员分配在「空间管理」中维护。
       </p>
 
       {error && !editingUser && (
@@ -362,6 +390,7 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
                     onClick={() => {
                       setEditingId(u.id);
                       setResetPassword('');
+                      setPhoneDraft(u.phone ?? '');
                       setError(null);
                       setNotice(null);
                     }}
@@ -574,6 +603,42 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
               </section>
 
               <section className="border-t border-line/70 pt-4">
+                <h3 className="text-[13px] font-semibold text-ink">手机号</h3>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">手机号可用于登录，修改后立即生效；需为 11 位大陆手机号，且不能与其他账号重复。</p>
+                <div className="mt-2 flex flex-wrap items-end gap-2">
+                  <label className="min-w-56 flex-1">
+                    <span className="label">手机号</span>
+                    <input
+                      value={phoneDraft}
+                      onChange={(e) => setPhoneDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))}
+                      className="input tnum"
+                      inputMode="numeric"
+                      maxLength={11}
+                      autoComplete="off"
+                      placeholder="11 位手机号"
+                      data-admin-user-phone-input
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={busyId !== null || !/^1[3-9]\d{9}$/.test(phoneDraft) || phoneDraft === (editingUser.phone ?? '')}
+                    onClick={() => {
+                      const phone = phoneDraft.trim();
+                      if (!window.confirm(`确定将「${editingUser.displayName}」的手机号改为 ${phone} 吗？`)) return;
+                      void action(editingUser, { action: 'set_phone', phone }, `已将 ${editingUser.username} 的手机号改为 ${phone}`);
+                    }}
+                    className="btn btn-sm btn-primary"
+                    data-admin-user-phone-save
+                  >
+                    {busyId === editingUser.id ? <LoaderCircle size={13} className="animate-spin-slow" /> : <KeyRound size={13} />} 保存手机号
+                  </button>
+                </div>
+                <div className="mt-1.5 text-[11.5px] text-muted">
+                  当前手机号：{editingUser.phoneMasked || '—'}
+                </div>
+              </section>
+
+              <section className="border-t border-line/70 pt-4">
                 <h3 className="text-[13px] font-semibold text-ink">账号状态</h3>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">待审核用户通过后可上传牌局并自动创建个人牌集；禁用后立即失效所有登录会话。内置管理员不可禁用。</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -639,6 +704,25 @@ export function AdminUsers({ onPendingChange }: { onPendingChange?: (count: numb
                     className="btn btn-sm btn-primary"
                   >
                     {busyId === editingUser.id ? <LoaderCircle size={13} className="animate-spin-slow" /> : <KeyRound size={13} />} 确认重置
+                  </button>
+                </div>
+              </section>
+
+              <section className="border-t border-line/70 pt-4">
+                <h3 className="text-[13px] font-semibold text-danger">删除用户</h3>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                  删除后该账号、登录会话、空间成员关系与空的个人牌集会一并移除，无法恢复；内置管理员与当前登录账号不可删除。若个人牌集中还有牌局，需先清空后再删除。
+                </p>
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    onClick={() => void removeUser(editingUser)}
+                    disabled={busyId !== null || editingUser.isBuiltinAdmin}
+                    className="btn btn-sm btn-surface text-danger"
+                    title={editingUser.isBuiltinAdmin ? '内置管理员账号不可删除' : '删除该用户，操作不可恢复'}
+                    data-admin-user-delete
+                  >
+                    {busyId === editingUser.id ? <LoaderCircle size={13} className="animate-spin-slow" /> : <Trash2 size={13} />} 删除用户
                   </button>
                 </div>
               </section>

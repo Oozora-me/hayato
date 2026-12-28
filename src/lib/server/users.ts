@@ -383,6 +383,8 @@ export function listUserMemberships(userId: number): UserMembership[] {
 export interface AdminUserRow {
   id: number;
   username: string;
+  /** 完整手机号仅用于后台编辑弹窗回填；列表展示仍使用 phoneMasked */
+  phone: string | null;
   phoneMasked: string;
   displayName: string;
   role: UserRole;
@@ -431,6 +433,7 @@ export function listAdminUsers(): AdminUserRow[] {
   return users.map((u) => ({
     id: u.id,
     username: u.username,
+    phone: u.phone ?? null,
     phoneMasked: maskPhone(u.phone),
     displayName: u.display_name || u.username,
     role: u.role === 'admin' ? 'admin' : 'user',
@@ -473,12 +476,13 @@ export type AdminUserAction =
   | 'set_role'
   | 'set_primary_space'
   | 'set_tier'
-  | 'set_founder';
+  | 'set_founder'
+  | 'set_phone';
 
 export function adminUpdateUser(
   targetId: number,
   action: AdminUserAction,
-  payload: { password?: string; role?: UserRole; spaceId?: number; tier?: UserTier; founder?: boolean } = {},
+  payload: { password?: string; role?: UserRole; spaceId?: number; tier?: UserTier; founder?: boolean; phone?: string } = {},
 ): SessionUser {
   const db = getDb();
   const target = getUserById(targetId);
@@ -538,12 +542,58 @@ export function adminUpdateUser(
     db.prepare('UPDATE users SET tier = ? WHERE id = ?').run(tier, targetId);
   } else if (action === 'set_founder') {
     db.prepare('UPDATE users SET is_founder = ? WHERE id = ?').run(payload.founder ? 1 : 0, targetId);
+  } else if (action === 'set_phone') {
+    const phone = normalizePhone(payload.phone ?? '');
+    if (!PHONE_RE.test(phone)) throw new Error('请输入正确的 11 位手机号');
+    const dup = db.prepare('SELECT id FROM users WHERE phone = ? AND id <> ?').get(phone, targetId) as { id: number } | undefined;
+    if (dup) throw new Error('该手机号已被其他账号使用');
+    db.prepare('UPDATE users SET phone = ? WHERE id = ?').run(phone, targetId);
   } else {
     throw new Error('不支持的操作');
   }
   const updated = getUserById(targetId);
   if (!updated) throw new Error('用户不存在');
   return updated;
+}
+
+/**
+ * 删除用户（不可恢复）：级联清理登录会话、空间成员关系、AI 用量记录与空的个人牌集。
+ * 内置管理员、当前登录账号与最后一个可用管理员不可删除；个人牌集中仍有牌局时需先清空。
+ */
+export function deleteUser(targetId: number, actor?: { id?: number | null }): void {
+  const db = getDb();
+  const target = getUserById(targetId);
+  if (!target) throw new Error('用户不存在');
+  if (isBuiltinAdminId(db, targetId)) {
+    throw new Error('内置管理员账号不能删除');
+  }
+  if (actor?.id && actor.id === targetId) {
+    throw new Error('不能删除当前登录的账号');
+  }
+  if (target.role === 'admin' && target.status === 'active' && activeAdminCount() <= 1) {
+    throw new Error('至少保留一个可用的管理员账号');
+  }
+  const personals = db
+    .prepare('SELECT id FROM collections WHERE owner_user_id = ? AND is_personal = 1')
+    .all(targetId) as unknown as { id: number }[];
+  if (personals.length > 0) {
+    const ids = personals.map((c) => c.id);
+    const row = db
+      .prepare(`SELECT COUNT(*) AS n FROM boards WHERE collection_id IN (${ids.map(() => '?').join(',')})`)
+      .get(...ids) as { n: number };
+    if (Number(row.n) > 0) {
+      throw new Error(`该用户的个人牌集中还有 ${row.n} 副牌局，请先清空个人牌集内容后再删除账号`);
+    }
+  }
+  withTransaction((tx) => {
+    // 兼容旧库外键未开启的场景，显式清理与用户关联的数据
+    tx.prepare('UPDATE board_tags SET created_by = NULL WHERE created_by = ?').run(targetId);
+    tx.prepare("DELETE FROM ai_usage WHERE scope = 'user' AND scope_key = ?").run(String(targetId));
+    tx.prepare('DELETE FROM sessions WHERE user_id = ?').run(targetId);
+    tx.prepare('DELETE FROM space_members WHERE user_id = ?').run(targetId);
+    tx.prepare('DELETE FROM collections WHERE owner_user_id = ? AND is_personal = 1').run(targetId);
+    tx.prepare('DELETE FROM users WHERE id = ?').run(targetId);
+  });
 }
 
 /* --------------------------- 后台管理：空间与成员 --------------------------- */

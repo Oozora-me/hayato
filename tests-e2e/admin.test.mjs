@@ -224,9 +224,13 @@ describe('管理后台', () => {
       await userModal.waitFor({ state: 'visible', timeout: 8000 });
       assert.equal(await userModal.getAttribute('role'), 'dialog', '用户编辑应为弹窗');
       const userModalText = await userModal.innerText();
-      for (const word of ['用户类型与身份', '主空间与所属空间', '账号状态', '重置密码']) {
+      for (const word of ['用户类型与身份', '主空间与所属空间', '手机号', '账号状态', '重置密码', '删除用户']) {
         assert.ok(userModalText.includes(word), `用户编辑弹窗应包含「${word}」`);
       }
+      const phoneInput = userModal.locator('[data-admin-user-phone-input]');
+      assert.equal(await phoneInput.inputValue().then((v) => /^1[3-9]\d{9}$/.test(v) || v === ''), true, '手机号输入框应回填当前手机号');
+      assert.equal(await userModal.locator('[data-admin-user-phone-save]').count(), 1, '应有保存手机号按钮');
+      assert.equal(await userModal.locator('[data-admin-user-delete]').count(), 1, '应有删除用户按钮');
       await page.keyboard.press('Escape');
       await userModal.waitFor({ state: 'hidden', timeout: 5000 });
 
