@@ -165,6 +165,19 @@ describe('管理后台', () => {
       await spaceFilter.waitFor({ state: 'visible', timeout: 8000 });
       const filterOptions = await spaceFilter.locator('option').allTextContents();
       assert.ok(filterOptions[0] === '全部空间' && filterOptions.length >= 2, `按空间筛选应有全部空间与内置空间：${filterOptions}`);
+      const darkSelectStyle = await page.evaluate(() => {
+        const root = document.documentElement;
+        const prev = root.dataset.theme;
+        root.dataset.theme = 'dark';
+        const select = document.querySelector('select[title="按空间筛选"]');
+        const option = select?.querySelector('option');
+        const optionStyle = option ? getComputedStyle(option) : null;
+        const scheme = getComputedStyle(root).colorScheme;
+        root.dataset.theme = prev || 'light';
+        return { scheme, optionBg: optionStyle?.backgroundColor, optionColor: optionStyle?.color };
+      });
+      assert.ok(darkSelectStyle.scheme.includes('dark'), `暗色主题应声明 color-scheme: dark：${darkSelectStyle.scheme}`);
+      assert.notEqual(darkSelectStyle.optionBg, 'rgba(0, 0, 0, 0)', '暗色主题下空间筛选选项应有不透明背景，避免下拉选项不可见');
       const pickValue = await spaceFilter.locator('option').nth(1).getAttribute('value');
       await spaceFilter.selectOption(pickValue);
       await page.waitForTimeout(400);

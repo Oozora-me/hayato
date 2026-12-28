@@ -1,6 +1,6 @@
 # 部署与运维手册
 
-> 最后更新：2026-12-26（v1：stg 预发布、分支流程、SQL 迁移、注册审核）
+> 最后更新：2026-12-28（每日自动备份、数据目录权限、空间新建删除与微信打赏）
 
 ## 环境总览
 
@@ -27,7 +27,9 @@
 
 - Schema / 数据迁移**只允许**通过 `db/migrations/v<major>_<seq>_<name>.sql` 文件交付；已发布迁移不可修改，只能追加新文件；禁止在 TS 代码里写建表/加列/一次性回填 SQL（内置管理员账号引导除外，因为密码哈希依赖运行时环境变量）。
 - `getDb()` 启动/首次连接时自动执行未应用迁移并记录在 `schema_migrations`；每个文件在独立事务中执行，失败回滚并抛错（阻止启动）。运行需要 `db/migrations/` 目录随应用上传。
-- 备份：在对应环境执行 `npm run backup`（`VACUUM INTO` → `data/backups/bridge-YYYYMMDDHHMMSS.db`），并记录 `collections / boards / rounds / stages` 数量；部署后核对数量不变。备份文件不入库、不覆盖旧文件。
+- 备份：在对应环境执行 `npm run backup`（`VACUUM INTO` → `data/backups/bridge-YYYYMMDDHHMMSS.db`，文件权限自动 `600`），并记录 `collections / boards / rounds / stages` 数量；部署后核对数量不变。备份文件不入库、不覆盖旧文件。
+- 权限：`data/` 与 `data/backups/` 目录为 `700`（owner `www`），`bridge.db*` 与备份文件为 `600`；`.env` 为 `600`。备份含用户手机号与密码哈希，禁止放宽为全局可读。
+- 自动备份：prod 已配置 root crontab 每日 04:20 以 `runuser -u www` 执行 `node scripts/backup-db.mjs`，日志 `/www/wwwlogs/hayato-backup.log`。上线前仍建议手动执行一次并把最新备份 `scp` 到本地留一份异地副本（例如 `tmp/prod-backups/`），并用 `PRAGMA integrity_check` 校验可打开。
 - 新增迁移时至少在两种库上验证：①全新空库；②旧版本库副本（如 v0 快照升级到 v1）。
 
 ## 本地开发

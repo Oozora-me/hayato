@@ -11,6 +11,8 @@ html {
    --------------------------------------------------------------------------- */
 
 :root {
+  /* 原生控件（含 select 下拉、滚动条）跟随主题配色 */
+  color-scheme: light;
   /* 浅色：象牙纸感 */
   --bg: #f2ede2;
   --bg-deep: #e9e2d2;
@@ -49,6 +51,7 @@ html {
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0b1210;
   --bg-deep: #070c0a;
   --surface: #121b17;
@@ -236,6 +239,11 @@ body::before {
 
   .input {
     @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-gold focus:outline-none;
+  }
+  select option,
+  select optgroup {
+    background-color: var(--surface);
+    color: var(--ink);
   }
   .label {
     @apply block text-xs font-medium text-muted mb-1.5;

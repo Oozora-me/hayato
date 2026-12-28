@@ -27,6 +27,8 @@ if (fs.existsSync(target)) {
 
 const db = new DatabaseSync(source);
 db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+// 备份包含用户手机号/密码哈希等敏感数据，仅允许运行用户读取
+fs.chmodSync(target, 0o600);
 const counts = db
   .prepare(
     `SELECT
