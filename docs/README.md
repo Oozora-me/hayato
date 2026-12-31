@@ -37,6 +37,7 @@
 | F-014 | 用户等级、创始版与打赏墙 | released | `features/F-014-supporters-tiers-founders.md` |
 | F-015 | 牌例标签（手动打标与 AI 自动打标预留） | released | `features/F-015-board-tags.md` |
 | F-016 | 备案号页脚（oozora.top 全域） | released | `features/F-016-icp-filing-footer.md` |
+| F-017 | 桥牌练习场（阶段 1 进行中） | draft | `features/F-017-practice-ground.md` |
 
 架构决策：`adr/ADR-0001-sqlite-single-node.md`、`adr/ADR-0002-auth.md`、`adr/ADR-0003-docs-traceability.md`、`adr/ADR-0004-staging-branch-sql-migrations.md`、`adr/ADR-0005-ai-multi-key-quota.md`。
 

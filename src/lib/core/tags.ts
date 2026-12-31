@@ -13,4 +13,5 @@ export const DEFAULT_BOARD_TAGS: BoardTagOption[] = [
   { slug: 'declarer-play', name: '坐庄', category: '做庄', description: '庄家做庄路线、赢墩来源、桥路与时机' },
   { slug: 'opening-lead', name: '首攻', category: '防守', description: '首攻选择、首攻约定与首攻后的信号' },
   { slug: 'defense', name: '防守', category: '防守', description: '防守信号、垫牌与联手防守配合' },
+  { slug: 'practice', name: '练习场', category: '练习', description: '练习场保存的牌局（自动打标）' },
 ];

@@ -2,6 +2,15 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // 练习场领域包以 TS 源码分发（见 docs/designs/D-001-practice-ground/03-detailed/00-packages.md）
+  transpilePackages: [
+    '@hayato/bridge-core',
+    '@hayato/bridge-constraints',
+    '@hayato/bridge-deal',
+    '@hayato/bridge-system',
+    '@hayato/bridge-engine',
+    '@hayato/bridge-solver',
+  ],
   poweredByHeader: false,
   devIndicators: false,
   experimental: {

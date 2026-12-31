@@ -44,6 +44,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       'v1_03_v1_2_ai_tiers_tags_support',
       'v1_04_page_views_user',
       'v1_05_supporters_wording',
+      'v2_01_practice',
     ]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
     for (const t of [
@@ -57,6 +58,9 @@ describe('migrations: 版本化 SQL 迁移', () => {
       'ai_usage',
       'tags',
       'board_tags',
+      'bidding_systems',
+      'bidding_system_versions',
+      'practice_sessions',
     ]) {
       expect(tables).toContain(t);
     }
@@ -73,6 +77,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       'declarer-play',
       'opening-lead',
       'defense',
+      'practice',
     ]);
     const supporters = db.prepare('SELECT display_name, avatar_url FROM supporters ORDER BY sort_order').all() as unknown as {
       display_name: string;

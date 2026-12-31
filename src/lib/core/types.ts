@@ -1,14 +1,12 @@
-/** Hayato 领域类型：一副牌（Board）的完整内存模型。 */
+/** Hayato 领域类型：一副牌（Board）的完整内存模型。
+ * 基础类型（牌/座位/叫品/定约/局况）来自 @hayato/bridge-core。 */
+import type { Card, Deal, Denom, Hand, Rank, Seat, Side, Suit, Vulnerability } from '@hayato/bridge-core';
 
-export type Seat = 'N' | 'E' | 'S' | 'W';
-export type Suit = 'S' | 'H' | 'D' | 'C';
-export type Denom = Suit | 'NT';
-export type Rank = 'A' | 'K' | 'Q' | 'J' | 'T' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
-export type Side = 'NS' | 'EW';
-export type Vulnerability = 'None' | 'NS' | 'EW' | 'All';
+export type { Card, Denom, Hand, Rank, Seat, Side, Suit, Vulnerability };
+export type { Call } from '@hayato/bridge-core';
 
-/** 四手牌：每家按 ♠ ♥ ♦ ♣ 分组、由大到小排列 */
-export type Hands = Record<Seat, Record<Suit, Rank[]>>;
+/** 站点旧名：四手牌 = Deal */
+export type Hands = Deal;
 
 /**
  * 叫牌过程中的一个叫品。

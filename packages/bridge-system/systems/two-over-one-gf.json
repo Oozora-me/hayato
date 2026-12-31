@@ -1,0 +1,3460 @@
+{
+  "schemaVersion": 1,
+  "id": "two-over-one-gf",
+  "name": "2/1 Game Forcing",
+  "description": "2/1 逼叫到局（阶段 1 起步规则集：开叫 / 一阶应叫 / 1NT 应叫与 Stayman、转移 / 简单竞争叫）",
+  "version": 1,
+  "config": {
+    "five_card_major": true,
+    "two_over_one_gf": true
+  },
+  "conventions": {
+    "stayman": {
+      "name": "Stayman",
+      "description": "1NT 后 2♣ 问四张高花",
+      "enabled": true
+    },
+    "jacoby_transfers": {
+      "name": "Jacoby 转移叫",
+      "description": "1NT 后 2♦/2♥ 转移高花",
+      "enabled": true
+    },
+    "forcing_1nt": {
+      "name": "逼叫性 1NT",
+      "description": "1♥/1♠ 开叫后 1NT 逼叫一轮",
+      "enabled": true
+    },
+    "two_over_one_gf": {
+      "name": "2/1 逼叫到局",
+      "description": "开叫一阶花色后二阶新花应叫逼叫到局",
+      "enabled": true
+    },
+    "weak_two": {
+      "name": "弱二开叫",
+      "description": "2♦/2♥/2♠ 弱二开叫",
+      "enabled": true
+    },
+    "strong_two_club": {
+      "name": "强开叫 2♣",
+      "description": "22 点以上人为强开叫",
+      "enabled": true
+    },
+    "preempt": {
+      "name": "阻击叫",
+      "description": "三阶/四阶低阶长套阻击",
+      "enabled": true
+    }
+  },
+  "namedConstraints": {},
+  "trees": [
+    {
+      "id": "main",
+      "title": "2/1GF 规则森林",
+      "states": [
+        {
+          "id": "st_opening",
+          "pattern": "?",
+          "description": "开叫（含前导 Pass 后的开叫位置）",
+          "coverage": "exhaustive",
+          "rules": [
+            {
+              "id": "r_open_2c_strong",
+              "priority": 200,
+              "requires": {
+                "kind": "hcp",
+                "min": 22,
+                "max": 37
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "hcp",
+                "min": 22,
+                "max": 37
+              },
+              "convention": "strong_two_club",
+              "alert": {
+                "required": true,
+                "text": "强开叫 2♣（人为）：22 点以上，任意牌型"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "22 点以上强开叫 2♣"
+            },
+            {
+              "id": "r_open_2nt",
+              "priority": 190,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 20,
+                    "max": 21
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "2NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 20,
+                    "max": 21
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "均型 20-21 点开叫 2NT"
+            },
+            {
+              "id": "r_open_1nt",
+              "priority": 180,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 17
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "or",
+                      "of": [
+                        {
+                          "kind": "suitLength",
+                          "suit": "H",
+                          "min": 5
+                        },
+                        {
+                          "kind": "suitLength",
+                          "suit": "S",
+                          "min": 5
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 17
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "denies": [
+                {
+                  "text": "5 张以上高花",
+                  "constraint": {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "suitLength",
+                        "suit": "H",
+                        "min": 5
+                      },
+                      {
+                        "kind": "suitLength",
+                        "suit": "S",
+                        "min": 5
+                      }
+                    ]
+                  }
+                }
+              ],
+              "explain": "均型 15-17 点且无 5 张高花，开叫 1NT",
+              "children": [
+                "@nt_response"
+              ]
+            },
+            {
+              "id": "r_open_1s",
+              "priority": 172,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "11-21 点，5 张以上黑桃，开叫 1♠",
+              "children": [
+                "resp_1s"
+              ]
+            },
+            {
+              "id": "r_open_1h",
+              "priority": 168,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "11-21 点，5 张以上红心，开叫 1♥",
+              "children": [
+                "resp_1h"
+              ]
+            },
+            {
+              "id": "r_open_1d",
+              "priority": 162,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "11-21 点，4 张以上方块，开叫 1♦",
+              "children": [
+                "resp_1d"
+              ]
+            },
+            {
+              "id": "r_open_1c",
+              "priority": 156,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 3
+                  }
+                ]
+              },
+              "call": "1C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 11,
+                    "max": 21
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 3
+                  }
+                ]
+              },
+              "explain": "11-21 点，3 张以上梅花，开叫 1♣",
+              "children": [
+                "resp_1c"
+              ]
+            },
+            {
+              "id": "r_open_2h_weak",
+              "priority": 145,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "convention": "weak_two",
+              "alert": {
+                "required": true,
+                "text": "弱二开叫：6 张红心，6-10 点"
+              },
+              "explain": "弱二开叫 2♥"
+            },
+            {
+              "id": "r_open_2s_weak",
+              "priority": 140,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "convention": "weak_two",
+              "alert": {
+                "required": true,
+                "text": "弱二开叫：6 张黑桃，6-10 点"
+              },
+              "explain": "弱二开叫 2♠"
+            },
+            {
+              "id": "r_open_2d_weak",
+              "priority": 136,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 6,
+                    "max": 6
+                  }
+                ]
+              },
+              "convention": "weak_two",
+              "alert": {
+                "required": true,
+                "text": "弱二开叫：6 张方块，6-10 点"
+              },
+              "explain": "弱二开叫 2♦"
+            },
+            {
+              "id": "r_open_3c_preempt",
+              "priority": 132,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 7
+                  }
+                ]
+              },
+              "call": "3C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 7
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：7 张以上C，5-10 点"
+              },
+              "explain": "三阶阻击开叫 3C"
+            },
+            {
+              "id": "r_open_3d_preempt",
+              "priority": 128,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 7
+                  }
+                ]
+              },
+              "call": "3D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 7
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：7 张以上D，5-10 点"
+              },
+              "explain": "三阶阻击开叫 3D"
+            },
+            {
+              "id": "r_open_3h_preempt",
+              "priority": 124,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 7
+                  }
+                ]
+              },
+              "call": "3H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 7
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：7 张以上H，5-10 点"
+              },
+              "explain": "三阶阻击开叫 3H"
+            },
+            {
+              "id": "r_open_3s_preempt",
+              "priority": 120,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 7
+                  }
+                ]
+              },
+              "call": "3S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 7
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：7 张以上S，5-10 点"
+              },
+              "explain": "三阶阻击开叫 3S"
+            },
+            {
+              "id": "r_open_4c_preempt",
+              "priority": 112,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 8
+                  }
+                ]
+              },
+              "call": "4C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 8
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：8 张以上C，5-11 点"
+              },
+              "explain": "四阶阻击开叫 4C"
+            },
+            {
+              "id": "r_open_4d_preempt",
+              "priority": 108,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 8
+                  }
+                ]
+              },
+              "call": "4D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 8
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：8 张以上D，5-11 点"
+              },
+              "explain": "四阶阻击开叫 4D"
+            },
+            {
+              "id": "r_open_4h_preempt",
+              "priority": 104,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 8
+                  }
+                ]
+              },
+              "call": "4H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 8
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：8 张以上H，5-11 点"
+              },
+              "explain": "四阶阻击开叫 4H"
+            },
+            {
+              "id": "r_open_4s_preempt",
+              "priority": 100,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 8
+                  }
+                ]
+              },
+              "call": "4S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 11
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 8
+                  }
+                ]
+              },
+              "convention": "preempt",
+              "alert": {
+                "required": true,
+                "text": "阻击叫：8 张以上S，5-11 点"
+              },
+              "explain": "四阶阻击开叫 4S"
+            },
+            {
+              "id": "r_open_pass",
+              "priority": 10,
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 10
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 10
+              },
+              "explain": "不足开叫实力，Pass"
+            }
+          ]
+        },
+        {
+          "id": "resp_1s",
+          "pattern": "1S - P - ?",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_1s_2c",
+              "priority": 180,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上梅花"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♣，逼叫到局"
+            },
+            {
+              "id": "r_1s_2d",
+              "priority": 178,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上方块"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♦，逼叫到局"
+            },
+            {
+              "id": "r_1s_2h",
+              "priority": 176,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上红心"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♥，逼叫到局"
+            },
+            {
+              "id": "r_1s_1nt_forcing",
+              "priority": 130,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 2
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 2
+                  }
+                ]
+              },
+              "convention": "forcing_1nt",
+              "alert": {
+                "required": true,
+                "text": "逼叫性 1NT：6-12 点，通常 3 张以下黑桃支持"
+              },
+              "establishes": {
+                "forcing": "one_round"
+              },
+              "explain": "逼叫性 1NT"
+            },
+            {
+              "id": "r_1s_3s",
+              "priority": 115,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "call": "3S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "explain": "限制性加叫 3♠：10-12 点，3-4 张支持"
+            },
+            {
+              "id": "r_1s_2s",
+              "priority": 110,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "explain": "简单加叫 2♠：6-9 点，3-4 张支持"
+            },
+            {
+              "id": "r_1s_4s",
+              "priority": 100,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "4S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "阻击性加叫 4♠：5-9 点，5 张以上支持"
+            },
+            {
+              "id": "r_1s_pass",
+              "priority": 10,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "explain": "不足应叫实力，Pass"
+            }
+          ]
+        },
+        {
+          "id": "resp_1h",
+          "pattern": "1H - P - ?",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_1h_1s",
+              "priority": 190,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "explanation": "",
+              "explain": "一阶应叫 1♠：6 点以上，4 张以上黑桃"
+            },
+            {
+              "id": "r_1h_2c",
+              "priority": 180,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上梅花"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♣，逼叫到局"
+            },
+            {
+              "id": "r_1h_2d",
+              "priority": 178,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上方块"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♦，逼叫到局"
+            },
+            {
+              "id": "r_1h_1nt_forcing",
+              "priority": 130,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 2
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 2
+                  }
+                ]
+              },
+              "convention": "forcing_1nt",
+              "alert": {
+                "required": true,
+                "text": "逼叫性 1NT：6-12 点，通常 3 张以下红心支持"
+              },
+              "establishes": {
+                "forcing": "one_round"
+              },
+              "explain": "逼叫性 1NT"
+            },
+            {
+              "id": "r_1h_3h",
+              "priority": 115,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "call": "3H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 12
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "explain": "限制性加叫 3♥：10-12 点，3-4 张支持"
+            },
+            {
+              "id": "r_1h_2h",
+              "priority": 110,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 3,
+                    "max": 4
+                  }
+                ]
+              },
+              "explain": "简单加叫 2♥：6-9 点，3-4 张支持"
+            },
+            {
+              "id": "r_1h_4h",
+              "priority": 100,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "4H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 5,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "阻击性加叫 4♥：5-9 点，5 张以上支持"
+            },
+            {
+              "id": "r_1h_pass",
+              "priority": 10,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "explain": "不足应叫实力，Pass"
+            }
+          ]
+        },
+        {
+          "id": "resp_1d",
+          "pattern": "1D - P - ?",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_1d_2s",
+              "priority": 186,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上黑桃"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♠，逼叫到局"
+            },
+            {
+              "id": "r_1d_2h",
+              "priority": 184,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上红心"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♥，逼叫到局"
+            },
+            {
+              "id": "r_1d_1h",
+              "priority": 160,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "一阶应叫 1♥：6 点以上，4 张以上红心"
+            },
+            {
+              "id": "r_1d_1s",
+              "priority": 155,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "一阶应叫 1♠：6 点以上，4 张以上黑桃"
+            },
+            {
+              "id": "r_1d_2d",
+              "priority": 140,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "加叫 2♦：6-9 点，4 张以上支持"
+            },
+            {
+              "id": "r_1d_1nt",
+              "priority": 125,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 3
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 3
+                  }
+                ]
+              },
+              "explain": "1NT 应叫：6-10 点，无四张高花"
+            },
+            {
+              "id": "r_1d_pass",
+              "priority": 10,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "explain": "不足应叫实力，Pass"
+            }
+          ]
+        },
+        {
+          "id": "resp_1c",
+          "pattern": "1C - P - ?",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_1c_2s",
+              "priority": 186,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上黑桃"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♠，逼叫到局"
+            },
+            {
+              "id": "r_1c_2h",
+              "priority": 184,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上红心"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♥，逼叫到局"
+            },
+            {
+              "id": "r_1c_2d",
+              "priority": 182,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 13,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "convention": "two_over_one_gf",
+              "alert": {
+                "required": true,
+                "text": "2/1 逼叫到局：13 点以上，5 张以上方块"
+              },
+              "establishes": {
+                "forcing": "game",
+                "gameForce": true
+              },
+              "explain": "2/1 应叫 2♦，逼叫到局"
+            },
+            {
+              "id": "r_1c_1h",
+              "priority": 160,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "一阶应叫 1♥：6 点以上，4 张以上红心"
+            },
+            {
+              "id": "r_1c_1d",
+              "priority": 158,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "一阶应叫 1♦：6 点以上，4 张以上方块"
+            },
+            {
+              "id": "r_1c_1s",
+              "priority": 155,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 37
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "一阶应叫 1♠：6 点以上，4 张以上黑桃"
+            },
+            {
+              "id": "r_1c_2c",
+              "priority": 140,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 4
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 9
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 4
+                  }
+                ]
+              },
+              "explain": "加叫 2♣：6-9 点，4 张以上支持"
+            },
+            {
+              "id": "r_1c_1nt",
+              "priority": 125,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 3
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 6,
+                    "max": 10
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 0,
+                    "max": 3
+                  }
+                ]
+              },
+              "explain": "1NT 应叫：6-10 点，无四张高花"
+            },
+            {
+              "id": "r_1c_pass",
+              "priority": 10,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 5
+              },
+              "explain": "不足应叫实力，Pass"
+            }
+          ]
+        },
+        {
+          "id": "overcall_1s",
+          "pattern": "1S - ?",
+          "description": "1S 被争叫时的争叫规则",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_oc_1s_2c",
+              "priority": 170,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♣：10-17 点，5 张以上梅花"
+            },
+            {
+              "id": "r_oc_1s_2d",
+              "priority": 168,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♦：10-17 点，5 张以上方块"
+            },
+            {
+              "id": "r_oc_1s_2h",
+              "priority": 166,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♥：10-17 点，5 张以上红心"
+            },
+            {
+              "id": "r_oc_1s_1nt",
+              "priority": 160,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "争叫 1NT：15-18 点均型"
+            }
+          ]
+        },
+        {
+          "id": "overcall_1h",
+          "pattern": "1H - ?",
+          "description": "1H 被争叫时的争叫规则",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_oc_1h_2c",
+              "priority": 170,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♣：10-17 点，5 张以上梅花"
+            },
+            {
+              "id": "r_oc_1h_2d",
+              "priority": 168,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♦：10-17 点，5 张以上方块"
+            },
+            {
+              "id": "r_oc_1h_1s",
+              "priority": 166,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 1♠：10-17 点，5 张以上黑桃"
+            },
+            {
+              "id": "r_oc_1h_1nt",
+              "priority": 160,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "争叫 1NT：15-18 点均型"
+            }
+          ]
+        },
+        {
+          "id": "overcall_1d",
+          "pattern": "1D - ?",
+          "description": "1D 被争叫时的争叫规则",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_oc_1d_2c",
+              "priority": 170,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♣：10-17 点，5 张以上梅花"
+            },
+            {
+              "id": "r_oc_1d_2h",
+              "priority": 168,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♥：10-17 点，5 张以上红心"
+            },
+            {
+              "id": "r_oc_1d_2s",
+              "priority": 166,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 2♠：10-17 点，5 张以上黑桃"
+            },
+            {
+              "id": "r_oc_1d_1nt",
+              "priority": 160,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "争叫 1NT：15-18 点均型"
+            }
+          ]
+        },
+        {
+          "id": "overcall_1c",
+          "pattern": "1C - ?",
+          "description": "1C 被争叫时的争叫规则",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_oc_1c_1d",
+              "priority": 170,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 1♦：10-17 点，5 张以上方块"
+            },
+            {
+              "id": "r_oc_1c_1h",
+              "priority": 168,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 1♥：10-17 点，5 张以上红心"
+            },
+            {
+              "id": "r_oc_1c_1s",
+              "priority": 166,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "1S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "争叫 1♠：10-17 点，5 张以上黑桃"
+            },
+            {
+              "id": "r_oc_1c_1nt",
+              "priority": 160,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "1NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 15,
+                    "max": 18
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "争叫 1NT：15-18 点均型"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sharedTrees": {
+    "nt_response": {
+      "title": "1NT 开叫后的应叫",
+      "states": [
+        {
+          "id": "st_1nt_overcall",
+          "pattern": "1NT - ?",
+          "description": "1NT 被争叫时的争叫规则",
+          "coverage": "partial",
+          "rules": [
+            {
+              "id": "r_oc_1nt_2c",
+              "priority": 150,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "C",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "自然争叫 2♣：10-17 点，5 张以上梅花"
+            },
+            {
+              "id": "r_oc_1nt_2d",
+              "priority": 148,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "D",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "自然争叫 2♦：10-17 点，5 张以上方块"
+            },
+            {
+              "id": "r_oc_1nt_2h",
+              "priority": 146,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "H",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "自然争叫 2♥：10-17 点，5 张以上红心"
+            },
+            {
+              "id": "r_oc_1nt_2s",
+              "priority": 144,
+              "when": {
+                "my_role": "overcaller"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 17
+                  },
+                  {
+                    "kind": "suitLength",
+                    "suit": "S",
+                    "min": 5
+                  }
+                ]
+              },
+              "explain": "自然争叫 2♠：10-17 点，5 张以上黑桃"
+            }
+          ]
+        },
+        {
+          "id": "st_1nt_response",
+          "pattern": "1NT - P - ?",
+          "coverage": "exhaustive",
+          "rules": [
+            {
+              "id": "r_nt_2c_stayman",
+              "priority": 152,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 8,
+                "max": 37
+              },
+              "call": "2C",
+              "shows": {
+                "kind": "hcp",
+                "min": 8,
+                "max": 37
+              },
+              "convention": "stayman",
+              "alert": {
+                "required": true,
+                "text": "Stayman：8 点以上，问 4 张高花"
+              },
+              "explain": "Stayman 2♣ 问高花",
+              "children": [
+                "st_1nt_stayman_reply"
+              ]
+            },
+            {
+              "id": "r_nt_2d_transfer",
+              "priority": 156,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "suitLength",
+                "suit": "H",
+                "min": 5
+              },
+              "call": "2D",
+              "shows": {
+                "kind": "suitLength",
+                "suit": "H",
+                "min": 5
+              },
+              "convention": "jacoby_transfers",
+              "alert": {
+                "required": true,
+                "text": "Jacoby 转移叫：5 张以上红心"
+              },
+              "establishes": {
+                "forcing": "one_round"
+              },
+              "explain": "转移叫 2♦，要求搭档叫 2♥"
+            },
+            {
+              "id": "r_nt_2h_transfer",
+              "priority": 156,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "suitLength",
+                "suit": "S",
+                "min": 5
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "suitLength",
+                "suit": "S",
+                "min": 5
+              },
+              "convention": "jacoby_transfers",
+              "alert": {
+                "required": true,
+                "text": "Jacoby 转移叫：5 张以上黑桃"
+              },
+              "establishes": {
+                "forcing": "one_round"
+              },
+              "explain": "转移叫 2♥，要求搭档叫 2♠"
+            },
+            {
+              "id": "r_nt_3nt",
+              "priority": 125,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 15
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "3NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 10,
+                    "max": 15
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "10-15 点均型，直接叫 3NT"
+            },
+            {
+              "id": "r_nt_2nt",
+              "priority": 115,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 8,
+                    "max": 9
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "call": "2NT",
+              "shows": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "hcp",
+                    "min": 8,
+                    "max": 9
+                  },
+                  {
+                    "kind": "or",
+                    "of": [
+                      {
+                        "kind": "shape",
+                        "pattern": "(4333)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(4432)"
+                      },
+                      {
+                        "kind": "shape",
+                        "pattern": "(5332)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explain": "8-9 点均型邀请 2NT"
+            },
+            {
+              "id": "r_nt_pass",
+              "priority": 10,
+              "when": {
+                "my_role": "responder"
+              },
+              "requires": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 7
+              },
+              "call": "P",
+              "shows": {
+                "kind": "hcp",
+                "min": 0,
+                "max": 7
+              },
+              "explain": "不足 8 点，Pass"
+            }
+          ]
+        },
+        {
+          "id": "st_1nt_stayman_reply",
+          "pattern": "1NT - P - 2C - P - ?",
+          "coverage": "exhaustive",
+          "rules": [
+            {
+              "id": "r_stayman_2h",
+              "priority": 150,
+              "requires": {
+                "kind": "suitLength",
+                "suit": "H",
+                "min": 4
+              },
+              "call": "2H",
+              "shows": {
+                "kind": "suitLength",
+                "suit": "H",
+                "min": 4
+              },
+              "convention": "stayman",
+              "alert": {
+                "required": true,
+                "text": "Stayman 答叫：4 张红心"
+              },
+              "explain": "Stayman 答叫 2♥（4 张红心）"
+            },
+            {
+              "id": "r_stayman_2s",
+              "priority": 145,
+              "requires": {
+                "kind": "suitLength",
+                "suit": "S",
+                "min": 4
+              },
+              "call": "2S",
+              "shows": {
+                "kind": "suitLength",
+                "suit": "S",
+                "min": 4
+              },
+              "convention": "stayman",
+              "alert": {
+                "required": true,
+                "text": "Stayman 答叫：4 张黑桃"
+              },
+              "explain": "Stayman 答叫 2♠（4 张黑桃）"
+            },
+            {
+              "id": "r_stayman_2d",
+              "priority": 140,
+              "requires": {
+                "kind": "and",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "suitLength",
+                      "suit": "H",
+                      "min": 4
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "suitLength",
+                      "suit": "S",
+                      "min": 4
+                    }
+                  }
+                ]
+              },
+              "call": "2D",
+              "convention": "stayman",
+              "alert": {
+                "required": true,
+                "text": "Stayman 答叫：无 4 张高花"
+              },
+              "explain": "Stayman 答叫 2♦（无 4 张高花）"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

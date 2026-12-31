@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "system": "two-over-one-gf",
+  "overrides": {
+    "config": {},
+    "conventions": {}
+  },
+  "cases": [
+    {
+      "id": "open-1nt-weak-responder",
+      "source": "rule-list",
+      "note": "均型 15-17 无 5 张高花开叫 1NT，弱应叫 Pass 结束",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:KQ4.AJ3.KQ42.Q95 -.-.AJT9875.AKT832 T98.7654.63.J764 AJ76532.KQT982.-.-",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "1NT",
+          "ruleId": "r_open_1nt",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "2C",
+          "ruleId": "r_oc_1nt_2c",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "open-1s-weak-responder",
+      "source": "rule-list",
+      "note": "5 张以上黑桃 11-21 点开叫 1♠；弱应叫 Pass",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:AKQ42.K3.QJ4.853 -.-.KT98765.AKQT92 T98.7654.32.J764 J7653.AQJT982.A.-",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "1S",
+          "ruleId": "r_open_1s",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "2C",
+          "ruleId": "r_oc_1s_2c",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "open-weak-two",
+      "source": "rule-list",
+      "note": "弱二开叫 2♠ 必须带 Alert",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:KQ9852.73.J85.94 -.-.QT9763.AKQJ875 T4.AQJ6.K42.T632 AJ763.KT98542.A.-",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "2S",
+          "ruleId": "r_open_2s_weak",
+          "alert": true,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "overcall-1s-2h",
+      "source": "rule-list",
+      "note": "对手 1♠ 开叫后，11 点 6 张红心争叫 2♥",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:QJ642.K2.A42.Q95 K3.AQJ985.95.JT8 T985.T4.73.AK432 A7.763.KQJT86.76",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "1S",
+          "ruleId": "r_open_1s",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "2H",
+          "ruleId": "r_oc_1s_2h",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "stayman-2c-reply",
+      "source": "rule-list",
+      "note": "1NT-2♣ Stayman 与无四张高花的 2♦ 答叫（带 Alert）",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:KQ4.AJ3.KQ42.Q95 -.-.JT98765.AJ8764 AJ98.K72.A3.KT32 T76532.QT98654.-.-",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "1NT",
+          "ruleId": "r_open_1nt",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "S",
+          "call": "2C",
+          "ruleId": "r_nt_2c_stayman",
+          "alert": true,
+          "mode": "hard"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "N",
+          "call": "2D",
+          "ruleId": "r_stayman_2d",
+          "alert": true,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "open-1h-limit-raise",
+      "source": "rule-list",
+      "note": "1♥ 开叫后 10-12 点 3 张支持限制性加叫 3♥",
+      "dealer": "N",
+      "vulnerability": "None",
+      "userSeat": null,
+      "mode": "selfplay",
+      "deal": "N:QJ4.32.KQ42.Q953 K7.AQJ985.95.JT8 T9865.T4.73.AK42 A32.K76.AJT86.76",
+      "expected": [
+        {
+          "seat": "N",
+          "call": "P",
+          "ruleId": "r_open_pass",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "E",
+          "call": "1H",
+          "ruleId": "r_open_1h",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "W",
+          "call": "3H",
+          "ruleId": "r_1h_3h",
+          "alert": false,
+          "mode": "hard"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "ruleId": null,
+          "alert": false,
+          "mode": "fallback"
+        }
+      ]
+    }
+  ]
+}

@@ -50,7 +50,7 @@ function seedBoard(): number {
 }
 
 describe('tags: 牌例标签', () => {
-  it('初始化 6 个默认标签，按 sort_order 排序', () => {
+  it('初始化 7 个默认标签（含练习场），按 sort_order 排序', () => {
     const tags = listTags();
     expect(tags.map((t) => t.slug)).toEqual([
       'nt-continuation',
@@ -59,6 +59,7 @@ describe('tags: 牌例标签', () => {
       'declarer-play',
       'opening-lead',
       'defense',
+      'practice',
     ]);
     expect(tags.every((t) => t.name && t.category)).toBe(true);
   });
@@ -93,8 +94,8 @@ describe('tags: 牌例标签', () => {
     expect(listTags()[0].slug).toBe('stayman');
     expect(listAdminTags().find((t) => t.id === created.id)?.usageCount).toBe(0);
 
-    const updated = updateTag(created.id, { name: 'Stayman', category: '叫牌', sortOrder: 70 });
-    expect(updated).toMatchObject({ name: 'Stayman', category: '叫牌', description: '1NT 开叫后的 2♣ 问高花', sortOrder: 70 });
+    const updated = updateTag(created.id, { name: 'Stayman', category: '叫牌', sortOrder: 110 });
+    expect(updated).toMatchObject({ name: 'Stayman', category: '叫牌', description: '1NT 开叫后的 2♣ 问高花', sortOrder: 110 });
     expect(listTags().at(-1)?.slug).toBe('stayman');
 
     deleteTag(created.id);
