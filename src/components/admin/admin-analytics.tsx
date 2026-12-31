@@ -9,16 +9,37 @@ interface DailyPoint {
   visitors: number;
 }
 
+interface UserActivity {
+  userId: number;
+  username: string;
+  displayName: string;
+  role: 'admin' | 'user';
+  tier: 'normal' | 'vip';
+  isFounder: boolean;
+  views: number;
+  activeDays: number;
+  lastActiveAt: string;
+  topPath: string;
+}
+
+interface RecentView {
+  path: string;
+  referrer: string;
+  createdAt: string;
+  user: { id: number; username: string; displayName: string; role: 'admin' | 'user' } | null;
+}
+
 interface AnalyticsReport {
   days: number;
   generatedAt: string;
   totals: { views: number; visitors: number };
-  today: { views: number; visitors: number };
-  range: { views: number; visitors: number };
+  today: { views: number; visitors: number; loggedInViews: number; activeUsers: number };
+  range: { views: number; visitors: number; loggedInViews: number; activeUsers: number };
   daily: DailyPoint[];
   topPaths: { path: string; views: number; visitors: number }[];
   referrers: { source: string; views: number }[];
-  recent: { path: string; referrer: string; createdAt: string }[];
+  users: UserActivity[];
+  recent: RecentView[];
 }
 
 function fmtTime(raw: string): string {
@@ -100,7 +121,7 @@ export function AdminAnalytics() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[13px] text-muted">页面访问埋点（仅统计站点页面，不含 /admin；不保存原始 IP）</div>
+        <div className="text-[13px] text-muted">页面访问埋点（仅统计站点页面，不含 /admin；登录用户记录账号，匿名访客按 IP+UA 每日匿名去重，不保存原始 IP）</div>
         <div className="flex items-center gap-1.5">
           <div className="inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-0.5">
             {([7, 30] as const).map((d) => (
@@ -131,21 +152,23 @@ export function AdminAnalytics() {
             <Eye size={13} /> 今日浏览量 PV
           </div>
           <div className="mt-1.5 font-display text-[28px] font-bold leading-none text-ink tnum">{data.today.views}</div>
-          <div className="mt-1.5 text-[11.5px] text-muted">今日访客 UV {data.today.visitors}</div>
+          <div className="mt-1.5 text-[11.5px] text-muted">
+            今日访客 UV {data.today.visitors} · 登录用户浏览 {data.today.loggedInViews} 次 · 活跃 {data.today.activeUsers} 人
+          </div>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-1.5 text-[12px] text-muted">
             <MousePointerClick size={13} /> 近 {days} 天浏览量 PV
           </div>
           <div className="mt-1.5 font-display text-[28px] font-bold leading-none text-ink tnum">{data.range.views}</div>
-          <div className="mt-1.5 text-[11.5px] text-muted">日均 {Math.round(data.range.views / days)} 次</div>
+          <div className="mt-1.5 text-[11.5px] text-muted">日均 {Math.round(data.range.views / days)} 次 · 登录用户浏览 {data.range.loggedInViews} 次</div>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-1.5 text-[12px] text-muted">
             <Users size={13} /> 近 {days} 天访客 UV
           </div>
           <div className="mt-1.5 font-display text-[28px] font-bold leading-none text-ink tnum">{data.range.visitors}</div>
-          <div className="mt-1.5 text-[11.5px] text-muted">按 IP+UA 每日匿名去重</div>
+          <div className="mt-1.5 text-[11.5px] text-muted">活跃登录用户 {data.range.activeUsers} 人 · 匿名访客按 IP+UA 每日去重</div>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-1.5 text-[12px] text-muted">
@@ -154,6 +177,54 @@ export function AdminAnalytics() {
           <div className="mt-1.5 font-display text-[28px] font-bold leading-none text-ink tnum">{data.totals.views}</div>
           <div className="mt-1.5 text-[11.5px] text-muted">累计访客 {data.totals.visitors}</div>
         </div>
+      </div>
+
+      <div className="card p-4 sm:p-5" data-analytics-users>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-[17px] font-bold text-ink">登录用户活跃度</h3>
+          <span className="text-[11.5px] text-muted">
+            近 {days} 天活跃 {data.range.activeUsers} 人 · 活跃天数 = 区间内有访问记录的自然日数
+          </span>
+        </div>
+        {data.users.length === 0 ? (
+          <p className="mt-3 text-[12.5px] text-muted">近 {days} 天暂无登录用户访问记录。用户登录后浏览站点页面即会自动统计。</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line/70">
+            {data.users.map((u) => {
+              const initial = (u.displayName || u.username || '?').slice(0, 1).toUpperCase();
+              const ratio = Math.min(100, Math.round((u.activeDays / days) * 100));
+              return (
+                <li key={u.userId} data-analytics-user-row className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-[12.5px]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11.5px] font-bold text-primary-ink">{initial}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate font-semibold text-ink">{u.displayName}</span>
+                      <span className="truncate text-[11.5px] text-muted">@{u.username}</span>
+                      {u.role === 'admin' && <span className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">管理员</span>}
+                      {u.isFounder && <span className="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">创始版</span>}
+                      {!u.isFounder && u.tier === 'vip' && <span className="rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">充值</span>}
+                    </span>
+                    <span className="mt-0.5 truncate font-mono text-[11px] text-muted" title={u.topPath || undefined}>
+                      常访问 {u.topPath || '—'}
+                    </span>
+                  </span>
+                  <span className="flex w-[132px] shrink-0 flex-col gap-1">
+                    <span className="flex items-center justify-between text-[11.5px] text-muted tnum">
+                      <span>活跃 {u.activeDays}/{days} 天</span>
+                      <span>PV {u.views}</span>
+                    </span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+                      <span className="block h-full rounded-full bg-primary/70" style={{ width: `${Math.max(4, ratio)}%` }} />
+                    </span>
+                  </span>
+                  <span className="w-[88px] shrink-0 text-right text-[11.5px] text-muted tnum" title={`最近活跃 ${u.lastActiveAt} UTC`}>
+                    {fmtTime(u.lastActiveAt)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="card p-4 sm:p-5">
@@ -246,6 +317,15 @@ export function AdminAnalytics() {
             {data.recent.map((r, i) => (
               <li key={`${r.createdAt}-${r.path}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2 text-[12.5px]">
                 <span className="w-[88px] shrink-0 text-muted tnum">{fmtTime(r.createdAt)}</span>
+                <span
+                  data-recent-user
+                  className={`inline-flex max-w-[132px] shrink-0 items-center gap-1 truncate rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    r.user ? 'bg-primary-soft text-primary' : 'bg-surface-3/70 text-muted'
+                  }`}
+                  title={r.user ? `@${r.user.username}` : undefined}
+                >
+                  {r.user ? r.user.displayName : '匿名访客'}
+                </span>
                 <span className="min-w-0 flex-1 truncate font-mono text-ink" title={r.path}>
                   {r.path}
                 </span>

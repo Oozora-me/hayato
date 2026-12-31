@@ -332,4 +332,44 @@ describe('管理后台', () => {
       await context.close();
     }
   });
+
+  test('访问统计展示登录用户信息与活跃度', async (t) => {
+    const password = readAdminPassword();
+    if (!password) {
+      t.skip('未找到 ADMIN_PASSWORD（可通过 E2E_ADMIN_PASSWORD 指定）');
+      return;
+    }
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/admin', 800);
+      const pwInput = page.locator('input[type="password"]');
+      if (await pwInput.count()) {
+        await pwInput.fill(password);
+        await page.locator('button[type="submit"]').click();
+      }
+      await page.getByRole('button', { name: '访问统计' }).waitFor({ state: 'visible', timeout: 15000 });
+      // 登录状态下访问公开页，埋点应由服务端会话关联到当前账号
+      await goto(page, '/spaces', 1200);
+      await page.waitForTimeout(500);
+      await goto(page, '/admin', 800);
+      await page.getByRole('button', { name: '访问统计' }).click();
+      const usersCard = page.locator('[data-analytics-users]');
+      await usersCard.waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(600);
+      const cardText = await usersCard.innerText();
+      assert.match(cardText, /登录用户活跃度/);
+      assert.match(cardText, /活跃\s*\d+\/7\s*天/, '应展示用户活跃天数');
+      const rows = await page.locator('[data-analytics-user-row]').allInnerTexts();
+      assert.ok(rows.some((r) => r.includes('站点管理员') || r.includes('@admin')), `活跃用户列表应包含当前登录管理员：${rows.join(' | ')}`);
+      const recentUsers = await page.locator('[data-recent-user]').allInnerTexts();
+      assert.ok(
+        recentUsers.some((x) => x.includes('站点管理员')),
+        `最近访问应展示登录用户而不是匿名访客：${recentUsers.join(' | ')}`,
+      );
+      const pageText = await page.locator('body').innerText();
+      assert.ok(pageText.includes('登录用户浏览'), '概览卡片应包含登录用户浏览数据');
+    } finally {
+      await context.close();
+    }
+  });
 });

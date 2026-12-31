@@ -11,7 +11,8 @@ interface TipState {
 
 /**
  * 全局悬浮提示：
- * 接管页面上所有带 title 的元素，在悬停时立即以统一风格的浮层显示，避免各浏览器原生 title 提示延迟/不显示的问题。
+ * 接管页面上所有带 title 的元素，在鼠标悬停时以统一风格的浮层显示，避免各浏览器原生 title 提示延迟/不显示的问题。
+ * 仅对鼠标指针（pointerType === 'mouse'）且支持 hover 的设备生效，触摸设备点击不弹提示。
  * 悬停期间临时移除原 title 属性，移出（或点击/滚动）时恢复；带 data-no-tooltip 的元素跳过（已有自定义浮层）。
  */
 export function GlobalTooltip() {
@@ -71,7 +72,10 @@ export function GlobalTooltip() {
       }, 160);
     };
 
-    const onOver = (e: MouseEvent) => {
+    const onOver = (e: PointerEvent) => {
+      // 触摸 / 触控笔不弹悬浮提示，避免手机上点按钮时提示遮挡界面
+      if (e.pointerType !== 'mouse') return;
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       const target = e.target;
       if (!(target instanceof Element)) return;
       const el = target.closest<HTMLElement>('[title]');
@@ -83,25 +87,28 @@ export function GlobalTooltip() {
       show(el);
     };
 
-    const onOut = (e: MouseEvent) => {
+    const onOut = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const active = activeRef.current;
       if (!active) return;
       const related = e.relatedTarget as Node | null;
       if (related && active.contains(related)) return;
-      // 指针从按钮移到子元素/自身不隐藏；移到其他元素时由 mouseover 重新接管
+      // 指针从按钮移到子元素/自身不隐藏；移到其他元素时由 pointerover 重新接管
       hide();
     };
 
-    document.addEventListener('mouseover', onOver, true);
-    document.addEventListener('mouseout', onOut, true);
+    document.addEventListener('pointerover', onOver, true);
+    document.addEventListener('pointerout', onOut, true);
     document.addEventListener('pointerdown', hide, true);
+    document.addEventListener('touchstart', hide, { capture: true, passive: true });
     window.addEventListener('scroll', hide, true);
     window.addEventListener('resize', hide);
     window.addEventListener('blur', hide);
     return () => {
-      document.removeEventListener('mouseover', onOver, true);
-      document.removeEventListener('mouseout', onOut, true);
+      document.removeEventListener('pointerover', onOver, true);
+      document.removeEventListener('pointerout', onOut, true);
       document.removeEventListener('pointerdown', hide, true);
+      document.removeEventListener('touchstart', hide, true);
       window.removeEventListener('scroll', hide, true);
       window.removeEventListener('resize', hide);
       window.removeEventListener('blur', hide);

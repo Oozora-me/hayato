@@ -142,7 +142,6 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
             <Link
               href="/me"
               className="hidden items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pl-1 pr-3 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-gold/50 hover:text-ink sm:inline-flex"
-              title={`个人中心（${user.displayName}${user.status === 'pending' ? ' · 待审核' : ''}）`}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-primary-ink">{initial}</span>
               <span className="max-w-24 truncate">{user.displayName}</span>
@@ -150,7 +149,6 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
               {!user.isFounder && user.tier === 'vip' && (
                 <span
                   className="inline-flex items-center gap-0.5 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold"
-                  title="充值用户"
                   data-vip-badge
                 >
                   <Crown size={10} /> 充值
@@ -163,14 +161,12 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
               <Link
                 href="/login"
                 className="hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink sm:inline-flex"
-                title="登录账号"
               >
                 <LogIn size={14} /> 登录
               </Link>
               <Link
                 href="/register"
                 className="hidden items-center gap-1 rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 transition-colors hover:border-gold hover:text-gold sm:inline-flex"
-                title="注册新账号"
               >
                 <UserRound size={14} /> 注册
               </Link>
@@ -182,7 +178,6 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
             className="btn-icon md:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? '关闭导航菜单' : '打开导航菜单'}
-            title={open ? '关闭导航菜单' : '打开导航菜单'}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -284,12 +279,20 @@ export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
         <div className="container-page flex flex-col gap-2 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href="https://beian.miit.gov.cn/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-muted/80 transition-colors hover:text-primary"
+              data-beian
+            >
+              皖ICP备2025094591号-2
+            </a>
             <span className="text-muted/80">赛事牌谱来源：USBF / WBF / ACBL 公开档案</span>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('hayato:open-changelog'))}
               className="inline-flex items-center gap-1 text-[11px] text-muted/65 transition-colors hover:text-muted"
-              title="查看更新日志"
               aria-label="查看更新日志"
             >
               更新日志 <span className="tabular-nums">{CURRENT_VERSION}</span>

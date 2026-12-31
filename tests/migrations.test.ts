@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 describe('migrations: 版本化 SQL 迁移', () => {
-  it('新库按顺序应用 v0_01、v0_02、v1_01、v1_02、v1_03 并记录 schema_migrations', () => {
+  it('新库按顺序应用全部版本迁移并记录 schema_migrations', () => {
     const db = getDb();
     expect(appliedMigrations(db)).toEqual([
       'v0_01_schema',
@@ -42,6 +42,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       'v1_01_users_permissions',
       'v1_02_default_space_permissions',
       'v1_03_v1_2_ai_tiers_tags_support',
+      'v1_04_page_views_user',
     ]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
     for (const t of [
@@ -61,6 +62,8 @@ describe('migrations: 版本化 SQL 迁移', () => {
     const userCols = (db.prepare('PRAGMA table_info(users)').all() as unknown as { name: string }[]).map((c) => c.name);
     expect(userCols).toContain('tier');
     expect(userCols).toContain('is_founder');
+    const pageViewCols = (db.prepare('PRAGMA table_info(page_views)').all() as unknown as { name: string }[]).map((c) => c.name);
+    expect(pageViewCols).toContain('user_id');
     const tagSlugs = (db.prepare('SELECT slug FROM tags ORDER BY sort_order').all() as unknown as { slug: string }[]).map((r) => r.slug);
     expect(tagSlugs).toEqual([
       'nt-continuation',
@@ -113,11 +116,13 @@ describe('migrations: 版本化 SQL 迁移', () => {
       db.exec('PRAGMA foreign_keys = ON');
       runMigrations(db, v0Dir);
       db.prepare("INSERT INTO collections (space_id, slug, title, kind, category, is_public) VALUES ((SELECT id FROM spaces WHERE slug='hegong'), 'old-set', '旧牌集', 'event', '经典赛事', 1)").run();
+      db.prepare("INSERT INTO page_views (path, referrer, visitor) VALUES ('/', '', 'old-visitor')").run();
       const before = (db.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }).n;
       const applied = runMigrations(db, realMigrations);
       expect(applied).toContain('v1_01_users_permissions');
       expect(applied).toContain('v1_02_default_space_permissions');
       expect(applied).toContain('v1_03_v1_2_ai_tiers_tags_support');
+      expect(applied).toContain('v1_04_page_views_user');
       const upgraded = db
         .prepare("SELECT slug, is_public, allow_register, allow_member_upload FROM spaces WHERE slug IN ('pro-events', 'oozora', 'hegong')")
         .all() as unknown as { slug: string; is_public: number; allow_register: number; allow_member_upload: number }[];
@@ -136,6 +141,9 @@ describe('migrations: 版本化 SQL 迁移', () => {
       expect(cols).toContain('allow_register');
       expect(cols).toContain('allow_member_upload');
       expect((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n).toBe(0); // 管理员账号由应用启动时补建
+      const oldPv = db.prepare("SELECT path, visitor, user_id FROM page_views WHERE visitor = 'old-visitor'").get() as { path: string; visitor: string; user_id: unknown };
+      expect(oldPv.path).toBe('/');
+      expect(oldPv.user_id).toBeNull();
       db.close();
     } finally {
       fs.rmSync(v0Dir, { recursive: true, force: true });

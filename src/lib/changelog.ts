@@ -15,9 +15,36 @@ export interface ChangelogEntry {
   groups: ChangelogGroup[];
 }
 
-export const CURRENT_VERSION = 'v1.2';
+export const CURRENT_VERSION = 'v1.3';
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: 'v1.3',
+    date: '2026-12-31',
+    title: 'Hayato v1.3 · 移动端提示与访问统计优化',
+    summary:
+      '移动端不再弹出多余的悬浮提示，访问统计支持查看登录用户与活跃度，全站页脚补充 ICP 备案号。',
+    groups: [
+      {
+        title: '移动端体验',
+        items: [
+          '手机 / 平板等触摸设备点击按钮不再弹出悬浮提示（如「打开导航菜单」「关闭导航菜单」等），仅鼠标悬停时保留有帮助的说明提示。',
+          '移除顶栏与反馈入口上重复按钮文字的多余提示，保留对牌局术语、操作快捷键、禁用原因等真正有用的提示。',
+        ],
+      },
+      {
+        title: '访问统计与用户活跃度',
+        items: [
+          '页面访问统计会通过服务端会话识别已登录用户，后台「访问统计」新增「登录用户活跃度」：展示每位活跃用户的浏览量、活跃天数、最近活跃时间与常访问页面。',
+          '概览卡片补充今日 / 近 N 天登录用户浏览次数与活跃登录用户数；「最近访问」列表区分登录用户与匿名访客。',
+        ],
+      },
+      {
+        title: '备案信息',
+        items: ['全站页脚新增 ICP 备案号「皖ICP备2025094591号-2」，链接至工信部备案系统。'],
+      },
+    ],
+  },
   {
     version: 'v1.2',
     date: '2026-12-27',

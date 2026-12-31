@@ -13,11 +13,14 @@ export function normalizePath(input: string): string {
   return raw.slice(0, 300) || '/';
 }
 
-export function recordPageView(input: { path: string; referrer?: string; visitor: string }): void {
+export function recordPageView(input: { path: string; referrer?: string; visitor: string; userId?: number | null }): void {
   const referrer = (input.referrer ?? '').trim().slice(0, 500);
+  const userId = Number.isInteger(input.userId) && Number(input.userId) > 0 ? Number(input.userId) : null;
   getDb()
-    .prepare('INSERT INTO page_views (path, referrer, visitor, created_at) VALUES (?, ?, ?, datetime(\'now\'))')
-    .run(normalizePath(input.path), referrer, input.visitor);
+    .prepare(
+      "INSERT INTO page_views (path, referrer, visitor, user_id, created_at) VALUES (?, ?, ?, (SELECT id FROM users WHERE id = ?), datetime('now'))",
+    )
+    .run(normalizePath(input.path), referrer, input.visitor, userId);
 }
 
 const SHANGHAI_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -32,16 +35,43 @@ export interface AnalyticsDailyPoint {
   visitors: number;
 }
 
+export interface AnalyticsRecentView {
+  path: string;
+  referrer: string;
+  createdAt: string;
+  /** 登录用户信息；匿名访客为 null */
+  user: { id: number; username: string; displayName: string; role: 'admin' | 'user' } | null;
+}
+
+export interface AnalyticsUserActivity {
+  userId: number;
+  username: string;
+  displayName: string;
+  role: 'admin' | 'user';
+  tier: 'normal' | 'vip';
+  isFounder: boolean;
+  /** 区间内页面浏览量 */
+  views: number;
+  /** 区间内活跃天数（按上海时区自然日去重） */
+  activeDays: number;
+  /** 区间内最近一次访问时间（UTC） */
+  lastActiveAt: string;
+  /** 区间内浏览最多的页面 */
+  topPath: string;
+}
+
 export interface AnalyticsReport {
   days: number;
   generatedAt: string;
   totals: { views: number; visitors: number };
-  today: { views: number; visitors: number };
-  range: { views: number; visitors: number };
+  today: { views: number; visitors: number; loggedInViews: number; activeUsers: number };
+  range: { views: number; visitors: number; loggedInViews: number; activeUsers: number };
   daily: AnalyticsDailyPoint[];
   topPaths: { path: string; views: number; visitors: number }[];
   referrers: { source: string; views: number }[];
-  recent: { path: string; referrer: string; createdAt: string }[];
+  /** 区间内活跃的登录用户（按浏览量倒序） */
+  users: AnalyticsUserActivity[];
+  recent: AnalyticsRecentView[];
 }
 
 function referrerHost(referrer: string): string {
@@ -55,6 +85,10 @@ function referrerHost(referrer: string): string {
   }
 }
 
+function num(value: unknown): number {
+  return Number(value ?? 0) || 0;
+}
+
 export function getAnalyticsReport(daysInput = 7): AnalyticsReport {
   const days = Math.min(90, Math.max(1, Math.floor(daysInput) || 7));
   const db = getDb();
@@ -62,12 +96,23 @@ export function getAnalyticsReport(daysInput = 7): AnalyticsReport {
   const cutoff = shanghaiDay(days - 1);
 
   const totalsRow = db.prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views').get() as { views: number; visitors: number };
-  const todayRow = db
-    .prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE date(created_at, '+8 hours') = ?")
-    .get(today) as { views: number; visitors: number };
-  const rangeRow = db
-    .prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE date(created_at, '+8 hours') >= ?")
-    .get(cutoff) as { views: number; visitors: number };
+  const periodSql = `SELECT COUNT(*) AS views,
+      COUNT(DISTINCT visitor) AS visitors,
+      COALESCE(SUM(CASE WHEN user_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS logged_in_views,
+      COUNT(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id END) AS active_users
+    FROM page_views WHERE date(created_at, '+8 hours')`;
+  const todayRow = db.prepare(`${periodSql} = ?`).get(today) as {
+    views: number;
+    visitors: number;
+    logged_in_views: number;
+    active_users: number;
+  };
+  const rangeRow = db.prepare(`${periodSql} >= ?`).get(cutoff) as {
+    views: number;
+    visitors: number;
+    logged_in_views: number;
+    active_users: number;
+  };
 
   const dailyRows = db
     .prepare(
@@ -103,19 +148,95 @@ export function getAnalyticsReport(daysInput = 7): AnalyticsReport {
     .sort((a, b) => b.views - a.views)
     .slice(0, 10);
 
+  const userRows = db
+    .prepare(
+      `SELECT u.id AS user_id, u.username, u.display_name, u.role, u.tier, u.is_founder,
+              COUNT(*) AS views,
+              COUNT(DISTINCT date(pv.created_at, '+8 hours')) AS active_days,
+              MAX(pv.created_at) AS last_active_at,
+              (SELECT p2.path FROM page_views p2
+                WHERE p2.user_id = pv.user_id AND date(p2.created_at, '+8 hours') >= ?
+                GROUP BY p2.path ORDER BY COUNT(*) DESC, MAX(p2.created_at) DESC LIMIT 1) AS top_path
+       FROM page_views pv JOIN users u ON u.id = pv.user_id
+       WHERE pv.user_id IS NOT NULL AND date(pv.created_at, '+8 hours') >= ?
+       GROUP BY u.id
+       ORDER BY views DESC, last_active_at DESC
+       LIMIT 50`,
+    )
+    .all(cutoff, cutoff) as unknown as {
+    user_id: number;
+    username: string;
+    display_name: string;
+    role: string;
+    tier: string | null;
+    is_founder: number | null;
+    views: number;
+    active_days: number;
+    last_active_at: string;
+    top_path: string | null;
+  }[];
+  const users: AnalyticsUserActivity[] = userRows.map((row) => ({
+    userId: Number(row.user_id),
+    username: row.username,
+    displayName: row.display_name || row.username,
+    role: row.role === 'admin' ? 'admin' : 'user',
+    tier: row.tier === 'vip' ? 'vip' : 'normal',
+    isFounder: Boolean(row.is_founder),
+    views: num(row.views),
+    activeDays: num(row.active_days),
+    lastActiveAt: row.last_active_at,
+    topPath: row.top_path ?? '',
+  }));
+
   const recentRows = db
-    .prepare('SELECT path, referrer, created_at FROM page_views ORDER BY id DESC LIMIT 30')
-    .all() as unknown as { path: string; referrer: string; created_at: string }[];
+    .prepare(
+      `SELECT pv.path, pv.referrer, pv.created_at, u.id AS user_id, u.username, u.display_name, u.role
+       FROM page_views pv LEFT JOIN users u ON u.id = pv.user_id
+       ORDER BY pv.id DESC LIMIT 30`,
+    )
+    .all() as unknown as {
+    path: string;
+    referrer: string;
+    created_at: string;
+    user_id: number | null;
+    username: string | null;
+    display_name: string | null;
+    role: string | null;
+  }[];
 
   return {
     days,
     generatedAt: new Date().toISOString(),
     totals: { views: Number(totalsRow.views ?? 0), visitors: Number(totalsRow.visitors ?? 0) },
-    today: { views: Number(todayRow.views ?? 0), visitors: Number(todayRow.visitors ?? 0) },
-    range: { views: Number(rangeRow.views ?? 0), visitors: Number(rangeRow.visitors ?? 0) },
+    today: {
+      views: num(todayRow.views),
+      visitors: num(todayRow.visitors),
+      loggedInViews: num(todayRow.logged_in_views),
+      activeUsers: num(todayRow.active_users),
+    },
+    range: {
+      views: num(rangeRow.views),
+      visitors: num(rangeRow.visitors),
+      loggedInViews: num(rangeRow.logged_in_views),
+      activeUsers: num(rangeRow.active_users),
+    },
     daily,
     topPaths: topPaths.map((r) => ({ path: r.path, views: Number(r.views ?? 0), visitors: Number(r.visitors ?? 0) })),
     referrers,
-    recent: recentRows.map((r) => ({ path: r.path, referrer: r.referrer || '', createdAt: r.created_at })),
+    users,
+    recent: recentRows.map((r) => ({
+      path: r.path,
+      referrer: r.referrer || '',
+      createdAt: r.created_at,
+      user:
+        r.user_id !== null
+          ? {
+              id: Number(r.user_id),
+              username: r.username || '',
+              displayName: r.display_name || r.username || '',
+              role: r.role === 'admin' ? 'admin' : 'user',
+            }
+          : null,
+    })),
   };
 }

@@ -313,3 +313,55 @@ describe('大字模式适配', () => {
     }
   });
 });
+
+
+describe('ICP 备案与移动端提示', () => {
+  test('页脚展示 ICP 备案号并链接到工信部备案系统', async () => {
+    const { context, page } = await openPage(browser);
+    try {
+      await goto(page, '/', 800);
+      const beian = page.locator('a[data-beian]').first();
+      await beian.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal((await beian.textContent())?.trim(), '皖ICP备2025094591号-2');
+      assert.equal(await beian.getAttribute('href'), 'https://beian.miit.gov.cn/');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('移动端点按按钮不弹悬浮提示，桌面端鼠标悬停仍显示', async () => {
+    const mobile = await openPage(browser, {
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const { page } = mobile;
+      await goto(page, '/', 900);
+      const menuBtn = page.locator('button[aria-label="打开导航菜单"]');
+      assert.equal(await menuBtn.getAttribute('title'), null, '菜单按钮不应再带「打开导航菜单」提示');
+      await menuBtn.tap();
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('[role="tooltip"]').count(), 0, '移动端点按菜单按钮不应弹提示');
+      const themeBtn = page.locator('button[aria-label^="切换到"]').first();
+      await themeBtn.tap();
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('[role="tooltip"]').count(), 0, '移动端点按带 title 的按钮也不应弹提示');
+    } finally {
+      await mobile.context.close();
+    }
+
+    const desktop = await openPage(browser);
+    try {
+      const { page } = desktop;
+      await goto(page, '/', 900);
+      const themeBtn = page.locator('button[aria-label^="切换到"]').first();
+      await themeBtn.hover();
+      await page.waitForTimeout(450);
+      const tip = await page.evaluate(() => document.querySelector('[role="tooltip"]')?.textContent?.trim() || '');
+      assert.match(tip, /主题/, '桌面端鼠标悬停仍应显示提示');
+    } finally {
+      await desktop.context.close();
+    }
+  });
+});
