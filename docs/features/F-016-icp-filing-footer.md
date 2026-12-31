@@ -22,13 +22,13 @@ related_decisions: []
 
 ## 实现说明
 - 统一文案：`皖ICP备2025094591号-2`，链接 `https://beian.miit.gov.cn/`（新窗口打开，`rel="noreferrer"`），元素带 `data-beian` 便于回归检查。
-- Hayato：`SiteFooter` 底栏加入备案链接，所有使用 `(site)` 布局的页面（含管理后台、牌局工作台）均展示。
+- Hayato：`SiteFooter` 底栏右端放置备案链接，所有使用 `(site)` 布局的页面（含管理后台、牌局工作台）均展示。页脚按语义重新分组：底栏只保留「© 年份 Hayato · 桥牌牌谱工作台」与备案号；「牌谱来源 / 双明手引擎 / 技术栈」作为站点说明列在品牌描述下方；「更新日志 v1.3」与「Buy Oozora a coffee」移入 Oozora 链接列，不再与版权、合规信息混排在同一行。
 - Oozora：`index.html` 页脚链接区、`404.html` 底部居中固定备案条、`md/index.js` 的 `appendCredit()` 文章页脚追加。
 - Simple Bridge Presentation：`src/App.vue` 工具栏副标题追加备案链接（不改变一屏布局与缩放计算）。
 
 ## 验收标准
 - 上述站点所有页面可见备案号，链接指向 `https://beian.miit.gov.cn/`。
-- 移动端与桌面端不遮挡主要内容；Hayato 页脚换行正常。
+- 移动端与桌面端不遮挡主要内容；Hayato 页脚换行正常，底栏仅版权与备案两项。
 
 ## 测试与验证
 `tests-e2e/site.test.mjs` 校验 Hayato 页脚备案文案与链接；构建部署后 curl/脚本检查各站点 HTML 均包含备案号。
@@ -37,3 +37,4 @@ related_decisions: []
 | 日期 | 版本 | 提交 | 变更 | 验证 |
 | --- | --- | --- | --- | --- |
 | 2026-12-31 | v1.3 | feat/icp-filing | 全站页脚新增备案号 | 构建/页面检查 |
+| 2026-12-31 | v1.3 | feat/footer-cleanup | 页脚按语义分组：底栏仅版权+备案，来源/引擎/技术栈归入站点说明，更新日志与打赏移入 Oozora 列 | 类型检查/单测/E2E/截图 |

@@ -246,14 +246,30 @@ export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted">
             PBN 解析与编辑、双明手分析、赛事牌谱存档与投屏演示 —— 为桥牌复盘和教学准备的一站式牌谱工作台。
           </p>
-          <p className="mt-3 text-[12px] leading-relaxed text-muted/85">
-            双明手引擎：<span className="text-ink-2">DDS（Double Dummy Solver）</span> · WASM 移植{' '}
-            <a href="https://www.npmjs.com/package/bridge-dds" target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2 hover:text-primary">
-              bridge-dds
-            </a>
-            <br />
-            网站：Next.js · SQLite · 浏览器内求解
-          </p>
+          <dl className="mt-4 max-w-sm space-y-1.5 text-[12px] leading-relaxed">
+            <div className="flex gap-2">
+              <dt className="w-[5.25em] shrink-0 text-muted/70">牌谱来源</dt>
+              <dd className="text-ink-2">USBF / WBF / ACBL 公开档案</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-[5.25em] shrink-0 text-muted/70">双明手引擎</dt>
+              <dd className="text-ink-2">
+                DDS（Double Dummy Solver）· WASM 移植{' '}
+                <a
+                  href="https://www.npmjs.com/package/bridge-dds"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-line underline-offset-2 hover:text-primary"
+                >
+                  bridge-dds
+                </a>
+              </dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-[5.25em] shrink-0 text-muted/70">技术栈</dt>
+              <dd className="text-ink-2">Next.js · SQLite · 浏览器内求解</dd>
+            </div>
+          </dl>
         </div>
         <div>
           <div className="eyebrow">探索</div>
@@ -271,34 +287,36 @@ export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
             <li><a href="https://www.oozora.top/" className="hover:text-primary">个人主页</a></li>
             <li><a href="https://www.oozora.top/md/" className="hover:text-primary">桥牌笔记</a></li>
             <li><a href="https://github.com/Oozora-me/hayato" className="hover:text-primary">GitHub 仓库</a></li>
+            <li>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('hayato:open-changelog'))}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+                aria-label="查看更新日志"
+              >
+                更新日志
+                <span className="text-[11px] tabular-nums text-muted/70">{CURRENT_VERSION}</span>
+              </button>
+            </li>
+            <li>
+              <SupportLink className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-gold" />
+            </li>
             {isAdmin && <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>}
           </ul>
         </div>
       </div>
       <div className="border-t border-line/70">
-        <div className="container-page flex flex-col gap-2 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col gap-1.5 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a
-              href="https://beian.miit.gov.cn/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-muted/80 transition-colors hover:text-primary"
-              data-beian
-            >
-              皖ICP备2025094591号-2
-            </a>
-            <span className="text-muted/80">赛事牌谱来源：USBF / WBF / ACBL 公开档案</span>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('hayato:open-changelog'))}
-              className="inline-flex items-center gap-1 text-[11px] text-muted/65 transition-colors hover:text-muted"
-              aria-label="查看更新日志"
-            >
-              更新日志 <span className="tabular-nums">{CURRENT_VERSION}</span>
-            </button>
-            <SupportLink subtle />
-          </div>
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit text-muted/75 transition-colors hover:text-primary"
+            data-beian
+          >
+            皖ICP备2025094591号-2
+          </a>
         </div>
       </div>
     </footer>
