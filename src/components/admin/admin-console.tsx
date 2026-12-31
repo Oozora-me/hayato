@@ -127,7 +127,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'boards', label: '牌局管理', icon: ListChecks },
   { key: 'import', label: '导入 PBN', icon: Upload },
   { key: 'users', label: '用户管理', icon: Users },
-  { key: 'supporters', label: '赞赏墙', icon: Heart },
+  { key: 'supporters', label: '打赏墙', icon: Heart },
   { key: 'ai', label: 'AI 与额度', icon: Bot },
   { key: 'tags', label: '牌例标签', icon: Tag },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },

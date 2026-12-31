@@ -24,7 +24,7 @@ describe('更新日志与空间', () => {
       assert.match(text, /用户等级、AI 额度与牌例标签/);
       assert.match(text, /用户等级与创始版/);
       assert.match(text, /AI 与每日额度/);
-      assert.match(text, /赞赏与赞赏墙/);
+      assert.match(text, /打赏与打赏墙/);
       assert.match(text, /牌例标签/);
 
       await dialog.getByRole('button', { name: '知道了' }).click();
@@ -92,7 +92,7 @@ describe('更新日志与空间', () => {
     }
   });
 
-  test('赞赏弹窗：微信打赏收款码、充值用户标识与创始版说明', async () => {
+  test('打赏弹窗：微信打赏收款码、充值用户标识与创始版说明', async () => {
     const { context, page } = await openPage(browser);
     try {
       await goto(page, '/', 800);
@@ -100,7 +100,7 @@ describe('更新日志与空间', () => {
       const dialog = page.locator('[role="dialog"][aria-label="Buy Oozora a coffee"]');
       await dialog.waitFor({ state: 'visible', timeout: 5000 });
       const text = await dialog.innerText();
-      assert.ok(text.includes('微信打赏'), '赞赏方式应叫「微信打赏」');
+      assert.ok(text.includes('微信打赏'), '打赏方式应叫「微信打赏」');
       assert.ok(!text.includes('微信转账'), '不应再出现「微信转账」');
       assert.ok(!text.includes('转账截图'), '不应再要求转账截图');
       await dialog.getByRole('tab', { name: '微信打赏' }).click();

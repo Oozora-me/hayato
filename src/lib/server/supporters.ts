@@ -94,7 +94,7 @@ export function createSupporter(input: SupporterInput): Supporter {
       displayName,
       normalizeAvatarUrl(input.avatarUrl),
       cleanText(input.message, 120),
-      cleanText(input.badge, 20) || '赞赏牌友',
+      cleanText(input.badge, 20) || '打赏牌友',
       cleanText(input.amountLabel, 20),
       input.isVisible === false ? 0 : 1,
       Number.isFinite(Number(input.sortOrder)) ? Math.trunc(Number(input.sortOrder)) : Number(max.m ?? 0) + 10,
@@ -108,12 +108,12 @@ export function createSupporter(input: SupporterInput): Supporter {
 export function updateSupporter(id: number, patch: SupporterInput): Supporter {
   const db = getDb();
   const current = db.prepare('SELECT * FROM supporters WHERE id = ?').get(id) as unknown as RawSupporterRow | undefined;
-  if (!current) throw new Error('赞赏者不存在');
+  if (!current) throw new Error('打赏者不存在');
   const displayName = patch.displayName === undefined ? current.display_name : cleanText(patch.displayName, 30);
   if (!displayName) throw new Error('显示名称不能为空');
   const avatarUrl = patch.avatarUrl === undefined ? current.avatar_url : normalizeAvatarUrl(patch.avatarUrl);
   const message = patch.message === undefined ? current.message : cleanText(patch.message, 120);
-  const badge = patch.badge === undefined ? current.badge : cleanText(patch.badge, 20) || '赞赏牌友';
+  const badge = patch.badge === undefined ? current.badge : cleanText(patch.badge, 20) || '打赏牌友';
   const amountLabel = patch.amountLabel === undefined ? current.amount_label : cleanText(patch.amountLabel, 20);
   const isVisible = patch.isVisible === undefined ? Boolean(current.is_visible) : Boolean(patch.isVisible);
   const sortOrder =
@@ -129,14 +129,14 @@ export function updateSupporter(id: number, patch: SupporterInput): Supporter {
 
 export function deleteSupporter(id: number): void {
   const res = getDb().prepare('DELETE FROM supporters WHERE id = ?').run(id);
-  if (Number(res.changes) === 0) throw new Error('赞赏者不存在');
+  if (Number(res.changes) === 0) throw new Error('打赏者不存在');
 }
 
 export function supporterUploadsDir(): string {
   return path.join(path.dirname(databasePath()), 'uploads', 'supporters');
 }
 
-/** 上传并压缩赞赏墙头像（正方形 JPEG），返回可访问 URL */
+/** 上传并压缩打赏墙头像（正方形 JPEG），返回可访问 URL */
 export async function saveSupporterAvatar(dataUrl: string): Promise<string> {
   const match = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=\s]+)$/i.exec(dataUrl.trim());
   if (!match) throw new Error('请上传 PNG / JPG / WebP 图片');

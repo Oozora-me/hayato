@@ -33,14 +33,15 @@ afterEach(() => {
   }
 });
 
-describe('supporters: 赞赏墙', () => {
-  it('默认内置两位赞赏人且首页只展示可见项', () => {
+describe('supporters: 打赏墙', () => {
+  it('默认内置两位打赏人且首页只展示可见项', () => {
     const visible = listVisibleSupporters();
     expect(visible.map((s) => s.displayName)).toEqual(['大师兄', '多变']);
     expect(visible[0]?.avatarUrl).toBe('/supporters/support-1.jpg');
+    expect(visible.every((s) => s.badge === '打赏牌友')).toBe(true);
   });
 
-  it('后台可新增、隐藏、编辑与删除赞赏者', () => {
+  it('后台可新增、隐藏、编辑与删除打赏者', () => {
     const created = createSupporter({
       displayName: '  新牌友  ',
       avatarUrl: 'https://example.com/a.jpg',

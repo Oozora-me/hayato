@@ -32,7 +32,7 @@
 | F-011 | 用户体系与空间权限 | released | `features/F-011-user-system.md` |
 | F-012 | 管理后台服务器资源状态 | released | `features/F-012-system-monitor.md` |
 | F-013 | AI 多 Key、模型权限与每日额度 | released | `features/F-013-ai-quota-keys.md` |
-| F-014 | 用户等级、创始版与赞赏墙 | released | `features/F-014-supporters-tiers-founders.md` |
+| F-014 | 用户等级、创始版与打赏墙 | released | `features/F-014-supporters-tiers-founders.md` |
 | F-015 | 牌例标签（手动打标与 AI 自动打标预留） | released | `features/F-015-board-tags.md` |
 | F-016 | 备案号页脚（oozora.top 全域） | released | `features/F-016-icp-filing-footer.md` |
 

@@ -187,20 +187,20 @@ describe('管理后台', () => {
       await spaceFilter.selectOption('');
       await page.waitForTimeout(300);
 
-      // 1.3 赞赏墙编辑为弹窗：锁定滚动、Esc 关闭
-      await page.getByRole('button', { name: '赞赏墙' }).click();
+      // 1.3 打赏墙编辑为弹窗：锁定滚动、Esc 关闭
+      await page.getByRole('button', { name: '打赏墙' }).click();
       await page.waitForTimeout(800);
       const supporterEdit = page.getByRole('button', { name: '编辑', exact: true }).first();
       await supporterEdit.waitFor({ state: 'visible', timeout: 8000 });
       await supporterEdit.click();
       const supporterModal = page.locator('[data-supporter-editor]');
       await supporterModal.waitFor({ state: 'visible', timeout: 5000 });
-      assert.equal(await supporterModal.getAttribute('role'), 'dialog', '赞赏者编辑应为弹窗');
-      assert.match(await supporterModal.innerText(), /编辑赞赏者：/, '赞赏者弹窗标题应显示当前名称');
-      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', '赞赏者弹窗打开时应锁定底层滚动');
+      assert.equal(await supporterModal.getAttribute('role'), 'dialog', '打赏者编辑应为弹窗');
+      assert.match(await supporterModal.innerText(), /编辑打赏者：/, '打赏者弹窗标题应显示当前名称');
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', '打赏者弹窗打开时应锁定底层滚动');
       await page.keyboard.press('Escape');
       await supporterModal.waitFor({ state: 'hidden', timeout: 5000 });
-      assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', '关闭赞赏者弹窗后应恢复底层滚动');
+      assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', '关闭打赏者弹窗后应恢复底层滚动');
 
       // 2. 牌例标签：新建/编辑/删除均通过弹窗
       await page.getByRole('button', { name: '牌例标签' }).click();

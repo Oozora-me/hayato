@@ -43,6 +43,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       'v1_02_default_space_permissions',
       'v1_03_v1_2_ai_tiers_tags_support',
       'v1_04_page_views_user',
+      'v1_05_supporters_wording',
     ]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as unknown as { name: string }[]).map((r) => r.name);
     for (const t of [
@@ -78,6 +79,8 @@ describe('migrations: 版本化 SQL 迁移', () => {
       avatar_url: string;
     }[];
     expect(supporters).toHaveLength(2);
+    const badges = db.prepare('SELECT DISTINCT badge FROM supporters').all() as unknown as { badge: string }[];
+    expect(badges.map((b) => b.badge)).toEqual(['打赏牌友']);
     expect(supporters[0]?.avatar_url).toBe('/supporters/support-1.jpg');
     const spaces = db
       .prepare('SELECT slug, is_public, allow_register, allow_member_upload FROM spaces ORDER BY sort_order')
@@ -123,6 +126,7 @@ describe('migrations: 版本化 SQL 迁移', () => {
       expect(applied).toContain('v1_02_default_space_permissions');
       expect(applied).toContain('v1_03_v1_2_ai_tiers_tags_support');
       expect(applied).toContain('v1_04_page_views_user');
+      expect(applied).toContain('v1_05_supporters_wording');
       const upgraded = db
         .prepare("SELECT slug, is_public, allow_register, allow_member_upload FROM spaces WHERE slug IN ('pro-events', 'oozora', 'hegong')")
         .all() as unknown as { slug: string; is_public: number; allow_register: number; allow_member_upload: number }[];

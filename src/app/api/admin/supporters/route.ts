@@ -71,7 +71,7 @@ export async function DELETE(request: Request) {
   if (denied) return denied;
   try {
     const id = Number(new URL(request.url).searchParams.get('id'));
-    if (!Number.isFinite(id) || id <= 0) return apiError('缺少赞赏者 ID');
+    if (!Number.isFinite(id) || id <= 0) return apiError('缺少打赏者 ID');
     deleteSupporter(id);
     refreshHome();
     return NextResponse.json({ ok: true });

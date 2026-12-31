@@ -12,7 +12,7 @@ const MIME: Record<string, string> = {
   '.webp': 'image/webp',
 };
 
-/** 赞赏墙上传头像读取（仅允许 uploads/supporters 下的扁平文件名） */
+/** 打赏墙上传头像读取（仅允许 uploads/supporters 下的扁平文件名） */
 export async function GET(_request: Request, ctx: { params: Promise<{ name: string }> }) {
   const { name } = await ctx.params;
   if (!/^[A-Za-z0-9._-]+$/.test(name) || name.includes('..')) {

@@ -8,7 +8,7 @@ const SUPPORT_URL = 'https://afdian.com/a/oozora';
 const WECHAT_QR_URL = '/support/wechat-qr.jpg';
 
 /**
- * 赞赏入口：低调的文字链接 + 轻量弹窗，支持 爱发电 与 微信打赏扫码（无平台抽佣）。
+ * 打赏入口：低调的文字链接 + 轻量弹窗，支持 爱发电 与 微信打赏扫码（无平台抽佣）。
  */
 export function SupportLink({
   className = '',
@@ -82,7 +82,7 @@ export function SupportLink({
                 Hayato 和桥牌笔记都是免费开放的。如果它们帮到了你，可以请我喝杯咖啡——服务器和域名都靠它续命。
               </p>
 
-              <div className="mt-4 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-2/50 p-1" role="tablist" aria-label="赞赏方式">
+              <div className="mt-4 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-2/50 p-1" role="tablist" aria-label="打赏方式">
                 <button
                   type="button"
                   role="tab"
@@ -149,7 +149,7 @@ export function SupportLink({
                 <span className="inline-flex items-center gap-1 font-semibold text-gold">
                   <Crown size={12} /> 充值用户标识
                 </span>
-                —— AI 对话与截图识别解锁 DeepSeek 模型和更高每日额度，并有机会出现在首页赞赏墙（可匿名）。创始版用户仅限最早注册的少量用户，不支持通过打赏获得。
+                —— AI 对话与截图识别解锁 DeepSeek 模型和更高每日额度，并有机会出现在首页打赏墙（可匿名）。创始版用户仅限最早注册的少量用户，不支持通过打赏获得。
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -162,7 +162,7 @@ export function SupportLink({
                 </button>
               </div>
               <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-                不赞赏也完全没关系：把它分享给牌友、或者提一条反馈，同样是很好的支持。
+                不打赏也完全没关系：把它分享给牌友、或者提一条反馈，同样是很好的支持。
               </p>
             </div>
           </div>

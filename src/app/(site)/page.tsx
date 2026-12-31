@@ -261,7 +261,7 @@ export default function HomePage() {
         {supporters.length > 0 && (
           <div className="mt-8 flex flex-col items-center gap-3 border-t border-line/70 pt-6 text-center" data-support-wall>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-              <Heart size={11} className="text-gold" /> 赞赏墙
+              <Heart size={11} className="text-gold" /> 打赏墙
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               {supporters.map((s) => {

@@ -33,7 +33,7 @@ const EMPTY_FORM: SupporterForm = {
   displayName: '',
   avatarUrl: '',
   message: '',
-  badge: '赞赏牌友',
+  badge: '打赏牌友',
   amountLabel: '',
   isVisible: true,
   sortOrder: 0,
@@ -142,7 +142,7 @@ export function AdminSupporters() {
         displayName: form.displayName.trim(),
         avatarUrl: form.avatarUrl.trim(),
         message: form.message.trim(),
-        badge: form.badge.trim() || '赞赏牌友',
+        badge: form.badge.trim() || '打赏牌友',
         amountLabel: form.amountLabel.trim(),
         isVisible: form.isVisible,
         sortOrder: Number.isFinite(Number(form.sortOrder)) ? Math.trunc(Number(form.sortOrder)) : 0,
@@ -160,7 +160,7 @@ export function AdminSupporters() {
           });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error ?? '保存失败');
-      setNotice(form.id ? '已保存赞赏者信息' : '已添加赞赏者');
+      setNotice(form.id ? '已保存打赏者信息' : '已添加打赏者');
       setForm(null);
       await load();
     } catch (err) {
@@ -190,7 +190,7 @@ export function AdminSupporters() {
   };
 
   const remove = async (s: Supporter) => {
-    if (!window.confirm(`确定从赞赏墙删除「${s.displayName}」吗？`)) return;
+    if (!window.confirm(`确定从打赏墙删除「${s.displayName}」吗？`)) return;
     setBusy(true);
     setError(null);
     try {
@@ -211,7 +211,7 @@ export function AdminSupporters() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12.5px] leading-relaxed text-muted">
-          赞赏墙展示在首页底部（弱化样式）。头像支持上传压缩或填写图片地址；显示名称、留言、徽章与排序均可随时修改，隐藏后不在首页展示。
+          打赏墙展示在首页底部（弱化样式）。头像支持上传压缩或填写图片地址；显示名称、留言、徽章与排序均可随时修改，隐藏后不在首页展示。
         </p>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => void load()} disabled={loading} className="btn btn-sm btn-surface">
@@ -226,7 +226,7 @@ export function AdminSupporters() {
             }}
             className="btn btn-sm btn-primary"
           >
-            <Plus size={14} /> 添加赞赏者
+            <Plus size={14} /> 添加打赏者
           </button>
         </div>
       </div>
@@ -254,11 +254,11 @@ export function AdminSupporters() {
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <h2 id="supporter-editor-title" className="flex items-center gap-2 font-display text-[20px] font-bold tracking-tight text-ink">
-                  <Heart size={17} className="text-gold" /> {form.id ? `编辑赞赏者：${form.displayName || '未命名'}` : '添加赞赏者'}
+                  <Heart size={17} className="text-gold" /> {form.id ? `编辑打赏者：${form.displayName || '未命名'}` : '添加打赏者'}
                 </h2>
-                <p className="mt-0.5 text-[12px] text-muted">修改后保存即可生效；隐藏后不在首页赞赏墙展示。</p>
+                <p className="mt-0.5 text-[12px] text-muted">修改后保存即可生效；隐藏后不在首页打赏墙展示。</p>
               </div>
-              <button type="button" onClick={closeForm} disabled={busy} className="btn-icon h-8 w-8 shrink-0" aria-label="关闭赞赏者编辑弹窗" title="关闭（Esc）">
+              <button type="button" onClick={closeForm} disabled={busy} className="btn-icon h-8 w-8 shrink-0" aria-label="关闭打赏者编辑弹窗" title="关闭（Esc）">
                 <X size={15} />
               </button>
             </div>
@@ -278,7 +278,7 @@ export function AdminSupporters() {
             </label>
             <label className="block">
               <span className="label">徽章文案</span>
-              <input value={form.badge} onChange={(e) => patch({ badge: e.target.value })} maxLength={20} className="input" placeholder="赞赏牌友" />
+              <input value={form.badge} onChange={(e) => patch({ badge: e.target.value })} maxLength={20} className="input" placeholder="打赏牌友" />
             </label>
             <label className="block">
               <span className="label">金额 / 档位（可选）</span>
@@ -327,7 +327,7 @@ export function AdminSupporters() {
             </div>
             <label className="inline-flex items-center gap-2 self-end pb-2 text-[13px] text-ink">
               <input type="checkbox" checked={form.isVisible} onChange={(e) => patch({ isVisible: e.target.checked })} className="h-4 w-4 accent-[var(--primary)]" />
-              在首页赞赏墙展示
+              在首页打赏墙展示
             </label>
           </div>
             </div>
@@ -346,10 +346,10 @@ export function AdminSupporters() {
 
       {loading && supporters.length === 0 ? (
         <div className="card flex items-center justify-center gap-2 px-5 py-12 text-[13px] text-muted">
-          <LoaderCircle size={15} className="animate-spin-slow" /> 正在加载赞赏墙…
+          <LoaderCircle size={15} className="animate-spin-slow" /> 正在加载打赏墙…
         </div>
       ) : supporters.length === 0 ? (
-        <div className="card px-5 py-10 text-center text-[13px] text-muted">还没有赞赏者，点击右上角「添加赞赏者」。</div>
+        <div className="card px-5 py-10 text-center text-[13px] text-muted">还没有打赏者，点击右上角「添加打赏者」。</div>
       ) : (
         <ul className="space-y-2.5">
           {supporters.map((s) => (
