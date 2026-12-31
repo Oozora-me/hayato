@@ -26,6 +26,16 @@ export function FeedbackWidget() {
     setError(null);
   }, [pathname]);
 
+  // 页脚的「反馈与建议」按钮通过全局事件打开面板
+  useEffect(() => {
+    const onOpen = () => {
+      setDone(false);
+      setOpen(true);
+    };
+    window.addEventListener('hayato:open-feedback', onOpen);
+    return () => window.removeEventListener('hayato:open-feedback', onOpen);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

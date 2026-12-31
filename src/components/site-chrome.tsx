@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Crown, FolderOpen, Layers, LogIn, Menu, Moon, Sun, Tag, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
-import { SupportLink } from './support-link';
 import { CURRENT_VERSION } from '@/lib/changelog';
 
 export function BrandMark({ size = 34 }: { size?: number }) {
@@ -240,7 +239,8 @@ export function SiteHeader({ user = null, isAdmin = false, pendingUserCount = 0 
 export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <footer className="mt-16 border-t border-line bg-surface-2/40">
-      <div className="container-page grid gap-8 py-10 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="container-page py-10">
+        <div className="grid gap-8 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Brand />
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted">
@@ -277,8 +277,6 @@ export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
             <li><Link href="/spaces" className="hover:text-primary">空间</Link></li>
             <li><Link href="/events" className="hover:text-primary">赛事存档</Link></li>
             <li><Link href="/library" className="hover:text-primary">导入我的 PBN</Link></li>
-            <li><Link href="/events/usbc-2026-open" className="hover:text-primary">2026 USBC 公开组</Link></li>
-            <li><Link href="/events/usbc-2026-mixed" className="hover:text-primary">2026 USBC 混合组</Link></li>
           </ul>
         </div>
         <div>
@@ -298,25 +296,26 @@ export function SiteFooter({ isAdmin = false }: { isAdmin?: boolean }) {
                 <span className="text-[11px] tabular-nums text-muted/70">{CURRENT_VERSION}</span>
               </button>
             </li>
-            <li>
-              <SupportLink className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-gold" />
-            </li>
             {isAdmin && <li><Link href="/admin" className="hover:text-primary">管理后台</Link></li>}
           </ul>
         </div>
+        </div>
       </div>
       <div className="border-t border-line/70">
-        <div className="container-page flex flex-col gap-1.5 py-4 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
+        <div className="container-page flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 pb-16 pt-4 text-[12px] text-muted sm:py-4">
           <a
             href="https://beian.miit.gov.cn/"
             target="_blank"
             rel="noreferrer"
-            className="w-fit text-muted/75 transition-colors hover:text-primary"
+            className="text-muted/75 transition-colors hover:text-primary"
             data-beian
           >
             皖ICP备2025094591号-2
           </a>
+          <span aria-hidden="true" className="text-muted/35">
+            |
+          </span>
+          <span>© {new Date().getFullYear()} Hayato · 桥牌牌谱工作台</span>
         </div>
       </div>
     </footer>

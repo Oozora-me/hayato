@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { BridgeTable } from '@/components/board/bridge-table';
 import { CollectionCard } from '@/components/collection-card';
-import { SupportLink } from '@/components/support-link';
+import { SupportCallout } from '@/components/support-callout';
 import { TutorialVideo } from '@/components/tutorial-video';
 import { parsePbn } from '@/lib/core/pbn';
 import type { Board } from '@/lib/core/types';
@@ -258,49 +258,51 @@ export default function HomePage() {
           ))}
         </div>
 
-        {supporters.length > 0 && (
-          <div className="mt-8 flex flex-col items-center gap-3 border-t border-line/70 pt-6 text-center" data-support-wall>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-              <Heart size={11} className="text-gold" /> 打赏墙
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-              {supporters.map((s) => {
-                const initial = (s.displayName || '?').slice(0, 1).toUpperCase();
-                return (
-                  <div key={s.id} className="flex items-center gap-2.5 text-left">
-                    {s.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={s.avatarUrl}
-                        alt={s.displayName}
-                        className="h-9 w-9 shrink-0 rounded-full border border-gold/35 bg-surface-2 object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold-soft text-[12px] font-bold text-gold">
-                        {initial}
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
-                        <span>{s.displayName}</span>
-                        {s.badge && <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10px] font-medium text-gold">{s.badge}</span>}
-                      </div>
-                      {s.message && <div className="mt-0.5 max-w-48 truncate text-[11px] text-muted">{s.message}</div>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[11.5px] text-muted/85">谢谢这些牌友的支持，让 Hayato 得以持续在线。</p>
-          </div>
-        )}
+        <div className="mt-8 border-t border-line/70 pt-8">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-7 text-center lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:text-left">
+            <SupportCallout className="max-w-md" />
 
-        <div className="mt-6 flex flex-col items-center gap-2 text-center">
-          <p className="text-[12.5px] text-muted">
-            Hayato 是个人维护的免费工具，欢迎把问题、错漏或想加的功能告诉我。
-          </p>
-          <SupportLink className="inline-flex items-center gap-1.5 text-[12.5px] text-muted transition-colors hover:text-gold" />
+            {supporters.length > 0 && (
+              <div
+                className="flex w-full flex-col items-center gap-2.5 border-t border-line/60 pt-6 lg:w-auto lg:max-w-sm lg:shrink-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0"
+                data-support-wall
+              >
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+                  <Heart size={11} className="text-gold" /> 打赏墙
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 lg:justify-end">
+                  {supporters.map((s) => {
+                    const initial = (s.displayName || '?').slice(0, 1).toUpperCase();
+                    return (
+                      <div key={s.id} className="flex items-center gap-2.5 text-left">
+                        {s.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={s.avatarUrl}
+                            alt={s.displayName}
+                            className="h-9 w-9 shrink-0 rounded-full border border-gold/35 bg-surface-2 object-cover"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold-soft text-[12px] font-bold text-gold">
+                            {initial}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+                            <span>{s.displayName}</span>
+                            {s.badge && <span className="rounded-full bg-gold-soft/70 px-1.5 py-0.5 text-[10px] font-medium text-gold">{s.badge}</span>}
+                          </div>
+                          {s.message && <div className="mt-0.5 max-w-40 truncate text-[11px] text-muted">{s.message}</div>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-[11.5px] text-muted/85">谢谢这些朋友的支持，让 Hayato 得以持续在线。</p>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>
