@@ -23,7 +23,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Next.js 16 App Router + React 19 + TypeScript + SQLite（Node 内置 `node:sqlite`），单机单进程部署；双明手 WASM 与 AI 请求在浏览器/外部 API 完成。
 - `src/lib/server/`：服务端数据与业务（`db.ts` 连接与迁移入口、`migrations.ts` SQL 执行器、`access.ts` 权限与可见性、`auth.ts` 会话/管理员、`users.ts` 用户与空间管理、`queries.ts` 查询）。
 - `db/migrations/`：**唯一**的数据库 Schema/数据迁移来源，版本化 SQL 文件（`v0_01_schema.sql`、`v1_01_users_permissions.sql` …）。
-- `docs/`：文档体系（功能 `features/F-xxx`、版本 `releases/vX`、决策 `adr/`、部署 `operations/`、复盘 `postmortems/`），见 `docs/README.md`。
+- `docs/`：文档体系（需求包 `designs/D-xxx-*/`、功能 `features/F-xxx`、版本 `releases/vX`、决策 `adr/`、部署 `operations/`、复盘 `postmortems/`），见 `docs/README.md`。
 - `tests/`：Vitest 单元测试；`tests-e2e/`：`node:test` + `playwright-core` 浏览器 E2E；`scripts/smoke.mjs` 冒烟。
 - `src/lib/changelog.ts`：更新日志数据源；`CURRENT_VERSION` 与 `CHANGELOG` 每次发版更新。
 - `.workbuddy/` 为项目数据目录，不要删除；不要提交 `.env*`、`data/*.db*`、`data/backups/`、`node_modules`、`.next`、`tmp/`。
@@ -73,6 +73,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 文档与版本
 
-- 每个功能/修复先在 `docs/features/F-xxx-*.md` 建或更新（头部元信息：id、title、status、introduced、last_updated、code、tests、related_decisions；正文含背景、范围、设计、验收、迭代记录）；发布后把状态改为 `released` 并更新 `introduced` 版本、`code`/`tests` 路径。
+- 中大型需求在 `docs/designs/D-xxx-slug/` 建需求包（`README` + `01-requirements` + `02-architecture` + `03-detailed/` + `04-testing` + `05-release`），小需求用单文件 `docs/designs/D-xxx-slug.md`；详见 `docs/README.md`「维护流程」。
+- 每个功能/修复先在需求包对应文档（或 `docs/features/F-xxx-*.md`）建或更新；feature 文档头含 id、title、status、introduced、last_updated、code、tests、related_decisions，正文含背景、范围、设计、验收、迭代记录；发布后把状态改为 `released` 并更新 `introduced` 版本、`code`/`tests` 路径。
 - 发版：新增 `docs/releases/vX.md`；涉及架构/流程取舍写 `docs/adr/ADR-xxxx-*.md`；线上事故写 `docs/postmortems/YYYY-MM-DD-*.md`；同步更新 `docs/README.md` 索引与 `README.md` 必要说明；更新 `src/lib/changelog.ts`（`CURRENT_VERSION` + 新增 `CHANGELOG` 条目，保留历史版本）。
 - 文档与代码同提交；不要只在对话/临时文件里记录约定。
