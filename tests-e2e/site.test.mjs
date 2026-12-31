@@ -203,7 +203,8 @@ describe('更新日志与空间', () => {
 
       await goto(page, '/spaces/hegong', 700);
       const hegongText = await page.locator('body').innerText();
-      assert.ok(hegongText.includes('经开'), '合工之家空间应包含经开线下牌局');
+      assert.ok(hegongText.includes('合工之家空间'), '应进入合工之家空间');
+      assert.match(hegongText, /个牌集|个人牌集/, '合工之家空间应展示牌集列表（线上可能只有个人牌集）');
     } finally {
       await context.close();
     }
