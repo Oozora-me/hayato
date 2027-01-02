@@ -219,17 +219,34 @@ export default function SystemsLibrary({ publicSystems, mySystems, loggedIn }: P
             );
           })}
         </div>
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-72">
           <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
             data-testid="systems-search"
-            className="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-3 text-sm"
+            className="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-8 text-sm"
             placeholder="搜索体系名称或说明"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {query && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-3 hover:text-ink"
+              onClick={() => setQuery('')}
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
       </div>
+
+      {query.trim() && (
+        <div className="flex items-center gap-2 text-xs text-ink-3">
+          <span>搜索「{query.trim()}」：匹配 {visibleBuiltin.length + visibleShared.length + visibleMine.length} 套体系</span>
+          <button type="button" className="text-primary hover:underline" onClick={() => setQuery('')}>清空搜索</button>
+        </div>
+      )}
 
       {notice && <div className="rounded-xl bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700">{notice}</div>}
       {error && !createOpen && <div className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600">{error}</div>}
@@ -296,12 +313,26 @@ export default function SystemsLibrary({ publicSystems, mySystems, loggedIn }: P
               onDelete={() => removeSystem(s)}
             />
           ))}
+          {loggedIn && (
+            <button
+              type="button"
+              data-testid="system-create-card"
+              onClick={openCreateDialog}
+              disabled={busy}
+              className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-surface/50 p-4 text-center text-sm text-ink-2 transition hover:border-primary/40 hover:bg-surface hover:text-primary disabled:opacity-50"
+            >
+              <Plus size={20} />
+              <span className="font-medium">新建体系</span>
+              <span className="text-xs text-ink-3">从预置或公开体系复制一份</span>
+            </button>
+          )}
         </SystemSection>
       )}
 
       {tab !== 'mine' && visibleBuiltin.length === 0 && visibleShared.length === 0 && visibleMine.length === 0 && (
         <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-2">
-          没有匹配「{query}」的体系。
+          <p>没有匹配「{query}」的体系。</p>
+          <button type="button" className="btn btn-surface btn-sm mt-3" onClick={() => setQuery('')}>清空搜索</button>
         </div>
       )}
 
@@ -419,14 +450,14 @@ function SystemCard({
       data-testid={`system-card-${s.slug}`}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
     >
-      <div className={`flex items-center justify-between bg-gradient-to-r px-4 py-2.5 ${accent}`}>
+      <div className={`flex items-center justify-between bg-gradient-to-r px-4 py-2 ${accent}`}>
         <div className="flex items-center gap-2 text-xs font-medium">
           {s.isBuiltin ? <ShieldCheck size={14} /> : s.isPublic ? <Globe size={14} /> : <Lock size={14} />}
           {s.isBuiltin ? '官方预置' : s.isPublic ? '公开分享' : '私有体系'}
         </div>
         <span className="rounded-full border border-current/20 bg-white/60 px-2 py-0.5 text-[11px] font-medium dark:bg-black/10">v{s.version}</span>
       </div>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3.5">
         <div className="flex items-start justify-between gap-2">
           <Link href={`/systems/${s.slug}`} className="text-base font-semibold leading-snug hover:text-primary">
             {s.name}
@@ -435,20 +466,21 @@ function SystemCard({
             <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">我的</span>
           )}
         </div>
-        <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm text-ink-2">{s.description || '暂无说明'}</p>
-        <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
-          <div className="rounded-lg border border-line bg-surface-2 px-1 py-1.5">
-            <div className="text-sm font-semibold">{s.stateCount}</div>
-            <div className="text-[11px] text-ink-3">状态</div>
-          </div>
-          <div className="rounded-lg border border-line bg-surface-2 px-1 py-1.5">
-            <div className="text-sm font-semibold">{s.ruleCount}</div>
-            <div className="text-[11px] text-ink-3">规则</div>
-          </div>
-          <div className="rounded-lg border border-line bg-surface-2 px-1 py-1.5">
-            <div className="text-sm font-semibold">{s.conventionCount}</div>
-            <div className="text-[11px] text-ink-3">约定叫</div>
-          </div>
+        <p className="mt-1 line-clamp-2 min-h-[2.25rem] text-[13px] leading-relaxed text-ink-2" title={s.description || '暂无说明'}>
+          {s.description || '暂无说明'}
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-ink-3">
+          <span><span className="font-semibold text-ink">{s.stateCount}</span> 状态</span>
+          <span aria-hidden="true">·</span>
+          <span><span className="font-semibold text-ink">{s.ruleCount}</span> 规则</span>
+          <span aria-hidden="true">·</span>
+          <span><span className="font-semibold text-ink">{s.conventionCount}</span> 约定叫</span>
+          {!s.isBuiltin && s.updatedAt && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>更新 {s.updatedAt.slice(0, 10)}</span>
+            </>
+          )}
         </div>
         <div className="mt-3 flex items-center gap-1.5">
           <Link href={`/systems/${s.slug}`} className="btn btn-primary btn-sm flex-1 justify-center">

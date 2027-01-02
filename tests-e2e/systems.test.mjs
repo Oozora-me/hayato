@@ -50,13 +50,20 @@ describe('体系模块', () => {
       await page.waitForTimeout(200);
       const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2);
       assert.equal(mobileOverflow, false, '体系详情在窄屏不应横向溢出');
+      assert.equal(await page.getByTestId('state-select-mobile').isVisible(), true, '移动端应提供局面下拉选择（不把长局面列表堆在规则前）');
+      await page.getByTestId('state-select-mobile').selectOption('main|resp_1h');
+      await page.waitForTimeout(200);
+      assert.match(await page.locator('body').innerText(), /1H - P - \?/, '移动端下拉切局面后应显示该局面规则');
       await page.setViewportSize({ width: 1280, height: 800 });
+      await page.getByTestId('state-node-main-st_opening').click();
+      await page.waitForTimeout(200);
       assert.equal(await page.getByTestId('system-json-edit-btn').count(), 0, '匿名不应看到规则定义编辑');
       assert.equal(await page.getByTestId('edit-r_open_1nt').count(), 0, 'D9 匿名不可改规则');
       assert.equal(await page.getByRole('button', { name: '编辑信息' }).count(), 0);
 
-      // 默认选中开叫状态，规则卡展示 requires / shows / Alert 说明
+      // 默认选中开叫状态：规则卡默认紧凑，点开可看 requires / shows / Alert 说明
       await page.getByTestId('rule-r_open_2c_strong').waitFor({ state: 'visible', timeout: 8000 });
+      await page.getByTestId('rule-toggle-r_open_2c_strong').click();
       const ruleText = await page.getByTestId('rule-r_open_2c_strong').innerText();
       assert.match(ruleText, /强开叫 2♣/);
       assert.match(ruleText, /Alert 说明/);
@@ -93,19 +100,25 @@ describe('体系模块', () => {
       await page.waitForTimeout(250);
       assert.match(await page.locator('body').innerText(), /共享模板 · 1NT 应叫|1NT - P - \?/);
 
-      // 规则森林图（可视化）：节点数量、点击节点切换右侧、点击共享子树、收起/展开
+      // 规则森林图（可视化）：默认收起，展开后校验节点数量、点击节点切换右侧、点共享子树、收起/展开
+      await page.getByTestId('forest-graph-toggle').click();
       await page.getByTestId('forest-graph-main').waitFor({ state: 'visible', timeout: 8000 });
       assert.equal(await page.getByTestId('forest-graph-main').locator('svg[data-testid="forest-flow-svg"]').count(), 1, '规则森林应保留流转图');
       assert.equal(await page.getByTestId('forest-graph-main').locator('[data-testid^="graph-node-"]').count(), 0, '图下方不应再重复铺一排局面卡片');
       assert.equal(await page.getByTestId('forest-isolated-main').count(), 0, '不应再把无关入口堆成一大坨');
       assert.equal(await page.locator('[data-testid="state-node-main-st_opening"] .state-child-chip').count(), 0, '局面列表不应再把后续局面芯片堆在卡片里');
+      await page.getByTestId('system-tab-conventions').click();
+      await page.waitForTimeout(200);
+      await page.getByTestId('system-review').waitFor({ state: 'visible', timeout: 5000 });
       await page.getByTestId('convention-detail-stayman').click();
       await page.getByTestId('convention-detail').waitFor({ state: 'visible', timeout: 5000 });
       assert.match(await page.getByTestId('convention-detail').innerText(), /Stayman|2♣|后续/);
       await page.getByTestId('convention-detail').getByRole('button', { name: '关闭' }).click();
       await page.getByTestId('convention-detail').waitFor({ state: 'hidden', timeout: 5000 });
 
-      await page.getByTestId('system-review').waitFor({ state: 'visible', timeout: 5000 });
+      // 回到规则森林：关闭的 RKCB 路径不应出现在默认局面列表
+      await page.getByTestId('system-tab-rules').click();
+      await page.waitForTimeout(200);
       assert.equal(await page.getByTestId('state-node-main-rkcb_reply_1h').count(), 0, '关闭的 RKCB 路径不应出现在默认局面列表');
 
       await page.getByTestId('state-node-main-st_opening').click();
@@ -189,6 +202,8 @@ describe('体系模块', () => {
       assert.match(detailText, /公开/);
 
       // 约定叫开关：RKCB 默认关闭，启用后保存为新版本 v2
+      await page.getByTestId('system-tab-conventions').click();
+      await page.waitForTimeout(200);
       const rkcbSwitch = page.getByTestId('convention-toggle-rkcb');
       await rkcbSwitch.waitFor({ state: 'visible', timeout: 5000 });
       assert.equal(await rkcbSwitch.getAttribute('aria-checked'), 'false', 'RKCB 默认关闭');
@@ -197,6 +212,10 @@ describe('体系模块', () => {
       await page.waitForTimeout(600);
       assert.equal(await page.getByTestId('convention-toggle-rkcb').getAttribute('aria-checked'), 'true');
       assert.match(await page.locator('body').innerText(), /v2/);
+
+      // 回到规则森林，查看当前局面的规则说明
+      await page.getByTestId('system-tab-rules').click();
+      await page.waitForTimeout(200);
 
       // 规则 JSON：非法 JSON 报错；合法修改通过校验并升版本
       await page.getByTestId('system-json-edit-btn').click();

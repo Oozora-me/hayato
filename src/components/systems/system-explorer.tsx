@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2, Copy, GitBranch,
+  AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Code2, Copy, GitBranch,
   Globe, Layers, Lock, Network, Pencil, PlayCircle, Save, Search, ShieldCheck, Sparkles, Trash2, X,
 } from 'lucide-react';
 import { describe as describeConstraint, type Constraint } from '@hayato/bridge-constraints';
@@ -157,9 +157,12 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
   }, [doc]);
 
   const [selection, setSelection] = useState<Selection>(initialSelection);
+  const [tab, setTab] = useState<'rules' | 'conventions'>('rules');
   const [ruleQuery, setRuleQuery] = useState('');
   const [stateQuery, setStateQuery] = useState('');
-  const [graphOpen, setGraphOpen] = useState(true);
+  const [graphOpen, setGraphOpen] = useState(false);
+  const [expandedRules, setExpandedRules] = useState<Set<string>>(() => new Set());
+  const [convFilter, setConvFilter] = useState<'all' | 'on' | 'off'>('all');
   const [guideStep, setGuideStep] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [validationOpen, setValidationOpen] = useState(false);
@@ -310,6 +313,18 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
     }
   }
 
+  function setJsonFormat(nextYaml: boolean) {
+    if (nextYaml === yaml) return;
+    setModalError(null);
+    try {
+      if (nextYaml) setJsonText(exportYaml(JSON.parse(jsonText)));
+      else setJsonText(JSON.stringify(importYaml(jsonText), null, 2));
+      setYaml(nextYaml);
+    } catch (e) {
+      setModalError(`无法转换为 ${nextYaml ? 'YAML' : 'JSON'}：${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
   async function toggleConvention(id: string) {
     if (!detail.canEdit || busy) return;
     const current = doc.conventions?.[id];
@@ -371,6 +386,20 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
   const filteredRules = q
     ? rules.filter((r) => `${r.id} ${r.call} ${r.explain ?? ''} ${r.convention ?? ''} ${r.alert?.text ?? ''}`.toLowerCase().includes(q))
     : rules;
+  const allRulesExpanded = filteredRules.length > 0 && filteredRules.every((r) => expandedRules.has(r.id));
+  const toggleAllRules = () => {
+    if (allRulesExpanded) setExpandedRules(new Set());
+    else setExpandedRules(new Set(filteredRules.map((r) => r.id)));
+  };
+  const toggleRule = (id: string) => {
+    setExpandedRules((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+  const shownConventions = conventions.filter(([, c]) => (convFilter === 'all' ? true : convFilter === 'on' ? c.enabled : !c.enabled));
+  const ruleCountOf = (id: string) => catalog.find((item) => item.id === id)?.rules.length ?? 0;
   const guideState = (() => {
     for (const tree of trees) {
       const state = tree.states.find((item) => item.id === currentGuide.stateId);
@@ -390,10 +419,9 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
         <Link href="/systems" className="inline-flex items-center gap-1 text-xs text-ink-2 hover:text-primary">
           <ArrowLeft size={13} /> 返回体系库
         </Link>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 max-w-2xl">
-            <div className="eyebrow">叫牌体系</div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="mt-2.5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{detail.name}</h1>
               {detail.isBuiltin ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-700"><ShieldCheck size={12} /> 预置</span>
@@ -404,27 +432,28 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
               )}
               <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-ink-2">v{detail.version}</span>
             </div>
-            <p className="mt-2 text-sm text-ink-2">{detail.description || '暂无说明'}</p>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs text-ink-2">
-              <span className="rounded-full border border-line bg-surface px-2.5 py-1">{detail.stateCount} 个状态</span>
-              <span className="rounded-full border border-line bg-surface px-2.5 py-1">{detail.ruleCount} 条规则</span>
-              <span className="rounded-full border border-line bg-surface px-2.5 py-1">{enabledConventions.length} 项约定叫</span>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-2">{detail.description || '暂无说明'}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
+              <span>{detail.stateCount} 个状态</span><span aria-hidden="true">·</span>
+              <span>{detail.ruleCount} 条规则</span><span aria-hidden="true">·</span>
+              <span>{enabledConventions.length}/{conventions.length} 项约定启用</span>
+              <span aria-hidden="true">·</span>
+              <span>更新于 {detail.updatedAt.slice(0, 10)}</span>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" data-testid="system-guide-open" className="btn btn-surface btn-sm min-h-10" onClick={() => setGuideOpen(true)}>
-              <BookOpen size={14} /> 学习模式
-            </button>
-            <Link href="/practice" className="btn btn-surface btn-sm min-h-10"><PlayCircle size={14} /> 去练习场</Link>
-            <button type="button" className="btn btn-primary btn-sm min-h-10" onClick={copySystem} disabled={busy}>
+          <div className="flex flex-wrap items-center gap-2 lg:max-w-md lg:justify-end">
+            <button type="button" className="btn btn-primary btn-sm min-h-9" onClick={copySystem} disabled={busy}>
               <Copy size={14} /> 复制为我的体系
+            </button>
+            <Link href="/practice" className="btn btn-surface btn-sm min-h-9"><PlayCircle size={14} /> 去练习场</Link>
+            <button type="button" data-testid="system-guide-open" className="btn btn-surface btn-sm min-h-9" onClick={() => setGuideOpen(true)}>
+              <BookOpen size={14} /> 学习模式
             </button>
             {detail.canEdit && (
               <>
-                <a href="#rules" className="btn btn-primary btn-sm min-h-10"><Pencil size={14} /> 编辑规则</a>
                 <button
                   type="button"
-                  className="btn btn-surface btn-sm min-h-10"
+                  className="btn btn-surface btn-sm min-h-9"
                   onClick={() => {
                     setInfoName(detail.name);
                     setInfoDesc(detail.description);
@@ -433,12 +462,12 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
                     setInfoOpen(true);
                   }}
                 >
-                  <Pencil size={14} /> 编辑信息
+                  <Pencil size={13} /> 编辑信息
                 </button>
                 <button
                   type="button"
                   data-testid="system-json-edit-btn"
-                  className="btn btn-surface btn-sm min-h-10"
+                  className="btn btn-surface btn-sm min-h-9"
                   onClick={() => {
                     setYaml(false);
                     setJsonText(JSON.stringify(doc, null, 2));
@@ -446,14 +475,11 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
                     setJsonOpen(true);
                   }}
                 >
-                  <Code2 size={14} /> 规则定义（JSON）
+                  <Code2 size={13} /> 规则定义
                 </button>
-                <button className="btn btn-surface btn-sm min-h-10" onClick={() => {
-                  setYaml(true); setJsonText(exportYaml(doc)); setModalError(null); setJsonOpen(true);
-                }}>高级 YAML</button>
                 {!detail.isBuiltin && (
-                  <button type="button" className="btn btn-ghost btn-sm min-h-10 text-red-600" onClick={removeSystem} disabled={busy}>
-                    <Trash2 size={14} /> 删除
+                  <button type="button" className="btn btn-ghost btn-sm min-h-9 text-red-600" onClick={removeSystem} disabled={busy}>
+                    <Trash2 size={13} /> 删除
                   </button>
                 )}
               </>
@@ -465,33 +491,28 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
       {notice && <div className="rounded-xl bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700">{notice}</div>}
       {error && <div className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600">{error}</div>}
 
-      {/* 校验报告 */}
-      <section className="rounded-2xl border border-line bg-surface p-4" data-testid="validation-panel">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="eyebrow flex items-center gap-1.5"><ShieldCheck size={12} /> 体系校验</div>
-            <p className="mt-1 text-xs text-ink-2">
-              保存前与加载时都会运行 L0 静态校验（结构 / 叫品合法性 / 同优先级冲突 / 事实键 / 约定替代 / 状态歧义）。
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              data-testid="validation-status"
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${validation.ok ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-600'}`}
-            >
-              {validation.ok ? `通过 · 0 错误` : `${validation.errors.length} 个错误`} · {validation.warnings.length} 个警告
-            </span>
-            <button type="button" data-testid="validation-toggle" className="btn btn-surface btn-sm" onClick={() => setValidationOpen((v) => !v)}>
-              {validationOpen ? '收起详情' : '查看校验详情'}
-            </button>
-          </div>
+      <section className="rounded-2xl border border-line bg-surface px-4 py-2.5" data-testid="validation-panel">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-ink-2"><ShieldCheck size={14} className="text-primary" /> 体系校验</span>
+          <span
+            data-testid="validation-status"
+            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${validation.ok ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-600'}`}
+          >
+            {validation.ok ? '通过 · 0 错误' : `${validation.errors.length} 个错误`} · {validation.warnings.length} 个警告
+          </span>
+          <span data-testid="system-review" className={`text-xs ${reviewIssues.length === 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
+            {reviewIssues.length === 0 ? '体系审阅：当前启用路径没有发现缺口' : `体系审阅：发现 ${reviewIssues.length} 个问题`}
+          </span>
+          <span className="hidden text-[11px] text-ink-3 xl:inline">状态 {validation.stats.states} · 规则 {validation.stats.rules} · 约定 {validation.stats.conventions} · 共享模板 {validation.stats.templates}</span>
+          <button type="button" data-testid="validation-toggle" className="btn btn-ghost btn-sm ml-auto h-7 min-h-0 px-2 text-xs" onClick={() => setValidationOpen((v) => !v)}>
+            {validationOpen ? '收起详情' : '查看校验详情'}
+          </button>
         </div>
-        <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-ink-3">
-          <span>状态 {validation.stats.states}</span><span>·</span>
-          <span>规则 {validation.stats.rules}</span><span>·</span>
-          <span>约定 {validation.stats.conventions}</span><span>·</span>
-          <span>共享模板 {validation.stats.templates}</span>
-        </div>
+        {reviewIssues.length > 0 && (
+          <ul className="mt-2 space-y-1 rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs text-amber-800">
+            {reviewIssues.map((issue) => <li key={issue.text}>{issue.text}</li>)}
+          </ul>
+        )}
         {validationOpen && (
           <div className="mt-2 space-y-1.5" data-testid="validation-details">
             {validation.errors.length === 0 && validation.warnings.length === 0 && (
@@ -595,287 +616,391 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
         </div>
       )}
 
-      <section className="rounded-2xl border border-line bg-surface p-4" data-testid="system-review">
-        <div className="eyebrow">体系审阅</div>
-        <p className="mt-1 text-xs text-ink-2">按约定叫看定义和后续，不必逐条翻完整规则表。关闭的约定叫不会出现在下面的路径里。</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {catalog.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`rounded-full border px-2.5 py-1 text-[11px] ${item.enabled ? 'border-emerald-600/25 bg-emerald-500/5 text-ink' : 'border-line bg-surface-2 text-ink-3'}`}
-              onClick={() => setConventionOpen(item.id)}
-            >
-              {item.name} · {item.rules.length} 条
-            </button>
-          ))}
-        </div>
-        {reviewIssues.length === 0 ? (
-          <p className="mt-2 text-xs text-emerald-700">当前启用路径没有发现阻击缺口、关闭约定叫残留或逼叫性 1NT 后的 Pass。</p>
-        ) : (
-          <ul className="mt-2 space-y-1 text-xs text-amber-800">
-            {reviewIssues.map((issue) => <li key={issue.text}>{issue.text}</li>)}
-          </ul>
-        )}
-      </section>
-
-      {conventions.length > 0 && (
-        <section className="rounded-2xl border border-line bg-surface p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="eyebrow flex items-center gap-1.5"><Sparkles size={12} /> 约定叫开关</div>
-            <span className="text-xs text-ink-3">
-              {enabledConventions.length}/{conventions.length} 启用 · {detail.canEdit ? '点击卡片切换（保存为新版本）' : '只读，复制为我的体系后可切换'}
-            </span>
-          </div>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {conventions.map(([id, c]) => (
-              <div
-                key={id}
-                data-testid={`convention-row-${id}`}
-                className={`flex min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2 transition ${
-                  c.enabled ? 'border-emerald-600/25 bg-emerald-500/5' : 'border-line bg-surface-2/50'
-                }`}
-              >
-                <button
-                  type="button"
-                  data-testid={`convention-detail-${id}`}
-                  className="min-w-0 flex-1 text-left"
-                  onClick={() => setConventionOpen(id)}
-                >
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span className={`truncate text-xs font-medium ${c.enabled ? 'text-ink' : 'text-ink-2'}`}>{c.name}</span>
-                    <code className="max-w-[46%] truncate rounded bg-surface px-1 py-0.5 text-[10px] text-ink-3 ring-1 ring-line">{id}</code>
-                  </div>
-                  <div className="mt-0.5 line-clamp-1 text-[11px] text-ink-3" title={c.description || c.name}>{c.description || '—'}</div>
-                  <div className="mt-0.5 text-[10px] text-primary">查看定义与后续</div>
-                </button>
-                <Switch
-                  checked={c.enabled}
-                  onChange={() => void toggleConvention(id)}
-                  label={`切换约定叫 ${c.name}`}
-                  disabled={!detail.canEdit || busy}
-                  title={detail.canEdit ? `点击${c.enabled ? '停用' : '启用'}（保存为新版本）` : '仅所有者/管理员可切换；复制为我的体系后可修改'}
-                  testId={`convention-toggle-${id}`}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="rounded-2xl border border-line bg-surface p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <div className="eyebrow flex items-center gap-1.5"><Network size={12} /> 叫牌路径（规则森林）</div>
-            <p className="mt-1 text-xs text-ink-2">
-              先选阶段，再点一个局面。上方流转图只显示这一手的来路和去路，规则在下方。
-            </p>
-          </div>
+      <div className="sticky top-[66px] z-30 -mx-1 flex items-center justify-between gap-2 border-b border-line/70 bg-bg/95 px-1 py-2 backdrop-blur">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="体系内容">
           <button
             type="button"
-            data-testid="forest-graph-toggle"
-            className="btn btn-surface btn-sm"
-            onClick={() => setGraphOpen((v) => !v)}
-            aria-expanded={graphOpen}
+            role="tab"
+            aria-selected={tab === 'rules'}
+            data-testid="system-tab-rules"
+            onClick={() => setTab('rules')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${tab === 'rules' ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-surface-2'}`}
           >
-            {graphOpen ? '收起图' : '展开图'}
+            <Network size={14} /> 规则森林
+            <span className={`text-xs ${tab === 'rules' ? 'text-white/75' : 'text-ink-3'}`}>{detail.stateCount}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'conventions'}
+            data-testid="system-tab-conventions"
+            onClick={() => setTab('conventions')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${tab === 'conventions' ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-surface-2'}`}
+          >
+            <Sparkles size={14} /> 约定叫开关
+            <span className={`text-xs ${tab === 'conventions' ? 'text-white/75' : 'text-ink-3'}`}>{enabledConventions.length}/{conventions.length}</span>
           </button>
         </div>
-        {graphOpen && (
-          <div className="mt-3 overflow-x-auto pb-1" data-testid="forest-graph-wrap">
-            <RuleForestGraph
-              doc={doc}
-              selection={selection}
-              onSelect={(sel) => {
-                setSelection(sel);
-                setRuleQuery('');
-              }}
-            />
-          </div>
-        )}
-      </section>
+        <span className="hidden text-xs text-ink-3 sm:block">
+          {tab === 'rules' ? '先选局面，再看这一口的规则' : detail.canEdit ? '开关即时保存为新版本' : '只读 · 复制后可切换'}
+        </span>
+      </div>
 
-      <div id="rules" className="grid min-w-0 scroll-mt-20 gap-4 lg:grid-cols-12">
-        {/* Tree */}
-        <aside className="min-w-0 space-y-3 lg:col-span-5 xl:col-span-4">
-          <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"><GitBranch size={15} /></span>
-              <div>
-                <div className="text-sm font-medium">局面列表</div>
-                <div className="text-[11px] text-ink-3">按开叫、应叫、再叫、再应叫、争叫分组。点一个局面查看右侧规则</div>
+      {tab === 'rules' && (
+        <div className="space-y-4">
+          <section className="rounded-2xl border border-line bg-surface px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 text-xs text-ink-2">
+                <Network size={14} className="shrink-0 text-primary" />
+                <span className="font-medium text-ink">叫牌路径图</span>
+                <span className="hidden truncate text-ink-3 sm:inline">只显示当前局面的来路和去路；展开后点节点可切换局面</span>
               </div>
+              <button
+                type="button"
+                data-testid="forest-graph-toggle"
+                className="btn btn-surface btn-sm min-h-8"
+                onClick={() => setGraphOpen((v) => !v)}
+                aria-expanded={graphOpen}
+              >
+                {graphOpen ? '收起图' : '展开图'}
+              </button>
             </div>
-
-            <div className="relative mt-3">
-              <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-              <input
-                data-testid="state-search"
-                className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-2 text-xs"
-                placeholder="搜索情境、规则 ID 或说明"
-                value={stateQuery}
-                onChange={(e) => setStateQuery(e.target.value)}
-              />
-            </div>
-            {stateQuery.trim() && (
-              <div className="mt-1.5 text-[11px] text-ink-3">筛选：{stateQuery.trim()}（清空输入恢复全部状态）</div>
+            {graphOpen && (
+              <div className="mt-2 overflow-x-auto pb-1" data-testid="forest-graph-wrap">
+                <RuleForestGraph
+                  doc={doc}
+                  selection={selection}
+                  onSelect={(sel) => {
+                    setSelection(sel);
+                    setRuleQuery('');
+                  }}
+                />
+              </div>
             )}
+          </section>
 
-            <div className="mt-4 space-y-4">
-              {trees.map((tree, treeIdx) => {
-                const ordered = collectStateOrder(tree.states);
-                return (
-                  <div key={tree.id}>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-2">
-                      <Layers size={12} /> {tree.title || tree.id}
-                      <span className="font-normal normal-case text-ink-3">· {tree.states.length} 状态</span>
-                    </div>
-                    {tree.description && <p className="mt-0.5 text-[11px] text-ink-3">{tree.description}</p>}
-                    <div className="mt-2 space-y-3">
-                      {AUCTION_PHASES.map((phase) => {
-                        const items = ordered.filter(({ state }) => {
+          <div className="rounded-2xl border border-line bg-surface p-3 lg:hidden">
+            <label className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink"><GitBranch size={14} className="text-primary" /> 选择局面</span>
+              <select
+                data-testid="state-select-mobile"
+                className="ml-auto min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-2 py-1.5 text-xs"
+                value={selection.kind === 'state' ? `${selection.treeId}|${selection.stateId}` : `@${selection.templateId}|${selection.stateId}`}
+                onChange={(e) => {
+                  const [left, stateId] = e.target.value.split('|');
+                  if (!stateId) return;
+                  if (left!.startsWith('@')) setSelection({ kind: 'template', templateId: left!.slice(1), stateId });
+                  else setSelection({ kind: 'state', treeId: left!, stateId });
+                  setRuleQuery('');
+                }}
+              >
+                {trees.map((tree) => (
+                  <optgroup key={tree.id} label={tree.title || tree.id}>
+                    {collectStateOrder(tree.states).filter(({ state }) => stateVisible(state, doc.conventions ?? {})).map(({ state }) => (
+                      <option key={state.id} value={`${tree.id}|${state.id}`}>
+                        {state.pattern}{state.description ? ` · ${state.description.slice(0, 16)}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                {sharedEntries.map(([templateId, tpl]) => (
+                  <optgroup key={templateId} label={`共享子树 · ${tpl.title || templateId}`}>
+                    {tpl.states.filter((state) => stateVisible(state, doc.conventions ?? {})).map((state) => (
+                      <option key={state.id} value={`@${templateId}|${state.id}`}>
+                        {state.pattern}{state.description ? ` · ${state.description.slice(0, 16)}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div id="rules" className="grid min-w-0 scroll-mt-32 gap-4 lg:grid-cols-12">
+            {/* 局面列表（桌面常驻，移动端用上方下拉选择） */}
+            <aside className="hidden min-w-0 lg:col-span-4 lg:block xl:col-span-3">
+              <div className="min-w-0 rounded-2xl border border-line bg-surface p-3 lg:sticky lg:top-[128px] lg:max-h-[calc(100vh-144px)] lg:overflow-y-auto">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-sm font-medium"><GitBranch size={14} className="text-primary" /> 局面列表</div>
+                  <span className="text-[11px] text-ink-3">按叫牌阶段分组</span>
+                </div>
+                <div className="relative mt-2">
+                  <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
+                  <input
+                    data-testid="state-search"
+                    className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-7 text-xs"
+                    placeholder="搜索局面、叫品或规则，如 1NT / Stayman"
+                    value={stateQuery}
+                    onChange={(e) => setStateQuery(e.target.value)}
+                  />
+                  {stateQuery && (
+                    <button
+                      type="button"
+                      aria-label="清空局面搜索"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-ink-3 hover:text-ink"
+                      onClick={() => setStateQuery('')}
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+                {stateQuery.trim() && (
+                  <div className="mt-1.5 text-[11px] text-ink-3">匹配「{stateQuery.trim()}」的局面</div>
+                )}
+
+                <div className="mt-3 space-y-3">
+                  {trees.map((tree, treeIdx) => {
+                    const ordered = collectStateOrder(tree.states);
+                    return (
+                      <div key={tree.id}>
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-2">
+                          <Layers size={12} /> {tree.title || tree.id}
+                          <span className="font-normal normal-case text-ink-3">· {tree.states.length} 状态</span>
+                        </div>
+                        {tree.description && <p className="mt-0.5 text-[11px] text-ink-3">{tree.description}</p>}
+                        <div className="mt-2 space-y-2.5">
+                          {AUCTION_PHASES.map((phase) => {
+                            const items = ordered.filter(({ state }) => {
+                              if (!stateVisible(state, doc.conventions ?? {})) return false;
+                              if (classifyAuctionPhase(state.pattern) !== phase.id) return false;
+                              const q = stateQuery.trim().toLowerCase();
+                              if (!q) return true;
+                              return matchesState(state, q);
+                            });
+                            if (items.length === 0) return null;
+                            return (
+                              <div key={phase.id} data-testid={`state-phase-${tree.id}-${phase.id}`}>
+                                <div className="mb-1 text-[10.5px] font-medium text-ink-3">{phase.label} · {items.length}</div>
+                                <div className="space-y-1">
+                                  {items.map(({ state }) => {
+                                    const active = selection.kind === 'state' && selection.treeId === tree.id && selection.stateId === state.id;
+                                    return (
+                                      <button
+                                        key={state.id}
+                                        type="button"
+                                        data-testid={`state-node-${tree.id}-${state.id}`}
+                                        title={state.id}
+                                        onClick={() => { setSelection({ kind: 'state', treeId: tree.id, stateId: state.id }); setRuleQuery(''); }}
+                                        className={`w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-left transition ${
+                                          active ? 'border-primary/60 bg-primary/10 shadow-sm' : 'border-line bg-surface-2/50 hover:border-primary/30 hover:bg-surface-2'
+                                        }`}
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className={`truncate font-mono text-[12px] font-semibold ${active ? 'text-primary' : 'text-ink'}`}>{state.pattern}</span>
+                                          <span className="flex shrink-0 items-center gap-1">
+                                            {validation.warnings.some(w => w.stateId === state.id) && <AlertTriangle size={12} className="text-amber-600" />}
+                                            <span className="rounded-full border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink-2">{state.rules.length}</span>
+                                          </span>
+                                        </div>
+                                        <div className="mt-0.5 truncate text-[11px] text-ink-3">{state.description || state.id}</div>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {sharedEntries.map(([templateId, tpl]) => (
+                    <div key={templateId}>
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-2">
+                        <GitBranch size={12} /> 共享子树 · {tpl.title || templateId}
+                        <span className="font-normal normal-case text-ink-3">@{templateId}</span>
+                      </div>
+                      <div className="mt-2 space-y-1">
+                        {tpl.states.filter((state) => {
                           if (!stateVisible(state, doc.conventions ?? {})) return false;
-                          if (classifyAuctionPhase(state.pattern) !== phase.id) return false;
                           const q = stateQuery.trim().toLowerCase();
                           if (!q) return true;
                           return matchesState(state, q);
-                        });
-                        if (items.length === 0) return null;
-                        return (
-                          <div key={phase.id} data-testid={`state-phase-${tree.id}-${phase.id}`}>
-                            <div className="mb-1.5 text-[11px] font-medium text-ink-3">{phase.label} · {items.length}</div>
-                            <div className="space-y-1.5">
-                              {items.map(({ state }) => {
-                                const active = selection.kind === 'state' && selection.treeId === tree.id && selection.stateId === state.id;
-                                return (
-                                  <button
-                                    key={state.id}
-                                    type="button"
-                                    data-testid={`state-node-${tree.id}-${state.id}`}
-                                    onClick={() => { setSelection({ kind: 'state', treeId: tree.id, stateId: state.id }); setRuleQuery(''); }}
-                                    className={`w-full min-w-0 rounded-xl border px-3 py-2 text-left transition ${
-                                      active ? 'border-primary/60 bg-primary/10 shadow-sm' : 'border-line bg-surface-2/60 hover:border-primary/30 hover:bg-surface-2'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className={`truncate text-xs font-semibold ${active ? 'text-primary' : 'text-ink'}`}>{state.id}</span>
-                                      {validation.warnings.some(w => w.stateId === state.id) && <AlertTriangle size={13} className="text-amber-600" />}
-                                      <span className="shrink-0 rounded-full border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink-2">{state.rules.length} 条</span>
-                                    </div>
-                                    <div className="mt-1 truncate font-mono text-[11px] text-ink-2">{state.pattern}</div>
-                                    {state.description && <div className="mt-0.5 line-clamp-1 text-[11px] text-ink-3">{state.description}</div>}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
+                        }).map((state) => {
+                          const active = selection.kind === 'template' && selection.templateId === templateId && selection.stateId === state.id;
+                          return (
+                            <button
+                              key={state.id}
+                              type="button"
+                              data-testid={`state-node-template-${templateId}-${state.id}`}
+                              title={state.id}
+                              onClick={() => { setSelection({ kind: 'template', templateId, stateId: state.id }); setRuleQuery(''); }}
+                              className={`w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-left transition ${
+                                active ? 'border-primary/60 bg-primary/10 shadow-sm' : 'border-dashed border-line bg-surface-2/40 hover:border-primary/30 hover:bg-surface-2'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={`truncate font-mono text-[12px] font-semibold ${active ? 'text-primary' : 'text-ink'}`}>{state.pattern}</span>
+                                <span className="shrink-0 rounded-full border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink-2">{state.rules.length}</span>
+                              </div>
+                              <div className="mt-0.5 truncate text-[11px] text-ink-3">{state.description || state.id}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-
-              {sharedEntries.map(([templateId, tpl]) => (
-                <div key={templateId}>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-2">
-                    <GitBranch size={12} /> 共享子树 · {tpl.title || templateId}
-                    <span className="font-normal normal-case text-ink-3">@{templateId}</span>
-                  </div>
-                  <div className="relative mt-2">
-                    <span className="absolute bottom-2 left-[7px] top-2 w-px bg-line" aria-hidden="true" />
-                    <div className="space-y-1.5">
-                      {tpl.states.filter((state) => {
-                        if (!stateVisible(state, doc.conventions ?? {})) return false;
-                        const q = stateQuery.trim().toLowerCase();
-                        if (!q) return true;
-                        return matchesState(state, q);
-                      }).map((state) => {
-                        const active = selection.kind === 'template' && selection.templateId === templateId && selection.stateId === state.id;
-                        return (
-                          <button
-                            key={state.id}
-                            type="button"
-                            data-testid={`state-node-template-${templateId}-${state.id}`}
-                            onClick={() => { setSelection({ kind: 'template', templateId, stateId: state.id }); setRuleQuery(''); }}
-                            className={`relative w-full min-w-0 rounded-xl border px-3 py-2 text-left transition ${
-                              active ? 'border-primary/60 bg-primary/10 shadow-sm' : 'border-dashed border-line bg-surface-2/40 hover:border-primary/30 hover:bg-surface-2'
-                            }`}
-                          >
-                            <span className={`absolute top-3.5 h-2 w-2 rounded-full ring-2 ring-surface ${active ? 'bg-primary' : 'bg-ink-3/50'}`} style={{ left: 3 }} aria-hidden="true" />
-                            <div className="flex items-center justify-between gap-2">
-                              <span className={`truncate text-xs font-semibold ${active ? 'text-primary' : 'text-ink'}`}>{state.id}</span>
-                              <span className="shrink-0 rounded-full border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink-2">{state.rules.length} 条</span>
-                            </div>
-                            <div className="mt-1 truncate font-mono text-[11px] text-ink-2">{state.pattern}</div>
-                            {state.description && <div className="mt-0.5 line-clamp-1 text-[11px] text-ink-3">{state.description}</div>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  ))}
                 </div>
+              </div>
+            </aside>
+
+            {/* 当前局面的规则 */}
+            <div className="min-w-0 space-y-3 lg:col-span-8 xl:col-span-9">
+              {selected ? (
+                <>
+                  <section className="rounded-2xl border border-line bg-surface p-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <code className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-sm font-semibold text-ink">{selected.state.pattern}</code>
+                          {selected.state.coverage === 'exhaustive' ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-700"><CheckCircle2 size={12} /> 穷尽覆盖</span>
+                          ) : (
+                            <span className="rounded-full bg-slate-500/10 px-2 py-0.5 text-[11px] text-slate-600">部分覆盖</span>
+                          )}
+                          <span className="text-xs text-ink-3">{rules.length} 条规则</span>
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-ink-3">
+                          <span>{selected.treeTitle}</span>
+                          <ChevronRight size={11} />
+                          <code className="font-mono">{selected.state.id}</code>
+                        </div>
+                        {selected.state.description && <p className="mt-1.5 text-sm text-ink-2">{selected.state.description}</p>}
+                      </div>
+                      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                        <div className="relative min-w-0 flex-1 sm:w-52">
+                          <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
+                          <input
+                            data-testid="rules-search"
+                            className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-2 text-xs"
+                            placeholder="搜索当前局面的规则"
+                            value={ruleQuery}
+                            onChange={(e) => setRuleQuery(e.target.value)}
+                          />
+                        </div>
+                        {detail.canEdit && (
+                          <button className="btn btn-primary btn-sm min-h-8" disabled={busy}
+                            onClick={() => setEditing({ state: selected.state, rule: null, doc, version: detail.version })}>＋ 新增规则</button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-ink-3">
+                      <span>
+                        按优先级从高到低
+                        {q ? ` · 显示 ${filteredRules.length}/${rules.length} 条` : ''}
+                        {filteredRules.length > 0 ? ' · 点行展开手牌要求与后续' : ''}
+                      </span>
+                      {filteredRules.length > 0 && (
+                        <button type="button" className="font-medium text-primary hover:underline" onClick={toggleAllRules}>
+                          {allRulesExpanded ? '收起全部' : '展开全部'}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+
+                  {filteredRules.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-2">
+                      {q ? <>没有匹配「{ruleQuery}」的规则。</> : '该状态暂无规则。'}
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {filteredRules.map((rule) => (
+                        <RuleCard
+                          key={rule.id}
+                          rule={rule}
+                          doc={doc}
+                          onJump={jumpToRef}
+                          expanded={expandedRules.has(rule.id)}
+                          onToggleExpand={() => toggleRule(rule.id)}
+                          onEdit={detail.canEdit && !busy ? () => setEditing({ state: selected.state, rule, doc, version: detail.version }) : undefined}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-2">该体系暂无可预览的状态。</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'conventions' && (
+        <section className="rounded-2xl border border-line bg-surface p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="eyebrow flex items-center gap-1.5"><Sparkles size={12} /> 约定叫开关</div>
+              <p className="mt-1 text-xs text-ink-2">
+                {conventions.length} 项约定叫，{enabledConventions.length} 项启用。{detail.canEdit ? '点击开关立即保存为新版本；点卡片查看定义、规则与后续。' : '只读，复制为我的体系后可切换；点卡片查看定义、规则与后续。'}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 p-0.5 text-xs" role="group" aria-label="筛选约定叫">
+              {([['all', `全部 ${conventions.length}`], ['on', `已启用 ${enabledConventions.length}`], ['off', `已停用 ${conventions.length - enabledConventions.length}`]] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setConvFilter(key)}
+                  className={`rounded-md px-2.5 py-1 transition ${convFilter === key ? 'bg-surface text-ink shadow-sm font-medium' : 'text-ink-2 hover:text-ink'}`}
+                >
+                  {label}
+                </button>
               ))}
             </div>
           </div>
-        </aside>
-
-        {/* Rule preview */}
-        <div className="min-w-0 space-y-4 lg:col-span-7 xl:col-span-8">
-          {selected ? (
-            <>
-              <section className="rounded-2xl border border-line bg-surface p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs text-ink-3">
-                      <span>{selected.treeTitle}</span>
-                      <ChevronRight size={12} />
-                      <span className="font-mono text-ink-2">{selected.state.id}</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <code className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-sm text-ink">{selected.state.pattern}</code>
-                      {selected.state.coverage === 'exhaustive' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-700"><CheckCircle2 size={12} /> 穷尽覆盖</span>
-                      ) : (
-                        <span className="rounded-full bg-slate-500/10 px-2 py-0.5 text-[11px] text-slate-600">部分覆盖</span>
-                      )}
-                      <span className="text-xs text-ink-3">{selected.state.rules.length} 条规则 · 按优先级从高到低</span>
-                    </div>
-                    {selected.state.description && <p className="mt-2 text-sm text-ink-2">{selected.state.description}</p>}
-                    {detail.canEdit && <button className="btn btn-primary btn-sm mt-2" disabled={busy}
-                      onClick={() => setEditing({ state: selected.state, rule: null, doc, version: detail.version })}>＋ 新增规则</button>}
-                  </div>
-                  <div className="relative w-full sm:w-56">
-                    <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-                    <input
-                      data-testid="rules-search"
-                      className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-2 text-xs"
-                      placeholder="搜索当前状态的规则"
-                      value={ruleQuery}
-                      onChange={(e) => setRuleQuery(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {filteredRules.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-2">
-                  {q ? <>没有匹配「{ruleQuery}」的规则。</> : '该状态暂无规则。'}
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {filteredRules.map((rule) => (
-                    <RuleCard key={rule.id} rule={rule} doc={doc} onJump={jumpToRef}
-                      onEdit={detail.canEdit && !busy ? () => setEditing({ state: selected.state, rule, doc, version: detail.version }) : undefined} />
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-2">该体系暂无可预览的状态。</div>
+          {reviewIssues.length > 0 && (
+            <ul className="mt-2 space-y-1 rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs text-amber-800">
+              {reviewIssues.map((issue) => <li key={issue.text}>{issue.text}</li>)}
+            </ul>
           )}
-        </div>
-      </div>
+          {conventions.length === 0 && (
+            <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-center text-sm text-ink-2">这套体系还没有声明约定叫。</p>
+          )}
+          <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+            {shownConventions.map(([id, c]) => (
+              <div
+                key={id}
+                data-testid={`convention-row-${id}`}
+                className={`min-w-0 rounded-2xl border p-3 transition ${
+                  c.enabled ? 'border-emerald-600/25 bg-emerald-500/[0.04]' : 'border-line bg-surface-2/30'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    data-testid={`convention-detail-${id}`}
+                    className="min-w-0 flex-1 text-left"
+                    onClick={() => setConventionOpen(id)}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`text-sm font-semibold ${c.enabled ? 'text-ink' : 'text-ink-2'}`}>{c.name}</span>
+                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${c.enabled ? 'bg-emerald-600/10 text-emerald-700' : 'bg-slate-500/10 text-slate-500'}`}>
+                        {c.enabled ? '已启用' : '已停用'}
+                      </span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2" title={c.description || c.name}>{c.description || '—'}</p>
+                    <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-primary">
+                      {ruleCountOf(id)} 条规则 · 查看定义与后续 <ArrowRight size={11} />
+                    </span>
+                  </button>
+                  <Switch
+                    checked={c.enabled}
+                    onChange={() => void toggleConvention(id)}
+                    label={`切换约定叫 ${c.name}`}
+                    disabled={!detail.canEdit || busy}
+                    title={detail.canEdit ? `点击${c.enabled ? '停用' : '启用'}（保存为新版本）` : '仅所有者/管理员可切换；复制为我的体系后可修改'}
+                    testId={`convention-toggle-${id}`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          {conventions.length > 0 && shownConventions.length === 0 && (
+            <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-center text-sm text-ink-2">这个筛选下没有约定叫。</p>
+          )}
+        </section>
+      )}
 
       {editing && detail.canEdit && <RuleEditor doc={editing.doc} original={editing.rule} state={editing.state}
         close={() => setEditing(null)} save={async definition => {
@@ -997,13 +1122,29 @@ export default function SystemExplorer({ detail, loggedIn }: { detail: SystemDet
           <div role="dialog" aria-label="规则定义 JSON" className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-line bg-surface p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-medium">规则定义（{yaml ? 'YAML' : 'JSON'}）</h2>
-                {yaml && <button className="text-primary" onClick={() => {
-                  const a = document.createElement('a');
-                  a.href = URL.createObjectURL(new Blob([jsonText], { type: 'text/yaml' }));
-                  a.download = `${detail.slug}.yaml`; a.click(); URL.revokeObjectURL(a.href);
-                }}>导出 YAML</button>}
-                <p className="mt-0.5 text-xs text-ink-2">保存时会跑静态校验（结构/冲突/Alert/悬空引用），通过后版本号 +1；保存前请先备份。</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-medium">规则定义</h2>
+                  <div className="flex items-center gap-0.5 rounded-lg border border-line bg-surface-2 p-0.5 text-xs" role="group" aria-label="规则定义格式">
+                    <button
+                      type="button"
+                      className={`rounded-md px-2 py-0.5 transition ${!yaml ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}
+                      onClick={() => setJsonFormat(false)}
+                    >JSON</button>
+                    <button
+                      type="button"
+                      className={`rounded-md px-2 py-0.5 transition ${yaml ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}
+                      onClick={() => setJsonFormat(true)}
+                    >YAML</button>
+                  </div>
+                  {yaml && (
+                    <button type="button" className="text-xs text-primary hover:underline" onClick={() => {
+                      const a = document.createElement('a');
+                      a.href = URL.createObjectURL(new Blob([jsonText], { type: 'text/yaml' }));
+                      a.download = `${detail.slug}.yaml`; a.click(); URL.revokeObjectURL(a.href);
+                    }}>导出 .yaml</button>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-ink-2">保存时会跑静态校验（结构 / 冲突 / Alert / 悬空引用），通过后版本号 +1；保存前请先备份。</p>
               </div>
               <button type="button" className="btn btn-ghost btn-sm" aria-label="关闭" onClick={() => setJsonOpen(false)} disabled={busy}><X size={16} /></button>
             </div>
@@ -1033,7 +1174,10 @@ function matchesState(state: SysState, q: string) {
     || state.rules.some(r => `${r.id} ${r.explain ?? ''}`.toLowerCase().includes(q));
 }
 
-function RuleCard({ rule, doc, onJump, onEdit }: { rule: SysRule; doc: SystemDoc; onJump: (ref: string) => void; onEdit?: () => void }) {
+function RuleCard({ rule, doc, onJump, onEdit, expanded, onToggleExpand }: {
+  rule: SysRule; doc: SystemDoc; onJump: (ref: string) => void; onEdit?: () => void;
+  expanded: boolean; onToggleExpand: () => void;
+}) {
   const priority = rule.priority ?? 0;
   const alert = rule.alert?.required;
   const convention = rule.convention ? doc.conventions?.[rule.convention] : undefined;
@@ -1050,22 +1194,25 @@ function RuleCard({ rule, doc, onJump, onEdit }: { rule: SysRule; doc: SystemDoc
   if (est?.agreedSuit) estChips.push(`约定将牌：${est.agreedSuit === 'bid' ? '叫品花色' : SUIT_SYM[est.agreedSuit] ?? est.agreedSuit}`);
   if (est?.asking) estChips.push(`问叫：${est.asking}${est.answers ? `（答 ${est.answers}）` : ''}`);
   const kids = rule.children ?? [];
-  const hasMore = facts.length > 0 || requires || shows || denies.length > 0 || estChips.length > 0 || kids.length > 0;
 
   return (
     <article
       data-testid={`rule-${rule.id}`}
-      className={`overflow-hidden rounded-2xl border bg-surface shadow-sm transition hover:shadow-md ${
-        alert ? 'border-rose-500/30' : 'border-line'
-      }`}
+      className={`rounded-xl border bg-surface transition ${alert ? 'border-rose-500/30' : 'border-line'} ${expanded ? 'shadow-sm' : 'hover:border-primary/35'}`}
     >
-      <div className="flex flex-wrap items-start gap-3 p-4">
-        <span className={`inline-flex min-w-[3.6rem] items-center justify-center rounded-xl border px-2.5 py-1.5 text-base font-semibold ${callTone(rule.call ?? '')}`}>
+      <div
+        className={`flex cursor-pointer items-start gap-3 p-3 ${expanded ? 'pb-2' : ''}`}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
+          onToggleExpand();
+        }}
+      >
+        <span className={`mt-0.5 inline-flex min-w-[3.1rem] items-center justify-center rounded-lg border px-2 py-1 text-sm font-semibold ${callTone(rule.call ?? '')}`}>
           {rule.call ? callLabel(rule.call) : `动作:${rule.action?.kind ?? ''}`}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-medium text-ink">{rule.explain || '（无说明）'}</span>
+            <span className="text-sm font-medium leading-snug text-ink">{rule.explain || '（无说明）'}</span>
             {alert && (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-700">
                 <AlertTriangle size={11} /> Alert
@@ -1078,72 +1225,91 @@ function RuleCard({ rule, doc, onJump, onEdit }: { rule: SysRule; doc: SystemDoc
               <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2">派生 denies：{rule.derivedDenies === 'strong' ? '强' : '软'}</span>
             )}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-3">
-            <code className="font-mono">{rule.id}</code>
-            <span className={`rounded-full border px-1.5 py-0.5 font-medium ${priorityTone(priority)}`}>p{priority}</span>
-            {rule.convention && <span>convention：{rule.convention}</span>}
-          </div>
           {alert && rule.alert?.text && (
-            <div className="mt-2 rounded-lg border border-rose-500/20 bg-rose-500/5 px-2.5 py-1.5 text-xs text-rose-700">
+            <div className="mt-1.5 rounded-md border border-rose-500/20 bg-rose-500/5 px-2 py-1 text-[11.5px] leading-snug text-rose-700">
               Alert 说明：{rule.alert.text}
             </div>
           )}
-        </div>
-        {onEdit && <button className="btn btn-surface btn-sm" data-testid={`edit-${rule.id}`} onClick={onEdit}><Pencil size={13} /> 编辑规则</button>}
-      </div>
-
-      {hasMore && (
-        <div className="grid gap-x-5 gap-y-2.5 border-t border-line/70 bg-surface-2/40 px-4 py-3 text-xs sm:grid-cols-2">
-          {facts.length > 0 && (
-            <Chunk title="触发事实 when">
-              <div className="flex flex-wrap gap-1">
-                {facts.map((f) => <Chip key={f}>{f}</Chip>)}
-              </div>
-            </Chunk>
-          )}
-          {requires && (
-            <Chunk title="手牌要求 requires">
-              <span className="text-ink">{requires}</span>
-            </Chunk>
-          )}
-          {shows && (
-            <Chunk title="叫品显示 shows">
-              <span className="text-ink">{shows}</span>
-            </Chunk>
-          )}
-          {denies.length > 0 && (
-            <Chunk title="否认 denies">
-              <div className="flex flex-wrap gap-1">
-                {denies.map((d) => <Chip key={d} tone="rose">{d}</Chip>)}
-              </div>
-            </Chunk>
-          )}
-          {estChips.length > 0 && (
-            <Chunk title="约定后果 establishes">
-              <div className="flex flex-wrap gap-1">
-                {estChips.map((e) => <Chip key={e} tone="indigo">{e}</Chip>)}
-              </div>
-            </Chunk>
-          )}
           {kids.length > 0 && (
-            <Chunk title="后续状态 children">
-              <div className="flex flex-wrap gap-1">
-                {kids.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => onJump(k)}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 font-mono text-[11px] text-primary hover:bg-primary/10"
-                  >
-                    {k}
-                    <ArrowRight size={11} />
-                  </button>
-                ))}
+            <div className="mt-1.5 flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+              <span className="text-[10px] text-ink-3">后续</span>
+              {kids.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => onJump(k)}
+                  className="inline-flex items-center gap-0.5 rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 font-mono text-[10.5px] text-primary hover:bg-primary/10"
+                >
+                  {k}
+                  <ArrowRight size={10} />
+                </button>
+              ))}
+            </div>
+          )}
+          {expanded && (
+            <div className="mt-2 grid gap-x-5 gap-y-2 border-t border-line/70 pt-2 text-xs sm:grid-cols-2">
+              {facts.length > 0 && (
+                <Chunk title="触发事实 when">
+                  <div className="flex flex-wrap gap-1">
+                    {facts.map((f) => <Chip key={f}>{f}</Chip>)}
+                  </div>
+                </Chunk>
+              )}
+              {requires && (
+                <Chunk title="手牌要求 requires">
+                  <span className="text-ink">{requires}</span>
+                </Chunk>
+              )}
+              {shows && (
+                <Chunk title="叫品显示 shows">
+                  <span className="text-ink">{shows}</span>
+                </Chunk>
+              )}
+              {denies.length > 0 && (
+                <Chunk title="否认 denies">
+                  <div className="flex flex-wrap gap-1">
+                    {denies.map((d) => <Chip key={d} tone="rose">{d}</Chip>)}
+                  </div>
+                </Chunk>
+              )}
+              {estChips.length > 0 && (
+                <Chunk title="约定后果 establishes">
+                  <div className="flex flex-wrap gap-1">
+                    {estChips.map((e) => <Chip key={e} tone="indigo">{e}</Chip>)}
+                  </div>
+                </Chunk>
+              )}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-3 sm:col-span-2">
+                <code className="font-mono">{rule.id}</code>
+                <span className={`rounded-full border px-1.5 py-0.5 font-medium ${priorityTone(priority)}`}>优先级 p{priority}</span>
+                {rule.convention && <span>约定：{convention?.name ?? rule.convention}（{rule.convention}）</span>}
               </div>
-            </Chunk>
+            </div>
           )}
         </div>
-      )}
+        <div className="flex shrink-0 items-center gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              className="btn btn-surface btn-sm h-8 min-h-0 px-2.5 text-xs"
+              data-testid={`edit-${rule.id}`}
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}
+            >
+              <Pencil size={12} /> 编辑
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid={`rule-toggle-${rule.id}`}
+            aria-expanded={expanded}
+            aria-label={expanded ? '收起规则详情' : '展开规则详情'}
+            className="btn btn-ghost btn-sm h-8 min-h-0 w-8 px-0"
+            onClick={(e) => { e.stopPropagation(); onToggleExpand(); }}
+          >
+            {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
+        </div>
+      </div>
     </article>
   );
 }

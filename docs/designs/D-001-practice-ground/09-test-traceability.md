@@ -216,3 +216,8 @@ last_updated: 2027-01-01
 | D4/D31 开叫 12+ 行为 | `bridge-engine/tests/continuation.test.ts` | 11 点 5 张黑桃 Pass（含第四家），12 点开叫 1♠ 且 shows 12+ |
 | D4/D19 同伴读牌 | `bridge-engine/tests/continuation.test.ts` | 用户 11 点开叫 1♠ 仍按 12+ 含义向同伴传播（outside-rule） |
 | D22 黄金样例 | `bridge-bench/golden/.../smoke.json` | open-1h-limit-raise 换成 12 点开叫手牌并更新后续 |
+
+## 15. 体系模块页面可用性优化（2027-01-02）
+| 需求 | 测试 | 覆盖点 |
+| --- | --- | --- |
+| D9/D10/D11/D37 体系浏览与编辑 | `tests-e2e/systems.test.mjs` | 详情页标签页（规则森林 / 约定叫开关）、规则卡默认紧凑与展开、路径图默认收起/展开/收起、约定叫页签内查看定义与开关、移动端局面下拉切换局面、窄屏无横向溢出、体系库搜索与卡片 |
