@@ -132,8 +132,8 @@ describe('用户体系与权限', () => {
       const tabLabels = (await page.locator('[data-admin-tabs] button').allInnerTexts()).map((t) => t.trim());
       assert.deepEqual(
         tabLabels,
-        ['空间管理', '牌集管理', '牌局管理', '导入 PBN', '用户管理', '打赏墙', 'AI 与额度', '牌例标签', '访问统计', '反馈', '服务器状态'],
-        '后台标签应按空间 → 牌集 → 牌局 → 导入 → 用户 → 打赏墙 → AI 与额度 → 牌例标签 → 统计/反馈 → 服务器状态排序',
+        ['空间管理', '牌集管理', '牌局管理', '导入 PBN', '用户管理', '打赏墙', 'AI 与额度', '练习场配置', '牌例标签', '访问统计', '反馈', '服务器状态'],
+        '后台标签应按空间 → 牌集 → 牌局 → 导入 → 用户 → 打赏墙 → AI 与额度 → 练习场配置 → 牌例标签 → 统计/反馈 → 服务器状态排序',
       );
       const adminText = await page.locator('body').innerText();
       assert.ok(adminText.includes('站点管理'), '后台主标题应为更通用的「站点管理」');

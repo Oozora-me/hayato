@@ -4,7 +4,7 @@ import { ConstraintError } from './types';
 import type { HandView } from './hand-view';
 import type { EvaluatorRegistry } from './registry';
 import { createRegistry } from './registry';
-import { matchShape, parseShape, shapeDistance } from './shape';
+import { compileShape, matchShape, shapeDistance } from './shape';
 
 export interface Violation {
   path: string;
@@ -139,16 +139,15 @@ function evalRec(c: Constraint, hand: HandView, path: string, state: EvalState, 
       return false;
     }
     case 'shape': {
-      let matcher;
       try {
-        matcher = parseShape(c.pattern);
+        compileShape(c.pattern);
       } catch (error) {
         throw new ConstraintError('INVALID_SHAPE', error instanceof Error ? error.message : String(error), path);
       }
-      const ok = matchShape(matcher, hand.lengths());
+      const ok = matchShape(c.pattern, hand.lengths());
       if (ok) return true;
       if (state.collect) {
-        const d = shapeDistance(matcher, hand.lengths());
+        const d = shapeDistance(c.pattern, hand.lengths());
         violations.push({ path, kind: 'shape', message: `牌型 ${hand.shapeSorted().join('-')} 不满足 ${c.pattern}`, distance: d });
       }
       return false;
@@ -270,13 +269,12 @@ function softRec(c: Constraint, hand: HandView, path: string, ctx: EvalContext |
       return { score, worst: { path, kind: 'suitLength', message: `${suitName(c.suit)} ${v} 张`, distance: dist } };
     }
     case 'shape': {
-      let matcher;
       try {
-        matcher = parseShape(c.pattern);
+        compileShape(c.pattern);
       } catch (error) {
         throw new ConstraintError('INVALID_SHAPE', error instanceof Error ? error.message : String(error), path);
       }
-      const dist = shapeDistance(matcher, hand.lengths());
+      const dist = shapeDistance(c.pattern, hand.lengths());
       const score = clamp01(1 - dist * w.shapePerCard);
       return { score, worst: score >= 1 ? null : { path, kind: 'shape', message: `牌型 ${hand.shapeSorted().join('-')}`, distance: dist } };
     }
@@ -449,3 +447,4 @@ export function simplify(c: Constraint): Constraint {
       return c;
   }
 }
+

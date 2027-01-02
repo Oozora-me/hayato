@@ -7,6 +7,8 @@ export interface ConventionDef {
   name: string;
   description?: string;
   enabled: boolean;
+  /** 关闭后的自然替代策略：'rules'（默认，必须有同叫品非约定替代或 convention_disabled 规则）；'none' 允许无替代 */
+  fallback?: 'rules' | 'none';
 }
 
 export interface DenySpec {
@@ -28,12 +30,22 @@ export interface EstablishSpec {
   answers?: string;
 }
 
+export type ActionTarget = 'partner_suit' | 'my_suit' | 'agreed_suit';
+
+export type RuleAction =
+  | { kind: 'raise'; target?: ActionTarget; level?: number }
+  | { kind: 'bid'; suit: Suit | 'NT' | ActionTarget | 'unbid' | 'cue'; level?: number }
+  | { kind: 'cheapest'; strains?: Array<Suit | 'NT'>; minLevel?: number }
+  | { kind: 'cue' };
+
 export interface SysRule {
   id: string;
   priority?: number;
   when?: CallFacts;
   requires?: Constraint;
-  call: Call;
+  /** 与 action 二选一（必须且只能有一个） */
+  call?: Call;
+  action?: RuleAction;
   shows?: Constraint;
   denies?: DenySpec[];
   alert?: AlertSpec;
@@ -49,6 +61,10 @@ export type ChildRef = string;
 export interface SysState {
   id: string;
   pattern: string;
+  /** 状态守卫（facts）：不满足则跳过该状态 */
+  when?: CallFacts;
+  /** 同 pattern 特异性时的状态优先级（大者优先；默认 0） */
+  priority?: number;
   description?: string;
   coverage?: 'exhaustive' | 'partial';
   rules: SysRule[];
@@ -113,6 +129,12 @@ export interface ResolvedContext {
   alternatives: LoadedState[];
   stateKey: string;
   facts: CallFacts;
+  trace?: ResolvedContextTrace;
+}
+
+export interface ResolvedContextTrace {
+  patternSpecificity: number;
+  statePriority: number;
 }
 
 export interface LoadedSystem {
@@ -161,8 +183,9 @@ export interface CompiledPattern {
   alternatives: CompiledAlt[];
 }
 
-/** CallFacts / 事实上下文（见 L04 §4） */
+/** CallFacts / 事实上下文（见 L04 §4，v2 扩展见 08-v2-refactor-design §3.1） */
 export type Role = 'opener' | 'responder' | 'overcaller' | 'advancer' | 'rebidder';
+export type Phase = 'opening' | 'response' | 'rebid' | 'later';
 
 export interface CallFacts {
   my_role?: Role | Role[];
@@ -172,7 +195,7 @@ export interface CallFacts {
   partner_bid?: boolean;
   opponent_bid?: boolean;
   my_calls?: number;
-  partner_last_call?: Call;
+  partner_last_call?: Call | Call[];
   partner_suit?: Suit | 'none';
   last_call?: Call;
   last_call_by?: 'partner' | 'opponent';
@@ -185,18 +208,42 @@ export interface CallFacts {
   game_force_active?: boolean;
   asking_pending?: boolean;
   agreed_suit?: Suit | 'none';
+  asking_convention?: string;
   convention_enabled?: string | string[];
   convention_disabled?: string | string[];
   config?: Record<string, ConfigValue>;
   all?: CallFacts[];
   any?: CallFacts[];
   not?: CallFacts;
+  // ---- facts v2 ----
+  my_last_call?: Call;
+  my_suit?: Suit | 'none';
+  my_first_call?: Call;
+  my_first_suit?: Suit | 'none';
+  partner_first_call?: Call;
+  partner_first_suit?: Suit | 'none';
+  partner_last_suit?: Suit | 'none';
+  partner_opened?: boolean;
+  partner_opened_suit?: Suit | 'none';
+  i_opened?: boolean;
+  opening_side?: 'ours' | 'theirs' | 'none';
+  opp_last_call?: Call;
+  opp_suit?: Suit | 'none';
+  opp_first_suit?: Suit | 'none';
+  opp_high_level?: number;
+  highest_bid?: Call;
+  highest_bid_level?: number;
+  highest_bid_suit?: Suit | 'NT' | 'none';
+  highest_bid_by?: 'ours' | 'theirs' | 'none';
+  phase?: Phase;
 }
 
 export interface SideState {
   forcing?: 'none' | 'one_round' | 'game';
   gameForce?: boolean;
   askingPending?: boolean;
+  /** 待答叫的约定名（如 rkcb / blackwood） */
+  asking?: string;
   agreedSuit?: Suit | null;
 }
 

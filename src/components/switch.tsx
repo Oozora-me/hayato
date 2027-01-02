@@ -6,14 +6,16 @@ interface SwitchProps {
   label: string;
   disabled?: boolean;
   title?: string;
+  testId?: string;
 }
 
 /** 统一开关控件（role=switch，支持键盘 Enter/Space，含深浅色） */
-export function Switch({ checked, onChange, label, disabled = false, title }: SwitchProps) {
+export function Switch({ checked, onChange, label, disabled = false, title, testId }: SwitchProps) {
   return (
     <button
       type="button"
       role="switch"
+      data-testid={testId}
       aria-checked={checked}
       aria-label={label}
       title={title}

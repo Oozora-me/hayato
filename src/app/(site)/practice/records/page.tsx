@@ -37,7 +37,7 @@ export default async function PracticeRecordsPage() {
   }
   if (!gate.user) {
     return (
-      <div className="mx-auto w-full max-w-4xl px-4 py-10">
+      <div className="container-page py-8 lg:py-10">
         <div className="eyebrow">练习记录</div>
         <h1 className="mt-1 text-2xl font-medium">我的练习记录</h1>
         <p className="mt-3 text-sm text-ink-2">未登录时不保存记录到服务器；登录后完成的练习会自动出现在这里。</p>
@@ -47,7 +47,7 @@ export default async function PracticeRecordsPage() {
   }
   const { items } = listSessionSummaries(gate.user.id, { limit: 50 }) as { items: RecordItem[] };
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10">
+    <div className="container-page py-8 lg:py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">练习记录</div>

@@ -191,6 +191,32 @@ export function ensurePersonalCollectionsForUser(userId: number): void {
 }
 
 /**
+ * 兜底确保用户有可用的个人牌集：先查已有；再按成员关系补齐；
+ * 若仍没有（例如管理员账号不在任何空间成员表里），在首个可上传空间为其补建。
+ */
+export function ensurePersonalCollectionAnywhere(userId: number): number | null {
+  const db = getDb();
+  const findExisting = (): number | null => {
+    const row = db
+      .prepare('SELECT id FROM collections WHERE owner_user_id = ? AND is_personal = 1 ORDER BY id ASC LIMIT 1')
+      .get(userId) as { id: number } | undefined;
+    return row ? row.id : null;
+  };
+  const existing = findExisting();
+  if (existing !== null) return existing;
+  ensurePersonalCollectionsForUser(userId);
+  const afterMembership = findExisting();
+  if (afterMembership !== null) return afterMembership;
+  const user = getUserById(userId);
+  if (!user) return null;
+  const space = db
+    .prepare('SELECT id, title FROM spaces ORDER BY allow_member_upload DESC, id ASC LIMIT 1')
+    .get() as { id: number; title: string } | undefined;
+  if (!space) return null;
+  return createPersonalCollection(db, { id: user.id, displayName: user.displayName, username: user.username }, space);
+}
+
+/**
  * 注册新用户：校验、创建待审核用户（status='pending'）、加入主空间（viewer）。
  * 审核通过前只能读取；个人牌集在管理员审核通过后才自动创建。
  */

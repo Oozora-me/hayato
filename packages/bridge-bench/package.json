@@ -13,11 +13,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hayato/bridge-core": "*",
     "@hayato/bridge-constraints": "*",
+    "@hayato/bridge-core": "*",
     "@hayato/bridge-deal": "*",
-    "@hayato/bridge-system": "*",
     "@hayato/bridge-engine": "*",
-    "@hayato/bridge-solver": "*"
+    "@hayato/bridge-solver": "*",
+    "@hayato/bridge-system": "*",
+    "z3-solver": "^5.5.0"
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { GraduationCap } from 'lucide-react';
 import { requirePracticePage } from '@/lib/server/practice/access';
 import { listSystems } from '@/lib/server/practice/systems';
 import PracticeWorkbench, { type SystemSummary } from '@/components/practice/practice-workbench';
@@ -25,24 +26,28 @@ export default async function PracticePage() {
       </div>
     );
   }
-  const systems: SystemSummary[] = listSystems(gate.viewer, 'public').items.map((s) => ({
+  const publicItems = listSystems(gate.viewer, 'public').items;
+  const mineItems = gate.user ? listSystems(gate.viewer, 'mine').items : [];
+  const merged = new Map<number, (typeof publicItems)[number]>();
+  for (const s of [...publicItems, ...mineItems]) merged.set(s.id, s);
+  const systems: SystemSummary[] = [...merged.values()].map((s) => ({
     id: s.id, slug: s.slug, name: s.name, description: s.description,
     isBuiltin: s.isBuiltin, isPublic: s.isPublic, version: s.version,
   }));
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="eyebrow">练习场</div>
-          <h1 className="mt-1 text-2xl font-medium">叫牌练习</h1>
-          <p className="mt-1 text-sm text-ink-2">发牌 → 叫牌 → 叫牌结束选择是否查看双明手；支持撤回重叫与推理说明。</p>
+    <div className="container-page py-8 lg:py-10">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="eyebrow flex items-center gap-1.5"><GraduationCap size={14} /> 练习场</div>
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">叫牌练习</h1>
+          <p className="mt-2 max-w-2xl text-sm text-ink-2">先按条件发牌，再和体系叫完这一副。叫完可以看双明手，也可以撤回重叫。点叫品能看到公开含义。</p>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <Link href="/practice/records" className="btn btn-surface btn-sm">我的练习记录</Link>
-          <Link href="/systems" className="btn btn-ghost btn-sm">叫牌体系</Link>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Link href="/practice/records" className="btn btn-surface btn-sm min-h-10">我的练习记录</Link>
+          <Link href="/systems" className="btn btn-ghost btn-sm min-h-10">叫牌体系</Link>
         </div>
       </div>
-      <div className="mt-5">
+      <div className="mt-4">
         <PracticeWorkbench systems={systems} loggedIn={Boolean(gate.user)} />
       </div>
     </div>

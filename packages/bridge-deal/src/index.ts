@@ -1,10 +1,17 @@
 import {
   cardRank, cardSuit, createRng, dealToPbn, emptyDeal, fullDeck, nextSeat, parseCard, SEATS, shuffle,
-  type Card, type Deal, type Hand, type Rng, type Seat, type Vulnerability,
+  type Card, type Deal, type Denom, type Hand, type Rng, type Seat, type Vulnerability,
 } from '@hayato/bridge-core';
 import {
   evaluate, handView, matches, type Constraint, type HandView, type Violation,
 } from '@hayato/bridge-constraints';
+import {
+  dealWithSmartStack, inferSmartStack, prepareSmartStack, stackShape, type SmartStackSpec,
+} from './smartstack';
+
+export type { SmartStackSpec };
+export { inferSmartStack } from './smartstack';
+export type DDFilter = { seat: Seat; denom: Denom; min: number };
 
 export interface DealSpec {
   dealer: Seat;
@@ -14,8 +21,9 @@ export interface DealSpec {
   fixedCards?: Partial<Record<Card, Seat>>;
   seed: number | string;
   maxAttempts?: number;
-  preferBalanced?: boolean;
   accept?: (deal: Deal) => boolean;
+  smartStack?: SmartStackSpec;
+  advanced?: { script?: string; dd?: DDFilter };
 }
 
 export interface DealResult {
@@ -76,8 +84,23 @@ function parsePredeal(predeal: string[], path = 'predeal'): Record<Card, Seat> {
     const seatRaw = entry.slice(0, idx).trim().toUpperCase();
     if (!VALID_SEATS.has(seatRaw)) throw new DealSpecError('BAD_PREDEAL', `未知座位：${seatRaw}`, p);
     const seat = seatRaw as Seat;
-    const tokens = entry.slice(idx + 1).trim().split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) throw new DealSpecError('BAD_PREDEAL', `predeal 条目没有牌张：${entry}`, p);
+    const rawTokens = entry.slice(idx + 1).trim().split(/\s+/).filter(Boolean);
+    if (rawTokens.length === 0) throw new DealSpecError('BAD_PREDEAL', `predeal 条目没有牌张：${entry}`, p);
+    // 兼容 Redeal 风格：N: - KQJT62 T9876 84（4 组 = ♠♥♦♣，- 为缺门）
+    const redealStyle = rawTokens.length === 4 && rawTokens.every((t) => /^(-+|--+|[AKQJT2-9]+)$/i.test(t));
+    const tokens: string[] = [];
+    if (redealStyle) {
+      const SUITS = ['S', 'H', 'D', 'C'] as const;
+      rawTokens.forEach((grp, si) => {
+        if (/^-+$/.test(grp)) return;
+        for (const ch of grp.toUpperCase()) {
+          if (ch === '1') continue; // 仅支持 T 作为 10；1 出现在 "10" 时忽略
+          tokens.push(`${SUITS[si]}${ch}`);
+        }
+      });
+    } else {
+      tokens.push(...rawTokens);
+    }
     for (const token of tokens) {
       const card = parseCard(token);
       if (!card) throw new DealSpecError('BAD_PREDEAL', `非法牌张：${token}`, p);
@@ -141,8 +164,8 @@ export function validateDealSpec(input: unknown): DealSpec {
     }
     maxAttempts = raw.maxAttempts as number;
   }
-  if (raw.preferBalanced !== undefined && typeof raw.preferBalanced !== 'boolean') {
-    throw new DealSpecError('INVALID_SPEC', 'preferBalanced 必须是布尔值', 'preferBalanced');
+  if ('preferBalanced' in raw) {
+    throw new DealSpecError('INVALID_SPEC', 'preferBalanced 已移除：死配置不再接受（请用 seats 约束表达牌型）', 'preferBalanced');
   }
   if (raw.accept !== undefined && typeof raw.accept !== 'function') {
     throw new DealSpecError('INVALID_SPEC', 'accept 必须是函数', 'accept');
@@ -171,11 +194,63 @@ export function validateDealSpec(input: unknown): DealSpec {
   if (Object.keys(seats).length > 0) spec.seats = seats;
   if (raw.predeal) spec.predeal = raw.predeal as string[];
   if (raw.fixedCards) spec.fixedCards = raw.fixedCards as Partial<Record<Card, Seat>>;
-  if (raw.preferBalanced !== undefined) spec.preferBalanced = raw.preferBalanced as boolean;
   if (raw.accept !== undefined) spec.accept = raw.accept as (deal: Deal) => boolean;
+  if (raw.smartStack !== undefined) spec.smartStack = validateSmartStack(raw.smartStack);
+  if (raw.advanced !== undefined) {
+    const advanced = raw.advanced as DealSpec['advanced'];
+    if (!advanced || typeof advanced !== 'object' || Array.isArray(advanced) ||
+        Object.keys(advanced).some(k => k !== 'script' && k !== 'dd')) {
+      throw new DealSpecError('INVALID_SPEC', '高级条件仅支持 script 和 dd', 'advanced');
+    }
+    const { script, dd } = advanced;
+    if (script !== undefined && (typeof script !== 'string' || !script.trim() || script.length > 32768)) {
+      throw new DealSpecError('INVALID_SPEC', '发牌脚本必须为 1–32768 个字符', 'advanced.script');
+    }
+    if (dd !== undefined && (!dd || !VALID_SEATS.has(dd.seat) || !['S', 'H', 'D', 'C', 'NT'].includes(dd.denom)
+        || !Number.isInteger(dd.min) || dd.min < 0 || dd.min > 13)) {
+      throw new DealSpecError('INVALID_SPEC', '双明手条件须指定座位、定约花色和 0–13 墩', 'advanced.dd');
+    }
+    if (script || dd) spec.advanced = { script, dd };
+  }
   const { fixed } = mergeFixed(spec);
   spec.fixedCards = fixed;
   void normalizeSeed;
+  return spec;
+}
+
+function validateSmartStack(input: unknown): SmartStackSpec {
+  if (!input || typeof input !== 'object') throw new DealSpecError('INVALID_SPEC', 'smartStack 必须是对象', 'smartStack');
+  const raw = input as Record<string, unknown>;
+  if (!VALID_SEATS.has(raw.seat as string)) throw new DealSpecError('INVALID_SPEC', 'smartStack.seat 必须是 N/E/S/W', 'smartStack.seat');
+  if (typeof raw.shape !== 'string' || !raw.shape.trim()) throw new DealSpecError('INVALID_SPEC', 'smartStack.shape 必须是非空字符串', 'smartStack.shape');
+  try {
+    stackShape(raw.shape);
+  } catch (error) {
+    throw new DealSpecError('INVALID_SPEC', error instanceof Error ? error.message : String(error), 'smartStack.shape');
+  }
+  const evaluator = raw.evaluator ?? 'hcp';
+  if (evaluator !== 'hcp' && evaluator !== 'controls' && evaluator !== 'top3' &&
+      !(Array.isArray(evaluator) && evaluator.length >= 1 && evaluator.length <= 13 &&
+        evaluator.every(n => Number.isInteger(n) && n >= 0 && n <= 100))) {
+    throw new DealSpecError('INVALID_SPEC', '求值器须为 hcp、controls、top3 或 A 到 2 的非负整数权重（每项 ≤100）', 'smartStack.evaluator');
+  }
+  const spec: SmartStackSpec = { seat: raw.seat as Seat, shape: raw.shape, evaluator };
+  const limit = evaluator === 'hcp' ? 37 : evaluator === 'controls' || evaluator === 'top3' ? 12 : 1300;
+  if (raw.min !== undefined) {
+    if (!Number.isInteger(raw.min) || (raw.min as number) < 0 || (raw.min as number) > limit) {
+      throw new DealSpecError('INVALID_SPEC', `smartStack.min 必须是 0..${limit} 的整数`, 'smartStack.min');
+    }
+    spec.min = raw.min as number;
+  }
+  if (raw.max !== undefined) {
+    if (!Number.isInteger(raw.max) || (raw.max as number) < 0 || (raw.max as number) > limit) {
+      throw new DealSpecError('INVALID_SPEC', `smartStack.max 必须是 0..${limit} 的整数`, 'smartStack.max');
+    }
+    spec.max = raw.max as number;
+  }
+  if (spec.min !== undefined && spec.max !== undefined && spec.min > spec.max) {
+    throw new DealSpecError('INVALID_SPEC', 'smartStack.min 不能大于 max', 'smartStack');
+  }
   return spec;
 }
 
@@ -231,16 +306,31 @@ function opposite(seat: Seat): Seat {
 
 export function dealConstrained(specInput: DealSpec, opts?: { rng?: Rng; onAttempt?: (n: number) => void }): DealResult {
   const spec = validateDealSpec(specInput);
+  if (spec.advanced) throw new DealSpecError('INVALID_SPEC', '脚本与双明手条件请使用异步 runDeals', 'advanced');
   const fixed = spec.fixedCards ?? {};
   const seatConstraints = buildSeatConstraints(spec, fixed);
   const seedStr = String(spec.seed);
   const root = opts?.rng ?? createRng(seedStr);
   const dealRng = root.fork('deal');
   const maxAttempts = spec.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+  const stack = resolveSmartStack(spec);
+  let prepared: ReturnType<typeof prepareSmartStack> | null = null;
+  if (stack) {
+    try {
+      const key = cacheKey(stack, fixed);
+      prepared = smartStackCache.get(key) ?? prepareSmartStack(stack, fixed);
+      smartStackCache.set(key, prepared);
+      if (smartStackCache.size > 8) smartStackCache.delete(smartStackCache.keys().next().value!);
+    } catch (error) {
+      throw new DealUnsatisfiableError(seedStr, 0, [error instanceof Error ? error.message : String(error)]);
+    }
+  }
   for (let i = 0; i < maxAttempts; i += 1) {
     if (opts?.onAttempt && i % 256 === 0) opts.onAttempt(i);
     const rng = dealRng.fork(String(i));
-    const deal = dealFromPool(fixed, rng);
+    const deal = prepared && stack
+      ? dealWithSmartStack(stack.seat, prepared.sample(rng), fixed, rng)
+      : dealFromPool(fixed, rng);
     const views = makeViews(deal);
     let ok = true;
     for (const seat of SEATS) {
@@ -255,6 +345,28 @@ export function dealConstrained(specInput: DealSpec, opts?: { rng?: Rng; onAttem
     return { deal, seed: seedStr, attempts: i + 1 };
   }
   throw new DealUnsatisfiableError(seedStr, maxAttempts, explainDealFailure(spec, maxAttempts));
+}
+
+const smartStackCache = new Map<string, ReturnType<typeof prepareSmartStack>>();
+
+function cacheKey(stack: SmartStackSpec, fixed: Partial<Record<Card, Seat>>): string {
+  const cards = Object.entries(fixed).sort(([a], [b]) => a.localeCompare(b)).map(([card, seat]) => `${card}:${seat}`).join(',');
+  return `${stack.seat}|${stack.shape}|${stack.evaluator ?? 'hcp'}|${stack.min ?? ''}|${stack.max ?? ''}|${cards}`;
+}
+
+function resolveSmartStack(spec: DealSpec): SmartStackSpec | null {
+  if (spec.smartStack) return spec.smartStack;
+  const found: SmartStackSpec[] = [];
+  for (const seat of SEATS) {
+    const inferred = inferSmartStack(spec.seats?.[seat] as never);
+    if (!inferred) continue;
+    try {
+      if (stackShape(inferred.shape).members().length <= 80) found.push({ seat, ...inferred });
+    } catch {
+      // 非法 shape 留给后续约束求值报错
+    }
+  }
+  return found.length === 1 ? found[0]! : null;
 }
 
 export function generateDeals(specInput: DealSpec, count: number, opts?: { startSeed?: string | number; onAttempt?: (n: number) => void }): DealResult[] {

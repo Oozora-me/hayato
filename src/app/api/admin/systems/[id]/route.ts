@@ -18,7 +18,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const { id: rawId } = await ctx.params;
   try {
     const id = numericId(rawId);
-    const body = (await request.json()) as { definition?: unknown; name?: string; description?: string; isPublic?: boolean; takedown?: boolean };
+    const body = (await request.json()) as Parameters<typeof updateSystem>[2] & { takedown?: boolean };
     if (body.takedown) {
       takedownSystem(id);
       return NextResponse.json({ ok: true });
@@ -29,7 +29,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     if (body.name !== undefined) patch.name = body.name;
     if (body.description !== undefined) patch.description = body.description;
     if (body.isPublic !== undefined) patch.isPublic = Boolean(body.isPublic);
-    return NextResponse.json(updateSystem(id, viewer, patch, { admin: true }));
+    return NextResponse.json(updateSystem(id, viewer, { ...patch, expectedVersion: body.expectedVersion }));
   } catch (error) {
     if (error instanceof SyntaxError) return apiError('请求体不是合法 JSON', 400);
     if (error instanceof PracticeSystemError) return practiceApiError(error);
@@ -44,7 +44,7 @@ export async function DELETE(_request: Request, ctx: { params: Promise<{ id: str
   try {
     const id = numericId(rawId);
     const viewer = await getViewer();
-    deleteSystem(id, viewer, { admin: true });
+    deleteSystem(id, viewer);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return practiceApiError(error);

@@ -5,9 +5,14 @@ export interface DdTable {
   par?: { nsScore: number; contracts: string[] };
 }
 
+export type DdAllTricks = Partial<Record<Denom, Partial<Record<Seat, Record<string, number>>>>>;
+
 export interface DdsSolver {
   ddTable(deal: Deal, dealer: Seat, vulnerability: Vulnerability): Promise<DdTable>;
   ddTableSync?(deal: Deal, dealer: Seat, vulnerability: Vulnerability): DdTable;
+  ddAllTricks?(deal: Deal, strain: Denom, leader: Seat): Promise<Record<string, number>>;
+  ddAllTricksSync?(deal: Deal, strain: Denom, leader: Seat): Record<string, number>;
+  ddAllTricksTable?(deal: Deal): Promise<DdAllTricks>;
 }
 
 export type DdsErrorCode = 'SOLVER_UNAVAILABLE' | 'TIMEOUT' | 'INVALID_DEAL' | 'DDS_ERROR' | 'BAD_REPLY';
@@ -213,6 +218,40 @@ export function createWorkerSolver(opts: WorkerSolverOptions): DdsSolver & { dis
 interface DdsModule {
   CalcDDTablePBN(input: { cards: string }): { resTable: number[][] };
   DealerPar(tableResult: unknown, dealer: number, vul: number): { score: number; contracts: readonly string[] };
+  SolveBoardPBN?(deal: {
+    trump: number; first: number; currentTrickSuit: number[]; currentTrickRank: number[]; remainCards: string;
+  }, target: number, solutions: number, mode: number): {
+    cards: number; suit: number[]; rank: number[]; equals: number[]; score: number[];
+  };
+}
+
+const STRAIN_INDEX: Record<Denom, number> = { S: 0, H: 1, D: 2, C: 3, NT: 4 };
+const RANK_CH: Record<number, string> = {
+  2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: 'T', 11: 'J', 12: 'Q', 13: 'K', 14: 'A',
+};
+const SUIT_CH = ['S', 'H', 'D', 'C'] as const;
+
+function remainCardsPbn(deal: Deal): string {
+  return SEAT_ORDER.map((seat) => `${seat}:${DENOM_ORDER.slice(0, 4).map((suit) => deal[seat][suit as 'S' | 'H' | 'D' | 'C'].join('') || '-').join('.')}`).join(' ');
+}
+
+function declarerTricksFromLeads(raw: {
+  cards: number; suit: number[]; rank: number[]; equals: number[]; score: number[];
+}): Record<string, number> {
+  const leads: Record<string, number> = {};
+  const count = Math.min(raw.cards, raw.suit.length, raw.rank.length, raw.score.length);
+  for (let i = 0; i < count; i += 1) {
+    const suit = SUIT_CH[raw.suit[i]!];
+    const rank = RANK_CH[raw.rank[i]!];
+    if (!suit || !rank) continue;
+    const declarerTricks = 13 - raw.score[i]!;
+    leads[`${suit}${rank}`] = declarerTricks;
+    const eq = raw.equals[i] ?? 0;
+    for (let r = 2; r <= 14; r += 1) {
+      if ((eq & (1 << r)) !== 0 && RANK_CH[r]) leads[`${suit}${RANK_CH[r]!}`] = declarerTricks;
+    }
+  }
+  return leads;
 }
 
 export interface NodeSolverOptions {
@@ -243,12 +282,35 @@ export async function createNodeSolver(opts?: NodeSolverOptions): Promise<DdsSol
     const par = dds.DealerPar(tableResult, ddsDealerIndex(dealer), ddsVulIndex(vulnerability));
     return fromDdsTable(tableResult.resTable, { score: par.score, contracts: [...par.contracts] });
   };
+  const solveLeads = (deal: Deal, strain: Denom, leader: Seat): Record<string, number> => {
+    if (!dds.SolveBoardPBN) throw new DdsError('SOLVER_UNAVAILABLE', '当前求解器不支持首攻逐张墩数');
+    const raw = dds.SolveBoardPBN({
+      trump: STRAIN_INDEX[strain],
+      first: ddsDealerIndex(leader),
+      currentTrickSuit: [0, 0, 0],
+      currentTrickRank: [0, 0, 0],
+      remainCards: remainCardsPbn(deal),
+    }, -1, 3, 1);
+    return declarerTricksFromLeads(raw);
+  };
   return {
     async ddTable(deal, dealer, vulnerability) {
       return run(deal, dealer, vulnerability);
     },
     ddTableSync(deal, dealer, vulnerability) {
       return run(deal, dealer, vulnerability);
+    },
+    async ddAllTricks(deal, strain, leader) {
+      return solveLeads(deal, strain, leader);
+    },
+    ddAllTricksSync: solveLeads,
+    async ddAllTricksTable(deal) {
+      const table: DdAllTricks = {};
+      for (const strain of DENOM_ORDER) {
+        table[strain] = {};
+        for (const leader of SEAT_ORDER) table[strain]![leader] = solveLeads(deal, strain, leader);
+      }
+      return table;
     },
   };
 }

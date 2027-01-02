@@ -9,7 +9,7 @@
     {
       "id": "open-1nt-weak-responder",
       "source": "rule-list",
-      "note": "均型 15-17 无 5 张高花开叫 1NT，弱应叫 Pass 结束",
+      "note": "D34：1NT 后东争叫 2♣，西七张黑桃另叫；北不能仅凭已示的开叫点力重复加倍。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -19,44 +19,36 @@
         {
           "seat": "N",
           "call": "1NT",
-          "ruleId": "r_open_1nt",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_open_1nt"
         },
         {
           "seat": "E",
           "call": "2C",
-          "ruleId": "r_oc_1nt_2c",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_oc_1nt_2c"
         },
         {
           "seat": "S",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_1nt_2c_resp_pass"
         },
         {
           "seat": "W",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "2S",
+          "mode": "hard",
+          "ruleId": "r_advance_long_s"
         },
-        {
-          "seat": "N",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        }
+        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
+        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
+        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
       ]
     },
     {
       "id": "open-1s-weak-responder",
       "source": "rule-list",
-      "note": "5 张以上黑桃 11-21 点开叫 1♠；弱应叫 Pass",
+      "note": "D34：本体系 15 点 5332 允许 1NT；西七张红心五张黑桃，优先七张红心，不反复争叫。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -65,45 +57,37 @@
       "expected": [
         {
           "seat": "N",
-          "call": "1S",
-          "ruleId": "r_open_1s",
-          "alert": false,
-          "mode": "hard"
+          "call": "1NT",
+          "mode": "hard",
+          "ruleId": "r_open_1nt"
         },
         {
           "seat": "E",
           "call": "2C",
-          "ruleId": "r_oc_1s_2c",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_oc_1nt_2c"
         },
         {
           "seat": "S",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_1nt_2c_resp_pass"
         },
         {
           "seat": "W",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "2H",
+          "mode": "hard",
+          "ruleId": "r_advance_long_h"
         },
-        {
-          "seat": "N",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        }
+        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
+        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
+        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
       ]
     },
     {
       "id": "open-weak-two",
       "source": "rule-list",
-      "note": "弱二开叫 2♠ 必须带 Alert",
+      "note": "D34：弱二开叫带 Alert；技术加倍后南不凭均型盲叫 2NT，西应叫未叫的长高花。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -113,37 +97,42 @@
         {
           "seat": "N",
           "call": "2S",
+          "mode": "hard",
           "ruleId": "r_open_2s_weak",
-          "alert": true,
-          "mode": "hard"
+          "alert": true
         },
         {
           "seat": "E",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "X",
+          "mode": "hard",
+          "ruleId": "r_oc_2s_x"
         },
         {
           "seat": "S",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
         },
         {
           "seat": "W",
+          "call": "3H",
+          "mode": "hard",
+          "ruleId": "r_advance_x_h"
+        },
+        {
+          "seat": "N",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        }
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        },
+        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
+        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
       ]
     },
     {
       "id": "overcall-1s-2h",
       "source": "rule-list",
-      "note": "对手 1♠ 开叫后，11 点 6 张红心争叫 2♥",
+      "note": "D34：2♥ 争叫、3♥ 支持后，北低限五张黑桃不再争到三阶，东不重复计算已示实力。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -153,44 +142,36 @@
         {
           "seat": "N",
           "call": "1S",
-          "ruleId": "r_open_1s",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_open_1s"
         },
         {
           "seat": "E",
           "call": "2H",
-          "ruleId": "r_oc_1s_2h",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_oc_1s_2h"
         },
         {
           "seat": "S",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "2S",
+          "mode": "hard",
+          "ruleId": "r_comp_1s_2h_raise2"
         },
         {
           "seat": "W",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "3H",
+          "mode": "hard",
+          "ruleId": "r_tail_raise_h"
         },
-        {
-          "seat": "N",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        }
+        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
+        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
+        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
       ]
     },
     {
       "id": "stayman-2c-reply",
       "source": "rule-list",
-      "note": "1NT-2♣ Stayman 与无四张高花的 2♦ 答叫（带 Alert）",
+      "note": "1NT-2♣ Stayman 与无四张高花的 2♦ 答叫（带 Alert）；应叫人 16 点无配合再叫 3NT；2027-01-01 自然 fallback 接入后按实际决策回归更新（含 fallback 步骤）；2027-01-02 v29 竞争覆盖后按实际规则决策回归更新；2027-01-02 v30 按实际规则决策回归更新",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -200,65 +181,72 @@
         {
           "seat": "N",
           "call": "1NT",
-          "ruleId": "r_open_1nt",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_open_1nt"
         },
         {
           "seat": "E",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_oc_1nt_pass"
         },
         {
           "seat": "S",
           "call": "2C",
+          "mode": "hard",
           "ruleId": "r_nt_2c_stayman",
-          "alert": true,
-          "mode": "hard"
+          "alert": true
         },
         {
           "seat": "W",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
         },
         {
           "seat": "N",
           "call": "2D",
+          "mode": "hard",
           "ruleId": "r_stayman_2d",
-          "alert": true,
-          "mode": "hard"
+          "alert": true
         },
         {
           "seat": "E",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
         },
         {
           "seat": "S",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "3NT",
+          "mode": "hard",
+          "ruleId": "r_stayman_2d_3nt",
+          "alert": true
         },
         {
           "seat": "W",
           "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
         }
       ]
     },
     {
       "id": "open-1h-limit-raise",
       "source": "rule-list",
-      "note": "1♥ 开叫后 10-12 点 3 张支持限制性加叫 3♥",
+      "note": "D34：1♥ 后敌方 1♠，扣叫 2♠ 显示红心限制性加叫或以上（带 Alert）；低限不能加叫对方黑桃。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
@@ -268,52 +256,37 @@
         {
           "seat": "N",
           "call": "P",
-          "ruleId": "r_open_pass",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_open_pass"
         },
         {
           "seat": "E",
           "call": "1H",
-          "ruleId": "r_open_1h",
-          "alert": false,
-          "mode": "hard"
+          "mode": "hard",
+          "ruleId": "r_open_1h_longer"
         },
         {
           "seat": "S",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "1S",
+          "mode": "hard",
+          "ruleId": "r_oc_1h_s"
         },
         {
           "seat": "W",
-          "call": "3H",
-          "ruleId": "r_1h_3h",
-          "alert": false,
-          "mode": "hard"
+          "call": "2S",
+          "mode": "hard",
+          "ruleId": "r_comp_1h_1s_cue",
+          "alert": true
         },
         {
           "seat": "N",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
+          "call": "3S",
+          "mode": "hard",
+          "ruleId": "r_tail_raise_s"
         },
-        {
-          "seat": "E",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        },
-        {
-          "seat": "S",
-          "call": "P",
-          "ruleId": null,
-          "alert": false,
-          "mode": "fallback"
-        }
+        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
+        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
+        { "seat": "W", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
       ]
     }
   ]

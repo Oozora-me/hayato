@@ -72,6 +72,17 @@ describe('facts & when', () => {
     expect(f5.my_role).toBe('overcaller');
   });
 
+  it('evaluates array-form facts (partner_last_call 可多个值) and all/any/not', () => {
+    const loaded = loadSystem(BUILTIN_SYSTEMS[0]!);
+    const facts = computeCallFacts({ auction: ['1D', 'P', '2C', 'P'], dealer: 'N', seat: 'N', system: loaded });
+    expect(facts.partner_last_call).toBe('2C');
+    expect(evaluateWhen({ partner_last_call: ['2C', '2H'] }, facts).ok).toBe(true);
+    expect(evaluateWhen({ partner_last_call: ['2H'] }, facts).ok).toBe(false);
+    expect(evaluateWhen({ all: [{ partner_last_call: '2C' }, { my_role: 'rebidder' }] }, facts).ok).toBe(true);
+    expect(evaluateWhen({ not: { partner_last_call: '2H' } }, facts).ok).toBe(true);
+    expect(evaluateWhen({ any: [{ partner_last_call: '2H' }, { partner_last_call: '2C' }] }, facts).ok).toBe(true);
+  });
+
   it('evaluates when clauses with reasons', () => {
     const facts = computeCallFacts({ auction: ['1S'], dealer: 'N', seat: 'E', system: loaded });
     expect(evaluateWhen({ my_role: 'overcaller' }, facts).ok).toBe(true);
@@ -137,7 +148,11 @@ describe('validate / load / resolve', () => {
     expect(ctx?.state.id).toBe('resp_1s');
     expect(ctx?.facts.my_role).toBe('responder');
     expect(resolveContext(loaded, ['1NT', 'P', '2C', 'P'], 'N', 'N')?.state.id).toBe('st_1nt_stayman_reply');
-    expect(resolveContext(loaded, ['1S', '2C'], 'N', 'N')).toBeNull();
+    expect(resolveContext(loaded, ['1S', '2C'], 'N', 'S')?.state.id).toBe('comp_1s_2c');
+    // D31: free bids after interference are not uncontested game-forcing 2/1.
+    expect(resolveContext(loaded, ['1S', '2C', '2D', '2H', '2S', '3C'], 'N', 'S')?.facts.game_force_active).toBe(false);
+    expect(resolveContext(loaded, ['1S', 'P', '2D', 'P', '2S', 'P'], 'N', 'S')?.facts.game_force_active).toBe(true);
+    expect(resolveContext(loaded, ['1H', 'P', '1S', 'P', '2NT', 'P'], 'N', 'S')?.facts.game_force_active).toBe(false);
     expect(resolveContext(loaded, ['P', 'P', 'P'], 'N', 'S')?.state.id).toBe('st_opening');
     expect(resolveContext(loaded, ['1S'], 'N', 'E')?.state.id).toBe('overcall_1s');
     expect(resolveContext(loaded, ['1NT'], 'N', 'E')?.state.id).toBe('st_1nt_overcall');

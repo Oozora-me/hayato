@@ -1,0 +1,1206 @@
+{
+  "schemaVersion": 1,
+  "description": "全流程双明手对照固定牌集（200 副；16 副覆盖 4 庄位×4 局况；seed flow-golden-*）",
+  "boards": [
+    {
+      "id": "flow-golden-000",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:Q8.A4.Q5.AQT9643 AT963.Q85.T42.K7 74.J732.KJ97.J85 KJ52.KT96.A863.2"
+    },
+    {
+      "id": "flow-golden-001",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:AT9.3.AJ932.T976 8542.K765.KQ8.42 K73.QJ942.754.QJ QJ6.AT8.T6.AK853"
+    },
+    {
+      "id": "flow-golden-002",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:854.AQ92.AJ92.72 J732.K85.T876.54 KQ9.764.K53.A983 AT6.JT3.Q4.KQJT6"
+    },
+    {
+      "id": "flow-golden-003",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:A6.Q986.KJ82.Q63 85.T2.AT64.JT874 KQJ9.AK54.Q9.A92 T7432.J73.753.K5"
+    },
+    {
+      "id": "flow-golden-004",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:KT8.QT98.Q754.J3 J72.J42.AJ98.T42 A943.63.62.AKQ65 Q65.AK75.KT3.987"
+    },
+    {
+      "id": "flow-golden-005",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:K4.76.Q9654.JT73 T83.A9853.KJ.A54 Q9765.T.AT732.86 AJ2.KQJ42.8.KQ92"
+    },
+    {
+      "id": "flow-golden-006",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:T9754.Q86.KT6.J8 J8.AJ954.J5.AK96 632.KT32.A82.Q43 AKQ.7.Q9743.T752"
+    },
+    {
+      "id": "flow-golden-007",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:A8.Q643.AJ5.J952 KT32.J5.9832.T76 7654.K8.KQT74.A4 QJ9.AT972.6.KQ83"
+    },
+    {
+      "id": "flow-golden-008",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:A54.AK5.J852.764 Q6.98763.AT4.532 T98732.QJ2.73.Q8 KJ.T4.KQ96.AKJT9"
+    },
+    {
+      "id": "flow-golden-009",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:Q4.J42.87.KT8432 9872.85.KJT6.A97 JT.AKT963.A42.Q6 AK653.Q7.Q953.J5"
+    },
+    {
+      "id": "flow-golden-010",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:QJ7.J98742.J82.3 K96.5.KQT3.QJ854 A85.AKT.A65.AT97 T432.Q63.974.K62"
+    },
+    {
+      "id": "flow-golden-011",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:KQT86.74.J976.A2 953.AK98532.K54.- J7.6.T82.K987654 A42.QJT.AQ3.QJT3"
+    },
+    {
+      "id": "flow-golden-012",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:K6.J.KQT5.AKJT52 QT.AT865.A843.98 A4.Q9432.72.Q764 J987532.K7.J96.3"
+    },
+    {
+      "id": "flow-golden-013",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:AQ65.K753.72.654 K94.98.KQ984.AK3 T87.AJ2.AJ3.QT87 J32.QT64.T65.J92"
+    },
+    {
+      "id": "flow-golden-014",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:K97.AT4.AKT97.62 -.J9853.8.AQT9843 AJT853.K6.Q54.J5 Q642.Q72.J632.K7"
+    },
+    {
+      "id": "flow-golden-015",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:62.J984.7653.Q97 AQ83.A762.AKQ4.J KT.KQT53.JT8.AK5 J9754.-.92.T86432"
+    },
+    {
+      "id": "flow-golden-016",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:K.J9765432.87.K6 AQ9632.AKT.AT4.8 J4.Q.J963.Q75432 T875.8.KQ52.AJT9"
+    },
+    {
+      "id": "flow-golden-017",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:AK86.A72.JT.A932 72.QJ5.Q53.QJ864 JT94.T93.A2.KT75 Q53.K864.K98764.-"
+    },
+    {
+      "id": "flow-golden-018",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:AKT84.A3.76.KQJT Q953.J752.K5.652 76.QT864.AJT.A74 J2.K9.Q98432.983"
+    },
+    {
+      "id": "flow-golden-019",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:J62.K7.AT42.AT83 KQT95.8543.8.KQ7 87.AQT96.K976.J2 A43.J2.QJ53.9654"
+    },
+    {
+      "id": "flow-golden-020",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:AQJ76.762.96.KT9 T53.J543.J7.7643 K984.AQT9.AQT4.2 2.K8.K8532.AQJ85"
+    },
+    {
+      "id": "flow-golden-021",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:AT95.AJ83.8.7542 QJ6.9762.QT97.93 73.Q5.AKJ64.AKQT K842.KT4.532.J86"
+    },
+    {
+      "id": "flow-golden-022",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:K96.Q73.Q654.A43 QT874.T42.32.Q92 J5.J5.AK97.KT876 A32.AK986.JT8.J5"
+    },
+    {
+      "id": "flow-golden-023",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:63.K8.AJT987.953 8.AQJ2.K2.AKQ874 AKT74.T97543.Q.6 QJ952.6.6543.JT2"
+    },
+    {
+      "id": "flow-golden-024",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:73.AT65.854.AK43 KQ6.J9.AQT96.T75 AT982.KQ742.KJ2.- J54.83.73.QJ9862"
+    },
+    {
+      "id": "flow-golden-025",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:JT8.A764.AQ975.7 A532.KJT8.K42.82 6.5.J83.AKQJ9653 KQ974.Q932.T6.T4"
+    },
+    {
+      "id": "flow-golden-026",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:QJ9762.76.KT9.K4 A85.JT2.AJ5.AJ83 T.Q9853.Q762.T96 K43.AK4.843.Q752"
+    },
+    {
+      "id": "flow-golden-027",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:-.932.QT43.AT8432 J954.K76.A986.Q6 873.AJT84.K7.KJ5 AKQT62.Q5.J52.97"
+    },
+    {
+      "id": "flow-golden-028",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:K3.AKJ4.KT842.82 AQJ965.T53.7.T76 T84.Q9.AQ96.KQJ9 72.8762.J53.A543"
+    },
+    {
+      "id": "flow-golden-029",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:AJ7.A94.J654.Q86 532.JT86.AT8.J42 T864.K2.Q732.T73 KQ9.Q753.K9.AK95"
+    },
+    {
+      "id": "flow-golden-030",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:-.QT76.K96.K98542 T94.AJ954.AJ.T63 AKQJ53.K8.Q432.A 8762.32.T875.QJ7"
+    },
+    {
+      "id": "flow-golden-031",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:85.KQ86.85.QJT72 KT72.54.Q7432.96 AQJ63.7.J.AK8543 94.AJT932.AKT96.-"
+    },
+    {
+      "id": "flow-golden-032",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:J43.T98.Q98.KT73 Q986.52.KJ53.652 AK75.KJ4.T72.AJ4 T2.AQ763.A64.Q98"
+    },
+    {
+      "id": "flow-golden-033",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:AJ62.J652.T9654.- 983.3.AKQJ.AQJ74 T754.987.82.T863 KQ.AKQT4.73.K952"
+    },
+    {
+      "id": "flow-golden-034",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:KT876.KJ2.AJ.Q97 93.T8543.954.JT4 AJ42.96.QT73.AK3 Q5.AQ7.K862.8652"
+    },
+    {
+      "id": "flow-golden-035",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:K986.K63.763.T95 AJ73.AT74.QT9.A8 QT542.Q9.KJ8.KJ7 -.J852.A542.Q6432"
+    },
+    {
+      "id": "flow-golden-036",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:62.K83.KQ.KJ9832 9843.A5.9876.Q75 AQJ7.QT94.AJ52.T KT5.J762.T43.A64"
+    },
+    {
+      "id": "flow-golden-037",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:QJ764.7.AQ842.K5 T83.AQT62.T.AJ76 A952.54.J953.984 K.KJ983.K76.QT32"
+    },
+    {
+      "id": "flow-golden-038",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:64.JT9632.98.K95 Q5.A874.QT52.JT3 A9873.KQ.K63.842 KJT2.5.AJ74.AQ76"
+    },
+    {
+      "id": "flow-golden-039",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:JT8.Q72.KT863.64 Q6.KJ9843.7.9875 K543.AT6.J952.32 A972.5.AQ4.AKQJT"
+    },
+    {
+      "id": "flow-golden-040",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:KQ76.AT32.JT8.A4 9.QJ975.AKQ2.985 AJT52.864.9.JT73 843.K.76543.KQ62"
+    },
+    {
+      "id": "flow-golden-041",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:8.72.AKJ43.Q7543 AQ963.A93.9852.K KT74.QJ5.Q.A9862 J52.KT864.T76.JT"
+    },
+    {
+      "id": "flow-golden-042",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:AT732.983.86.Q97 96.KQT.T7.AKJT63 KQ84.AJ64.AK32.4 J5.752.QJ954.852"
+    },
+    {
+      "id": "flow-golden-043",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:954.AJ53.962.AT5 AQ7.987.A843.K82 J632.T62.KQ5.QJ9 KT8.KQ4.JT7.7643"
+    },
+    {
+      "id": "flow-golden-044",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:QJ8753.Q75.K4.73 T4.T963.J52.KJ95 K.K42.AT9763.AT4 A962.AJ8.Q8.Q862"
+    },
+    {
+      "id": "flow-golden-045",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:QJ732.J97.Q.QJ63 T986.K2.52.T9872 AK5.6.AKT943.A54 4.AQT8543.J876.K"
+    },
+    {
+      "id": "flow-golden-046",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:AT75.T974.QJ94.9 K832.AJ852.-.K764 J6.KQ3.K87632.AT Q94.6.AT5.QJ8532"
+    },
+    {
+      "id": "flow-golden-047",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:9875.T64.97.9532 -.KQ975.AKQ54.J64 KT.J83.J632.AT87 AQJ6432.A2.T8.KQ"
+    },
+    {
+      "id": "flow-golden-048",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:5.T7654.AJ.AQT74 QJ8.K3.9543.J865 76.AJ82.T862.K92 AKT9432.Q9.KQ7.3"
+    },
+    {
+      "id": "flow-golden-049",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:AK6.K62.A.AK8654 9872.J43.65.Q973 3.AT97.KQT932.JT QJT54.Q85.J874.2"
+    },
+    {
+      "id": "flow-golden-050",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:A964.763.7.AQT75 J8732.AQT5.K82.6 KQT.2.AQ6543.J82 5.KJ984.JT9.K943"
+    },
+    {
+      "id": "flow-golden-051",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:5.A432.QJT86.T54 AQ7642.KJ.K.KJ63 K9.T98765.5.Q987 JT83.Q.A97432.A2"
+    },
+    {
+      "id": "flow-golden-052",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:65.AQJ7.843.K972 QT82.T653.T5.T86 K3.8.KQJ62.AJ543 AJ974.K942.A97.Q"
+    },
+    {
+      "id": "flow-golden-053",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:T2.AKQ8643.4.Q42 K7.T952.AKQ83.A3 QJ865.J7.T96.JT7 A943.-.J752.K9865"
+    },
+    {
+      "id": "flow-golden-054",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:AKQ.Q5.QJ72.A942 T64.T4.A986.KJ86 982.AJ8762.K54.Q J753.K93.T3.T753"
+    },
+    {
+      "id": "flow-golden-055",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:874.5.A862.Q5432 AJT5.Q8.KQJ73.96 K96.KJ93.T.AJT87 Q32.AT7642.954.K"
+    },
+    {
+      "id": "flow-golden-056",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:K52.KT852.QJ8.J4 JT9.J63.AK952.AQ AQ8.AQ9.T3.KT986 7643.74.764.7532"
+    },
+    {
+      "id": "flow-golden-057",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:AT7653.AKJ2.2.AJ KQJ8.6.863.T9763 2.Q9843.A954.542 94.T75.KQJT7.KQ8"
+    },
+    {
+      "id": "flow-golden-058",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:A92.K9653.52.QJ4 QJ43.T8.KQ983.T6 K765.Q42.74.A987 T8.AJ7.AJT6.K532"
+    },
+    {
+      "id": "flow-golden-059",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:Q87.Q973.KT75.JT AK9.A65.J3.K9743 JT43.J42.Q642.AQ 652.KT8.A98.8652"
+    },
+    {
+      "id": "flow-golden-060",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:KQ7.98765.93.KT4 3.KQJ2.AT82.9532 AJT64.A.KJ5.AJ76 9852.T43.Q764.Q8"
+    },
+    {
+      "id": "flow-golden-061",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:96.K85.QT3.J9843 732.T.AK976.AQ62 KT5.AQJ96.J82.T5 AQJ84.7432.54.K7"
+    },
+    {
+      "id": "flow-golden-062",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:Q.AQ75.65.AKQJ73 97.J8.KT7432.T92 AJT862.92.QJ9.86 K543.KT643.A8.54"
+    },
+    {
+      "id": "flow-golden-063",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:AQ964.AJ.AT7.K96 T832.KQ74.98.A43 KJ75.6.K654.QJ85 -.T98532.QJ32.T72"
+    },
+    {
+      "id": "flow-golden-064",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:Q7654.T65.AQ.862 KJ.QJ4.7532.T954 AT93.93.T84.KQJ7 82.AK872.KJ96.A3"
+    },
+    {
+      "id": "flow-golden-065",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:J532.KQJT.QJ53.8 Q7.98542.98.AK54 AKT94.A.T64.Q973 86.763.AK72.JT62"
+    },
+    {
+      "id": "flow-golden-066",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:Q86.AKJ2.754.Q83 AK.Q98543.Q9.K92 JT432.-.AJT3.AJ64 975.T76.K862.T75"
+    },
+    {
+      "id": "flow-golden-067",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:T85.AJ2.K964.K72 A763.T8.AJT73.86 KQ.Q973.852.AT43 J942.K654.Q.QJ95"
+    },
+    {
+      "id": "flow-golden-068",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:J954.KQ86.63.A43 Q76.AT2.QJT2.982 T82.753.K.QJT765 AK3.J94.A98754.K"
+    },
+    {
+      "id": "flow-golden-069",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:KQT83.KJ72.T6.KQ 42.83.Q4.AT97632 A6.QT65.AJ982.J5 J975.A94.K753.84"
+    },
+    {
+      "id": "flow-golden-070",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:T875.T9.K6.KT432 964.A76.AQT43.Q5 QJ3.Q2.J82.J9876 AK2.KJ8543.975.A"
+    },
+    {
+      "id": "flow-golden-071",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:K753.J.AKT65.AJ9 AJ4.AQ942.43.Q64 T.KT5.QJ982.KT72 Q9862.8763.7.853"
+    },
+    {
+      "id": "flow-golden-072",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:QJ86.AT3.J4.AJ95 75432.J.T732.832 AKT9.865.K86.K64 -.KQ9742.AQ95.QT7"
+    },
+    {
+      "id": "flow-golden-073",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:AK92.K75.Q94.KJ7 T54.842.8765.Q96 J63.AJ9.AK3.A832 Q87.QT63.JT2.T54"
+    },
+    {
+      "id": "flow-golden-074",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:AJT5.A842.J.K985 Q2.J75.QT642.J72 K976.T3.K87.AQ63 843.KQ96.A953.T4"
+    },
+    {
+      "id": "flow-golden-075",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:AT965.-.AQ7.KQ872 4.62.T96532.J543 8732.QJT8753.8.A KQJ.AK94.KJ4.T96"
+    },
+    {
+      "id": "flow-golden-076",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:9.J95.Q987.AQ962 63.8742.AJT65.J7 J542.AK6.K.K8543 AKQT87.QT3.432.T"
+    },
+    {
+      "id": "flow-golden-077",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:A8642.K96.-.QJT87 QT93.QT.T975.K54 K.J54.KJ8642.963 J75.A8732.AQ3.A2"
+    },
+    {
+      "id": "flow-golden-078",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:K64.AK.K8632.KJ9 Q.QJ954.Q974.842 JT98.T873.-.AT765 A7532.62.AJT5.Q3"
+    },
+    {
+      "id": "flow-golden-079",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:Q94.76543.952.93 KJ3.K8.K64.KQ876 A652.J2.AJ8.JT42 T87.AQT9.QT73.A5"
+    },
+    {
+      "id": "flow-golden-080",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:A.9652.KJT764.T3 KQ632.K3.AQ8.654 JT.AQJT84.3.KQ92 98754.7.952.AJ87"
+    },
+    {
+      "id": "flow-golden-081",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:T98.J987.KJ6.J73 5.Q32.T875.KQT98 A7642.6.Q942.A64 KQJ3.AKT54.A3.52"
+    },
+    {
+      "id": "flow-golden-082",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:KJ72.K7.QT64.J92 A.T965432.3.Q865 QT98.A.AK9852.K7 6543.QJ8.J7.AT43"
+    },
+    {
+      "id": "flow-golden-083",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:T.93.KT98.AQT976 KQ8.A64.J642.J85 9742.J852.Q753.K AJ653.KQT7.A.432"
+    },
+    {
+      "id": "flow-golden-084",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:JT83.T95.KQT.765 -.QJ8643.986.K843 AK765.K2.74.AJT2 Q942.A7.AJ532.Q9"
+    },
+    {
+      "id": "flow-golden-085",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:A732.AKQ53.97.AT 65.J8764.83.K753 KQT98.9.AQT65.J2 J4.T2.KJ42.Q9864"
+    },
+    {
+      "id": "flow-golden-086",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:85.Q52.9753.KT43 JT72.A7643.AK2.8 AKQ9.J9.QJ6.Q962 643.KT8.T84.AJ75"
+    },
+    {
+      "id": "flow-golden-087",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:J95.JT87.A2.QJ63 83.AKQ953.3.KT52 AKT62.62.QJT965.- Q74.4.K874.A9874"
+    },
+    {
+      "id": "flow-golden-088",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:QT43.943.42.AKQ4 A2.AKJT6.63.JT65 J87.Q87.AT85.983 K965.52.KQJ97.72"
+    },
+    {
+      "id": "flow-golden-089",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:K4.KT97.T85.9653 QJ63.A852.AJ.J72 T987.QJ4.763.T84 A52.63.KQ942.AKQ"
+    },
+    {
+      "id": "flow-golden-090",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:AKT7.K32.-.KQJT73 95.T9874.K652.A6 J842.A65.AQT9.85 Q63.QJ.J8743.942"
+    },
+    {
+      "id": "flow-golden-091",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:K653.Q.KJT965.T3 A7.JT983.AQ82.A5 QJT84.AK64.7.J74 92.752.43.KQ9862"
+    },
+    {
+      "id": "flow-golden-092",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:AT843.KT5.K.AK84 KQ2.7.753.Q76532 J9765.Q964.T962.- -.AJ832.AQJ84.JT9"
+    },
+    {
+      "id": "flow-golden-093",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:Q9.T862.J543.J63 K5.AQJ5.A72.AQ82 J8743.974.6.KT74 AT62.K3.KQT98.95"
+    },
+    {
+      "id": "flow-golden-094",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:JT7532.974.3.QJ8 A9.J32.AQ85.9752 86.AQ865.J76.643 KQ4.KT.KT942.AKT"
+    },
+    {
+      "id": "flow-golden-095",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:8.753.J9743.K752 AKT72.J986.AKQ5.- QJ.AQ4.T2.QJT943 96543.KT2.86.A86"
+    },
+    {
+      "id": "flow-golden-096",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:QT.KQT5.Q432.AQT 7432.976.K9.7643 KJ96.84.T86.KJ98 A85.AJ32.AJ75.52"
+    },
+    {
+      "id": "flow-golden-097",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:AJ97.T762.A.J632 2.AK94.QJ865.AT4 K86543.QJ3.9.875 QT.85.KT7432.KQ9"
+    },
+    {
+      "id": "flow-golden-098",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:A43.AJ983.AT32.9 T8.T42.Q85.QJ653 6.K7.K764.AT8742 KQJ9752.Q65.J9.K"
+    },
+    {
+      "id": "flow-golden-099",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:AK64.83.T976.976 83.62.AKQ5.AK532 J97.QJT954.J4.QT QT52.AK7.832.J84"
+    },
+    {
+      "id": "flow-golden-100",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:KQ2.9864.62.AT65 AJT643.K53.Q.982 5.AT2.AJ984.KQJ7 987.QJ7.KT753.43"
+    },
+    {
+      "id": "flow-golden-101",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:Q2.J7.Q92.T97542 53.KT643.KJ7.QJ8 9876.Q95.T54.A63 AKJT4.A82.A863.K"
+    },
+    {
+      "id": "flow-golden-102",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:A72.9.KQT9542.A6 QJT9543.6.AJ.532 8.AJ87432.76.K97 K6.KQT5.83.QJT84"
+    },
+    {
+      "id": "flow-golden-103",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:Q76.64.KJ974.AJ6 982.J73.Q652.843 AKT54.QT9.8.KT95 J3.AK852.AT3.Q72"
+    },
+    {
+      "id": "flow-golden-104",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:K964.4.AQT72.852 Q73.AJ962.K963.6 T85.Q53.4.KJT974 AJ2.KT87.J85.AQ3"
+    },
+    {
+      "id": "flow-golden-105",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:AKQJ95.AKQ.K2.K6 T763.8763.Q98.83 2.J942.T643.QJ52 84.T5.AJ75.AT974"
+    },
+    {
+      "id": "flow-golden-106",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:AQT63.7.J432.K32 92.KQT542.T76.Q4 K875.AJ983.AK5.6 J4.6.Q98.AJT9875"
+    },
+    {
+      "id": "flow-golden-107",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:J3.983.KQ7.KQ875 QT652.A7.T82.T96 A4.KQ64.6543.AJ3 K987.JT52.AJ9.42"
+    },
+    {
+      "id": "flow-golden-108",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:8.K976532.54.A43 JT2.AT84.AQ7.Q82 753.-.JT8632.KT65 AKQ964.QJ.K9.J97"
+    },
+    {
+      "id": "flow-golden-109",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:Q843.Q.9643.QJT6 T.T8542.KJ5.AK73 KJ62.AK6.AQ87.84 A975.J973.T2.952"
+    },
+    {
+      "id": "flow-golden-110",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:KQ2.5.AKT6.AJT86 AT.AQ9874.9543.K 653.KT2.J8.Q7432 J9874.J63.Q72.95"
+    },
+    {
+      "id": "flow-golden-111",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:84.T643.872.KQT3 AJ.KQJ82.AKJ3.J5 QT52.5.QT64.A942 K9763.A97.95.876"
+    },
+    {
+      "id": "flow-golden-112",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:JT.AK3.AKQ8742.T 9.QJ875.5.KJ9876 Q642.T96.T963.53 AK8753.42.J.AQ42"
+    },
+    {
+      "id": "flow-golden-113",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:2.T87.KT4.AQ9875 A3.AQJ.87632.T43 KQJT974.542.Q.KJ 865.K963.AJ95.62"
+    },
+    {
+      "id": "flow-golden-114",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:Q972.942.94.KT92 J43.AQ87.86.Q863 KT8.KJT5.K73.A54 A65.63.AQJT52.J7"
+    },
+    {
+      "id": "flow-golden-115",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:5.AK3.AQ9432.754 KQ9432.T742.J.J3 A76.Q95.KT875.AT JT8.J86.6.KQ9862"
+    },
+    {
+      "id": "flow-golden-116",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:QJ654.K9.Q7.AKJ2 K3.AJT8753.53.63 T982.4.KJ9864.85 A7.Q62.AT2.QT974"
+    },
+    {
+      "id": "flow-golden-117",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:QJT983.62.93.T32 A64.A43.KJ72.Q96 -.KQJT85.T84.J874 K752.97.AQ65.AK5"
+    },
+    {
+      "id": "flow-golden-118",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:AT5.AJ842.532.Q9 932.T75.T6.KT654 864.K6.J87.AJ873 KQJ7.Q93.AKQ94.2"
+    },
+    {
+      "id": "flow-golden-119",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:964.K.K7653.K764 AKQ8.Q6.AJ842.A2 75.T98743.T.Q953 JT32.AJ52.Q9.JT8"
+    },
+    {
+      "id": "flow-golden-120",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:87.T4.AT653.8742 Q92.KQ98.9872.65 KJT4.AJ65.J.AKQ3 A653.732.KQ4.JT9"
+    },
+    {
+      "id": "flow-golden-121",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:AK83.J85.A4.Q975 654.AKT6.83.J863 JT7.92.Q972.AKT4 Q92.Q743.KJT65.2"
+    },
+    {
+      "id": "flow-golden-122",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:3.KQ.KQJT85.QT53 KQJT82.AT.2.AKJ9 A94.9543.A764.64 765.J8762.93.872"
+    },
+    {
+      "id": "flow-golden-123",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:AT7.J73.KJ972.J4 Q52.A95.865.AQT2 K63.T82.A43.K763 J984.KQ64.QT.985"
+    },
+    {
+      "id": "flow-golden-124",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:KQT7543.-.8764.42 J6.KQ42.K.AKJT86 A.JT9753.QJ53.Q3 982.A86.AT92.975"
+    },
+    {
+      "id": "flow-golden-125",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:KQJ9.84.K9643.T5 A43.A73.AJ7.8642 85.KJ52.8.AKQJ97 T762.QT96.QT52.3"
+    },
+    {
+      "id": "flow-golden-126",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:94.KT53.AJ7.AQJ3 A86.Q7.8653.7542 QJ752.A.KQT.KT86 KT3.J98642.942.9"
+    },
+    {
+      "id": "flow-golden-127",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:T2.-.KQ9732.KJT42 J3.Q87432.AJT8.A Q864.96.65.Q9653 AK975.AKJT5.4.87"
+    },
+    {
+      "id": "flow-golden-128",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:T86.K6.J42.QT864 743.JT75.KQ9.A75 QJ5.Q42.8753.932 AK92.A983.AT6.KJ"
+    },
+    {
+      "id": "flow-golden-129",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:A4.JT53.KT842.J4 J62.A.Q965.AQT97 KT973.Q94.A3.K85 Q85.K8762.J7.632"
+    },
+    {
+      "id": "flow-golden-130",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:KQ975.J4.K63.A52 A8.KQ92.J5.Q9743 J3.AT8765.A92.K8 T642.3.QT874.JT6"
+    },
+    {
+      "id": "flow-golden-131",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:QT3.KJT92.Q63.KQ AK95.A8.T75.A542 J82.Q654.AK9.JT9 764.73.J842.8763"
+    },
+    {
+      "id": "flow-golden-132",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:Q4.AQ954.AQ943.4 A9865.T3.87.JT52 K7.K862.K6.KQ873 JT32.J7.JT52.A96"
+    },
+    {
+      "id": "flow-golden-133",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:Q2.J84.AKJT.J874 KT9654.K7.862.Q6 87.AQ962.97.AKT9 AJ3.T53.Q543.532"
+    },
+    {
+      "id": "flow-golden-134",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:6.K63.AKQT542.T3 AT5.J97.63.J9864 KQ873.AQT.J.AKQ5 J942.8542.987.72"
+    },
+    {
+      "id": "flow-golden-135",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:K96.Q764.Q.AQJ92 A874.-.KJ97543.75 QJT3.K52.A2.K643 52.AJT983.T86.T8"
+    },
+    {
+      "id": "flow-golden-136",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:J8642.J.JT5.KQ84 KQ9.KT986.K42.A7 A.A752.Q8763.J93 T753.Q43.A9.T652"
+    },
+    {
+      "id": "flow-golden-137",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:A96.AQJT8.9873.2 T2.K9742.KT5.653 KQ754.6.AQJ6.KQJ J83.53.42.AT9874"
+    },
+    {
+      "id": "flow-golden-138",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:62.Q642.Q4.KQT53 74.KJ.AKJ9763.97 KQT83.AT3.T.J862 AJ95.9875.852.A4"
+    },
+    {
+      "id": "flow-golden-139",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:T874.AKT8.QJ4.T8 AK.J9732.KT7.542 Q95.5.A8632.AKJ3 J632.Q64.95.Q976"
+    },
+    {
+      "id": "flow-golden-140",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:J962.432.QT7.KT3 AKT.AJ65.963.642 Q54.K9.AKJ42.987 873.QT87.85.AQJ5"
+    },
+    {
+      "id": "flow-golden-141",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:AT4.AT842.JT.QJ9 KJ62.KQJ5.5.T652 9.93.AK9876432.8 Q8753.76.Q.AK743"
+    },
+    {
+      "id": "flow-golden-142",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:KJ96.7.KJ43.AT96 AQ54.J5.T52.Q872 T872.KQ62.876.K5 3.AT9843.AQ9.J43"
+    },
+    {
+      "id": "flow-golden-143",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:JT63.Q.K4.AQJ854 A92.AT3.AJT52.T3 KQ754.65.98763.7 8.KJ98742.Q.K962"
+    },
+    {
+      "id": "flow-golden-144",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:A4.8632.83.KQ943 JT863.AT5.A7.AT8 K752.Q.QJT9542.7 Q9.KJ974.K6.J652"
+    },
+    {
+      "id": "flow-golden-145",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:982.Q82.Q9865.QT K.A976543.J7.A62 AJ763.-.K42.KJ987 QT54.KJT.AT3.543"
+    },
+    {
+      "id": "flow-golden-146",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:KJT952.KJ84.5.98 -.Q9.AKQT73.AKJT7 AQ74.AT.J8642.53 863.76532.9.Q642"
+    },
+    {
+      "id": "flow-golden-147",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:T762.Q43.QJT9.84 K4.AT76.8532.A96 AQ983.98.6.QJT52 J5.KJ52.AK74.K73"
+    },
+    {
+      "id": "flow-golden-148",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:932.J5.J76.AT752 KQ8.AKQ32.AT.643 J7.T984.KQ842.K8 AT654.76.953.QJ9"
+    },
+    {
+      "id": "flow-golden-149",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:8.K73.AQ9.KQJ532 KQT9.AT85.KT64.A J765432.QJ9.87.7 A.642.J532.T9864"
+    },
+    {
+      "id": "flow-golden-150",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:K96.QT965.AJ84.3 8754.K8.K976.Q75 QJ3.742.QT.KJT42 AT2.AJ3.532.A986"
+    },
+    {
+      "id": "flow-golden-151",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:K8653.94.A93.T63 J94.AJT7.652.J54 AT72.Q65.KQ7.982 Q.K832.JT84.AKQ7"
+    },
+    {
+      "id": "flow-golden-152",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:QT.T864.AKJT2.Q2 A52.AQ9.9765.J95 K864.732.843.876 J973.KJ5.Q.AKT43"
+    },
+    {
+      "id": "flow-golden-153",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:J.A932.AT32.AQ85 K962.KQJT.Q76.76 QT53.8765.K4.KJT A874.4.J985.9432"
+    },
+    {
+      "id": "flow-golden-154",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:63.J.J9765.AKT42 AKQJ2.AQ73.A.765 875.K952.43.QJ83 T94.T864.KQT82.9"
+    },
+    {
+      "id": "flow-golden-155",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:AJ94.A973.AT8.65 K75.62.K43.AQ743 T863.KT8.97652.T Q2.QJ54.QJ.KJ982"
+    },
+    {
+      "id": "flow-golden-156",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:KJ6.Q5.K98764.T9 AQ74.K76.Q.KJ872 T53.A32.JT53.Q63 982.JT984.A2.A54"
+    },
+    {
+      "id": "flow-golden-157",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:83.Q43.954.K9543 T76.T5.AJT63.AJT J542.J9762.72.62 AKQ9.AK8.KQ8.Q87"
+    },
+    {
+      "id": "flow-golden-158",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:942.KQ75.732.K93 AQJ73.J6.T94.T75 T865.T982.6.QJ64 K.A43.AKQJ85.A82"
+    },
+    {
+      "id": "flow-golden-159",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:AKQ2.AJ65.AT8.AT T987.KT.KJ74.432 64.Q9874.Q63.K75 J53.32.952.QJ986"
+    },
+    {
+      "id": "flow-golden-160",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:T82.A3.82.KT9432 A5.KQT8652.43.AJ Q643.94.AK96.Q87 KJ97.J7.QJT75.65"
+    },
+    {
+      "id": "flow-golden-161",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:J872.T92.T63.AK8 9.8764.AQJ.JT732 A6543.Q3.K984.64 KQT.AKJ5.752.Q95"
+    },
+    {
+      "id": "flow-golden-162",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:Q75.KT85.KT92.J6 8642.J9.AJ5.KQ43 AKT3.72.Q743.A75 J9.AQ643.86.T982"
+    },
+    {
+      "id": "flow-golden-163",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:K976.J76.A752.93 AJ8.QT8.JT96.A74 5432.92.KQ8.KT62 QT.AK543.43.QJ85"
+    },
+    {
+      "id": "flow-golden-164",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:A98.4.QJ2.KJ9843 J432.AQ73.K93.T5 T.KJ8652.AT5.A76 KQ765.T9.8764.Q2"
+    },
+    {
+      "id": "flow-golden-165",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:AKQ.KQT832.JT65.- J53.9.Q8742.Q963 98642.A765.A.KJ8 T7.J4.K93.AT7542"
+    },
+    {
+      "id": "flow-golden-166",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:AQ75.KQ72.T8.QJ4 JT.AJ5.Q742.T965 K984.863.J965.A7 632.T94.AK3.K832"
+    },
+    {
+      "id": "flow-golden-167",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:K743.Q7.6543.Q85 A.KJT95.J2.AKJ73 QJT8.862.KQ7.942 9652.A43.AT98.T6"
+    },
+    {
+      "id": "flow-golden-168",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:K4.J54.K74.KQ942 QT876.76.J95.853 AJ52.T3.A832.AJT 93.AKQ982.QT6.76"
+    },
+    {
+      "id": "flow-golden-169",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:965.5.98743.AT97 QT.AQ42.QT6.Q863 AKJ432.T8.K52.KJ 87.KJ9763.AJ.542"
+    },
+    {
+      "id": "flow-golden-170",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:J6.87432.8762.72 AT532.K.KQ9.KJ63 Q74.AQ96.T54.Q84 K98.JT5.AJ3.AT95"
+    },
+    {
+      "id": "flow-golden-171",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:Q.93.KJ2.AQT7632 854.QJ52.QT85.J8 KT63.KT4.9743.K5 AJ972.A876.A6.94"
+    },
+    {
+      "id": "flow-golden-172",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:J643.AK8.KT9.J93 AQ.64.AJ8765.Q74 52.QT9.Q432.AK52 KT987.J7532.-.T86"
+    },
+    {
+      "id": "flow-golden-173",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:A4.KJT7.JT65.K75 762.Q62.Q7.AQ986 KJ953.A8.AK8.J43 QT8.9543.9432.T2"
+    },
+    {
+      "id": "flow-golden-174",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:AT.A874.KQ9862.7 Q9762.3.J754.J86 KJ84.QT95.T.5432 53.KJ62.A3.AKQT9"
+    },
+    {
+      "id": "flow-golden-175",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:72.J52.642.KQ862 Q9543.AQ94.Q.A43 AJT.T83.JT.JT975 K86.K76.AK98753.-"
+    },
+    {
+      "id": "flow-golden-176",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:AT853.A3.K762.A4 KJ72.J982.Q.KQJ8 Q4.KT65.A9843.76 96.Q74.JT5.T9532"
+    },
+    {
+      "id": "flow-golden-177",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:85.AQ7.AT5.AQJ92 T964.KJ832.K4.T8 AQ.T54.962.K7543 KJ732.96.QJ873.6"
+    },
+    {
+      "id": "flow-golden-178",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:Q942.AQ86.T5.J42 J87.J.A98643.QT8 KT6.K93.K2.AK973 A53.T7542.QJ7.65"
+    },
+    {
+      "id": "flow-golden-179",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:AT62.T6.4.QT7654 J4.A9.AT9865.K82 KQ987.K32.QJ.A93 53.QJ8754.K732.J"
+    },
+    {
+      "id": "flow-golden-180",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:JT2.AJT94.T98.QT KQ94.Q8.K42.9865 63.32.QJ7.AJ7432 A875.K765.A653.K"
+    },
+    {
+      "id": "flow-golden-181",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:T8432.9.AJ93.T53 A.AT53.Q642.AQ97 KQJ76.KJ87.-.J842 95.Q642.KT875.K6"
+    },
+    {
+      "id": "flow-golden-182",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:KQJT82.8.AKT7.42 A9643.AK43.Q.K53 75.J9652.82.AT96 -.QT7.J96543.QJ87"
+    },
+    {
+      "id": "flow-golden-183",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:J852.QT653.K7.QJ T96.J8.J62.KT852 73.A97.Q85.A9763 AKQ4.K42.AT943.4"
+    },
+    {
+      "id": "flow-golden-184",
+      "dealer": "N",
+      "vulnerability": "EW",
+      "deal": "N:QJ9754.J.A843.JT 8.AK763.K7.87654 AK6.QT984.6.AQ93 T32.52.QJT952.K2"
+    },
+    {
+      "id": "flow-golden-185",
+      "dealer": "E",
+      "vulnerability": "EW",
+      "deal": "N:JT9764.K2.J75.A8 K8.6.AK963.97654 3.AT98753.Q8.QJ2 AQ52.QJ4.T42.KT3"
+    },
+    {
+      "id": "flow-golden-186",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "deal": "N:875.AQJ8.AJ7.762 K3.K763.K8.AQT95 QJ6.94.Q6542.KJ4 AT942.T52.T93.83"
+    },
+    {
+      "id": "flow-golden-187",
+      "dealer": "W",
+      "vulnerability": "EW",
+      "deal": "N:76542.J8.AQ83.98 AJT93.AT42.54.Q5 Q.K75.JT762.AK42 K8.Q963.K9.JT763"
+    },
+    {
+      "id": "flow-golden-188",
+      "dealer": "N",
+      "vulnerability": "All",
+      "deal": "N:Q843.T873.94.T72 AK2.962.J5.AKJ53 JT9.QJ.AKQT873.6 765.AK54.62.Q984"
+    },
+    {
+      "id": "flow-golden-189",
+      "dealer": "E",
+      "vulnerability": "All",
+      "deal": "N:KQ42.A6.JT87.842 A6.QJ87.AKQ93.J3 JT9753.953.62.K6 8.KT42.54.AQT975"
+    },
+    {
+      "id": "flow-golden-190",
+      "dealer": "S",
+      "vulnerability": "All",
+      "deal": "N:A9753.T92.QJ94.5 KJT6.K6.K732.J62 Q8.AQ84.A865.A43 42.J753.T.KQT987"
+    },
+    {
+      "id": "flow-golden-191",
+      "dealer": "W",
+      "vulnerability": "All",
+      "deal": "N:93.QT72.A8642.93 T754.854.93.K876 AK862.J93.KT7.T5 QJ.AK6.QJ5.AQJ42"
+    },
+    {
+      "id": "flow-golden-192",
+      "dealer": "N",
+      "vulnerability": "None",
+      "deal": "N:962.JT.T975.KJ95 J75.A97.KQJ3.A84 AKT3.Q6543.A42.7 Q84.K82.86.QT632"
+    },
+    {
+      "id": "flow-golden-193",
+      "dealer": "E",
+      "vulnerability": "None",
+      "deal": "N:J93.A72.A5.JT964 K85.KQJ.T9732.73 AQT2.9543.QJ864.- 764.T86.K.AKQ852"
+    },
+    {
+      "id": "flow-golden-194",
+      "dealer": "S",
+      "vulnerability": "None",
+      "deal": "N:A.AT932.A9863.Q5 KJ874.KJ7.Q.AKT7 Q963.86.KJ42.842 T52.Q54.T75.J963"
+    },
+    {
+      "id": "flow-golden-195",
+      "dealer": "W",
+      "vulnerability": "None",
+      "deal": "N:Q763.AQJT.KQ.975 A94.754.J85.AJ86 852.632.T973.KQ2 KJT.K98.A642.T43"
+    },
+    {
+      "id": "flow-golden-196",
+      "dealer": "N",
+      "vulnerability": "NS",
+      "deal": "N:K76.KT5.QT94.QJT 854.AJ.AKJ8.9832 AQJT9.Q98.632.74 32.76432.75.AK65"
+    },
+    {
+      "id": "flow-golden-197",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "deal": "N:QJ.AQ82.AT53.K74 AK3.T94.J96.A963 T42.KJ763.K84.52 98765.5.Q72.QJT8"
+    },
+    {
+      "id": "flow-golden-198",
+      "dealer": "S",
+      "vulnerability": "NS",
+      "deal": "N:AKJ97.QT7.AT52.J QT.AKJ4.K4.AK532 843.8632.J93.874 652.95.Q876.QT96"
+    },
+    {
+      "id": "flow-golden-199",
+      "dealer": "W",
+      "vulnerability": "NS",
+      "deal": "N:864.KT9543.4.Q86 A97.AJ8.98.AKT92 KJ2.Q7.AQT53.J74 QT53.62.KJ762.53"
+    }
+  ]
+}

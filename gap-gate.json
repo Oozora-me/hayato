@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "min": {
+    "bb.passRate": 75,
+    "bb.allConventions.passRate": 78,
+    "golden.passedPct": 100
+  },
+  "max": {
+    "bb.fallbackRate": 20,
+    "bb.errors": 0,
+    "selfPlay.fallbackRate": 10,
+    "selfPlay.noStateShareOfFallback": 5,
+    "selfPlay.errors": 0,
+    "perf.chooseBidMs": 1.5,
+    "perf.loadSystemMs": 25
+  }
+}

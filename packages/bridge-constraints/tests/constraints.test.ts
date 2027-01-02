@@ -152,3 +152,30 @@ describe('describe / negate / nnf / simplify', () => {
     expect(handView(parseHand('AKQJT98765432...')).length('S')).toBe(13);
   });
 });
+
+describe('Redeal hand metrics (D28/D36)', () => {
+  it('matches Redeal losers, newltc, qp, pt, freakness and suit lengths', () => {
+    const registry = createRegistry();
+    const hand = hv('AKQJ.T98.765.432');
+    expect(registry.get('losers')!.evaluate(hand)).toBe(9);
+    expect(registry.get('newltc')!.evaluate(hand)).toBe(9);
+    expect(registry.get('qp')!.evaluate(hand)).toBe(6);
+    expect(registry.get('pt')!.evaluate(hand)).toBe(4);
+    expect(registry.get('freakness')!.evaluate(hand)).toBe(0);
+    expect(registry.get('l1')!.evaluate(hand)).toBe(4);
+    const half = hv('AJT9.KQ8.765.432');
+    expect(registry.get('losers')!.evaluate(half)).toBe(9);
+    expect(registry.get('pt')!.evaluate(half)).toBe(4);
+    expect(registry.get('qp')!.evaluate(half)).toBe(6);
+  });
+
+  it('D28/D36: Redeal Holding metrics apply to one suit: qp, losers, newltc, pt', () => {
+    const registry = createRegistry();
+    const hand = hv('AKQJ.T98.765.432');
+    expect(registry.get('qp')!.evaluate(hand, { suit: 'S' })).toBe(6);
+    expect(registry.get('losers')!.evaluate(hand, { suit: 'S' })).toBe(0);
+    expect(registry.get('newltc')!.evaluate(hand, { suit: 'H' })).toBe(3);
+    expect(registry.get('pt')!.evaluate(hand, { suit: 'S' })).toBe(4);
+    expect(registry.get('qp')!.evaluate(hand, { suit: 'C' })).toBe(0);
+  });
+});

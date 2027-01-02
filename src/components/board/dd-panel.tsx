@@ -310,13 +310,18 @@ function ParCard({ result, large }: { result: DdResult; large?: boolean }) {
         </span>
       </div>
       {!passOut && contracts.length > 0 && (
-        <div className="mt-3.5 flex flex-wrap gap-2">
-          {contracts.map((c) => (
-            <span key={c} className="inline-flex items-center rounded-full border border-gold/40 bg-surface px-3 py-1 text-[13px] font-medium text-ink">
-              {c}
-            </span>
-          ))}
-        </div>
+        <>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            {contracts.map((c) => (
+              <span key={c} className="inline-flex items-center rounded-full border border-gold/40 bg-surface px-3 py-1 text-[13px] font-medium text-ink">
+                {c}
+              </span>
+            ))}
+          </div>
+          <div className="mt-2 text-[11.5px] leading-relaxed text-muted">
+            读法：定约 + 主打方 ± 超/宕墩数。例：「3NT NS +2」= NS 主打 3NT、超 2 墩（11 墩），NS 得 {scoreNS > 0 ? `+${scoreNS}` : scoreNS} 分。
+          </div>
+        </>
       )}
     </div>
   );

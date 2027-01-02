@@ -95,13 +95,34 @@ export interface SystemSummary {
   version: number;
   ownerUserId: number | null;
   updatedAt: string;
+  stateCount: number;
+  ruleCount: number;
+  conventionCount: number;
+}
+
+function statsOf(definitionJson: string): { stateCount: number; ruleCount: number; conventionCount: number } {
+  try {
+    const doc = JSON.parse(definitionJson) as SystemDoc;
+    const states = [
+      ...(doc.trees ?? []).flatMap((t) => t.states ?? []),
+      ...Object.values(doc.sharedTrees ?? {}).flatMap((t) => t.states ?? []),
+    ];
+    return {
+      stateCount: states.length,
+      ruleCount: states.reduce((n, s) => n + (s.rules?.length ?? 0), 0),
+      conventionCount: Object.values(doc.conventions ?? {}).filter((c) => c.enabled).length,
+    };
+  } catch {
+    return { stateCount: 0, ruleCount: 0, conventionCount: 0 };
+  }
 }
 
 function toSummary(row: SystemRow): SystemSummary {
+  const stats = statsOf(row.definition_json);
   return {
     id: row.id, slug: row.slug, name: row.name, description: row.description,
     isBuiltin: Boolean(row.is_builtin), isPublic: Boolean(row.is_public), version: row.version,
-    ownerUserId: row.owner_user_id, updatedAt: row.updated_at,
+    ownerUserId: row.owner_user_id, updatedAt: row.updated_at, ...stats,
   };
 }
 
@@ -115,7 +136,6 @@ export function canViewSystem(row: SystemRow, viewer: Viewer): boolean {
 export function canEditSystem(row: SystemRow, viewer: Viewer): boolean {
   if (row.is_deleted) return false;
   if (row.is_builtin) return Boolean(viewer.isAdmin);
-  if (viewer.isAdmin) return true;
   return viewer.userId !== null && row.owner_user_id === viewer.userId;
 }
 
@@ -211,45 +231,46 @@ export function createSystemFromBase(userId: number, baseKey: string, name: stri
 export function updateSystem(
   systemId: number,
   viewer: Viewer,
-  patch: { name?: string; description?: string; definition?: unknown; isPublic?: boolean },
-  opts?: { admin?: boolean },
+  patch: { name?: string; description?: string; definition?: unknown; isPublic?: boolean; expectedVersion?: number },
 ): { ok: true; version: number } {
   const db = getDb();
   const row = db.prepare('SELECT * FROM bidding_systems WHERE id = ?').get(systemId) as SystemRow | undefined;
   if (!row || row.is_deleted) throw new PracticeSystemError('NOT_FOUND', '体系不存在', 404);
-  if (row.is_builtin) {
-    if (!(viewer.isAdmin || opts?.admin)) throw new PracticeSystemError('BUILTIN_READONLY', '预置体系只读（仅管理员可编辑）', 403);
-  } else if (!(viewer.isAdmin || (viewer.userId !== null && row.owner_user_id === viewer.userId))) {
+  if (!canEditSystem(row, viewer)) {
+    if (row.is_builtin) throw new PracticeSystemError('BUILTIN_READONLY', '预置体系只读（仅管理员可编辑）', 403);
     throw new PracticeSystemError('FORBIDDEN', '只有所有者可以编辑该体系', 403);
+  }
+  if (patch.expectedVersion !== undefined && patch.expectedVersion !== row.version) {
+    throw new PracticeSystemError('VERSION_CONFLICT', '体系版本已更新，请刷新并核对改动后重试', 409);
   }
   let version = row.version;
   let definitionJson = row.definition_json;
   if (patch.definition !== undefined) {
     const result = validateDefinition(patch.definition);
     if (!result.ok) throw new PracticeSystemError('SYSTEM_INVALID', '体系校验未通过', 422, result.errors);
-    const doc: SystemDoc = { ...result.doc, id: row.slug, name: patch.name ?? result.doc.name ?? row.name, version: row.version + 1 };
+    const doc: SystemDoc = { ...result.doc, id: row.slug, name: patch.name ?? row.name, description: patch.description ?? row.description, version: row.version + 1 };
     definitionJson = JSON.stringify(doc);
     version = row.version + 1;
   }
   const name = patch.name !== undefined ? patch.name : row.name;
   const description = patch.description !== undefined ? patch.description : row.description;
-  const isPublic = patch.isPublic !== undefined ? (patch.isPublic ? 1 : 0) : row.is_builtin ? 1 : row.is_public;
+  const isPublic = row.is_builtin ? 1 : patch.isPublic !== undefined ? (patch.isPublic ? 1 : 0) : row.is_public;
   withTransaction((tx) => {
     tx.prepare('UPDATE bidding_systems SET name = ?, description = ?, definition_json = ?, is_public = ?, version = ?, updated_at = ? WHERE id = ?')
       .run(name, description, definitionJson, isPublic, version, nowIso(), systemId);
     if (patch.definition !== undefined) {
-      tx.prepare('INSERT OR REPLACE INTO bidding_system_versions (system_id, version, definition_json, created_by) VALUES (?, ?, ?, ?)')
+      tx.prepare('INSERT INTO bidding_system_versions (system_id, version, definition_json, created_by) VALUES (?, ?, ?, ?)')
         .run(systemId, version, definitionJson, viewer.userId);
     }
   });
   return { ok: true, version };
 }
 
-export function deleteSystem(systemId: number, viewer: Viewer, opts?: { admin?: boolean }): void {
+export function deleteSystem(systemId: number, viewer: Viewer): void {
   const row = getDb().prepare('SELECT * FROM bidding_systems WHERE id = ?').get(systemId) as SystemRow | undefined;
   if (!row || row.is_deleted) throw new PracticeSystemError('NOT_FOUND', '体系不存在', 404);
   if (row.is_builtin) throw new PracticeSystemError('BUILTIN_READONLY', '预置体系不可删除', 403);
-  if (!(opts?.admin || viewer.isAdmin || (viewer.userId !== null && row.owner_user_id === viewer.userId))) {
+  if (!canEditSystem(row, viewer)) {
     throw new PracticeSystemError('FORBIDDEN', '只有所有者可以删除该体系', 403);
   }
   const newSlug = `${row.slug}-deleted-${row.id}`;

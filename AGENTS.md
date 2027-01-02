@@ -65,6 +65,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 测试与质量
 
+- **TDD（硬约束）**：所有功能/修复/重构先写失败测试再写实现（red → green → refactor）；修 bug 先补能复现的失败用例。禁止“先写实现、事后补几个测试”。
+- **测试必须对应需求**：每个测试文件/用例标注需求编号（D-001 的 `D1–D41` 或 feature 验收项）；需求→测试映射维护在 `docs/designs/D-001-practice-ground/09-test-traceability.md`；新增/变更需求必须同步补正例、反例/边界与相关 E2E/黄金样例，没有测试的需求不算完成。
 - 提交前必须运行：`npm run typecheck`、`npm test`；涉及 UI/交互/接口加跑本地 E2E：`npm run e2e`（本地 dev 运行中；`E2E_LIVE_AI=1` 才跑真实 AI）。
 - 后端逻辑改动在 `tests/` 补 Vitest 单测（用独立临时 `DATABASE_PATH` + `resetDbCache()`；注册/审核/权限/迁移至少覆盖正反路径）；浏览器关键流程在 `tests-e2e/` 补 E2E（验证码从 SVG 文本解析算式；注册流程需 `E2E_ALLOW_REGISTER=1` 才创建真实账号；stg 使用独立数据库可跑完整含注册审核的 E2E）。
 - 冒烟：`SMOKE_BASE_URL=<url> SMOKE_NO_PROXY=1 npm run smoke`；stg/prod 发布后必须跑。

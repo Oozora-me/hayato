@@ -20,6 +20,7 @@ import {
   Pencil,
   Plus,
   Server,
+  SlidersHorizontal,
   Tag,
   Trash2,
   TriangleAlert,
@@ -31,6 +32,7 @@ import { AdminAi } from './admin-ai';
 import { AdminAnalytics } from './admin-analytics';
 import { AdminImport } from './admin-import';
 import { AdminBoards } from './admin-boards';
+import { AdminPractice } from './admin-practice';
 import { SelectField } from '@/components/select-field';
 import { AdminFeedback } from './admin-feedback';
 import { AdminSpaces } from './admin-spaces';
@@ -48,7 +50,7 @@ interface AdminConsoleProps {
   pendingUserCount: number;
 }
 
-type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'supporters' | 'ai' | 'tags' | 'system' | 'feedback' | 'analytics';
+type AdminTab = 'collections' | 'import' | 'boards' | 'users' | 'spaces' | 'supporters' | 'ai' | 'practice' | 'tags' | 'system' | 'feedback' | 'analytics';
 
 interface CollectionFormState {
   id: number | null;
@@ -129,6 +131,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof FolderPlus }[] = [
   { key: 'users', label: '用户管理', icon: Users },
   { key: 'supporters', label: '打赏墙', icon: Heart },
   { key: 'ai', label: 'AI 与额度', icon: Bot },
+  { key: 'practice', label: '练习场配置', icon: SlidersHorizontal },
   { key: 'tags', label: '牌例标签', icon: Tag },
   { key: 'analytics', label: '访问统计', icon: ChartColumn },
   { key: 'feedback', label: '反馈', icon: MessageSquareText },
@@ -816,6 +819,7 @@ export function AdminConsole({ collections, spaces, seededAt, pendingUserCount }
 
         {tab === 'supporters' && <AdminSupporters />}
         {tab === 'ai' && <AdminAi />}
+        {tab === 'practice' && <AdminPractice />}
         {tab === 'tags' && <AdminTags />}
 
         {tab === 'spaces' && (

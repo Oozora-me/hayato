@@ -1,0 +1,723 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-01T10:30:00+08:00",
+  "sources": {
+    "bridgebidder": {
+      "repo": "https://github.com/eyalbenzvi/BridgeBidder",
+      "commit": "84d2019",
+      "license": "no LICENSE file",
+      "verified": "本地克隆 /tmp/bridgebidder-check；核对 README、src/bridgebidder/*、tests/*.py（100 个 test 函数）、tools/*、systems/two_over_one.yaml（261 contexts / 1506 rules / 662 when / 15 convention ids）"
+    },
+    "redeal": {
+      "repo": "https://github.com/anntzer/redeal",
+      "ref": "master README.rst（2027-01-01 通过 WebFetch 获取）",
+      "license": "未核实（不作结论）",
+      "verified": "未能克隆（github 连接 504）与运行；功能清单基于 README.rst 原文（accept/predeal/Shape/SmartStack/Evaluator/DD/CLI/GUI/Python API）；运行时对比未做"
+    }
+  },
+  "statusLegend": {
+    "done": "已实现且有对应自动化测试/实测证据",
+    "partial": "部分实现或实现但未被使用/测试不足",
+    "missing": "未实现或仅有设计文档/占位"
+  },
+  "features": [
+    {
+      "id": "BB-01",
+      "source": "bridgebidder",
+      "capability": "牌/手牌/叫品/叫牌合法性/轮转/定约（domain）",
+      "hayato": "bridge-core",
+      "design": "同一套领域模型作为所有包的底座；测试覆盖解析、合法性、X/XX、定约与轮转",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-core/src/cards.ts",
+        "packages/bridge-core/src/auction.ts",
+        "packages/bridge-core/tests/core.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-02",
+      "source": "bridgebidder",
+      "capability": "复式计分 + IMP 换算",
+      "hayato": "bridge-core",
+      "design": "int/undeclared/doubled 与 IMP 表；DD/仲裁计分共用",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-core/src/scoring.ts",
+        "packages/bridge-core/tests/core.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-03",
+      "source": "bridgebidder",
+      "capability": "可插拔 Evaluator 注册表（零引擎改动扩展）",
+      "hayato": "bridge-constraints",
+      "design": "createRegistry(extra).register；约束 eval 节点按名查表",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-constraints/src/registry.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts"
+      ],
+      "gap": "注意：外部注册入口已具备但需补独立测试与文档示例",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-04",
+      "source": "bridgebidder",
+      "capability": "Evaluator 库完整度（24 项测试：adjusted HCP/dist points/total points/rule_of_26/LOTT/suit quality/stoppers/balanced/suit_length_diff/keycards+queen 等）",
+      "hayato": "bridge-constraints",
+      "design": "逐步补齐：adjustedHcp、shortnessPoints(需将牌上下文)、totalPoints(support-aware)、LOTT、suitQuality、stoppers、balanced 分类器、ruleOf26 带 partner range",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-constraints/src/registry.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts"
+      ],
+      "gap": "现有 14 个评估器；缺约 8-10 个 BB 评估器；将牌/配合上下文参数（args.trump）未贯穿",
+      "milestone": "M3"
+    },
+    {
+      "id": "BB-05",
+      "source": "bridgebidder",
+      "capability": "约束模型：区间+特征+Shape + any_of/not 组合 + 精确满足",
+      "hayato": "bridge-constraints",
+      "design": "Constraint DSL 支持 and/or/not/hcp/suitLength/shape/holds/eval/ref/seat；统一给发牌/叫牌/校验复用",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-constraints/src/eval.ts",
+        "packages/bridge-constraints/src/shape.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts"
+      ],
+      "gap": "Soft 阈值加权与 BB 有差异（待 tune-engine 标定）",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-06",
+      "source": "bridgebidder",
+      "capability": "软拟合评分（sigmoid 边界、否定锐化、可数阈值锐化）",
+      "hayato": "bridge-constraints + bridge-engine",
+      "design": "scoreSoft 已实现并测试；本轮后必须真正参与裁决（P0 修复），权重进 EngineConfig/后台调参",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-constraints/src/eval.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts",
+        "packages/bridge-engine/src/index.ts",
+        "docs/designs/D-001-practice-ground/baselines/baseline-v21.json"
+      ],
+      "gap": "基线 BB 557 与自对弈中 soft 模式命中均为 0（fastThreshold 死路）；两次入口被绕过",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-07",
+      "source": "bridgebidder",
+      "capability": "约束交集（intersection）与 Box 摘要（用于采样修复/解释）",
+      "hayato": "bridge-constraints",
+      "design": "新增 intersectConstraints / constraintBox：区间求交、anyOf hull、否定单边盒；采样前约束合并与解释推导",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L02-constraints.md"
+      ],
+      "gap": "未实现",
+      "milestone": "M4"
+    },
+    {
+      "id": "BB-08",
+      "source": "bridgebidder",
+      "capability": "体系 DSL：contexts/patterns（字面/交替/通配/有界 bid<2H/前导 ...）/特异性排序",
+      "hayato": "bridge-system",
+      "design": "pattern 编译器+matchSpecificity（anchored 1000 + literal*10 + tokens）；精确优先于后缀",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-system/src/pattern.ts",
+        "packages/bridge-system/tests/system.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-09",
+      "source": "bridgebidder",
+      "capability": "体系格式：标准 YAML 知识库 + system_path 可切换（及 expand 宏）",
+      "hayato": "bridge-system",
+      "design": "保留 JSON 为主；导入导出兼容 YAML 子集；宏在生成器（scripts/build-2-1gf）展开而不在运行时；不追求 BB 全 YAML 语法",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-system/src/yaml.ts",
+        "packages/bridge-system/systems/two-over-one-gf.json",
+        "packages/bridge-system/tests/system.test.ts"
+      ],
+      "gap": "自研 YAML 仅覆盖体系结构，不支持 BB 的 expand/$M/$oM/expand_pairs（已决定用生成器家族替代）",
+      "milestone": "M3"
+    },
+    {
+      "id": "BB-10",
+      "source": "bridgebidder",
+      "capability": "模板展开：expand / expand_pairs / $VAR / $oM",
+      "hayato": "bridge-system generator",
+      "design": "在生成器（生成 2/1GF 状态/规则的脚本）做家族模板展开，产物 JSON 可读可审；不引入运行时模板引擎",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/08-v2-refactor-design.md"
+      ],
+      "gap": "规则家族仍靠手写/临时 py 脚本",
+      "milestone": "M3"
+    },
+    {
+      "id": "BB-11",
+      "source": "bridgebidder",
+      "capability": "when 事实门：opening_seat/passed_hand/vulnerability/we_hold_contract/partner_suit/unbid_suit/cheapest_in_suit/config",
+      "hayato": "bridge-system facts",
+      "design": "facts v2 已设计（partner_opened/opp_suit/highest_bid/phase 等）+ when 组合 all/any/not；按 gate 需要逐项补齐",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-system/src/facts.ts",
+        "packages/bridge-system/src/types.ts",
+        "docs/designs/D-001-practice-ground/08-v2-refactor-design.md"
+      ],
+      "gap": "缺 vulnerability/opening_seat/we_hold_contract/cheapest_in_suit；多分支混用已由 partner_last_call 守卫 + legalCalls 过滤缓解",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-12",
+      "source": "bridgebidder",
+      "capability": "规则字段：priority/requires/shows/denies/establishes/alertable/convention/negative_inference_weight/announce/penalty_pass",
+      "hayato": "bridge-system + bridge-engine",
+      "design": "结构字段基本对齐（alert/denies/establishes/convention/derivedDenies）；announce/penalty_pass 视为不需要或并入 alert/explain",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-system/src/types.ts",
+        "packages/bridge-system/src/system.ts",
+        "packages/bridge-engine/src/index.ts"
+      ],
+      "gap": "缺 announce 独立字段与 penalty_pass 语义；derivedDenies 作用域与 soft 路径测试不足",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-13",
+      "source": "bridgebidder",
+      "capability": "派生 denies：同情境更高优先级且 when 成立规则取反（strong/soft，作用域受限）",
+      "hayato": "bridge-engine",
+      "design": "chooseBid 已按 higher priority + whenOk + shows 生成 not(shows)，最多 8 条；补作用域（同状态/仅本方）与单测，修复 applyInference 注释所述的归属不确定",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "packages/bridge-engine/tests/engine.test.ts"
+      ],
+      "gap": "仅一条单测；soft/作用域/写入 knowledge 的 shows vs denies 归属需验证",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-14",
+      "source": "bridgebidder",
+      "capability": "按座位知识描述（正/负约束 + 解释覆盖）",
+      "hayato": "bridge-engine knowledge",
+      "design": "ConstraintContext.bySeat shows/denies/establishes；推断面板读取；补 explanation overlay 与 inference 测试",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "packages/bridge-engine/tests/engine.test.ts"
+      ],
+      "gap": "applyInference 中 rule shows/denies 归类靠 strength 猜测，注释自承不确定；缺推断面板内容级断言",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-15",
+      "source": "bridgebidder",
+      "capability": "fallback 层（engine never lacks candidate；undiscussed 标记）",
+      "hayato": "bridge-engine",
+      "design": "仅硬/软都无候选或配置禁降级时 fallback Pass 并显式标记；用户自选未知叫品标 undiscussed",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "tests-e2e/practice.test.mjs"
+      ],
+      "gap": "BB 的通用 fallback 候选（自然读法）未实现；当前 fallback 多为 Pass，导致 49.7% fallback 与体验问题",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-16",
+      "source": "bridgebidder",
+      "capability": "知识库覆盖（261 contexts / 1506 rules / 15 conventions）",
+      "hayato": "bridge-system systems",
+      "design": "目标不是复制 BB；用 M2 状态 v2+家族生成把 2/1GF 覆盖做全（清单口径 D31），以 BB 557 场景为外部对照",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-system/systems/two-over-one-gf.json",
+        "docs/designs/D-001-practice-ground/baselines/baseline-v21.json"
+      ],
+      "gap": "v21：173 主状态+6 共享/876 规则/13 约定叫；BB 557 通过 53.5%；缺口归因 NO_STATE 169(65%)",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-17",
+      "source": "bridgebidder",
+      "capability": "决策管线 快速软路径（soft>=0.9 胜出）",
+      "hayato": "bridge-engine",
+      "design": "保留 hard → fast soft；修复 soft 路径不被使用与阈值/降级逻辑（见 P0-1）",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "docs/designs/D-001-practice-ground/08-v2-refactor-design.md"
+      ],
+      "gap": "基线 BB/自对弈 soft 命中均为 0；软分低于 0.9 直接 fallback，无降级",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-18",
+      "source": "bridgebidder",
+      "capability": "模拟仲裁（2-4 候选、一致采样、四座 rollout、DD、IMP 显著性、预算降级）",
+      "hayato": "bridge-engine + bridge-solver + bridge-deal",
+      "design": "按 08 §5：chooseBidAsync + SamplerPort/SolverPort；同步路径降级为最高软分并标 soft+degraded；真实仲裁完整实现 M4",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L05-engine.md",
+        "packages/bridge-engine/src/index.ts"
+      ],
+      "gap": "仅类型/配置占位，仲裁分支只设 degraded=true 然后掉 fallback",
+      "milestone": "M4"
+    },
+    {
+      "id": "BB-19",
+      "source": "bridgebidder",
+      "capability": "拍卖一致采样（固定手牌 + 重放叫牌满足正负推断 + 对手解释约束）",
+      "hayato": "bridge-deal + bridge-engine",
+      "design": "在 bridge-deal 增加 sampleConsistentDeals（固定座位手牌 + 约束 + accept 重放 partner 决策），带预算/种子",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "docs/designs/D-001-practice-ground/03-detailed/L05-engine.md"
+      ],
+      "gap": "仅有 createSampler 的纯约束采样与采样测试",
+      "milestone": "M4"
+    },
+    {
+      "id": "BB-20",
+      "source": "bridgebidder",
+      "capability": "DD 适配协议（endplay DDS + 启发式降级）",
+      "hayato": "bridge-solver",
+      "design": "DdsSolver/fromDdsTable/缓存/Worker/Node 适配已实现；规则/仲裁使用；启发式降级与 dd_score 单口待补",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-solver/src/index.ts",
+        "packages/bridge-solver/tests/solver.test.ts",
+        "src/lib/client/dd-client.ts"
+      ],
+      "gap": "无启发式 fallback；DD 未接入仲裁/发牌过滤",
+      "milestone": "M4"
+    },
+    {
+      "id": "BB-21",
+      "source": "bridgebidder",
+      "capability": "choose 与 explain 同源（invariant）",
+      "hayato": "bridge-engine",
+      "design": "同一 DecisionSetup；explainBid 复用 chooseBid 结果；测试断言一致",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "packages/bridge-engine/tests/engine.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-22",
+      "source": "bridgebidder",
+      "capability": "自对弈 / 重放 / undo 不变量（自洽、GF 不被 pass 掉）",
+      "hayato": "bridge-engine",
+      "design": "Session apply/autoCall/undoTo/replay；补 GF 不变量与合法叫品防线（P0-2）",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts",
+        "packages/bridge-engine/tests/engine.test.ts",
+        "docs/designs/D-001-practice-ground/09-test-traceability.md"
+      ],
+      "gap": "Step 0 已加 legalCalls 过滤/autoCall 校验（300 副 fuzz 非法 0/冲突 0）；仍缺 GF 全策略不变量与属性测试",
+      "milestone": "M1"
+    },
+    {
+      "id": "BB-23",
+      "source": "bridgebidder",
+      "capability": "对手叫牌解释约束（opponent explanation constraints 输入）",
+      "hayato": "bridge-engine / API",
+      "design": "BidRequest 支持对手 alert explanation(constraint) 合并进 knowledge；Prompt/API 兼容可选",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-engine/src/index.ts"
+      ],
+      "gap": "未支持；影响外部对拍/真实对手解释利用",
+      "milestone": "M3"
+    },
+    {
+      "id": "BB-24",
+      "source": "bridgebidder",
+      "capability": "CLI：choose / explain（含 --no-arbitration）",
+      "hayato": "bridge-bench CLI",
+      "design": "新增 `bridge-bench bid` 子命令调 chooseBid/explainBid，输入 JSON，便于回归/调试",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-bench/src/cli.ts"
+      ],
+      "gap": "当前 CLI 只有 validate-systems/gap-report/baseline",
+      "milestone": "M2"
+    },
+    {
+      "id": "BB-25",
+      "source": "bridgebidder",
+      "capability": "每请求可覆盖 config / 切换体系（system_path/config flags）",
+      "hayato": "bridge-engine + server",
+      "design": "loadSystem overrides（conventions/config）、EngineConfig 合并；站点 settings.practice_engine_config 与练习局覆盖",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-system/tests/system.test.ts",
+        "tests/practice-server.test.ts",
+        "packages/bridge-engine/src/index.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "BB-26",
+      "source": "bridgebidder",
+      "capability": "语料门禁（固定种子自对弈 + par loss/fallback/misbid 阈值）",
+      "hayato": "bridge-bench",
+      "design": "gap-gate.json + baseline 阈值（BB pass/fallback/selfplay/no-state/errors/性能）；后续加入 par loss/misbid 指标",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-bench/src/cli.ts",
+        "docs/designs/D-001-practice-ground/08-v2-refactor-design.md"
+      ],
+      "gap": "CLI corpus-gate 仍是返回 2 的占位；无 par loss/misbid 计算",
+      "milestone": "M1"
+    },
+    {
+      "id": "BB-27",
+      "source": "bridgebidder",
+      "capability": "阈值调参工具（tune.py：坐标下降 + train/test）",
+      "hayato": "bridge-bench tune-engine",
+      "design": "在黄金集+固定种子语料上对软拟合权重/阈值/仲裁门槛做坐标下降；产出默认值写回配置并记录",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L05-engine.md"
+      ],
+      "gap": "未实现；EngineConfig 默认值仍手工设定",
+      "milestone": "M4"
+    },
+    {
+      "id": "BB-28",
+      "source": "bridgebidder",
+      "capability": "自对弈收集/裁决/遗憾/盲审/BEN 对照工具（harvest/adjudicate/regret/blind_review/compare_ben）",
+      "hayato": "bridge-bench tools",
+      "design": "先做 harvest+adjudicate（配对前后对照）、regret；盲审与 BEN 对照后置",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/P04-verification.md"
+      ],
+      "gap": "仅有 gap-report / baseline",
+      "milestone": "M3"
+    },
+    {
+      "id": "BB-29",
+      "source": "bridgebidder",
+      "capability": "回归语料（tests/data 557 场景 / 179 目标）",
+      "hayato": "bridge-bench + scripts",
+      "design": "scripts/fetch-bb-corpus.mjs 拉取 557 场景到 .cache（不拷仓库文件）；analyze:gaps/baseline 使用；当前 298/557=53.5%",
+      "status": "partial",
+      "evidence": [
+        "scripts/fetch-bb-corpus.mjs",
+        "docs/designs/D-001-practice-ground/baselines/baseline-v21.json"
+      ],
+      "gap": "未进门禁；通过率距 ≥75% 门槛差 21.5pp；BB 自身基线未跑",
+      "milestone": "M1"
+    },
+    {
+      "id": "BB-30",
+      "source": "bridgebidder",
+      "capability": "不变量/属性/快照/性能预算测试",
+      "hayato": "packages tests + bench",
+      "design": "补属性测试（发牌必满足约束、叫品必合法、确定性）、GF 不变量、解释快照、性能基线阈值",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-bench/tests/baseline.test.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "已有基线性能快照与 300 副合法/冲突 fuzz；仍缺 500 副属性测试、解释快照、GF 不变量（D39）",
+      "milestone": "M1/M2"
+    },
+    {
+      "id": "BB-31",
+      "source": "bridgebidder",
+      "capability": "解释快照库（22 frozen explanation snapshots）",
+      "hayato": "bridge-bench golden",
+      "design": "扩黄金格式：决策全字段快照（候选摘要/alert/establishes/derived denies/explain）",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-bench/src/golden.ts"
+      ],
+      "gap": "黄金集只断言 call/ruleId/alert/mode；未冻结 explain 与推理列表",
+      "milestone": "M1"
+    },
+    {
+      "id": "BB-32",
+      "source": "bridgebidder",
+      "capability": "工程决策日志（DECISIONS.md 风格）",
+      "hayato": "docs",
+      "design": "D-001 文档包记录决策/变更；后续 ADR 落 docs/adr",
+      "status": "done",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/01-requirements.md",
+        "docs/designs/D-001-practice-ground/06-diff-report.md"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "RD-01",
+      "source": "redeal",
+      "capability": "以 accept(deal) 回调自由筛选发牌",
+      "hayato": "bridge-deal",
+      "design": "DealSpec.accept 已实现（TS 回调）；可选脚本沙箱后置（不做任意 Python）",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "有 JS accept 回调但无脚本执行/沙箱与 CLI 入口",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-02",
+      "source": "redeal",
+      "capability": "predeal / stacked hands（部分牌/逐门指定）",
+      "hayato": "bridge-deal",
+      "design": "predeal 字符串 + fixedCards；补齐缺门/部分花色语法与测试",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "预置牌语法与 Redeal（`- A - -` 逐门）不完全兼容",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-03",
+      "source": "redeal",
+      "capability": "脚本生命周期 initial/accept/do/final + --accept",
+      "hayato": "bridge-deal / CLI",
+      "design": "库层暴露 onAccepted/final 统计回调；CLI 另立；不追求 Python 兼容",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L03-deal.md"
+      ],
+      "gap": "无 do/final/统计回调与脚本入口",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-04",
+      "source": "redeal",
+      "capability": "Shape 代数：有序/乱序、x 通配、T/J/Q/K、并(+)/差(-)、balanced/semibalanced 预置",
+      "hayato": "bridge-constraints shape",
+      "design": "补齐 shape 差集/并集运算与 T/J/Q/K 解析；预置 balanced/semibalanced 导出",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-constraints/src/shape.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts"
+      ],
+      "gap": "支持括号/通配/x/| 多模式；缺 + / - 集合运算、T-J-Q-K 记号、预置常量",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-05",
+      "source": "redeal",
+      "capability": "向量加法 Evaluator（HCP/controls/top3 等）",
+      "hayato": "bridge-constraints registry",
+      "design": "EvaluatorDef + 内置 hcp/controls/top3/ltc/...；args 贯穿",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-constraints/src/registry.ts",
+        "packages/bridge-constraints/tests/constraints.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "RD-06",
+      "source": "redeal",
+      "capability": "SmartStack（单座位 Shape+Evaluator 区间预计算分布加速稀有牌）",
+      "hayato": "bridge-deal",
+      "design": "实现 preferBalanced/SmartStack：按座位 shape+eval 区间预计算权重表再拒绝采样；对比基准",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts"
+      ],
+      "gap": "未实现；且 `preferBalanced` 是死配置（已核实：只校验/存储未使用）",
+      "milestone": "M4"
+    },
+    {
+      "id": "RD-07",
+      "source": "redeal",
+      "capability": "DD 接口：dd_tricks / dd_score / dd_all_tricks",
+      "hayato": "bridge-solver",
+      "design": "DdTable 全表 + par 已给；补单副 ddScore 便捷函数与缓存策略文档",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-solver/src/index.ts",
+        "packages/bridge-solver/tests/solver.test.ts"
+      ],
+      "gap": "无可直接按定约取墩/计分的单口（可从表算）；无启发式降级",
+      "milestone": "M4"
+    },
+    {
+      "id": "RD-08",
+      "source": "redeal",
+      "capability": "发牌阶段 DD 过滤（生成时用双明手条件筛选）",
+      "hayato": "bridge-deal + bridge-solver",
+      "design": "DealSpec 增加 dd 约束（需在 Node/CLI 路径可用），拒绝采样中用 solver 过滤",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L03-deal.md"
+      ],
+      "gap": "未实现",
+      "milestone": "M4"
+    },
+    {
+      "id": "RD-09",
+      "source": "redeal",
+      "capability": "统计输出（tries 计数与示例统计聚合）",
+      "hayato": "bridge-deal",
+      "design": "DealResult.attempts 已返回；补批量统计（尝试数分布、接受率、耗时）与 CLI/报告",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-bench/src/baseline.ts"
+      ],
+      "gap": "仅单次 attempts 与 baseline 平均尝试数；无分布/聚合输出",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-10",
+      "source": "redeal",
+      "capability": "可复现发牌（seed）",
+      "hayato": "bridge-deal",
+      "design": "mulberry32 fork，同 seed 同牌；测试+Batch 复现",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "无（Redeal README 未提供 seed 级保证，我们更强）",
+      "milestone": "—"
+    },
+    {
+      "id": "RD-11",
+      "source": "redeal",
+      "capability": "CLI：-n / -N -S -E -W / --accept / --format=long / -v",
+      "hayato": "bridge-bench CLI",
+      "design": "新增 `bridge-bench deal` 子命令（条件 JSON/模板、-n、seed、输出格式）",
+      "status": "missing",
+      "evidence": [
+        "packages/bridge-bench/src/cli.ts"
+      ],
+      "gap": "无发牌 CLI",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-12",
+      "source": "redeal",
+      "capability": "交互 GUI（redeal --gui）",
+      "hayato": "practice UI",
+      "design": "练习台发牌条件编辑器（38 个分类模板 + 四家高级条件 + 实时摘要/校验）为 Web 等价物；独立生成器页后置",
+      "status": "partial",
+      "evidence": [
+        "src/components/practice/deal-condition-editor.tsx",
+        "tests/practice-conditions.test.ts"
+      ],
+      "gap": "无独立发牌工具页/导出格式化牌局；仅作为练习设置的一部分",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-13",
+      "source": "redeal",
+      "capability": "Python API：Deal.prepare(...) / 生成器对象",
+      "hayato": "bridge-deal",
+      "design": "dealConstrained / generateDeals / createSampler 导出；类型化 DealSpec",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    },
+    {
+      "id": "RD-14",
+      "source": "redeal",
+      "capability": "示例脚本库（examples/ 常见场景脚本）",
+      "hayato": "bridge-bench / docs",
+      "design": "以条件模板+测试用例替代示例脚本；补 CLI/文档示例集",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/03-detailed/L03-deal.md"
+      ],
+      "gap": "只有单测与 UI 模板",
+      "milestone": "M3"
+    },
+    {
+      "id": "RD-15",
+      "source": "redeal",
+      "capability": "不可满足诊断（Redeal 无 / 我们承诺超越）",
+      "hayato": "bridge-deal",
+      "design": "DealUnsatisfiableError + explainDealFailure 中文 hint；测试覆盖",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-deal/src/index.ts",
+        "packages/bridge-deal/tests/deal.test.ts"
+      ],
+      "gap": "无（超越项）",
+      "milestone": "—"
+    },
+    {
+      "id": "RD-16",
+      "source": "redeal",
+      "capability": "稀有约束性能基准（SmartStack 对照）",
+      "hayato": "bridge-bench baseline",
+      "design": "baseline 增加稀有条件（如 22-24 均型/5-5 双套）耗时与尝试数；作为性能门槛",
+      "status": "partial",
+      "evidence": [
+        "packages/bridge-bench/src/baseline.ts",
+        "docs/designs/D-001-practice-ground/baselines/baseline-v21.json"
+      ],
+      "gap": "目前只测 15-17 均型（10 次尝试）；无稀有条件基准",
+      "milestone": "M4"
+    },
+    {
+      "id": "RD-17",
+      "source": "redeal",
+      "capability": "与 Redeal 同约束分布差分测试（D36）",
+      "hayato": "bridge-bench",
+      "design": "实现 bench:redeal：同条件采样统计（HCP/花色分布卡方或 KS 检验）；本机与 CI 可选运行",
+      "status": "missing",
+      "evidence": [
+        "docs/designs/D-001-practice-ground/06-diff-report.md"
+      ],
+      "gap": "Redeal 未能克隆/运行（网络 504），零实测数字；不能声称 ≥ Redeal",
+      "milestone": "M4"
+    },
+    {
+      "id": "RD-18",
+      "source": "redeal",
+      "capability": "Hand/Deal 对象模型（.north.spades/.hcp/.shape 等便利访问）",
+      "hayato": "bridge-core + constraints",
+      "design": "HandView 提供 length/hcp/has/shapeOf；Deal 按座位取 Hand；测试覆盖",
+      "status": "done",
+      "evidence": [
+        "packages/bridge-core/src/cards.ts",
+        "packages/bridge-constraints/src/hand-view.ts",
+        "packages/bridge-core/tests/core.test.ts"
+      ],
+      "gap": "无",
+      "milestone": "—"
+    }
+  ]
+}

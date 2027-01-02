@@ -1,0 +1,144 @@
+{
+  "samples": [
+    {
+      "group": {
+        "seat": "S",
+        "shape": "balanced",
+        "evaluator": "hcp",
+        "min": 15,
+        "max": 17
+      },
+      "n": 5000,
+      "total": 30897212184,
+      "referenceTotal": 30897212184,
+      "ms": 188,
+      "referenceMs": 1990,
+      "scores": {
+        "ours": [
+          2188,
+          1627,
+          1185
+        ],
+        "reference": [
+          2211,
+          1607,
+          1182
+        ],
+        "chi2": 0.24774272265930966,
+        "critical": 13.816,
+        "pass": true
+      },
+      "shapes": {
+        "ours": [
+          1113,
+          2293,
+          1594
+        ],
+        "reference": [
+          1102,
+          2289,
+          1609
+        ],
+        "chi2": 0.1283661081984644,
+        "critical": 13.816,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "group": {
+        "seat": "S",
+        "shape": "7xxx",
+        "evaluator": "hcp",
+        "min": 20,
+        "max": 22
+      },
+      "n": 5000,
+      "total": 46258656,
+      "referenceTotal": 46258656,
+      "ms": 174,
+      "referenceMs": 1589,
+      "scores": {
+        "ours": [
+          2832,
+          1465,
+          703
+        ],
+        "reference": [
+          2824,
+          1496,
+          680
+        ],
+        "chi2": 0.7183697409623866,
+        "critical": 13.816,
+        "pass": true
+      },
+      "shapes": {
+        "ours": [
+          286,
+          1213,
+          1934,
+          1567
+        ],
+        "reference": [
+          267,
+          1290,
+          1935,
+          1508
+        ],
+        "chi2": 4.153851369364778,
+        "critical": 16.266,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "group": {
+        "seat": "S",
+        "shape": "(54)xx",
+        "evaluator": "controls",
+        "min": 5,
+        "max": 6
+      },
+      "n": 5000,
+      "total": 1573766535,
+      "referenceTotal": 1573766535,
+      "ms": 277,
+      "referenceMs": 540,
+      "scores": {
+        "ours": [
+          3641,
+          1359
+        ],
+        "reference": [
+          3655,
+          1345
+        ],
+        "chi2": 0.09934924218831101,
+        "critical": 10.828,
+        "pass": true
+      },
+      "shapes": {
+        "ours": [
+          2897,
+          2103
+        ],
+        "reference": [
+          2853,
+          2147
+        ],
+        "chi2": 0.792225063938619,
+        "critical": 10.828,
+        "pass": true
+      },
+      "pass": true
+    }
+  ],
+  "dd": {
+    "candidates": 75,
+    "accepted": 6,
+    "cells": 1500,
+    "pass": true
+  },
+  "pass": true
+}

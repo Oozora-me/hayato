@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-01T13:15:53.060Z",
+  "system": {
+    "id": "two-over-one-gf",
+    "name": "2/1 Game Forcing",
+    "version": 26,
+    "mainStates": 197,
+    "sharedStates": 6,
+    "rules": 1077,
+    "conventions": 14,
+    "conventionsEnabled": 10
+  },
+  "golden": {
+    "passed": 6,
+    "total": 6,
+    "failed": 0,
+    "modeCounts": {
+      "hard": 20,
+      "fallback": 44
+    },
+    "coveredRules": 18,
+    "uncoveredRules": 1059
+  },
+  "bridgeBidder": {
+    "total": 557,
+    "pass": 384,
+    "passRate": 0.6894075403949731,
+    "fallback": 214,
+    "fallbackRate": 0.38420107719928187,
+    "errors": 0,
+    "degraded": 3,
+    "modeCounts": {
+      "hard": 340,
+      "fallback": 214,
+      "soft": 3
+    },
+    "byKind": {
+      "NO_RULE_FOR_ACCEPTED": 12,
+      "NO_STATE": 133,
+      "CONVENTION_DISABLED": 11,
+      "PRIORITY_BEAT": 16,
+      "SOFT_CHOSEN": 1
+    },
+    "byFile": [
+      {
+        "file": "blind_review_2468",
+        "total": 39,
+        "pass": 22,
+        "passRate": 0.5641025641025641
+      },
+      {
+        "file": "blind_review_31337",
+        "total": 29,
+        "pass": 18,
+        "passRate": 0.6206896551724138
+      },
+      {
+        "file": "blind_review_4242",
+        "total": 36,
+        "pass": 25,
+        "passRate": 0.6944444444444444
+      },
+      {
+        "file": "blind_review_7777",
+        "total": 64,
+        "pass": 28,
+        "passRate": 0.4375
+      },
+      {
+        "file": "blind_review_8080",
+        "total": 20,
+        "pass": 15,
+        "passRate": 0.75
+      },
+      {
+        "file": "blind_review_9001",
+        "total": 60,
+        "pass": 28,
+        "passRate": 0.4666666666666667
+      },
+      {
+        "file": "competitive",
+        "total": 30,
+        "pass": 28,
+        "passRate": 0.9333333333333333
+      },
+      {
+        "file": "fallback",
+        "total": 6,
+        "pass": 6,
+        "passRate": 1
+      },
+      {
+        "file": "harvested",
+        "total": 121,
+        "pass": 75,
+        "passRate": 0.6198347107438017
+      },
+      {
+        "file": "nt_structure",
+        "total": 31,
+        "pass": 31,
+        "passRate": 1
+      },
+      {
+        "file": "openings",
+        "total": 31,
+        "pass": 29,
+        "passRate": 0.9354838709677419
+      },
+      {
+        "file": "rebids",
+        "total": 31,
+        "pass": 29,
+        "passRate": 0.9354838709677419
+      },
+      {
+        "file": "responses_major",
+        "total": 20,
+        "pass": 17,
+        "passRate": 0.85
+      },
+      {
+        "file": "responses_minor",
+        "total": 12,
+        "pass": 12,
+        "passRate": 1
+      },
+      {
+        "file": "slam_rkc",
+        "total": 8,
+        "pass": 3,
+        "passRate": 0.375
+      },
+      {
+        "file": "support_double",
+        "total": 14,
+        "pass": 13,
+        "passRate": 0.9285714285714286
+      },
+      {
+        "file": "weak_two_responses",
+        "total": 5,
+        "pass": 5,
+        "passRate": 1
+      }
+    ],
+    "allConventions": {
+      "pass": 387,
+      "passRate": 0.6947935368043088,
+      "fallback": 207,
+      "fallbackRate": 0.37163375224416517,
+      "errors": 0,
+      "degraded": 3,
+      "modeCounts": {
+        "hard": 347,
+        "fallback": 207,
+        "soft": 3
+      },
+      "byKind": {
+        "NO_RULE_FOR_ACCEPTED": 12,
+        "NO_STATE": 133,
+        "PRIORITY_BEAT": 24,
+        "SOFT_CHOSEN": 1
+      }
+    }
+  },
+  "selfPlay": {
+    "deals": 120,
+    "decisions": 1305,
+    "fallbacks": 844,
+    "fallbackRate": 0.6467432950191571,
+    "noStateFallbacks": 817,
+    "noStateShareOfFallback": 0.9680094786729858,
+    "degraded": 36,
+    "modeCounts": {
+      "hard": 422,
+      "fallback": 844,
+      "soft": 36,
+      "semantic": 3
+    },
+    "errors": 0
+  },
+  "perf": {
+    "loadSystemMs": 14.66,
+    "chooseBidMs": 0.353,
+    "dealMs": 0.47,
+    "dealAttemptsAvg": 10
+  }
+}

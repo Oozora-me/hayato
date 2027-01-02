@@ -1,5 +1,5 @@
 import { getDb, withTransaction, nowIso } from '@/lib/server/db';
-import { ensurePersonalCollectionsForUser } from '@/lib/server/users';
+import { ensurePersonalCollectionAnywhere } from '@/lib/server/users';
 import {
   deriveContract, dealToPbn, isLegalAuction, nextSeat, scoreContract, validateDeal,
   type Call, type Deal, type Seat, type Vulnerability,
@@ -286,16 +286,8 @@ export function saveSessionAsBoard(userId: number, sessionId: number): { boardId
     const existing = db.prepare('SELECT id FROM boards WHERE id = ?').get(row.saved_board_id);
     if (existing) return { boardId: row.saved_board_id, alreadySaved: true };
   }
-  ensurePersonalCollectionsForUser(userId);
-  const personal = db
-    .prepare(
-      `SELECT c.id AS id FROM collections c
-       LEFT JOIN space_members m ON m.space_id = c.space_id AND m.user_id = ?
-       WHERE c.owner_user_id = ? AND c.is_personal = 1
-       ORDER BY COALESCE(m.is_primary, 0) DESC, c.id ASC LIMIT 1`,
-    )
-    .get(userId, userId) as { id: number } | undefined;
-  if (!personal) throw new PracticeSessionError('NO_PERSONAL_COLLECTION', '没有可用的个人牌集，请联系管理员', 409);
+  const personalId = ensurePersonalCollectionAnywhere(userId);
+  if (personalId === null) throw new PracticeSessionError('NO_PERSONAL_COLLECTION', '没有可用的个人牌集，请联系管理员', 409);
 
   const deal = parseJsonField<Deal>(row.deal_json, {} as Deal);
   const calls = parseJsonField<Call[]>(row.calls_json, []);
@@ -329,14 +321,14 @@ export function saveSessionAsBoard(userId: number, sessionId: number): { boardId
   ].join('\n');
 
   return withTransaction((tx) => {
-    const maxNo = (tx.prepare('SELECT COALESCE(MAX(board_no), 0) AS m FROM boards WHERE collection_id = ?').get(personal.id) as { m: number }).m;
+    const maxNo = (tx.prepare('SELECT COALESCE(MAX(board_no), 0) AS m FROM boards WHERE collection_id = ?').get(personalId) as { m: number }).m;
     const res = tx
       .prepare(
         `INSERT INTO boards (collection_id, round_id, board_no, room, table_no, contract, declarer, result, ns_score, scoring, dealer, vulnerable, ns_names, ew_names, has_play, pbn, tags_json, created_at, updated_at)
          VALUES (?, NULL, ?, '', '', ?, ?, ?, ?, '', ?, ?, '', '', 0, ?, '{}', ?, ?)`,
       )
       .run(
-        personal.id, maxNo + 1,
+        personalId, maxNo + 1,
         contract ? contractTag(contract) : '',
         contract ? contract.declarer : '',
         result, nsScore,

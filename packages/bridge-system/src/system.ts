@@ -1,13 +1,14 @@
+import { findIllegalStaticRuleCalls } from './legality';
 import type { Call } from '@hayato/bridge-core';
 import { ALL_CALLS, nextSeat, parseBid } from '@hayato/bridge-core';
-import { parseShape } from '@hayato/bridge-constraints';
+import { compileShape } from '@hayato/bridge-constraints';
 import type { Constraint } from '@hayato/bridge-constraints';
 import { validateConstraint, ConstraintError } from '@hayato/bridge-constraints';
 import { compilePattern, matchKeyOf, matchSpecificity, patternSignature } from './pattern';
-import { computeCallFacts } from './facts';
+import { computeCallFacts, evaluateWhen, FACT_KEYS } from './facts';
 import type {
-  AlertSpec, CallFacts, ChildRef, CompiledPattern, ConfigValue, ConventionDef, DenySpec, EstablishSpec,
-  Issue, LoadedState, LoadedSystem, ResolvedContext, SysRule, SysState, SysTemplate, SysTree, SystemDoc,
+  ActionTarget, AlertSpec, CallFacts, ChildRef, CompiledPattern, ConfigValue, ConventionDef, DenySpec, EstablishSpec,
+  Issue, LoadedState, LoadedSystem, ResolvedContext, RuleAction, Suit, SysRule, SysState, SysTemplate, SysTree, SystemDoc,
   SystemOverrides, ValidationReport,
 } from './types';
 import { SystemFormatError, SystemLoadError } from './types';
@@ -52,6 +53,60 @@ function normalizeAlert(raw: unknown, path: string, issues: Issue[]): AlertSpec 
   return text !== undefined ? { required, text } : { required };
 }
 
+const ACTION_TARGETS = ['partner_suit', 'my_suit', 'agreed_suit'];
+const BID_SUITS = ['S', 'H', 'D', 'C', 'NT', 'partner_suit', 'my_suit', 'agreed_suit', 'unbid', 'cue'];
+
+function normalizeAction(raw: unknown, path: string, issues: Issue[]): RuleAction | null {
+  const obj = asRecord(raw);
+  if (!obj) {
+    issues.push({ code: 'ACTION_INVALID', severity: 'error', path, message: 'action 必须是对象' });
+    return null;
+  }
+  const kind = obj.kind;
+  const checkLevel = (v: unknown): boolean => v === undefined || (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 7);
+  if (kind === 'raise') {
+    const target = obj.target;
+    if (target !== undefined && !ACTION_TARGETS.includes(String(target))) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.target`, message: `raise.target 非法：${String(target)}` });
+      return null;
+    }
+    if (!checkLevel(obj.level)) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.level`, message: 'raise.level 必须是 1-7 的整数' });
+      return null;
+    }
+    return { kind: 'raise', ...(target !== undefined ? { target: target as ActionTarget } : {}), ...(obj.level !== undefined ? { level: obj.level as number } : {}) };
+  }
+  if (kind === 'bid') {
+    if (typeof obj.suit !== 'string' || !BID_SUITS.includes(obj.suit)) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.suit`, message: `bid.suit 非法：${String(obj.suit)}` });
+      return null;
+    }
+    if (!checkLevel(obj.level)) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.level`, message: 'bid.level 必须是 1-7 的整数' });
+      return null;
+    }
+    return { kind: 'bid', suit: obj.suit as Extract<RuleAction, { kind: 'bid' }>['suit'], ...(obj.level !== undefined ? { level: obj.level as number } : {}) };
+  }
+  if (kind === 'cheapest') {
+    let strains: Array<Suit | 'NT'> | undefined;
+    if (obj.strains !== undefined) {
+      if (!Array.isArray(obj.strains) || obj.strains.some((x) => !['S', 'H', 'D', 'C', 'NT'].includes(String(x)))) {
+        issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.strains`, message: 'cheapest.strains 非法' });
+        return null;
+      }
+      strains = obj.strains as Array<Suit | 'NT'>;
+    }
+    if (!(obj.minLevel === undefined || (typeof obj.minLevel === 'number' && Number.isInteger(obj.minLevel) && obj.minLevel >= 1 && obj.minLevel <= 7))) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.minLevel`, message: 'cheapest.minLevel 必须是 1-7 的整数' });
+      return null;
+    }
+    return { kind: 'cheapest', ...(strains ? { strains } : {}), ...(obj.minLevel !== undefined ? { minLevel: obj.minLevel as number } : {}) };
+  }
+  if (kind === 'cue') return { kind: 'cue' };
+  issues.push({ code: 'ACTION_INVALID', severity: 'error', path: `${path}.kind`, message: `未知 action.kind：${String(kind)}` });
+  return null;
+}
+
 function normalizeDenies(raw: unknown, path: string, issues: Issue[]): DenySpec[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw)) {
@@ -94,8 +149,17 @@ export function normalizeSystemDoc(input: unknown): SystemDoc {
     const r = asRecord(ruleRaw);
     if (!r) throw new SystemFormatError(`${path} 不是对象`);
     if (typeof r.id !== 'string' || !r.id) throw new SystemFormatError(`${path} 缺少 id`);
-    if (typeof r.call !== 'string') throw new SystemFormatError(`${path} 缺少 call`);
-    const rule: SysRule = { id: r.id, call: r.call as Call };
+    const hasCall = typeof r.call === 'string';
+    const hasAction = r.action !== undefined;
+    if (hasCall === hasAction) {
+      issues.push({ code: 'ACTION_INVALID', severity: 'error', path, message: '规则必须且只能提供 call 或 action 之一' });
+    }
+    const rule: SysRule = { id: r.id };
+    if (hasCall) rule.call = r.call as Call;
+    if (hasAction) {
+      const action = normalizeAction(r.action, `${path}.action`, issues);
+      if (action) rule.action = action;
+    }
     if (r.priority !== undefined) {
       if (typeof r.priority !== 'number' || !Number.isInteger(r.priority)) issues.push({ code: 'INVALID_PRIORITY', severity: 'error', path: `${path}.priority`, message: 'priority 必须是整数' });
       else rule.priority = r.priority;
@@ -140,6 +204,14 @@ export function normalizeSystemDoc(input: unknown): SystemDoc {
         pattern: st.pattern,
         rules: st.rules.map((rule, j) => normalizeRule(rule, `${p}.rules[${j}]`)),
       };
+      if (st.when !== undefined) state.when = st.when as CallFacts;
+      if (st.priority !== undefined) {
+        if (typeof st.priority !== 'number' || !Number.isInteger(st.priority)) {
+          issues.push({ code: 'INVALID_PRIORITY', severity: 'error', path: `${p}.priority`, message: 'state.priority 必须是整数' });
+        } else {
+          state.priority = st.priority;
+        }
+      }
       if (typeof st.description === 'string') state.description = st.description;
       if (st.coverage === 'exhaustive' || st.coverage === 'partial') state.coverage = st.coverage;
       return state;
@@ -198,6 +270,7 @@ export function normalizeSystemDoc(input: unknown): SystemDoc {
         name: typeof obj.name === 'string' && obj.name ? obj.name : id,
         enabled: obj.enabled === undefined ? true : Boolean(obj.enabled),
         ...(typeof obj.description === 'string' ? { description: obj.description } : {}),
+        ...(obj.fallback === 'none' ? { fallback: 'none' as const } : obj.fallback === 'rules' ? { fallback: 'rules' as const } : {}),
       };
     }
   }
@@ -249,7 +322,7 @@ function walkConstraintShapes(c: Constraint, path: string, issues: Issue[]): voi
   switch (c.kind) {
     case 'shape':
       try {
-        parseShape(c.pattern);
+        compileShape(c.pattern);
       } catch (error) {
         issues.push({ code: 'INVALID_CONSTRAINT', severity: 'error', path, message: error instanceof Error ? error.message : String(error) });
       }
@@ -370,6 +443,24 @@ function detectTemplateCycles(doc: SystemDoc): string[][] {
   return cycles;
 }
 
+function checkFactKeys(when: CallFacts, path: string, issues: Issue[], stateId?: string, ruleId?: string): void {
+  const known = new Set(FACT_KEYS);
+  const walk = (w: CallFacts, p: string): void => {
+    for (const [k, v] of Object.entries(w)) {
+      if (v === undefined) continue;
+      if (!known.has(k)) {
+        issues.push({ code: 'UNKNOWN_FACT_KEY', severity: 'error', path: `${p}.${k}`, message: `when 使用了未知事实键：${k}`, ...(stateId ? { stateId } : {}), ...(ruleId ? { ruleId } : {}) });
+      }
+      if (k === 'all' || k === 'any') {
+        if (Array.isArray(v)) v.forEach((sub, i) => walk(sub as CallFacts, `${p}.${k}[${i}]`));
+      } else if (k === 'not') {
+        if (v && typeof v === 'object') walk(v as CallFacts, `${p}.not`);
+      }
+    }
+  };
+  walk(when, path);
+}
+
 /** 结构校验（L04 §7）：不依赖求解器，编辑器/加载前可跑 */
 export function validateSystem(docInput: SystemDoc): ValidationReport {
   const issues: Issue[] = [];
@@ -412,10 +503,13 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
   stateCount = allStates.length;
   const knownStateIds = new Set(allStates.map((s) => s.state.id));
 
+  const patternTokens = (alt: { tokens: Array<{ kind: string; call?: string }> }) => alt.tokens.map((token) => (token.kind === 'any' ? '*' : token.call ?? '*'));
+
   for (const { state, path, template } of allStates) {
     if (allStateIds.has(state.id)) add({ code: 'DUPLICATE_STATE_ID', severity: 'error', path, message: `state id 重复：${state.id}`, stateId: state.id });
     allStateIds.add(state.id);
     if (state.rules.length === 0) add({ code: 'EMPTY_STATE', severity: 'warn', path, message: `状态 ${state.id} 没有规则`, stateId: state.id });
+    if (state.when) checkFactKeys(state.when, `${path}.when`, issues, state.id);
     const cp = compilePattern(state.pattern);
     if (!cp) {
       const trimmed = state.pattern.trim();
@@ -432,9 +526,13 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
       ruleCount += 1;
       if (allRuleIds.has(rule.id)) add({ code: 'DUPLICATE_RULE_ID', severity: 'error', path: `${path}.rules(${rule.id})`, message: `rule id 重复：${rule.id}`, stateId: state.id, ruleId: rule.id });
       allRuleIds.add(rule.id);
-      if (!(ALL_CALLS as readonly string[]).includes(rule.call)) {
+      if (rule.call !== undefined && !(ALL_CALLS as readonly string[]).includes(rule.call)) {
         add({ code: 'INVALID_CALL', severity: 'error', path: `${path}.rules(${rule.id}).call`, message: `非法叫品：${String(rule.call)}`, stateId: state.id, ruleId: rule.id });
       }
+      if (rule.action && (rule.children?.length ?? 0) > 0) {
+        add({ code: 'ACTION_CHILDREN_UNSUPPORTED', severity: 'error', path: `${path}.rules(${rule.id}).children`, message: 'action 规则不允许声明 children（后续由带守卫的后缀状态承接）', stateId: state.id, ruleId: rule.id });
+      }
+      if (rule.when) checkFactKeys(rule.when, `${path}.rules(${rule.id}).when`, issues, state.id, rule.id);
       if (rule.priority === undefined) add({ code: 'DEFAULT_PRIORITY', severity: 'warn', path: `${path}.rules(${rule.id})`, message: '规则未写 priority，按 0 处理', stateId: state.id, ruleId: rule.id });
       const priority = rule.priority ?? 0;
       if (rule.requires) {
@@ -465,8 +563,10 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
       }
       if (!rule.explain) add({ code: 'MISSING_EXPLAIN', severity: 'warn', path: `${path}.rules(${rule.id}).explain`, message: '规则缺少 explain（引擎将自动拼）', stateId: state.id, ruleId: rule.id });
       if (rule.establishes?.agreedSuit === 'bid') {
-        const bid = parseBid(rule.call);
-        if (!bid || bid.denom === 'NT') add({ code: 'AGREED_SUIT_ON_NT', severity: 'error', path: `${path}.rules(${rule.id}).establishes`, message: 'agreedSuit:"bid" 不能用于 NT 叫品', stateId: state.id, ruleId: rule.id });
+        const bid = rule.call ? parseBid(rule.call) : null;
+        if (!bid || bid.denom === 'NT') {
+          if (rule.call) add({ code: 'AGREED_SUIT_ON_NT', severity: 'error', path: `${path}.rules(${rule.id}).establishes`, message: 'agreedSuit:"bid" 不能用于 NT 叫品', stateId: state.id, ruleId: rule.id });
+        }
       }
       for (const field of ['asking', 'answers'] as const) {
         const id = rule.establishes?.[field];
@@ -488,7 +588,7 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
       }
       const key = `${priority}|${JSON.stringify(rule.when ?? null)}|${JSON.stringify(rule.requires ?? null)}`;
       const entry = samePriority.get(key) ?? { calls: new Set<string>(), ruleIds: [] };
-      entry.calls.add(rule.call);
+      entry.calls.add(rule.call ?? `action:${JSON.stringify(rule.action)}`);
       entry.ruleIds.push(rule.id);
       samePriority.set(key, entry);
     }
@@ -497,24 +597,49 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
         add({ code: 'CONFLICTING_RULES', severity: 'error', path, message: `同状态同优先级且条件相同的规则叫出不同叫品：${entry.ruleIds.join(', ')}`, stateId: state.id });
       }
     }
-    // 子 state pattern 前缀校验（简单 token 序列；仅对无 alternation 的编译首项）
+    // 约定关闭替代矩阵：带 convention 的规则必须有同叫品非约定规则或 convention_disabled 守卫，或约定声明 fallback:'none'
+    const stateRules = state.rules;
+    for (const rule of stateRules) {
+      if (!rule.convention) continue;
+      const conv = doc.conventions[rule.convention];
+      if (conv?.fallback === 'none') continue;
+      const notice = (r: SysRule) => {
+        if (r.convention) return false;
+        if (rule.call !== undefined) return r.call === rule.call;
+        return JSON.stringify(r.action) === JSON.stringify(rule.action);
+      };
+      const hasAlternative = stateRules.some((r) => r.id !== rule.id && notice(r) && (!r.when || true));
+      const hasDisabledGuard = state.rules.some((r) => {
+        const cd = r.when?.convention_disabled;
+        const ids = cd === undefined ? [] : Array.isArray(cd) ? cd : [cd];
+        return ids.includes(rule.convention!) && (r.convention === undefined);
+      });
+      if (!hasAlternative && !hasDisabledGuard) {
+        add({ code: 'CONVENTION_NO_ALTERNATIVE', severity: 'error', path: `${path}.rules(${rule.id}).convention`, message: `约定规则 ${rule.id}（${rule.convention} 叫品 ${String(rule.call ?? JSON.stringify(rule.action))}）关闭后无自然替代（补非约定同叫品规则、convention_disabled 守卫，或声明 conventions.${rule.convention}.fallback='none'）`, stateId: state.id, ruleId: rule.id });
+      }
+    }
+    // 子 state pattern 前缀校验。父/子都可能含 (2C|2D) 这类展开，任一展开能接上即视为匹配。
     if (cp) {
       for (const rule of state.rules) {
+        if (!rule.call) continue;
         for (const child of rule.children ?? []) {
           if (child.startsWith('@')) continue;
           const target = allStates.find((s) => s.state.id === child);
           if (!target) continue;
-          const parentAlt = cp.alternatives[0];
-          if (!parentAlt || parentAlt.quantifier) continue;
-          const parentTokens = parentAlt.tokens.map((t) => (t.kind === 'any' ? '*' : t.call));
           const childCp = compilePattern(target.state.pattern);
-          const childAlt = childCp?.alternatives[0];
-          if (!childAlt || childAlt.quantifier || !parentAlt.anchored || !childAlt.anchored) continue;
-          const childTokens = childAlt.tokens.map((t) => (t.kind === 'any' ? '*' : t.call));
-          const expectedPrefix = [...parentTokens, rule.call];
-          const prefixOk = expectedPrefix.every((tok, i) => childTokens[i] === tok || childTokens[i] === '*');
-          if (!prefixOk) {
-            add({ code: 'CHILD_PATTERN_MISMATCH', severity: 'warn', path: `${path}.rules(${rule.id}).children`, message: `子状态 ${child} 的 pattern 未以「${expectedPrefix.join(' - ')}」开头`, stateId: state.id, ruleId: rule.id });
+          if (!childCp) continue;
+          const parentAlts = cp.alternatives.filter((alt) => alt.anchored && !alt.quantifier);
+          const childAlts = childCp.alternatives.filter((alt) => alt.anchored && !alt.quantifier);
+          if (parentAlts.length === 0 || childAlts.length === 0) continue;
+          const matched = parentAlts.some((parentAlt) => {
+            const expected = [...patternTokens(parentAlt), rule.call];
+            return childAlts.some((childAlt) => {
+              const actual = patternTokens(childAlt);
+              return expected.every((tok, i) => actual[i] === tok || actual[i] === '*');
+            });
+          });
+          if (!matched) {
+            add({ code: 'CHILD_PATTERN_MISMATCH', severity: 'warn', path: `${path}.rules(${rule.id}).children`, message: `子状态 ${child} 的 pattern「${target.state.pattern}」接不上「${state.pattern}」之后的 ${rule.call}`, stateId: state.id, ruleId: rule.id });
           }
         }
       }
@@ -539,8 +664,76 @@ export function validateSystem(docInput: SystemDoc): ValidationReport {
   };
   for (const name of refGraph.keys()) dfsRef(name, []);
 
+  // 状态 v2 静态歧义检查：两个状态存在可重叠的 alt 且取得相同特异性、且 priority 相同
+  {
+    type AltSig = { anchored: boolean; len: number; literalCount: number; sets: Array<Set<string> | null> };
+    const sigsOf = (state: SysState): AltSig[] => {
+      const cp = compilePattern(state.pattern);
+      if (!cp) return [];
+      return cp.alternatives.filter((a) => !a.quantifier).map((alt) => ({
+        anchored: alt.anchored,
+        len: alt.tokens.length,
+        literalCount: alt.literalCount,
+        sets: alt.tokens.map((t) => (t.kind === 'any' ? null : new Set([t.call!]))),
+      }));
+    };
+    const altOverlaps = (a: AltSig, b: AltSig): boolean => {
+      if (a.anchored !== b.anchored || a.len !== b.len) return false;
+      for (let i = 0; i < a.len; i += 1) {
+        const sa = a.sets[i];
+        const sb = b.sets[i];
+        if (!sa || !sb) continue;
+        let ok = false;
+        for (const c of sa) if (sb.has(c)) { ok = true; break; }
+        if (!ok) return false;
+      }
+      return true;
+    };
+    const overlapPairs = new Set<string>();
+    const stateAltSigs = allStates.map(({ state }) => ({ state, sigs: sigsOf(state) }));
+    for (let i = 0; i < stateAltSigs.length; i += 1) {
+      for (let j = i + 1; j < stateAltSigs.length; j += 1) {
+        const A = stateAltSigs[i]!;
+        const B = stateAltSigs[j]!;
+        const pa = A.state.priority ?? 0;
+        const pb = B.state.priority ?? 0;
+        if (pa !== pb) continue;
+        for (const sa of A.sigs) {
+          for (const sb of B.sigs) {
+            if (!altOverlaps(sa, sb)) continue;
+            const specA = (sa.anchored ? 1000 : 0) + sa.literalCount * 10 + sa.len;
+            const specB = (sb.anchored ? 1000 : 0) + sb.literalCount * 10 + sb.len;
+            if (specA !== specB) continue;
+            const key = [A.state.id, B.state.id].sort().join('~');
+            if (overlapPairs.has(key)) continue;
+            overlapPairs.add(key);
+            add({
+              code: 'POTENTIAL_STATE_AMBIGUITY',
+              severity: 'error',
+              path: `states(${A.state.id},${B.state.id})`,
+              message: `状态 ${A.state.id} 与 ${B.state.id} 可能以相同特异性 ${specA} 同时命中（priority 均为 ${pa}），请用 state.when 守卫或不同 priority 区分`,
+              stateId: A.state.id,
+            });
+          }
+        }
+      }
+    }
+  }
+
   if (stateCount > MAX_STATES || ruleCount > MAX_RULES) {
     add({ code: 'SYSTEM_TOO_LARGE', severity: 'error', path: '', message: `体系过大：${stateCount} states / ${ruleCount} rules` });
+  }
+
+  // 形式化 L0：静态规则合法性（规则叫品必须高于状态分支最高叫；证明不了的保守跳过）
+  for (const bad of findIllegalStaticRuleCalls(doc)) {
+    add({
+      code: 'RULE_CALL_ILLEGAL',
+      severity: 'error',
+      path: `states(${bad.stateId}).rules(${bad.ruleId}).call`,
+      message: bad.reason,
+      stateId: bad.stateId,
+      ruleId: bad.ruleId,
+    });
   }
 
   const errors = issues.filter((i) => i.severity === 'error');
@@ -666,10 +859,13 @@ export function resolveContext(
   auction: readonly Call[],
   dealer: 'N' | 'E' | 'S' | 'W',
   seat: 'N' | 'E' | 'S' | 'W',
+  opts?: { sideState?: import('./types').SideState; facts?: CallFacts },
 ): ResolvedContext | null {
   const matchKey = matchKeyOf(auction);
-  let bestSpec = -1;
-  let winners: LoadedState[] = [];
+  const facts = opts?.facts ?? computeCallFacts({ auction, dealer, seat, system: loaded, sideState: opts?.sideState });
+  const whenOpts = { isConventionEnabled: loaded.isConventionEnabled, config: loaded.config };
+  interface Cand { state: LoadedState; spec: number; priority: number }
+  const candidates: Cand[] = [];
   for (const state of loaded.states) {
     let stateSpec: number | null = null;
     for (const cp of state.compiled) {
@@ -677,19 +873,24 @@ export function resolveContext(
       if (spec !== null && (stateSpec === null || spec > stateSpec)) stateSpec = spec;
     }
     if (stateSpec === null) continue;
-    if (stateSpec > bestSpec) {
-      bestSpec = stateSpec;
-      winners = [state];
-    } else if (stateSpec === bestSpec) {
-      winners.push(state);
-    }
+    if (state.state.when && !evaluateWhen(state.state.when, facts, whenOpts).ok) continue;
+    candidates.push({ state, spec: stateSpec, priority: state.state.priority ?? 0 });
   }
-  if (winners.length === 0) return null;
-  const unique = [...new Map(winners.map((s) => [s.id, s])).values()];
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.spec - a.spec || b.priority - a.priority);
+  const best = candidates[0]!;
+  const winners = candidates.filter((c) => c.spec === best.spec && c.priority === best.priority);
+  const unique = [...new Map(winners.map((c) => [c.state.id, c.state])).values()];
   if (unique.length > 1) throw new AmbiguousContextError(unique.map((s) => s.id), [...auction]);
-  const state = unique[0]!;
-  const facts = computeCallFacts({ auction, dealer, seat, system: loaded });
-  return { state, alternatives: [state], stateKey: stateKeyOf(auction, dealer), facts };
+  const state = best.state;
+  const alternatives = [...new Map(candidates.map((c) => [c.state.id, c.state])).values()];
+  return {
+    state,
+    alternatives,
+    stateKey: stateKeyOf(auction, dealer),
+    facts,
+    trace: { patternSpecificity: best.spec, statePriority: best.priority },
+  };
 }
 
 void _computeCallFacts;

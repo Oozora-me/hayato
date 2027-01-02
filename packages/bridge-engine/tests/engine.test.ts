@@ -53,14 +53,14 @@ describe('opening & 1NT response', () => {
     system, auction, dealer: 'N', vulnerability: 'None', seat, hand, knowledge: emptyKnowledge(),
   });
 
-  it('opens 1NT with balanced 15-17 and no 5-card major', () => {
+  it('opens 1NT with balanced 15-17, including 5332 with a 5-card major', () => {
     const d = chooseBid(openingReq(deal1.N));
     expect(d.call).toBe('1NT');
     expect(d.mode).toBe('hard');
     expect(d.ruleId).toBe('r_open_1nt');
     expect(d.alert).toBeNull();
     expect(d.inference.added.some((e) => e.source === 'rule' && !e.strength)).toBe(true);
-    expect(d.inference.added.some((e) => e.source === 'rule' && e.strength === 'strong')).toBe(true);
+    expect(d.inference.added.some((e) => e.text === '5 张以上高花')).toBe(false);
     expect(d.inference.derivedDenies.map((x) => x.fromRule)).toEqual(expect.arrayContaining(['r_open_2c_strong', 'r_open_2nt']));
   });
 
@@ -112,12 +112,21 @@ describe('opening & 1NT response', () => {
     expect(d.ruleId).toBe('r_oc_1s_2h');
   });
 
-  it('falls back to Pass (marked) when no rule matches', () => {
+  it('falls back to Pass (marked) when no rule matches (soft score below floor)', () => {
+    // 用最小体系隔离验证 fallback：唯一规则要求 30-37 点，5 点手牌软分低于候选底线
+    const tiny: SystemDoc = normalizeSystemDoc({
+      schemaVersion: 1, id: 'fallback-only', name: 'FallbackOnly', version: 1, config: {}, conventions: {},
+      trees: [{ id: 'main', states: [{ id: 'open', pattern: '?', rules: [
+        { id: 'r_big', priority: 10, call: '7NT', requires: { kind: 'hcp', min: 30, max: 37 }, explain: '30+' },
+      ] }] }],
+    });
+    const loaded = loadSystem(tiny);
     const deal = makeDeal({ N: 'KQ4.AJ3.KQ42.Q95', E: 'J73.T42.95.JT842' });
-    const d = chooseBid({ system, auction: ['1S', '2C'], dealer: 'N', vulnerability: 'None', seat: 'S', hand: deal.S, knowledge: emptyKnowledge() });
+    const d = chooseBid({ system: loaded, auction: [], dealer: 'N', vulnerability: 'None', seat: 'N', hand: parseHand('98765.98765.98.2'), knowledge: emptyKnowledge() });
     expect(d.mode).toBe('fallback');
     expect(d.call).toBe('P');
     expect(d.ruleId).toBeNull();
+    void deal;
   });
 
   it('throws SystemConflictError when same priority rules collide', () => {
@@ -146,7 +155,9 @@ describe('session', () => {
     expect(s.state.decisions[1]?.explain).toContain('自动 Pass');
     s = s.apply('2C');
     expect(s.state.decisions[2]?.seat).toBe('S');
-    expect(s.state.knowledge.bySeat.S.shows.length).toBe(0);
+    expect(s.state.decisions[2]?.ruleId).toBe('r_nt_2c_stayman');
+    expect(s.state.knowledge.bySeat.S.shows.length).toBeGreaterThan(0);
+    expect(s.state.knowledge.bySeat.S.shows.some((e) => e.ruleId === 'r_nt_2c_stayman')).toBe(true);
     const beforeUndo = s.state.calls;
     s = s.autoCall(); // W 自动 Pass
     s = s.autoCall(); // N 答叫

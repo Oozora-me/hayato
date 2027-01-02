@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T01:55:18.268Z",
+  "system": {
+    "id": "two-over-one-gf",
+    "name": "2/1 Game Forcing",
+    "version": 29,
+    "mainStates": 207,
+    "sharedStates": 6,
+    "rules": 1167,
+    "conventions": 14,
+    "conventionsEnabled": 10
+  },
+  "golden": {
+    "passed": 6,
+    "total": 6,
+    "failed": 0,
+    "modeCounts": {
+      "hard": 63
+    },
+    "coveredRules": 29,
+    "uncoveredRules": 1138
+  },
+  "bridgeBidder": {
+    "total": 557,
+    "pass": 407,
+    "passRate": 0.7307001795332136,
+    "fallback": 8,
+    "fallbackRate": 0.01436265709156194,
+    "errors": 0,
+    "degraded": 3,
+    "modeCounts": {
+      "hard": 546,
+      "soft": 3,
+      "fallback": 8
+    },
+    "byKind": {
+      "NO_RULE_FOR_ACCEPTED": 87,
+      "PRIORITY_BEAT": 51,
+      "CONVENTION_DISABLED": 11,
+      "SOFT_CHOSEN": 1
+    },
+    "byFile": [
+      {
+        "file": "blind_review_2468",
+        "total": 39,
+        "pass": 26,
+        "passRate": 0.6666666666666666
+      },
+      {
+        "file": "blind_review_31337",
+        "total": 29,
+        "pass": 21,
+        "passRate": 0.7241379310344828
+      },
+      {
+        "file": "blind_review_4242",
+        "total": 36,
+        "pass": 25,
+        "passRate": 0.6944444444444444
+      },
+      {
+        "file": "blind_review_7777",
+        "total": 64,
+        "pass": 33,
+        "passRate": 0.515625
+      },
+      {
+        "file": "blind_review_8080",
+        "total": 20,
+        "pass": 17,
+        "passRate": 0.85
+      },
+      {
+        "file": "blind_review_9001",
+        "total": 60,
+        "pass": 29,
+        "passRate": 0.48333333333333334
+      },
+      {
+        "file": "competitive",
+        "total": 30,
+        "pass": 28,
+        "passRate": 0.9333333333333333
+      },
+      {
+        "file": "fallback",
+        "total": 6,
+        "pass": 4,
+        "passRate": 0.6666666666666666
+      },
+      {
+        "file": "harvested",
+        "total": 121,
+        "pass": 85,
+        "passRate": 0.7024793388429752
+      },
+      {
+        "file": "nt_structure",
+        "total": 31,
+        "pass": 31,
+        "passRate": 1
+      },
+      {
+        "file": "openings",
+        "total": 31,
+        "pass": 29,
+        "passRate": 0.9354838709677419
+      },
+      {
+        "file": "rebids",
+        "total": 31,
+        "pass": 29,
+        "passRate": 0.9354838709677419
+      },
+      {
+        "file": "responses_major",
+        "total": 20,
+        "pass": 17,
+        "passRate": 0.85
+      },
+      {
+        "file": "responses_minor",
+        "total": 12,
+        "pass": 12,
+        "passRate": 1
+      },
+      {
+        "file": "slam_rkc",
+        "total": 8,
+        "pass": 3,
+        "passRate": 0.375
+      },
+      {
+        "file": "support_double",
+        "total": 14,
+        "pass": 13,
+        "passRate": 0.9285714285714286
+      },
+      {
+        "file": "weak_two_responses",
+        "total": 5,
+        "pass": 5,
+        "passRate": 1
+      }
+    ],
+    "allConventions": {
+      "pass": 410,
+      "passRate": 0.7360861759425493,
+      "fallback": 1,
+      "fallbackRate": 0.0017953321364452424,
+      "errors": 0,
+      "degraded": 3,
+      "modeCounts": {
+        "hard": 553,
+        "soft": 3,
+        "fallback": 1
+      },
+      "byKind": {
+        "NO_RULE_FOR_ACCEPTED": 87,
+        "PRIORITY_BEAT": 59,
+        "SOFT_CHOSEN": 1
+      }
+    }
+  },
+  "selfPlay": {
+    "deals": 120,
+    "decisions": 1405,
+    "fallbacks": 2,
+    "fallbackRate": 0.0014234875444839859,
+    "noStateFallbacks": 0,
+    "noStateShareOfFallback": 0,
+    "degraded": 10,
+    "modeCounts": {
+      "hard": 1390,
+      "soft": 10,
+      "semantic": 3,
+      "fallback": 2
+    },
+    "errors": 0
+  },
+  "perf": {
+    "loadSystemMs": 16.14,
+    "chooseBidMs": 0.373,
+    "dealMs": 0.54,
+    "dealAttemptsAvg": 10
+  }
+}

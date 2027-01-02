@@ -113,3 +113,12 @@ describe('dealConstrained', () => {
     void (null as unknown as Deal);
   });
 });
+
+describe('dead options cleanup (需求 D28)', () => {
+  it('preferBalanced 不再作为死配置被接受（显式拒绝并提示已移除）', () => {
+    expect(() => validateDealSpec({
+      dealer: 'N', vulnerability: 'None', seed: 'a', preferBalanced: true,
+    } as never)).toThrowError(/preferBalanced/);
+  });
+});
+

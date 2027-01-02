@@ -152,4 +152,24 @@ describe('node adapter with injected loader', () => {
     expect(solver.ddTableSync!(fullDeal, 'S', 'NS').tricks.D.E).toBe(2);
     await expect(createNodeSolver({ loader: async () => { throw new Error('missing'); } })).rejects.toMatchObject({ code: 'SOLVER_UNAVAILABLE' });
   });
+
+  it('D28/D36: ddAllTricks returns declarer tricks for each opening lead', async () => {
+    const solver = await createNodeSolver({
+      loader: async () => ({
+        loadDds: async () => ({ ready: true }),
+        Dds: class {
+          CalcDDTablePBN() { return { resTable: rawTable }; }
+          DealerPar() { return { score: 620, contracts: ['4S-NS'] }; }
+          SolveBoardPBN(deal: { trump: number; first: number }) {
+            expect(deal.trump).toBe(0);
+            expect(deal.first).toBe(3);
+            return { cards: 2, suit: [0, 1], rank: [14, 13], equals: [0, 0], score: [4, 3] };
+          }
+        },
+      }),
+    });
+    const leads = solver.ddAllTricksSync!(fullDeal, 'S', 'W');
+    expect(leads.SA).toBe(9);
+    expect(leads.HK).toBe(10);
+  });
 });

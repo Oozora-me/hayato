@@ -32,9 +32,10 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ slug: str
   try {
     const id = numericId(slug);
     const text = await request.text();
-    if (text.length > 256 * 1024) return NextResponse.json({ error: '请求体过大', code: 'PAYLOAD_TOO_LARGE' }, { status: 413 });
-    const body = JSON.parse(text) as { name?: string; description?: string; definition?: unknown; isPublic?: boolean };
-    const patch: { name?: string; description?: string; definition?: unknown; isPublic?: boolean } = {};
+    // 体系定义 JSON 随规则增长已超过 256KB（v26 约 805KB），放宽到 4MB 避免正常保存/切换约定被 413
+    if (text.length > 4 * 1024 * 1024) return NextResponse.json({ error: '请求体过大', code: 'PAYLOAD_TOO_LARGE' }, { status: 413 });
+    const body = JSON.parse(text) as Parameters<typeof updateSystem>[2];
+    const patch: Parameters<typeof updateSystem>[2] = { expectedVersion: body.expectedVersion };
     if (body.name !== undefined) {
       if (typeof body.name !== 'string' || body.name.trim().length === 0 || body.name.trim().length > 60) throw new PracticeSystemError('VALIDATION_FAILED', 'name 需为 1-60 字符', 400);
       patch.name = body.name.trim();

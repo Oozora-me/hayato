@@ -1,0 +1,1009 @@
+{
+  "summary": {
+    "generatedAt": "2027-01-01T13:18:39.338Z",
+    "categories": 6,
+    "classes": 38,
+    "perClass": 100,
+    "requestedDeals": 3800,
+    "generatedDeals": 3800,
+    "failedDeals": 0,
+    "invalidDeals": 0,
+    "noOpponentErrors": 0,
+    "withOpponentErrors": 0,
+    "noOpponentFallback": 2426,
+    "withOpponentFallback": 24174,
+    "noOpponentCalls": 33592,
+    "withOpponentCalls": 40177,
+    "ms": 11911
+  },
+  "reports": [
+    {
+      "category": "无将牌型",
+      "preset": "s-15-17-balanced",
+      "label": "南家 15-17 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 55,
+        "calls": 940,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 696,
+        "calls": 1105,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 367
+    },
+    {
+      "category": "无将牌型",
+      "preset": "n-15-17-balanced",
+      "label": "北家 15-17 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 62,
+        "calls": 812,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 594,
+        "calls": 902,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 240
+    },
+    {
+      "category": "无将牌型",
+      "preset": "s-12-14-balanced",
+      "label": "南家 12-14 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 86,
+        "calls": 974,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 762,
+        "calls": 1201,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 248
+    },
+    {
+      "category": "无将牌型",
+      "preset": "s-20-21-balanced",
+      "label": "南家 20-21 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 87,
+        "calls": 990,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 535,
+        "calls": 978,
+        "errorExamples": []
+      },
+      "avgAttempts": 72,
+      "ms": 1189
+    },
+    {
+      "category": "无将牌型",
+      "preset": "n-20-21-balanced",
+      "label": "北家 20-21 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 104,
+        "calls": 804,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 517,
+        "calls": 798,
+        "errorExamples": []
+      },
+      "avgAttempts": 118,
+      "ms": 1430
+    },
+    {
+      "category": "无将牌型",
+      "preset": "s-5332-balanced",
+      "label": "南家 15-17 点 5-3-3-2",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 47,
+        "calls": 942,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 618,
+        "calls": 1083,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 405
+    },
+    {
+      "category": "无将牌型",
+      "preset": "s-18-19-balanced",
+      "label": "南家 18-19 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 80,
+        "calls": 954,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 709,
+        "calls": 1194,
+        "errorExamples": []
+      },
+      "avgAttempts": 15,
+      "ms": 717
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-1s-opening",
+      "label": "南家 12-21 点 5+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 55,
+        "calls": 938,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 607,
+        "calls": 1043,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 175
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-1h-opening",
+      "label": "南家 12-21 点 5+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 51,
+        "calls": 928,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 673,
+        "calls": 1135,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 181
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "n-1s-opening",
+      "label": "北家 12-21 点 5+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 55,
+        "calls": 846,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 589,
+        "calls": 923,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 143
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "n-1h-opening",
+      "label": "北家 12-21 点 5+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 81,
+        "calls": 836,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 631,
+        "calls": 1042,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 147
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-1d-opening",
+      "label": "南家 12-21 点 5+ 方块",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 88,
+        "calls": 996,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 597,
+        "calls": 1063,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 205
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-1c-opening",
+      "label": "南家 12-21 点 3+ 梅花",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 76,
+        "calls": 938,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 690,
+        "calls": 1110,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 164
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-weak-two-h",
+      "label": "南家 6-10 点 6+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 95,
+        "calls": 856,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 586,
+        "calls": 919,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 206
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-weak-two-s",
+      "label": "南家 6-10 点 6+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 88,
+        "calls": 874,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 616,
+        "calls": 981,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 225
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-1nt-response",
+      "label": "南家 6-10 点 无 5 张高花",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 49,
+        "calls": 646,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 635,
+        "calls": 1009,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 141
+    },
+    {
+      "category": "开叫与应叫",
+      "preset": "s-two-over-one",
+      "label": "南家 13+ 点 5+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 49,
+        "calls": 924,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 635,
+        "calls": 1092,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 209
+    },
+    {
+      "category": "争叫与防守",
+      "preset": "e-1s-overcall",
+      "label": "东家 10-16 点 5+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 54,
+        "calls": 708,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 643,
+        "calls": 1036,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 169
+    },
+    {
+      "category": "争叫与防守",
+      "preset": "w-1h-overcall",
+      "label": "西家 10-16 点 5+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 54,
+        "calls": 688,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 623,
+        "calls": 1015,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 169
+    },
+    {
+      "category": "争叫与防守",
+      "preset": "e-weak-two-d",
+      "label": "东家 6-10 点 6+ 方块",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 45,
+        "calls": 792,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 519,
+        "calls": 841,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 204
+    },
+    {
+      "category": "争叫与防守",
+      "preset": "e-15-18-balanced",
+      "label": "东家 15-18 点均型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 22,
+        "calls": 522,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 666,
+        "calls": 1018,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 248
+    },
+    {
+      "category": "争叫与防守",
+      "preset": "w-six-spades",
+      "label": "西家 6-10 点 6+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 73,
+        "calls": 848,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 640,
+        "calls": 1037,
+        "errorExamples": []
+      },
+      "avgAttempts": 3,
+      "ms": 231
+    },
+    {
+      "category": "强牌与满贯",
+      "preset": "s-2c-strong",
+      "label": "南家 22 点以上强牌",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 13,
+        "calls": 1616,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 671,
+        "calls": 1442,
+        "errorExamples": []
+      },
+      "avgAttempts": 128,
+      "ms": 572
+    },
+    {
+      "category": "强牌与满贯",
+      "preset": "n-2c-strong",
+      "label": "北家 22 点以上强牌",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 3,
+        "calls": 1434,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 645,
+        "calls": 1284,
+        "errorExamples": []
+      },
+      "avgAttempts": 187,
+      "ms": 588
+    },
+    {
+      "category": "强牌与满贯",
+      "preset": "s-strong-two-h",
+      "label": "南家 16-21 点 5+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 56,
+        "calls": 958,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 595,
+        "calls": 1113,
+        "errorExamples": []
+      },
+      "avgAttempts": 3,
+      "ms": 265
+    },
+    {
+      "category": "强牌与满贯",
+      "preset": "s-slam-interest",
+      "label": "南家 15+ 点 控制数 5+",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 73,
+        "calls": 962,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 652,
+        "calls": 1084,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 351
+    },
+    {
+      "category": "加叫与配合",
+      "preset": "s-limit-raise-h",
+      "label": "南家 10-12 点 3+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 84,
+        "calls": 906,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 681,
+        "calls": 1073,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 158
+    },
+    {
+      "category": "加叫与配合",
+      "preset": "s-weak-raise-h",
+      "label": "南家 5-9 点 3+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 50,
+        "calls": 686,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 701,
+        "calls": 1090,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 143
+    },
+    {
+      "category": "加叫与配合",
+      "preset": "s-game-raise-s",
+      "label": "南家 13+ 点 3+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 84,
+        "calls": 1040,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 669,
+        "calls": 1125,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 173
+    },
+    {
+      "category": "加叫与配合",
+      "preset": "s-negative-double",
+      "label": "南家 8-11 点 4+ 黑桃 4+ 红心",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 76,
+        "calls": 774,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 660,
+        "calls": 1055,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 181
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-two-suited-sh",
+      "label": "南家 黑桃+红心 5-5 双套",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 54,
+        "calls": 764,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 624,
+        "calls": 1036,
+        "errorExamples": []
+      },
+      "avgAttempts": 36,
+      "ms": 349
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-two-suited-minors",
+      "label": "南家 方块+梅花 5-5 双套",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 67,
+        "calls": 780,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 627,
+        "calls": 1027,
+        "errorExamples": []
+      },
+      "avgAttempts": 28,
+      "ms": 345
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-single-suited-s",
+      "label": "南家 6+ 黑桃单套",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 74,
+        "calls": 814,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 690,
+        "calls": 1108,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 170
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-seven-spades",
+      "label": "南家 7+ 黑桃",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 84,
+        "calls": 812,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 586,
+        "calls": 954,
+        "errorExamples": []
+      },
+      "avgAttempts": 33,
+      "ms": 315
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-shape-5431",
+      "label": "南家 5-4-3-1 牌型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 57,
+        "calls": 792,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 666,
+        "calls": 1063,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 182
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-shape-6421",
+      "label": "南家 6-4-2-1 牌型",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 57,
+        "calls": 796,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 613,
+        "calls": 1055,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 235
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-void-spade",
+      "label": "南家 黑桃单缺",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 65,
+        "calls": 828,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 689,
+        "calls": 1105,
+        "errorExamples": []
+      },
+      "avgAttempts": 0,
+      "ms": 177
+    },
+    {
+      "category": "畸形 / 牌型",
+      "preset": "s-void-diamond",
+      "label": "南家 方块缺门",
+      "requested": 100,
+      "generated": 100,
+      "failed": 0,
+      "invalid": 0,
+      "invalidExamples": [],
+      "noOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 73,
+        "calls": 874,
+        "errorExamples": []
+      },
+      "withOpponent": {
+        "ended": 100,
+        "errors": 0,
+        "fallback": 624,
+        "calls": 1038,
+        "errorExamples": []
+      },
+      "avgAttempts": 10,
+      "ms": 287
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Call, Seat, Vulnerability } from '@hayato/bridge-core';
-import { nextSeat, parseDealPbn } from '@hayato/bridge-core';
+import { isLegalAuction, nextSeat, parseDealPbn } from '@hayato/bridge-core';
 import { loadSystem, type LoadedSystem, type SystemDoc, type SystemOverrides } from '@hayato/bridge-system';
 import { createSession, type CallDecision, type CallMode } from '@hayato/bridge-engine';
 
@@ -20,6 +20,10 @@ export interface GoldenCase {
   vulnerability: Vulnerability;
   overrides?: SystemOverrides;
   deal: string;
+  /** 中途局面：先按顺序走完 prefix（仅校验合法性并加入叫牌序列），再逐步断言 expected */
+  prefix?: Call[];
+  /** true 时允许 expected 只覆盖到中途（不要求叫牌结束）；自动黄金用 */
+  stopAfter?: boolean;
   expected: GoldenStep[];
 }
 export interface GoldenFile {
@@ -43,6 +47,8 @@ export function loadGoldenFiles(dir: string): LoadedGoldenFile[] {
       if (entry.isDirectory()) walk(full);
       else if (entry.name.endsWith('.json')) {
         const data = JSON.parse(fs.readFileSync(full, 'utf8')) as GoldenFile;
+        // 黄金目录同时存放其他基准文件（如 flow-boards.json），只加载带 cases 的黄金文件
+        if (!data || !Array.isArray((data as GoldenFile).cases)) continue;
         out.push({ file: full, data });
       }
     }
@@ -81,6 +87,17 @@ export function runGoldenCase(doc: SystemDoc, caseDef: GoldenCase, file = ''): C
       system, deal: parsed.deal, dealer: caseDef.dealer, vulnerability: caseDef.vulnerability,
       userSeat: null, mode: 'selfplay', seed: caseDef.id,
     });
+    const prefix = caseDef.prefix ?? [];
+    if (prefix.length > 0) {
+      if (!isLegalAuction(prefix, caseDef.dealer)) {
+        return { file, id: caseDef.id, pass: false, steps: 0, failure: `prefix 不是合法叫牌序列：${prefix.join(' ')}` };
+      }
+      try {
+        for (const call of prefix) session = session.apply(call);
+      } catch (error) {
+        return { file, id: caseDef.id, pass: false, steps: 0, failure: `prefix 应用失败：${error instanceof Error ? error.message : String(error)}` };
+      }
+    }
     let matched = 0;
     for (let i = 0; i < caseDef.expected.length; i += 1) {
       const exp = caseDef.expected[i]!;
@@ -92,7 +109,7 @@ export function runGoldenCase(doc: SystemDoc, caseDef: GoldenCase, file = ''): C
       }
       session = session.autoCall();
       const got = session.state.decisions[session.state.decisions.length - 1]!;
-      const seat = nextSeat(caseDef.dealer, i);
+      const seat = nextSeat(caseDef.dealer, prefix.length + i);
       const problems: string[] = [];
       if (exp.seat && exp.seat !== got.seat) problems.push(`座位 ${got.seat} ≠ ${exp.seat}`);
       if (got.seat !== seat) problems.push(`轮次座位应为 ${seat}，实际 ${got.seat}`);
@@ -108,7 +125,7 @@ export function runGoldenCase(doc: SystemDoc, caseDef: GoldenCase, file = ''): C
       }
       matched += 1;
     }
-    if (!session.state.ended) {
+    if (!session.state.ended && !caseDef.stopAfter) {
       return { file, id: caseDef.id, pass: false, steps: matched, failure: '期望用例已结束，但叫牌仍在继续' };
     }
     return { file, id: caseDef.id, pass: true, steps: matched };

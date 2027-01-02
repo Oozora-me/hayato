@@ -1,5 +1,8 @@
-import type { DdResult, Seat, Vulnerability } from '@/lib/core/types';
-import { ddsVulnerability, seatIndex } from '@/lib/core/dd';
+import type { Deal } from '@hayato/bridge-core';
+import type { DdResult, Denom, Seat, Vulnerability } from '@/lib/core/types';
+import { DD_STRAIN_INDEX, ddsVulnerability, seatIndex } from '@/lib/core/dd';
+import { remainingToDds } from '@/lib/core/play-line';
+import { SEATS } from '@/lib/core/cards';
 import type { NextCardsJob, NextCardsSolveResult } from '@/lib/core/next-cards';
 
 export interface DdJob {
@@ -95,6 +98,28 @@ export function solveDd(job: DdJob, timeoutMs = 30000): Promise<DdResult> {
     timeoutMs,
     '双明手求解',
   );
+}
+
+/** Redeal dd_all_tricks：每个首攻对应的庄家双明手墩数 */
+export async function solveAllOpeningLeads(deal: Deal, timeoutMs = 20000) {
+  const remainCards = remainingToDds(deal);
+  const strains: Denom[] = ['S', 'H', 'D', 'C', 'NT'];
+  const table: Partial<Record<Denom, Partial<Record<Seat, Record<string, number>>>>> = {};
+  for (const strain of strains) {
+    table[strain] = {};
+    for (const leader of SEATS) {
+      const solved = await solveNextCards({
+        key: `lead|${strain}|${leader}|${remainCards}`,
+        trump: DD_STRAIN_INDEX[strain],
+        first: seatIndex(leader),
+        currentTrickSuit: [0, 0, 0],
+        currentTrickRank: [0, 0, 0],
+        remainCards,
+      }, timeoutMs);
+      table[strain]![leader] = Object.fromEntries(solved.cards.map(({ card, score }) => [card, 13 - score]));
+    }
+  }
+  return table;
 }
 
 /** 求解某个出牌局面下，下一家每张合法候选牌的双明手得分 */

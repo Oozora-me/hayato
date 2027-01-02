@@ -1,0 +1,561 @@
+{
+  "systemId": "two-over-one-gf",
+  "systemVersion": 23,
+  "generatedAt": "2027-01-01T05:41:41.308Z",
+  "summary": {
+    "boards": 16,
+    "evaluated": 16,
+    "passOuts": 0,
+    "parMatched": 1,
+    "parMatchPct": 6.3,
+    "meanAbsImp": 5.69,
+    "totalAbsImp": 91,
+    "blowupBoards": 4,
+    "meanAbsDiffNs": 275,
+    "doubledContracts": 5,
+    "avgLevel": 1.94,
+    "contractDist": {
+      "2C": 3,
+      "1Dx": 1,
+      "1Sx": 1,
+      "4H": 1,
+      "2H": 2,
+      "1NT": 1,
+      "2Sx": 1,
+      "2D": 1,
+      "1D": 1,
+      "3H": 1,
+      "1Hx": 2,
+      "4S": 1
+    },
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "flow-golden-00",
+      "dealer": "N",
+      "vulnerability": "None",
+      "calls": [
+        "1C",
+        "1S",
+        "2C",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 6,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "C",
+        "doubled": 0,
+        "declarer": "N"
+      },
+      "contractLabel": "2C-NS",
+      "ddTricks": 8,
+      "actualNsScore": 90,
+      "parNsScore": -420,
+      "parContracts": [
+        "4S-EW"
+      ],
+      "diffNs": 510,
+      "impVsPar": 11,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-01",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "calls": [
+        "P",
+        "P",
+        "1C",
+        "1D",
+        "X",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 8,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "D",
+        "doubled": 1,
+        "declarer": "N"
+      },
+      "contractLabel": "1DX-NS",
+      "ddTricks": 7,
+      "actualNsScore": 140,
+      "parNsScore": -110,
+      "parContracts": [
+        "1S-E+1",
+        "1H-EW+1"
+      ],
+      "diffNs": 250,
+      "impVsPar": 6,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-02",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "calls": [
+        "1C",
+        "1S",
+        "X",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 6,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "S",
+        "doubled": 1,
+        "declarer": "W"
+      },
+      "contractLabel": "1SX-EW",
+      "ddTricks": 6,
+      "actualNsScore": 200,
+      "parNsScore": 90,
+      "parContracts": [
+        "1D-NS+1",
+        "1N-NS"
+      ],
+      "diffNs": 110,
+      "impVsPar": 3,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-03",
+      "dealer": "W",
+      "vulnerability": "All",
+      "calls": [
+        "P",
+        "1D",
+        "P",
+        "1H",
+        "P",
+        "2H",
+        "P",
+        "4H",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 11,
+      "passedOut": false,
+      "contract": {
+        "level": 4,
+        "denom": "H",
+        "doubled": 0,
+        "declarer": "S"
+      },
+      "contractLabel": "4H-NS",
+      "ddTricks": 12,
+      "actualNsScore": 680,
+      "parNsScore": 1440,
+      "parContracts": [
+        "6N-S"
+      ],
+      "diffNs": -760,
+      "impVsPar": -13,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-04",
+      "dealer": "N",
+      "vulnerability": "None",
+      "calls": [
+        "P",
+        "P",
+        "1C",
+        "1H",
+        "P",
+        "2H",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 9,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "H",
+        "doubled": 0,
+        "declarer": "W"
+      },
+      "contractLabel": "2H-EW",
+      "ddTricks": 6,
+      "actualNsScore": 100,
+      "parNsScore": 110,
+      "parContracts": [
+        "2C-NS+1",
+        "2S-NS"
+      ],
+      "diffNs": -10,
+      "impVsPar": 0,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-05",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "calls": [
+        "1H",
+        "P",
+        "1S",
+        "P",
+        "1NT",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 8,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "NT",
+        "doubled": 0,
+        "declarer": "E"
+      },
+      "contractLabel": "1N-EW",
+      "ddTricks": 10,
+      "actualNsScore": -180,
+      "parNsScore": -450,
+      "parContracts": [
+        "4H-EW+1"
+      ],
+      "diffNs": 270,
+      "impVsPar": 7,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-06",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "calls": [
+        "P",
+        "1D",
+        "2S",
+        "X",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 7,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "S",
+        "doubled": 1,
+        "declarer": "N"
+      },
+      "contractLabel": "2SX-NS",
+      "ddTricks": 6,
+      "actualNsScore": -300,
+      "parNsScore": -130,
+      "parContracts": [
+        "2D-EW+2",
+        "2C-EW+2"
+      ],
+      "diffNs": -170,
+      "impVsPar": -5,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-07",
+      "dealer": "W",
+      "vulnerability": "All",
+      "calls": [
+        "1H",
+        "2C",
+        "P",
+        "2D",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 7,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "D",
+        "doubled": 0,
+        "declarer": "S"
+      },
+      "contractLabel": "2D-NS",
+      "ddTricks": 9,
+      "actualNsScore": 110,
+      "parNsScore": 120,
+      "parContracts": [
+        "1N-NS+1"
+      ],
+      "diffNs": -10,
+      "impVsPar": 0,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-08",
+      "dealer": "N",
+      "vulnerability": "None",
+      "calls": [
+        "1D",
+        "2H",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 5,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "H",
+        "doubled": 0,
+        "declarer": "E"
+      },
+      "contractLabel": "2H-EW",
+      "ddTricks": 8,
+      "actualNsScore": -110,
+      "parNsScore": -300,
+      "parContracts": [
+        "4S*-NS-2"
+      ],
+      "diffNs": 190,
+      "impVsPar": 5,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-09",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "calls": [
+        "P",
+        "1H",
+        "1S",
+        "2C",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 7,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "C",
+        "doubled": 0,
+        "declarer": "N"
+      },
+      "contractLabel": "2C-NS",
+      "ddTricks": 9,
+      "actualNsScore": 110,
+      "parNsScore": -140,
+      "parContracts": [
+        "3S-EW"
+      ],
+      "diffNs": 250,
+      "impVsPar": 6,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-10",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "calls": [
+        "1C",
+        "P",
+        "P",
+        "1D",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 7,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "D",
+        "doubled": 0,
+        "declarer": "E"
+      },
+      "contractLabel": "1D-EW",
+      "ddTricks": 5,
+      "actualNsScore": 200,
+      "parNsScore": 140,
+      "parContracts": [
+        "1H-NS+2"
+      ],
+      "diffNs": 60,
+      "impVsPar": 2,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-11",
+      "dealer": "W",
+      "vulnerability": "All",
+      "calls": [
+        "1NT",
+        "2S",
+        "3H",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 6,
+      "passedOut": false,
+      "contract": {
+        "level": 3,
+        "denom": "H",
+        "doubled": 0,
+        "declarer": "E"
+      },
+      "contractLabel": "3H-EW",
+      "ddTricks": 11,
+      "actualNsScore": -200,
+      "parNsScore": -660,
+      "parContracts": [
+        "3N-EW+2"
+      ],
+      "diffNs": 460,
+      "impVsPar": 10,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-12",
+      "dealer": "N",
+      "vulnerability": "None",
+      "calls": [
+        "1D",
+        "1H",
+        "P",
+        "P",
+        "X",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 8,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "H",
+        "doubled": 1,
+        "declarer": "E"
+      },
+      "contractLabel": "1HX-EW",
+      "ddTricks": 5,
+      "actualNsScore": 300,
+      "parNsScore": 430,
+      "parContracts": [
+        "4N-NS"
+      ],
+      "diffNs": -130,
+      "impVsPar": -4,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-13",
+      "dealer": "E",
+      "vulnerability": "NS",
+      "calls": [
+        "1NT",
+        "2C",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 5,
+      "passedOut": false,
+      "contract": {
+        "level": 2,
+        "denom": "C",
+        "doubled": 0,
+        "declarer": "S"
+      },
+      "contractLabel": "2C-NS",
+      "ddTricks": 7,
+      "actualNsScore": -100,
+      "parNsScore": 110,
+      "parContracts": [
+        "2S-NS"
+      ],
+      "diffNs": -210,
+      "impVsPar": -5,
+      "parMatch": false
+    },
+    {
+      "id": "flow-golden-14",
+      "dealer": "S",
+      "vulnerability": "EW",
+      "calls": [
+        "1S",
+        "P",
+        "2D",
+        "P",
+        "2S",
+        "P",
+        "3S",
+        "P",
+        "4S",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 12,
+      "passedOut": false,
+      "contract": {
+        "level": 4,
+        "denom": "S",
+        "doubled": 0,
+        "declarer": "S"
+      },
+      "contractLabel": "4S-NS",
+      "ddTricks": 11,
+      "actualNsScore": 450,
+      "parNsScore": 450,
+      "parContracts": [
+        "4S-NS+1"
+      ],
+      "diffNs": 0,
+      "impVsPar": 0,
+      "parMatch": true
+    },
+    {
+      "id": "flow-golden-15",
+      "dealer": "W",
+      "vulnerability": "All",
+      "calls": [
+        "P",
+        "P",
+        "1D",
+        "1H",
+        "P",
+        "P",
+        "X",
+        "P",
+        "P",
+        "P"
+      ],
+      "decisions": 10,
+      "passedOut": false,
+      "contract": {
+        "level": 1,
+        "denom": "H",
+        "doubled": 1,
+        "declarer": "S"
+      },
+      "contractLabel": "1HX-NS",
+      "ddTricks": 8,
+      "actualNsScore": 360,
+      "parNsScore": -650,
+      "parContracts": [
+        "4S-EW+1"
+      ],
+      "diffNs": 1010,
+      "impVsPar": 14,
+      "parMatch": false
+    }
+  ]
+}

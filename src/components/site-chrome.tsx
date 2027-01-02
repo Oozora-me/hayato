@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BookOpen, Crown, FolderOpen, Layers, LogIn, Menu, Moon, Sparkles, Sun, Tag, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
+import { BookOpen, Crown, FolderOpen, GraduationCap, Layers, LogIn, Menu, Moon, Sun, Tag, Trophy, House, Settings2, UserRound, X } from 'lucide-react';
 import { CURRENT_VERSION } from '@/lib/changelog';
 
 export function BrandMark({ size = 34 }: { size?: number }) {
@@ -45,7 +45,7 @@ const NAV = [
   { href: '/spaces', label: '空间', icon: Layers, match: (p: string) => p.startsWith('/spaces') },
   { href: '/events', label: '赛事存档', icon: Trophy, match: (p: string) => p.startsWith('/events') || p.startsWith('/rounds') || p.startsWith('/boards') },
   { href: '/tags', label: '标签', icon: Tag, match: (p: string) => p.startsWith('/tags') },
-  { href: '/practice', label: '练习场', icon: Sparkles, match: (p: string) => p.startsWith('/practice') },
+  { href: '/practice', label: '练习场', icon: GraduationCap, match: (p: string) => p.startsWith('/practice') },
   { href: '/systems', label: '体系', icon: BookOpen, match: (p: string) => p.startsWith('/systems') },
   { href: '/library', label: '本地牌库', icon: FolderOpen, match: (p: string) => p.startsWith('/library') || p.startsWith('/local') },
   { href: '/admin', label: '管理后台', icon: Settings2, match: (p: string) => p.startsWith('/admin') },

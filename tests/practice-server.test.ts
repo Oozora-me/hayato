@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, resetDbCache } from '@/lib/server/db';
+import { BUILTIN_SYSTEMS } from '@hayato/bridge-system';
 import { hashPassword } from '@/lib/server/passwords';
 import { ensurePersonalCollectionsForUser } from '@/lib/server/users';
 import {
@@ -122,7 +123,7 @@ describe('bidding systems server', () => {
     expect(detail?.canEdit).toBe(false);
     expect(detail?.canCopy).toBe(true);
     const privateRow = getDb().prepare('SELECT * FROM bidding_systems WHERE slug = ?').get('two-over-one-gf') as { version: number };
-    expect(privateRow.version).toBe(1);
+    expect(privateRow.version).toBe(BUILTIN_SYSTEMS[0]!.version);
   });
 
   it('copies to a user system, validates edits, bumps versions and soft-deletes', () => {
@@ -144,6 +145,12 @@ describe('bidding systems server', () => {
     expect(updated.version).toBe(2);
     const v2 = getDb().prepare('SELECT definition_json FROM bidding_system_versions WHERE system_id = ? AND version = 2').get(created.id) as { definition_json: string };
     expect(v2.definition_json).toContain('修改后的描述');
+    // D9/D10/D37：旧页面不能覆盖已保存的规则；管理员仅可改预置或自己的体系。
+    expect(() => updateSystem(created.id, viewer, { definition: doc, expectedVersion: 1 })).toThrow(/版本/);
+    const moderator = { userId: uid + 123, isAdmin: true };
+    expect(getSystemDetail(created.slug, moderator)?.canEdit).toBe(false);
+    expect(() => updateSystem(created.id, moderator, { name: 'x' })).toThrow(/只有所有者/);
+    expect(getSystemDetail(base.slug, moderator)?.canEdit).toBe(true);
 
     const badDoc = JSON.parse(row.definition_json);
     badDoc.trees[0].states[0].rules[0].alert = { required: true, text: 'x' };
