@@ -40,9 +40,24 @@
           "mode": "hard",
           "ruleId": "r_advance_long_s"
         },
-        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
-        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
-        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
+        {
+          "seat": "N",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        }
       ]
     },
     {
@@ -79,9 +94,24 @@
           "mode": "hard",
           "ruleId": "r_advance_long_h"
         },
-        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
-        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
-        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
+        {
+          "seat": "N",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        }
       ]
     },
     {
@@ -125,8 +155,18 @@
           "mode": "hard",
           "ruleId": "r_tail_pass"
         },
-        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
-        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
+        {
+          "seat": "E",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        }
       ]
     },
     {
@@ -163,9 +203,24 @@
           "mode": "hard",
           "ruleId": "r_tail_raise_h"
         },
-        { "seat": "N", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
-        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
-        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
+        {
+          "seat": "N",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        },
+        {
+          "seat": "E",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_ours"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass"
+        }
       ]
     },
     {
@@ -246,12 +301,12 @@
     {
       "id": "open-1h-limit-raise",
       "source": "rule-list",
-      "note": "D34：1♥ 后敌方 1♠，扣叫 2♠ 显示红心限制性加叫或以上（带 Alert）；低限不能加叫对方黑桃。",
+      "note": "D34：1♥ 后敌方 1♠，扣叫 2♠ 显示红心限制性加叫或以上（带 Alert）；低限不能加叫对方黑桃（开叫 12+ 后东家 12 点 6 张红心继续竞争 4♥）。",
       "dealer": "N",
       "vulnerability": "None",
       "userSeat": null,
       "mode": "selfplay",
-      "deal": "N:QJ4.32.KQ42.Q953 K7.AQJ985.95.JT8 T9865.T4.73.AK42 A32.K76.AJT86.76",
+      "deal": "N:QJ4.32.KQ42.J953 K7.AQJ985.95.QT8 T9865.T4.73.AK42 A32.K76.AJT86.76",
       "expected": [
         {
           "seat": "N",
@@ -284,9 +339,30 @@
           "mode": "hard",
           "ruleId": "r_tail_raise_s"
         },
-        { "seat": "E", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" },
-        { "seat": "S", "call": "P", "mode": "hard", "ruleId": "r_tail_pass_ours" },
-        { "seat": "W", "call": "P", "mode": "hard", "ruleId": "r_tail_pass" }
+        {
+          "seat": "E",
+          "call": "4H",
+          "mode": "hard",
+          "ruleId": "r_cue_compete_h"
+        },
+        {
+          "seat": "S",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_high"
+        },
+        {
+          "seat": "W",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_high"
+        },
+        {
+          "seat": "N",
+          "call": "P",
+          "mode": "hard",
+          "ruleId": "r_tail_pass_high"
+        }
       ]
     }
   ]

@@ -263,4 +263,44 @@ describe('1m-1M-1NT continuations (D5/D31)', () => {
     expect(doc.conventions.jacoby_2nt?.description ?? '').not.toMatch(/问叫/);
     expect(doc.conventions.jacoby_2nt?.description ?? '').toMatch(/加叫|进局逼叫|逼叫到局/);
   });
+
+  it('一阶开叫 12+：11 点 5 张黑桃 Pass，12 点开叫 1♠（D4/D31）', () => {
+    const eleven = parseHand('KQJ75.Q42.K32.54'); // 11 HCP, 5♠
+    const twelve = parseHand('KQJ75.Q42.A32.54'); // 12 HCP, 5♠
+    const low = chooseBid({
+      system, auction: [], dealer: 'N', vulnerability: 'None',
+      seat: 'N', hand: eleven, knowledge: emptyKnowledge(),
+    });
+    expect(low.call).toBe('P');
+    expect(low.mode).toBe('hard');
+    expect(low.ruleId).toBe('r_open_pass');
+    const ok = chooseBid({
+      system, auction: [], dealer: 'N', vulnerability: 'None',
+      seat: 'N', hand: twelve, knowledge: emptyKnowledge(),
+    });
+    expect(ok.call).toBe('1S');
+    expect(ok.mode).toBe('hard');
+    expect(ok.ruleId).toBe('r_open_1s');
+    const shown = ok.inference.added.find((e) => e.source === 'rule' && !e.strength);
+    expect(JSON.stringify(shown?.constraint)).toMatch(/"min":12/);
+    // 第四家（三家 Pass 后）11 点也不再轻开叫
+    const fourth = chooseBid({
+      system, auction: ['P', 'P', 'P'], dealer: 'N', vulnerability: 'None',
+      seat: 'W', hand: eleven, knowledge: emptyKnowledge(),
+    });
+    expect(fourth.call).toBe('P');
+  });
+
+  it('用户 11 点开叫 1♠ 仍按开叫含义 12+ 向同伴传播（D4/D19）', () => {
+    const eleven = parseHand('KQJ75.Q42.K32.54');
+    const dec = engineInternals.buildUserDecision(
+      { deal: { N: eleven } as any, dealer: 'N', engineConfig: {} } as any,
+      system, [], 'N', '1S', emptyKnowledge(),
+    );
+    expect(dec.mode).toBe('user');
+    expect(dec.modeDetail?.gap).toBe('outside-rule');
+    const shown = dec.inference.added.find((e) => e.source === 'rule' && !e.strength);
+    expect(JSON.stringify(shown?.constraint)).toMatch(/"min":12/);
+    expect(JSON.stringify(shown?.constraint)).not.toMatch(/"min":11/);
+  });
 });

@@ -3,7 +3,7 @@
   "id": "two-over-one-gf",
   "name": "2/1 Game Forcing",
   "description": "2/1 逼叫到局（开叫 / 应叫 / 再叫 / 1NT 与 2NT 完整结构 / 2♣ 强开叫 / 弱二奥古斯特 / 常见约定叫：Stayman、转移叫、Jacoby 2NT、Splinter、Ogust、双路重询、RKCB 1430、负加倍）",
-  "version": 43,
+  "version": 44,
   "config": {
     "five_card_major": true,
     "two_over_one_gf": true
@@ -263,7 +263,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -279,7 +279,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -289,7 +289,7 @@
                   }
                 ]
               },
-              "explain": "11-21 点，5 张以上黑桃，开叫 1♠",
+              "explain": "12-21 点，5 张以上黑桃，开叫 1♠",
               "children": [
                 "resp_1s"
               ]
@@ -302,7 +302,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -318,7 +318,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -328,7 +328,7 @@
                   }
                 ]
               },
-              "explain": "11-21 点，5 张以上红心，开叫 1♥",
+              "explain": "12-21 点，5 张以上红心，开叫 1♥",
               "children": [
                 "resp_1h"
               ]
@@ -341,7 +341,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -357,7 +357,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -367,7 +367,7 @@
                   }
                 ]
               },
-              "explain": "11-21 点，4 张以上方块，开叫 1♦",
+              "explain": "12-21 点，4 张以上方块，开叫 1♦",
               "children": [
                 "resp_1d"
               ]
@@ -380,7 +380,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -396,7 +396,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -406,7 +406,7 @@
                   }
                 ]
               },
-              "explain": "11-21 点，3 张以上梅花，开叫 1♣",
+              "explain": "12-21 点，3 张以上梅花，开叫 1♣",
               "children": [
                 "resp_1c"
               ]
@@ -917,15 +917,15 @@
               "requires": {
                 "kind": "hcp",
                 "min": 0,
-                "max": 10
+                "max": 11
               },
               "call": "P",
               "shows": {
                 "kind": "hcp",
                 "min": 0,
-                "max": 10
+                "max": 11
               },
-              "explain": "不足开叫实力，Pass"
+              "explain": "12 点以下，不足开叫实力，Pass"
             },
             {
               "id": "r_open_2c_19",
@@ -1015,7 +1015,7 @@
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {
@@ -1043,13 +1043,13 @@
               "id": "r_open_1h_longer",
               "priority": 174,
               "call": "1H",
-              "explain": "6 张以上红心，开叫 1♥",
+              "explain": "12-21 点，6 张以上红心，开叫 1♥",
               "requires": {
                 "kind": "and",
                 "of": [
                   {
                     "kind": "hcp",
-                    "min": 11,
+                    "min": 12,
                     "max": 21
                   },
                   {

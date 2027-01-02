@@ -19,7 +19,7 @@ describe('2/1GF generator (D22/D33)', () => {
     const twice = buildTwoOverOneGf(once);
     expect(JSON.stringify(once)).toBe(JSON.stringify(twice));
     expect(JSON.stringify(once)).toBe(JSON.stringify(committed));
-    expect(once.version).toBe(43);
+    expect(once.version).toBe(44);
   });
 
   it('generated system passes validateSystem with zero errors', () => {
@@ -29,8 +29,8 @@ describe('2/1GF generator (D22/D33)', () => {
     expect(report.stats.states).toBeGreaterThan(190);
   });
 
-  it('generated doc is the builtin system and loads (v43)', () => {
-    expect(BUILTIN_SYSTEMS[0]!.version).toBe(43);
+  it('generated doc is the builtin system and loads (v44)', () => {
+    expect(BUILTIN_SYSTEMS[0]!.version).toBe(44);
     expect(() => loadSystem(BUILTIN_SYSTEMS[0]!)).not.toThrow();
   });
 
@@ -51,5 +51,25 @@ describe('2/1GF generator (D22/D33)', () => {
       expect(JSON.stringify(rule!.shows), id).toMatch(/"min":13/);
       expect(JSON.stringify(rule!.requires), id).not.toMatch(/"kind":"hcp","min":12/);
     }
+  });
+
+  it('one-level openings require and show 12+ (D4/D31)', () => {
+    const sys = loadSystem(BUILTIN_SYSTEMS[0]!);
+    for (const id of ['r_open_1c', 'r_open_1d', 'r_open_1h', 'r_open_1s', 'r_open_1h_longer', 'r_open_1d_4432']) {
+      const rule = sys.rulesById.get(id)?.rule;
+      expect(rule, id).toBeTruthy();
+      expect(JSON.stringify(rule!.requires), id).toMatch(/"min":12/);
+      expect(JSON.stringify(rule!.requires), id).not.toMatch(/"kind":"hcp","min":11/);
+    }
+    for (const id of ['r_open_1c', 'r_open_1d', 'r_open_1h', 'r_open_1s']) {
+      const rule = sys.rulesById.get(id)!.rule;
+      expect(JSON.stringify(rule.shows), id).toMatch(/"min":12/);
+      expect(JSON.stringify(rule.shows), id).not.toMatch(/"min":11/);
+      expect(rule.explain ?? '', id).toMatch(/12/);
+      expect(rule.explain ?? '', id).not.toMatch(/11-21/);
+    }
+    const pass = sys.rulesById.get('r_open_pass')!.rule;
+    expect(JSON.stringify(pass.requires)).toMatch(/"max":11/);
+    expect(JSON.stringify(pass.shows)).toMatch(/"max":11/);
   });
 });

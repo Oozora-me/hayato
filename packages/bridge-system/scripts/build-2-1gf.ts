@@ -2151,7 +2151,24 @@ export function buildTwoOverOneGf(base: Any): Any {
   addRule('rebid_1h_1nt', R('r_rebid_1h_1nt_2h_force', 120, '2H', '逼叫性 1NT 后低限再叫红心', and(hcpC(11, 15), lenC('H', 5, 13))));
   addRule('rebid_1s_1nt', R('r_rebid_1s_1nt_2s_force', 120, '2S', '逼叫性 1NT 后低限再叫黑桃', and(hcpC(11, 15), lenC('S', 5, 13))));
 
-  doc.version = 43;
+  // ===== v44：一阶开叫 12+（2/1 应叫仍为 13+，同伴按叫品含义理解） =====
+  patchRule('st_opening', 'r_open_1c', {
+    requires: and(hcpC(12, 21), lenC('C', 3)), shows: and(hcpC(12, 21), lenC('C', 3)), explain: '12-21 点，3 张以上梅花，开叫 1♣',
+  });
+  patchRule('st_opening', 'r_open_1d', {
+    requires: and(hcpC(12, 21), lenC('D', 4)), shows: and(hcpC(12, 21), lenC('D', 4)), explain: '12-21 点，4 张以上方块，开叫 1♦',
+  });
+  patchRule('st_opening', 'r_open_1h', {
+    requires: and(hcpC(12, 21), lenC('H', 5)), shows: and(hcpC(12, 21), lenC('H', 5)), explain: '12-21 点，5 张以上红心，开叫 1♥',
+  });
+  patchRule('st_opening', 'r_open_1s', {
+    requires: and(hcpC(12, 21), lenC('S', 5)), shows: and(hcpC(12, 21), lenC('S', 5)), explain: '12-21 点，5 张以上黑桃，开叫 1♠',
+  });
+  patchRule('st_opening', 'r_open_1h_longer', { requires: and(hcpC(12, 21), lenC('H', 6, 13)), explain: '12-21 点，6 张以上红心，开叫 1♥' });
+  patchRule('st_opening', 'r_open_1d_4432', { requires: and(hcpC(12, 21), lenC('D', 3, 3), lenC('S', 4, 13), lenC('H', 4, 13)) });
+  patchRule('st_opening', 'r_open_pass', { requires: hcpC(0, 11), shows: hcpC(0, 11), explain: '12 点以下，不足开叫实力，Pass' });
+
+  doc.version = 44;
   return doc;
 }
 

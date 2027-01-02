@@ -208,3 +208,11 @@ last_updated: 2027-01-01
 | D34 配对不劣于 BB | `scripts/bench-bridgebidder.ts` | v34：无敌手/有敌手 × 200+200+400 均 `equalOrBetter`，均未 `superior`。测试集汇总见 `16-bench-report.md` |
 | D34 续叫缺口 | `packages/bridge-engine/tests/d34-continuations.test.ts` | 3♥ 邀请 6-7 点 Pass；RKCB 5♥ 后梅花约定叫 6♣；1♣-1♥-1♠ 后 8 张红心再叫红心 |
 | D5/D31 逆叫后续与人话原因 | `continuation.test.ts`、`facts-v2.test.ts` | `1♣-1♠-2♥` 后有 `3♦` 第四花色且不 Pass；when 失败原因写「你上一口叫品」「开叫方」 |
+
+## 14. v44 一阶开叫 12+（2027-01-02）
+| 需求 | 测试 | 覆盖点 |
+| --- | --- | --- |
+| D4/D31 一阶开叫门槛 | `bridge-system/tests/generator.test.ts` | 1♣/1♦/1♥/1♠/1♥长套/1♦4432 requires 与 shows 的 hcp 最低为 12，explain 为 12-21；r_open_pass 为 0-11 |
+| D4/D31 开叫 12+ 行为 | `bridge-engine/tests/continuation.test.ts` | 11 点 5 张黑桃 Pass（含第四家），12 点开叫 1♠ 且 shows 12+ |
+| D4/D19 同伴读牌 | `bridge-engine/tests/continuation.test.ts` | 用户 11 点开叫 1♠ 仍按 12+ 含义向同伴传播（outside-rule） |
+| D22 黄金样例 | `bridge-bench/golden/.../smoke.json` | open-1h-limit-raise 换成 12 点开叫手牌并更新后续 |
